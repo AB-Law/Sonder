@@ -1,0 +1,27 @@
+# Database
+
+Owns the connection to PostgreSQL. It knows nothing about notes or any other feature.
+
+## Public functions
+
+- `Database` in [service.py](service.py): `is_reachable()` and `close()`.
+- `sqlalchemy_url()` in the same file, used by migrations.
+
+## Rules that must stay true
+
+1. Tables do not live here. Each module owns its own tables.
+2. The database address comes from [settings.py](../settings.py).
+
+## Decisions
+
+- psycopg is the only database driver, shared with the job queue.
+- psycopg has the LGPL licence. Sonder installs it unchanged as a library.
+
+## Tests
+
+[tests/database](../../tests/database/test_service.py).
+
+## Where to look next
+
+- [How the backend fits together](../../README.md)
+- [Migrations](../../migrations/README.md)

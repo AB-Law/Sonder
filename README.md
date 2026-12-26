@@ -1,0 +1,55 @@
+# Sonder
+
+A private personal knowledge graph, journal and creative writing app. You write
+freely, and Sonder links what you write. This repository holds the backend
+skeleton: it runs, but it has no app features yet.
+
+## Start it
+
+You need Docker. This starts the database, the API and the worker:
+
+```sh
+make up
+```
+
+Then open <http://127.0.0.1:8000/docs> to see the API. There is no sign-in yet,
+so everything listens on this computer only.
+
+## Work on it
+
+You need [uv](https://docs.astral.sh/uv/), Docker and `make`.
+
+| Command | What it does |
+| --- | --- |
+| `make setup` | Install Python and the libraries |
+| `make check` | Every code limit and the fast tests |
+| `make db` then `make test-integration` | Tests against a real database |
+| `make db migrate api` | Run the API with reload on file changes |
+| `make worker` | Run the background worker |
+| `make format` | Tidy the code |
+
+## Map
+
+| Part | What it does |
+| --- | --- |
+| [server](server/README.md) | The backend: layers and how to change it |
+| [api](server/sonder/api/README.md) | Answers web requests |
+| [worker](server/sonder/worker/README.md) | Runs background jobs |
+| [extraction](server/sonder/extraction/README.md) | Turns notes into suggestions |
+| [assistant](server/sonder/assistant/README.md) | Chat with citations, and Home |
+| [library](server/sonder/library/README.md) | Imports, files and export |
+| [graph](server/sonder/graph/README.md) | Links, claims and your decisions |
+| [spaces](server/sonder/spaces/README.md) | Spaces, templates and timelines |
+| [search](server/sonder/search/README.md) | Search by word and meaning |
+| [ai_gateway](server/sonder/ai_gateway/README.md) | The only way to an AI model |
+| [notes](server/sonder/notes/README.md) | Your writing and its versions |
+| [accounts](server/sonder/accounts/README.md) | Sign-in and consent |
+| [database](server/sonder/database/README.md) | The PostgreSQL connection |
+| [migrations](server/migrations/README.md) | Every database change, in order |
+| [checks](server/checks/README.md) | Scripts that fail the build |
+| [decisions](docs/decisions/README.md) | Choices that affect several modules |
+
+## Licence
+
+Personal, non-commercial use on your own device. No hosting, sharing or reuse in
+other projects. See [LICENSE](LICENSE).

@@ -1,0 +1,46 @@
+# Starts the database, the API and the worker on this computer only.
+x-server: &server
+  build: ./server
+  environment:
+    SONDER_DATABASE_URL: postgresql://sonder:sonder@db:5432/sonder
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: sonder
+      POSTGRES_PASSWORD: sonder
+      POSTGRES_DB: sonder
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sonder"]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    <<: *server
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *server
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *server
+    command: ["python", "-m", "sonder.worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  database:

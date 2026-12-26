@@ -1,0 +1,37 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_USER: sonder
+          POSTGRES_PASSWORD: sonder
+          POSTGRES_DB: sonder
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sonder"
+          --health-interval 2s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.11.32"
+          python-version: "3.13"
+      - run: make setup
+      - run: make check
+      - run: make test-integration
+      - name: The container image builds
+        run: docker compose build
