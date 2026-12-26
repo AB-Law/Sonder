@@ -1,9 +1,13 @@
 """The public side of the database module."""
 
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from pydantic import PostgresDsn
-from sqlalchemy import URL, make_url, text
+from sqlalchemy import URL, MetaData, make_url, text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase
 
 CONNECT_TIMEOUT_SECONDS = 5
 
@@ -11,6 +15,21 @@ CONNECT_TIMEOUT_SECONDS = 5
 def sqlalchemy_url(database_url: PostgresDsn) -> URL:
     """Tell SQLAlchemy to use the psycopg driver for a plain PostgreSQL address."""
     return make_url(str(database_url)).set(drivername="postgresql+psycopg")
+
+
+class Base(DeclarativeBase):
+    """The parent of every table class, so all tables are described in one place."""
+
+    # Predictable names let a later migration change a constraint by name.
+    metadata = MetaData(
+        naming_convention={
+            "pk": "pk_%(table_name)s",
+            "fk": "fk_%(table_name)s_%(column_0_N_name)s",
+            "uq": "uq_%(table_name)s_%(column_0_N_name)s",
+            "ck": "ck_%(table_name)s_%(constraint_name)s",
+            "ix": "ix_%(table_name)s_%(column_0_N_name)s",
+        }
+    )
 
 
 class Database:
@@ -22,6 +41,14 @@ class Database:
             connect_args={"connect_timeout": CONNECT_TIMEOUT_SECONDS},
             pool_pre_ping=True,
         )
+        # Objects stay readable after the commit, without another query.
+        self._sessions = async_sessionmaker(self._engine, expire_on_commit=False)
+
+    @asynccontextmanager
+    async def transaction(self) -> AsyncGenerator[AsyncSession]:
+        """A session that saves everything on success and nothing on an error."""
+        async with self._sessions.begin() as session:
+            yield session
 
     async def is_reachable(self) -> bool:
         try:
