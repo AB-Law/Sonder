@@ -2,13 +2,14 @@
 RUN = uv run --frozen
 
 .PHONY: check setup lint types layers lengths docs test format test-integration db migrate api worker up \
-	web
+	web e2e browser-tests
 
 check: lint types layers lengths docs test web
 
 setup:
 	cd server && uv sync
 	cd web && npm ci
+	cd web && npx playwright install chromium
 
 lint:
 	cd server && $(RUN) ruff check .
@@ -34,6 +35,13 @@ web:
 	cd web && npm run types
 	cd web && npm test
 	cd web && npm run build
+
+# Browser tests. Playwright itself starts the API and the web app.
+e2e: db migrate browser-tests
+
+# The same tests when the database is already running and migrated, as in CI.
+browser-tests:
+	cd web && npm run e2e
 
 format:
 	cd server && $(RUN) ruff format .

@@ -43,3 +43,5 @@ You need Node 24 (22.22 or later also works). Run these in this folder:
 Each test sits beside the file it tests, as `*.test.ts` or `*.test.tsx`.
 [theme.test.ts](src/theme/theme.test.ts) checks that text is readable in both
 themes.
+
+Browser tests run the whole app: see [e2e/README.md](e2e/README.md).

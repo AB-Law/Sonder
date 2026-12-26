@@ -6,5 +6,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   // There is no sign-in yet, so the app is only served to this computer.
   server: { host: "127.0.0.1", port: 5173 },
-  test: { environment: "jsdom" },
+  // Files ending .spec.ts in e2e/ belong to Playwright, not to Vitest.
+  test: { environment: "jsdom", include: ["src/**/*.test.{ts,tsx}"] },
 });

@@ -25,6 +25,7 @@ Docker and `make`.
 | `make setup` | Install Python and all libraries |
 | `make check` | Every code limit and the fast tests |
 | `make db` then `make test-integration` | Tests against a real database |
+| `make e2e` | Browser tests of the whole app |
 | `make db migrate api` | Run the API with reload on file changes |
 | `make worker` | Run the background worker |
 | `make format` | Tidy the code |
@@ -34,6 +35,7 @@ Docker and `make`.
 | Part | What it does |
 | --- | --- |
 | [web](web/README.md) | The app in your browser |
+| [browser tests](web/e2e/README.md) | Playwright tests of the whole app |
 | [server](server/README.md) | The backend: layers and how to change it |
 | [api](server/sonder/api/README.md) | Answers web requests |
 | [worker](server/sonder/worker/README.md) | Runs background jobs |
