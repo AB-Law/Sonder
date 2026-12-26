@@ -30,6 +30,11 @@ jobs:
         with:
           version: "0.11.32"
           python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
       - run: make setup
       - run: make check
       - run: make test-integration

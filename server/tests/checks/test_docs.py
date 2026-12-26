@@ -32,3 +32,9 @@ def test_reports_a_readme_that_is_too_long(tmp_path: Path) -> None:
     write(tmp_path, "README.md", "line\n" * 151)
 
     assert problems_in(tmp_path) == ["README.md: 151 lines, the limit is 150"]
+
+
+def test_ignores_readmes_of_installed_libraries(tmp_path: Path) -> None:
+    write(tmp_path, "web/node_modules/library/README.md", "[gone](missing.md)")
+
+    assert problems_in(tmp_path) == []

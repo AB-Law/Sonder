@@ -7,7 +7,9 @@ from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 PACKAGE = Path("server/sonder")
-SKIPPED_FOLDERS = frozenset({".git", ".venv", ".pytest_cache", ".ruff_cache"})
+SKIPPED_FOLDERS = frozenset(
+    {".git", ".venv", ".pytest_cache", ".ruff_cache", "node_modules"}
+)
 
 ROOT_LIMIT = 150
 MODULE_LIMIT = 120

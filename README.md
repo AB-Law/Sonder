@@ -1,8 +1,8 @@
 # Sonder
 
 A private personal knowledge graph, journal and creative writing app. You write
-freely, and Sonder links what you write. This repository holds the backend
-skeleton: it runs, but it has no app features yet.
+freely, and Sonder links what you write. This repository holds the backend and
+web app skeletons: they run, but have no app features yet.
 
 ## Start it
 
@@ -17,11 +17,12 @@ so everything listens on this computer only.
 
 ## Work on it
 
-You need [uv](https://docs.astral.sh/uv/), Docker and `make`.
+You need [uv](https://docs.astral.sh/uv/), [Node](https://nodejs.org/) 24,
+Docker and `make`.
 
 | Command | What it does |
 | --- | --- |
-| `make setup` | Install Python and the libraries |
+| `make setup` | Install Python and all libraries |
 | `make check` | Every code limit and the fast tests |
 | `make db` then `make test-integration` | Tests against a real database |
 | `make db migrate api` | Run the API with reload on file changes |
@@ -32,6 +33,7 @@ You need [uv](https://docs.astral.sh/uv/), Docker and `make`.
 
 | Part | What it does |
 | --- | --- |
+| [web](web/README.md) | The app in your browser |
 | [server](server/README.md) | The backend: layers and how to change it |
 | [api](server/sonder/api/README.md) | Answers web requests |
 | [worker](server/sonder/worker/README.md) | Runs background jobs |
