@@ -72,7 +72,7 @@ type = "layers"
 layers = [
     "api | worker",
     "extraction | assistant | library",
-    "graph | stories | search",
+    "graph | worlds | search",
     "ai_gateway",
     "notes",
     "accounts",
