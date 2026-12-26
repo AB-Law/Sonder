@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/*
+ * Every colour has a light value (Paper) and a dark value (Ink), in that order.
+ * `static` keeps all of them, so plain CSS can use them too.
+ */
+@theme static {
+  --color-page: light-dark(#faf7f0, #121214);
+  --color-panel: light-dark(#f1ece1, #1b1b1f);
+  --color-line: light-dark(#ddd6c8, #2c2c32);
+  --color-ink: light-dark(#23211e, #e8e4dc);
+  --color-quiet: light-dark(#66625b, #a29e96);
+  --color-accent: light-dark(#8a5a1f, #d9a05b);
+  --color-selected: light-dark(#faf7f0, #2a2a30);
+}
+
+/* Follows the computer's setting, unless data-theme picks one. */
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-ink);
+}

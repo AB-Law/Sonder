@@ -1,12 +1,14 @@
 # Run `make check` before every commit. All targets work from this folder.
 RUN = uv run --frozen
 
-.PHONY: check setup lint types layers lengths docs test format test-integration db migrate api worker up
+.PHONY: check setup lint types layers lengths docs test format test-integration db migrate api worker up \
+	web
 
-check: lint types layers lengths docs test
+check: lint types layers lengths docs test web
 
 setup:
 	cd server && uv sync
+	cd web && npm ci
 
 lint:
 	cd server && $(RUN) ruff check .
@@ -27,9 +29,16 @@ docs:
 test:
 	cd server && $(RUN) pytest -m "not integration"
 
+web:
+	cd web && npm run lint
+	cd web && npm run types
+	cd web && npm test
+	cd web && npm run build
+
 format:
 	cd server && $(RUN) ruff format .
 	cd server && $(RUN) ruff check --fix .
+	cd web && npm run format
 
 test-integration:
 	cd server && $(RUN) pytest -m integration
