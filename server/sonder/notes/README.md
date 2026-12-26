@@ -4,8 +4,22 @@ Objects, versions, passages and privacy settings.
 
 ## Public functions
 
-Nothing yet. The tables exist, and the functions that use them come next. Other
-modules will use only its `service.py`.
+Other modules use only [service.py](service.py): the `Notes` class, and the
+types and errors it takes and gives, defined in [schemas.py](schemas.py).
+
+| Method | Does |
+| --- | --- |
+| `create(NewNote)` | Stores a note and its first version |
+| `save(Change)` | Adds a version, and returns the other text if they conflict |
+| `latest(note_id)` | The newest version and its paragraphs |
+| `version(note_id, version_id)` | Any saved version |
+
+A refused request raises a `NoteError` and changes nothing.
+
+## The files
+
+- [paragraphs.py](paragraphs.py): the rule for finding paragraphs in a document.
+- [repository.py](repository.py): the database queries.
 
 ## Tables
 
@@ -33,11 +47,20 @@ modules will use only its `service.py`.
 - A removed paragraph keeps its row with an empty position, so that anything
   pointing at it still can.
 - The database refuses a version or paragraph that points into another note.
+- A stale save is stored as the newest version. The text it did not see stays
+  as an earlier version and is returned as `unseen`. Nothing is merged.
+- Saves of one note wait for each other, so version numbers cannot clash.
+- A version ID sent again with a different text is refused, not ignored.
+- Paragraphs are read from the document itself, so the two cannot disagree. Each
+  paragraph, heading and code block needs a UUID in `attrs.id`.
 - Everything is in the main world, `MAIN_WORLD_ID`, until spaces exist.
 
 ## Tests
 
-[tests/notes](../../tests/notes/test_tables.py) covers the tables. Its planned test cases are SAVE-1 to SAVE-8, JOUR-1, JOUR-2, INBX-1 and HIST-1.
+[tests/notes](../../tests/notes/test_service.py) covers creating, saving and
+reading, including SAVE-3. Beside it are tests of the paragraph rule and the
+tables. Test cases still to come are JOUR-1, JOUR-2, INBX-1, HIST-1 and the
+rest of SAVE-1 to SAVE-8.
 
 ## Where to look next
 
