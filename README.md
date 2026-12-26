@@ -39,7 +39,7 @@ You need [uv](https://docs.astral.sh/uv/), Docker and `make`.
 | [assistant](server/sonder/assistant/README.md) | Chat with citations, and Home |
 | [library](server/sonder/library/README.md) | Imports, files and export |
 | [graph](server/sonder/graph/README.md) | Links, claims and your decisions |
-| [worlds](server/sonder/worlds/README.md) | Separate worlds, such as stories |
+| [spaces](server/sonder/spaces/README.md) | Spaces, templates and timelines |
 | [search](server/sonder/search/README.md) | Search by word and meaning |
 | [ai_gateway](server/sonder/ai_gateway/README.md) | The only way to an AI model |
 | [notes](server/sonder/notes/README.md) | Your writing and its versions |
