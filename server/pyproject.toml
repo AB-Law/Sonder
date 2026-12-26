@@ -1,0 +1,83 @@
+[project]
+name = "sonder"
+version = "0.1.0"
+description = "Private personal knowledge graph, journal and creative writing app"
+requires-python = ">=3.13"
+license = "LicenseRef-Proprietary"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.5",
+    "procrastinate>=3.12.0",
+    "psycopg[binary]>=3.3.11",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "uvicorn>=0.58.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["sonder"]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.2",
+    "import-linter>=2.18",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "C90", "PL", "ANN", "S", "ASYNC", "PT"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-statements = 30
+
+[tool.ruff.lint.per-file-ignores]
+# pytest tests use plain asserts, literal expected values and local passwords.
+"tests/**" = ["S101", "PLR2004", "S105", "S106"]
+
+[tool.pyright]
+include = ["sonder", "checks", "migrations", "tests"]
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers --import-mode=importlib"
+markers = ["integration: needs a real PostgreSQL with pgvector"]
+
+[tool.importlinter]
+root_package = "sonder"
+
+[[tool.importlinter.contracts]]
+name = "A module only uses modules in the layers below it"
+type = "layers"
+# "|" also stops modules in the same layer from using each other.
+layers = [
+    "api | worker",
+    "extraction | assistant | library",
+    "graph | stories | search",
+    "ai_gateway",
+    "notes",
+    "accounts",
+    "database",
+    "settings",
+]
+containers = ["sonder"]
+exhaustive = true
