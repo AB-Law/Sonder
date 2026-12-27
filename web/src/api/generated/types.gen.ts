@@ -49,6 +49,19 @@ export type Credentials = {
 };
 
 /**
+ * DailyPage
+ *
+ * The page of one day, as it reads now.
+ */
+export type DailyPage = {
+    /**
+     * Day
+     */
+    day: string;
+    note: Note;
+};
+
+/**
  * Edit
  *
  * A new text for a note, and the version it was edited from.
@@ -1168,6 +1181,65 @@ export type NoteTypesSetTypeResponses = {
 };
 
 export type NoteTypesSetTypeResponse = NoteTypesSetTypeResponses[keyof NoteTypesSetTypeResponses];
+
+export type DailyPagesTodayData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/daily-pages/today';
+};
+
+export type DailyPagesTodayErrors = {
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DailyPagesTodayError = DailyPagesTodayErrors[keyof DailyPagesTodayErrors];
+
+export type DailyPagesTodayResponses = {
+    /**
+     * Successful Response
+     */
+    200: DailyPage;
+};
+
+export type DailyPagesTodayResponse = DailyPagesTodayResponses[keyof DailyPagesTodayResponses];
+
+export type DailyPagesOpenDayData = {
+    body?: never;
+    path: {
+        /**
+         * Day
+         */
+        day: string;
+    };
+    query?: never;
+    url: '/daily-pages/{day}';
+};
+
+export type DailyPagesOpenDayErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DailyPagesOpenDayError = DailyPagesOpenDayErrors[keyof DailyPagesOpenDayErrors];
+
+export type DailyPagesOpenDayResponses = {
+    /**
+     * Successful Response
+     */
+    200: DailyPage;
+};
+
+export type DailyPagesOpenDayResponse = DailyPagesOpenDayResponses[keyof DailyPagesOpenDayResponses];
 
 export type TagsAllGroupsData = {
     body?: never;
