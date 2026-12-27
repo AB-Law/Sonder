@@ -1,6 +1,5 @@
 /* The menu on a computer. On a phone, app.css replaces it with a bar. */
 
-/* Menu, as a side panel */
 .menu {
   display: flex;
   flex-direction: column;
@@ -51,38 +50,7 @@
   margin-top: auto;
 }
 
-/* Menu, as a top bar (an option for review) */
-[data-menu="top"] body {
-  grid-template-rows: auto minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr);
-}
-
-[data-menu="top"] .menu {
-  flex-direction: row;
-  align-items: center;
-  width: auto;
-  padding: 8px 20px;
-}
-
-[data-menu="top"] .menu .brand {
-  padding: 0 16px 0 0;
-}
-
-[data-menu="top"] .menu .capture {
-  order: 1;
-  margin: 0;
-}
-
-[data-menu="top"] .menu .settings {
-  margin: 0 0 0 auto;
-}
-
-[data-menu="top"] .menu kbd,
-[data-menu="top"] .menu-button {
-  display: none;
-}
-
-/* Menu, hidden until asked for */
+/* Hidden with the menu button. It then opens over the page. */
 [data-menu="hidden"] body {
   grid-template-columns: minmax(0, 1fr);
 }

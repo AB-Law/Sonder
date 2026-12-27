@@ -20,9 +20,9 @@ fonts come from Google here; the app should ship its own copies.
 
 ## Decisions
 
-- **Menu:** a side panel with names, which one button hides. On a phone it is a
-  bar at the bottom. [Top bar](screens/menu-top.png) and
-  [always hidden](screens/menu-hidden.png) were the other options.
+- **Menu:** a side panel with names. One button [hides it](screens/menu-hidden.png)
+  and brings it back. On a phone it is a bar at the bottom. A top bar was
+  rejected.
 - **One account:** the front page offers "Create account" until one exists, then
   only "Sign in". Register then says the copy is taken.
 - **Only what exists:** a menu item, or a feature on the front page, appears when

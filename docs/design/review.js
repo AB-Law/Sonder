@@ -1,5 +1,5 @@
 /*
- * Lets index.html change the theme, menu and state of the page it shows.
+ * Lets index.html change the theme and state of the page it shows.
  * For reviewing the designs only: the app does not need it.
  */
 const root = document.documentElement;
@@ -17,9 +17,8 @@ const states = (document.body.dataset.states ?? "normal").split(" ");
 
 addEventListener("message", ({ source, data }) => {
   if (source !== parent || !data?.review) return;
-  const { theme, menu, state } = data.review;
+  const { theme, state } = data.review;
   if (theme) root.dataset.theme = theme;
-  if (menu) root.dataset.menu = menu;
   if (states.includes(state)) showState(state);
 });
 
