@@ -32,6 +32,16 @@ export function scrollIntoView(): void {
   }
 }
 
+/** jsdom has the element but not its methods. */
+function showModal(this: HTMLDialogElement): void {
+  this.open = true;
+}
+
+function close(this: HTMLDialogElement): void {
+  this.open = false;
+  this.dispatchEvent(new Event("close"));
+}
+
 // Some tests run without a page, in Node alone.
 if (typeof window !== "undefined") {
   Object.defineProperty(window, "IntersectionObserver", {
@@ -39,6 +49,7 @@ if (typeof window !== "undefined") {
     writable: true,
     value: FakeObserver,
   });
+  Object.assign(HTMLDialogElement.prototype, { showModal, close });
   Object.defineProperty(window, "matchMedia", {
     configurable: true,
     writable: true,

@@ -1,6 +1,6 @@
 # Writing screen
 
-One note: its title, its text and whether it is saved. It follows the
+One note: its title, text, labels, type, and whether it is saved. It follows the
 [writing design](../../../../docs/design/screens/writing/writing.html), with only
 what works today.
 
@@ -9,13 +9,14 @@ what works today.
 - [NoteScreen.tsx](NoteScreen.tsx): loading, not found and failed.
 - [useNote.ts](useNote.ts): reads the note.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
+- [Labels and type](labels-and-type.md): topics, #labels and the Details panel.
 - [extensions.ts](extensions.ts): what a note may hold.
 - [blocks.ts](blocks.ts): check lists and tables.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
 - [tools.tsx](tools.tsx): its buttons, and [icons.tsx](icons.tsx) their drawings.
-- [ToolbarSelect.tsx](ToolbarSelect.tsx): its drop-down lists.
+  [ToolbarSelect.tsx](ToolbarSelect.tsx) is its drop-down lists.
 - [paragraphStyle.ts](paragraphStyle.ts): text, title, headings and quote.
-- [textMarks.ts](textMarks.ts): font and size for chosen words.
+  [textMarks.ts](textMarks.ts) is font and size for chosen words.
 - [noteSaver.ts](noteSaver.ts): when to save, and trying again.
 - [noteApi.ts](noteApi.ts): the note calls, as named outcomes.
 - [SaveStatus.tsx](SaveStatus.tsx): "Saved", and what went wrong.
@@ -40,8 +41,8 @@ what works today.
   as names, not CSS. Pasted text cannot bring other fonts or sizes.
 - A choice made by keyboard in a toolbar list keeps the focus there, so the
   arrows can step through it (WCAG 3.2.2).
-- Still to come from the design: the side menu, topics, labels, Split, Map,
-  the Details panel and images.
+- Still to come from the design: the side menu, Split, Map, images, and the
+  Details panel's links and history.
 - "Tick item" and Ctrl Enter tick a box, because Tab indents and never reaches it.
 - A new table is two by two with a header row, for screen readers. Its row and
   column buttons show only inside it, and it cannot hold another table.
