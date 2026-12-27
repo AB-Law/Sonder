@@ -11,7 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.database.service import Database, Job, queue_job
-from sonder.notes import service
+from sonder.notes import versions
 from sonder.notes.service import NOTE_SAVED_JOB, NewNote, NoteNotFoundError, Notes
 from sonder.settings import Settings
 from sonder.worker.app import run_worker
@@ -77,7 +77,7 @@ def test_a_failure_between_the_save_and_the_job_leaves_neither(
     new = new_note((uuid4(), "start"))
 
     async def work(notes: Notes, database: Database) -> None:
-        monkeypatch.setattr(service, "queue_job", failing)
+        monkeypatch.setattr(versions, "queue_job", failing)
         with pytest.raises(Broken):
             await notes.create(OWNER, new)
 

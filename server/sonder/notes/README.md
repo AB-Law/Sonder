@@ -24,11 +24,10 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 | `set_type(owner, note_id, type_id)` | Gives a note a type, or none |
 | `set_values(owner, note_id, ValueChanges)` | Fills in or empties fields |
 
-`NoteGroups` holds [tags and collections](groups.md).
-
-[Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences` gives other modules `names` and `paragraph_texts` for note IDs.
+`NoteGroups` holds [tags and collections](groups.md), and `DailyPages` holds
+[journal pages](daily_pages.md). [Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences`
+gives other modules `names`, `paragraph_texts` and `journal_notes` for note IDs.
 A note's name is its first paragraph with words, cut at 200 characters.
-
 A field is text, a number, a date (`2026-01-31`) or a choice from a list.
 `owner` is the `AccountId` of the person signed in. A refused request raises a
 `NoteError` and changes nothing.
@@ -42,6 +41,7 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 - [text_search.py](text_search.py): finding notes by their words.
 - `type_*.py` and `group_*.py`: the same parts for types and for groups.
 - [field_values.py](field_values.py): which values each kind of field accepts.
+- [versions.py](versions.py): storing a version, shared with daily pages.
 
 ## Tables
 
@@ -96,8 +96,8 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
   it. A value is replaced or removed only when that field is set.
 - The database refuses a note whose type belongs to another account.
 - No types are built in. Book and Person are types the owner creates.
-- Types and fields cannot yet be renamed or deleted.
-- A change of type or values adds no version and queues no job.
+- Types and fields cannot yet be renamed or deleted. A change of type or values
+  adds no version and queues no job.
 - A refused value is never repeated in the reply or the error.
 - Everything is in the main world, `MAIN_WORLD_ID`, until spaces exist.
 
@@ -110,9 +110,8 @@ the tables. [test_owners.py](../../tests/notes/test_owners.py) covers two accoun
 [test_note_types.py](../../tests/notes/test_note_types.py) covers types on the
 database, and [test_field_values.py](../../tests/notes/test_field_values.py)
 which values are accepted. The endpoints are in
-[tests/api](../../tests/api/test_note_types.py).
-Test cases still to come are JOUR-1, JOUR-2, INBX-1, HIST-1 and the
-rest of SAVE-1 to SAVE-8.
+[tests/api](../../tests/api/test_note_types.py). Still to come are INBX-1,
+HIST-1 and the rest of SAVE-1 to SAVE-8.
 
 ## Where to look next
 

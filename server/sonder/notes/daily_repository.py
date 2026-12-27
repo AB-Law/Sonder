@@ -1,0 +1,38 @@
+"""Reads and writes `daily_page`. Every query is limited to one owner."""
+
+from datetime import date
+from uuid import UUID
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from sonder.accounts.service import AccountId
+from sonder.notes.daily_tables import DailyPageRow
+
+
+async def lock_day(session: AsyncSession, owner: AccountId, day: date) -> None:
+    """Make other requests for this page wait until this transaction ends."""
+    await session.execute(select(func.pg_advisory_xact_lock(owner, day.toordinal())))
+
+
+async def note_of(session: AsyncSession, owner: AccountId, day: date) -> UUID | None:
+    return await session.scalar(
+        select(DailyPageRow.note_id).where(
+            DailyPageRow.owner_id == owner, DailyPageRow.day == day
+        )
+    )
+
+
+def add(session: AsyncSession, owner: AccountId, day: date, note_id: UUID) -> None:
+    session.add(DailyPageRow(owner_id=owner, day=day, note_id=note_id))
+
+
+async def journal_notes(
+    session: AsyncSession, owner: AccountId, note_ids: frozenset[UUID]
+) -> frozenset[UUID]:
+    found = await session.scalars(
+        select(DailyPageRow.note_id).where(
+            DailyPageRow.owner_id == owner, DailyPageRow.note_id.in_(note_ids)
+        )
+    )
+    return frozenset(found)
