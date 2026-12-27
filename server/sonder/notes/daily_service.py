@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId, Accounts
 from sonder.database.service import Database
 from sonder.notes import daily_repository, repository
-from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError
+from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError, WrittenDays
 from sonder.notes.journal_day import day_in
 from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.schemas import Content, NewNote, Note, NoteNotFoundError
@@ -37,6 +37,14 @@ class DailyPages:
         if time_zone is None:
             raise NoTimeZoneError(owner)
         return await self.page(owner, day_in(time_zone, self._clock()))
+
+    async def written_days(
+        self, owner: AccountId, first: date, last: date
+    ) -> WrittenDays:
+        """Which days from first to last have writing. Creates nothing."""
+        async with self._database.transaction() as session:
+            days = await daily_repository.days_with_words(session, owner, first, last)
+        return WrittenDays(days=days)
 
     async def page(self, owner: AccountId, day: date) -> DailyPage:
         """The page of that day. Asking again gives the same one."""

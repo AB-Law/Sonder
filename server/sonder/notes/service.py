@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.notes import repository
-from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError
+from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError, WrittenDays
 from sonder.notes.daily_service import DailyPages
 from sonder.notes.group_schemas import (
     Group,
@@ -110,6 +110,7 @@ __all__ = [
     "ValueChanges",
     "Version",
     "VersionIdReusedError",
+    "WrittenDays",
 ]
 
 

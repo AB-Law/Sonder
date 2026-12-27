@@ -9,8 +9,9 @@ One folder per screen, with its parts and tests together. They follow the
 | [opening](opening)                 | Waiting for the app, or saying it does not answer |
 | [register](register)               | Creates the one account, on the first run         |
 | [sign-in](sign-in)                 | Signs in after that, and says how to reset        |
-| [signed-in](signed-in)             | "New note" and "Sign out", until the daily page   |
+| [signed-in](signed-in)             | "Today", "New note" and "Sign out"                |
 | [note](note/README.md)             | Writing one note, saved as you type               |
+| [today](today/README.md)           | The daily page, and moving between days           |
 | [preferences](preferences)         | Time zone and light or dark, at `#preferences`    |
 
 ## Rules

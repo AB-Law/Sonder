@@ -1,7 +1,8 @@
 # Web app
 
 What you see in the browser: React, TypeScript (strict), Vite and Tailwind. So far it has
-the front page, register and sign-in, writing and preferences screens.
+the front page, register and sign-in, writing, daily page and preferences
+screens.
 
 ## Work on it
 

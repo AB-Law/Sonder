@@ -9,6 +9,7 @@ what works today.
 - [NoteScreen.tsx](NoteScreen.tsx): loading, not found and failed.
 - [useNote.ts](useNote.ts): reads the note.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
+- [DayEditor.tsx](DayEditor.tsx): the same editor for the [daily page](../today/README.md).
 - [extensions.ts](extensions.ts): what a note may hold.
 - [blocks.ts](blocks.ts): check lists and tables.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { rememberNote } from "../../shared/lastNote";
 import { openHome } from "../../shared/noteAddress";
+import { keepUntilSaved } from "../../shared/pendingSaves";
 import { EXTENSIONS } from "./extensions";
 import type { Content } from "./noteApi";
 import { NoteSaver } from "./noteSaver";
@@ -16,14 +17,18 @@ interface Props {
 }
 
 /** Saves on a pause, and at once when the writer switches away or leaves. */
-function useSaver({ noteId, versionId }: Omit<Props, "content">) {
+function useSaver({
+  noteId,
+  versionId,
+  onStored,
+}: Pick<Writing, "noteId" | "versionId" | "onStored">) {
   const [saver] = useState(
     () =>
       new NoteSaver({
         noteId,
         versionId,
-        onStored: () => {
-          rememberNote(noteId);
+        onStored: (words) => {
+          onStored?.(words);
         },
       }),
   );
@@ -31,16 +36,25 @@ function useSaver({ noteId, versionId }: Omit<Props, "content">) {
     document.addEventListener("visibilitychange", saver.flush);
     return () => {
       document.removeEventListener("visibilitychange", saver.flush);
-      saver.flush();
+      keepUntilSaved(saver.finish());
     };
   }, [saver]);
   const state = useSyncExternalStore(saver.subscribe, saver.snapshot);
   return { saver, state };
 }
 
-export function NoteEditor({ noteId, content, versionId }: Props) {
-  const { saver, state } = useSaver({ noteId, versionId });
-  const toolbar = useRef<HTMLDivElement>(null);
+interface Writing extends Props {
+  /** What a screen reader calls the text. */
+  label: string;
+  /** Escape was pressed in the text: go to the toolbar. */
+  onEscape: () => void;
+  onStored?: ((words: boolean) => void) | undefined;
+}
+
+/** The editor and its saving, shared with the daily page. */
+export function useNoteEditor(writing: Writing) {
+  const { noteId, content, versionId, label, onEscape, onStored } = writing;
+  const { saver, state } = useSaver({ noteId, versionId, onStored });
   const editor: Editor = useEditor({
     extensions: EXTENSIONS,
     content,
@@ -49,7 +63,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
       attributes: {
         role: "textbox",
         "aria-multiline": "true",
-        "aria-label": "Note text",
+        "aria-label": label,
         "aria-describedby": "note-keys",
       },
       // Tab indents a list, so there has to be another way out of the text.
@@ -57,13 +71,37 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
         if (event.key !== "Escape") {
           return false;
         }
-        toolbar.current?.querySelector("select")?.focus();
+        onEscape();
         return true;
       },
     },
     onUpdate: ({ editor: changed }) => {
       saver.changed(changed.state.doc);
     },
+  });
+  return { editor, state };
+}
+
+/** Read by screen readers only. */
+export function ToolbarHint() {
+  return (
+    <p id="note-keys" className="sr-only">
+      Press Escape to move to the formatting toolbar, and again to come back.
+    </p>
+  );
+}
+
+export function NoteEditor({ noteId, content, versionId }: Props) {
+  const toolbar = useRef<HTMLDivElement>(null);
+  const { editor, state } = useNoteEditor({
+    noteId,
+    content,
+    versionId,
+    label: "Note text",
+    onStored: () => {
+      rememberNote(noteId);
+    },
+    onEscape: () => toolbar.current?.querySelector("select")?.focus(),
   });
 
   return (
@@ -76,9 +114,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
       </header>
       <SaveBanners state={state} />
       <Toolbar editor={editor} ref={toolbar} />
-      <p id="note-keys" className="sr-only">
-        Press Escape to move to the formatting toolbar, and again to come back.
-      </p>
+      <ToolbarHint />
       <div className="note-writing">
         <EditorContent editor={editor} className="note-column" />
       </div>

@@ -13,7 +13,7 @@ export interface NoteAddress {
   fresh: boolean;
 }
 
-function goTo(path: string, state: "fresh" | null): void {
+export function goTo(path: string, state: "fresh" | null): void {
   window.history.pushState(state, "", path);
   window.dispatchEvent(new Event(CHANGED));
 }
@@ -30,7 +30,7 @@ export function openHome(): void {
   goTo("/", null);
 }
 
-function subscribe(onChange: () => void): () => void {
+export function subscribe(onChange: () => void): () => void {
   window.addEventListener("popstate", onChange);
   window.addEventListener(CHANGED, onChange);
   return () => {

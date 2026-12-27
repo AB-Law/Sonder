@@ -1,13 +1,27 @@
 import { lazy, Suspense } from "react";
 
 import type { Account } from "./api/client";
+// The daily page is styled like a note before the editor has arrived.
+import "./screens/note/note.css";
 import { OpeningScreen } from "./screens/opening/OpeningScreen";
 import { PreferencesScreen } from "./screens/preferences/PreferencesScreen";
 import { SignedInScreen } from "./screens/signed-in/SignedInScreen";
+import { TodayScreen } from "./screens/today/TodayScreen";
 import { usePreferencesRequested } from "./session/address";
-import { usePreferences } from "./session/usePreferences";
+import { computerTimeZone } from "./session/preferencesApi";
+import {
+  usePreferences,
+  type PreferencesState,
+} from "./session/usePreferences";
 import { useNoteAddress } from "./shared/noteAddress";
+import { useDayAddress } from "./shared/todayAddress";
 import { useTheme } from "./theme/useTheme";
+
+const DayEditor = lazy(() =>
+  import("./screens/note/DayEditor").then((editor) => ({
+    default: editor.DayEditor,
+  })),
+);
 
 // The editor is the largest part of the app, so it is fetched when first needed.
 const NoteScreen = lazy(() =>
@@ -21,16 +35,38 @@ interface Props {
   onSignedOut: () => void;
 }
 
+/**
+ * The daily page waits for the preferences, because the first time they save
+ * the time zone that says which day it is.
+ */
+function Day({ asked, state }: { asked: string; state: PreferencesState }) {
+  if (state.kind === "loading") {
+    return <OpeningScreen />;
+  }
+  const saved = state.kind === "ready" ? state.preferences.time_zone : null;
+  return (
+    <TodayScreen
+      asked={asked}
+      timeZone={saved ?? computerTimeZone()}
+      Editor={DayEditor}
+    />
+  );
+}
+
 /** Someone signed in: their theme, and the screen they ask for. */
 export function Member({ account, onSignedOut }: Props) {
   const preferences = usePreferences();
   const asked = usePreferencesRequested();
   const note = useNoteAddress();
+  const day = useDayAddress();
   const { state } = preferences;
   useTheme(state.kind === "ready" ? state.preferences.theme : "system");
 
   if (asked) {
     return <PreferencesScreen controls={preferences} />;
+  }
+  if (day) {
+    return <Day asked={day} state={state} />;
   }
   return note ? (
     <Suspense fallback={<OpeningScreen />}>

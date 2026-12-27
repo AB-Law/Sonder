@@ -12,5 +12,11 @@ class DailyPage(Frozen):
     note: Note
 
 
+class WrittenDays(Frozen):
+    """The days in a range whose page has writing."""
+
+    days: tuple[date, ...]
+
+
 class NoTimeZoneError(NoteError):
     """No time zone is saved, so there is no telling which day it is."""

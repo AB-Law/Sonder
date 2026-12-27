@@ -575,6 +575,18 @@ export type Version = {
 };
 
 /**
+ * WrittenDays
+ *
+ * The days in a range whose page has writing.
+ */
+export type WrittenDays = {
+    /**
+     * Days
+     */
+    days: Array<string>;
+};
+
+/**
  * Credentials
  */
 export type CredentialsWritable = {
@@ -1181,6 +1193,40 @@ export type NoteTypesSetTypeResponses = {
 };
 
 export type NoteTypesSetTypeResponse = NoteTypesSetTypeResponses[keyof NoteTypesSetTypeResponses];
+
+export type DailyPagesWrittenDaysData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * First
+         */
+        first: string;
+        /**
+         * Last
+         */
+        last: string;
+    };
+    url: '/daily-pages';
+};
+
+export type DailyPagesWrittenDaysErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DailyPagesWrittenDaysError = DailyPagesWrittenDaysErrors[keyof DailyPagesWrittenDaysErrors];
+
+export type DailyPagesWrittenDaysResponses = {
+    /**
+     * Successful Response
+     */
+    200: WrittenDays;
+};
+
+export type DailyPagesWrittenDaysResponse = DailyPagesWrittenDaysResponses[keyof DailyPagesWrittenDaysResponses];
 
 export type DailyPagesTodayData = {
     body?: never;
