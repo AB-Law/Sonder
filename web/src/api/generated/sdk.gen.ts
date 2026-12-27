@@ -3,7 +3,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses, LinksBacklinksData, LinksBacklinksErrors, LinksBacklinksResponses, LinksCreateData, LinksCreateErrors, LinksCreateResponses, LinksOutgoingData, LinksOutgoingErrors, LinksOutgoingResponses, LinksRemoveData, LinksRemoveErrors, LinksRemoveResponses, LinksRenameData, LinksRenameErrors, LinksRenameResponses, NotesCreateData, NotesCreateErrors, NotesCreateResponses, NotesReadData, NotesReadErrors, NotesReadResponses, NotesReadVersionData, NotesReadVersionErrors, NotesReadVersionResponses, NotesSaveData, NotesSaveErrors, NotesSaveResponses, NoteTypesAddFieldData, NoteTypesAddFieldErrors, NoteTypesAddFieldResponses, NoteTypesAllTypesData, NoteTypesAllTypesErrors, NoteTypesAllTypesResponses, NoteTypesCreateData, NoteTypesCreateErrors, NoteTypesCreateResponses, NoteTypesPropertiesData, NoteTypesPropertiesErrors, NoteTypesPropertiesResponses, NoteTypesSetTypeData, NoteTypesSetTypeErrors, NoteTypesSetTypeResponses, NoteTypesSetValuesData, NoteTypesSetValuesErrors, NoteTypesSetValuesResponses } from './types.gen';
+import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses, LinksBacklinksData, LinksBacklinksErrors, LinksBacklinksResponses, LinksCreateData, LinksCreateErrors, LinksCreateResponses, LinksOutgoingData, LinksOutgoingErrors, LinksOutgoingResponses, LinksRemoveData, LinksRemoveErrors, LinksRemoveResponses, LinksRenameData, LinksRenameErrors, LinksRenameResponses, NotesCreateData, NotesCreateErrors, NotesCreateResponses, NotesReadData, NotesReadErrors, NotesReadResponses, NotesReadVersionData, NotesReadVersionErrors, NotesReadVersionResponses, NotesSaveData, NotesSaveErrors, NotesSaveResponses, NoteTypesAddFieldData, NoteTypesAddFieldErrors, NoteTypesAddFieldResponses, NoteTypesAllTypesData, NoteTypesAllTypesErrors, NoteTypesAllTypesResponses, NoteTypesCreateData, NoteTypesCreateErrors, NoteTypesCreateResponses, NoteTypesPropertiesData, NoteTypesPropertiesErrors, NoteTypesPropertiesResponses, NoteTypesSetTypeData, NoteTypesSetTypeErrors, NoteTypesSetTypeResponses, NoteTypesSetValuesData, NoteTypesSetValuesErrors, NoteTypesSetValuesResponses, SearchFindData, SearchFindErrors, SearchFindResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -198,3 +198,15 @@ export const linksOutgoing = <ThrowOnError extends boolean = false>(options: Opt
  * Backlinks
  */
 export const linksBacklinks = <ThrowOnError extends boolean = false>(options: Options<LinksBacklinksData, ThrowOnError>): RequestResult<LinksBacklinksResponses, LinksBacklinksErrors, ThrowOnError> => (options.client ?? client).get<LinksBacklinksResponses, LinksBacklinksErrors, ThrowOnError>({ url: '/notes/{note_id}/backlinks', ...options });
+
+/**
+ * Find
+ */
+export const searchFind = <ThrowOnError extends boolean = false>(options: Options<SearchFindData, ThrowOnError>): RequestResult<SearchFindResponses, SearchFindErrors, ThrowOnError> => (options.client ?? client).post<SearchFindResponses, SearchFindErrors, ThrowOnError>({
+    url: '/search',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

@@ -349,9 +349,63 @@ export type Saved = {
 };
 
 /**
+ * SearchQuery
+ *
+ * Words to find, and which notes to look in.
+ */
+export type SearchQuery = {
+    /**
+     * Words
+     */
+    words: string;
+    /**
+     * Type Id
+     */
+    type_id?: string | null;
+    /**
+     * Created From
+     */
+    created_from?: string | null;
+    /**
+     * Created Before
+     */
+    created_before?: string | null;
+    /**
+     * Limit
+     */
+    limit?: number;
+};
+
+/**
  * Status
  */
 export type Status = 'ok' | 'unavailable';
+
+/**
+ * TextMatch
+ */
+export type TextMatch = {
+    /**
+     * Note Id
+     */
+    note_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Paragraph Id
+     */
+    paragraph_id: string;
+    /**
+     * Snippet
+     */
+    snippet: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
 
 /**
  * TypeChoice
@@ -1171,3 +1225,30 @@ export type LinksBacklinksResponses = {
 };
 
 export type LinksBacklinksResponse = LinksBacklinksResponses[keyof LinksBacklinksResponses];
+
+export type SearchFindData = {
+    body: SearchQuery;
+    path?: never;
+    query?: never;
+    url: '/search';
+};
+
+export type SearchFindErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SearchFindError = SearchFindErrors[keyof SearchFindErrors];
+
+export type SearchFindResponses = {
+    /**
+     * Response Search Find
+     *
+     * Successful Response
+     */
+    200: Array<TextMatch>;
+};
+
+export type SearchFindResponse = SearchFindResponses[keyof SearchFindResponses];
