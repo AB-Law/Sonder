@@ -1,13 +1,16 @@
 """Gives a test the notes module on a real database."""
 
 import asyncio
+from collections.abc import Iterator
 
 import pytest
+from sqlalchemy import create_engine, text
 
-from sonder.database.service import Database
+from sonder.database.service import Database, sqlalchemy_url
 from sonder.notes.service import Notes
 from sonder.settings import Settings
-from tests.accounts_in_database import add_account
+from tests.accounts_in_database import OTHER, OWNER, add_account
+from tests.conftest import empty_database, migrate
 from tests.notes.builders import Run, Work
 
 
@@ -26,3 +29,19 @@ def run(migrated_database: Settings) -> Run:
         asyncio.run(main())
 
     return with_notes
+
+
+@pytest.fixture(scope="module")
+def two_accounts() -> Iterator[Settings]:
+    """A copy allows one account, so this database has that limit taken off."""
+    with empty_database() as settings:
+        migrate(settings)
+        engine = create_engine(sqlalchemy_url(settings.database_url))
+        with engine.begin() as connection:
+            connection.execute(
+                text("ALTER TABLE account DROP CONSTRAINT ck_account_only_one")
+            )
+        engine.dispose()
+        add_account(settings, OWNER)
+        add_account(settings, OTHER)
+        yield settings
