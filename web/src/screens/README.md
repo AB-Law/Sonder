@@ -8,7 +8,7 @@ One folder per screen, with its parts and tests together. They follow the
 | [front-page](front-page/README.md) | What a visitor sees first                         |
 | [opening](opening)                 | Waiting for the app, or saying it does not answer |
 | [register](register)               | Creates the one account, on the first run         |
-| [sign-in](sign-in)                 | Signs in after that                               |
+| [sign-in](sign-in)                 | Signs in after that, and says how to reset        |
 | [signed-in](signed-in)             | "New note" and "Sign out", until the daily page   |
 | [note](note/README.md)             | Writing one note, saved as you type               |
 | [preferences](preferences)         | Time zone and light or dark, at `#preferences`    |

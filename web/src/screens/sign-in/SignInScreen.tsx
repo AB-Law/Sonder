@@ -2,6 +2,7 @@ import { useState, type SyntheticEvent } from "react";
 
 import type { Account } from "../../api/client";
 import { signIn } from "../../session/accountApi";
+import { FORGOTTEN_PASSWORD_ADDRESS } from "../../session/address";
 import { AccountLayout } from "../../shared/account/AccountLayout";
 import { Field } from "../../shared/account/Field";
 import { Heading } from "../../shared/account/Heading";
@@ -9,6 +10,7 @@ import { PasswordField } from "../../shared/account/PasswordField";
 import { Notice } from "../../shared/Notice";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
+import { TextLink } from "./TextLink";
 
 type Status = "editing" | "signing-in" | "wrong" | "unreachable";
 
@@ -70,6 +72,10 @@ export function SignInScreen({
           {busy ? "Signing in…" : "Sign in"}
         </PrimaryButton>
       </form>
+      <TextLink
+        href={FORGOTTEN_PASSWORD_ADDRESS}
+        label="Forgot your password?"
+      />
     </AccountLayout>
   );
 }

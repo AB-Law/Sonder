@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 
 export const REGISTER_ADDRESS = "#register";
 export const SIGN_IN_ADDRESS = "#sign-in";
+export const FORGOTTEN_PASSWORD_ADDRESS = "#forgotten-password";
 export const FRONT_PAGE_ADDRESS = "#";
 export const PREFERENCES_ADDRESS = "#preferences";
 export const HOME_ADDRESS = "#";
@@ -19,7 +20,11 @@ function subscribe(onChange: () => void): () => void {
 
 function asksForAccount(): boolean {
   const { hash } = window.location;
-  return hash === REGISTER_ADDRESS || hash === SIGN_IN_ADDRESS;
+  return (
+    hash === REGISTER_ADDRESS ||
+    hash === SIGN_IN_ADDRESS ||
+    hash === FORGOTTEN_PASSWORD_ADDRESS
+  );
 }
 
 /** True when the visitor asked for a form rather than the front page. */
@@ -34,6 +39,15 @@ function asksForPreferences(): boolean {
 /** True when someone signed in asked for their preferences. */
 export function usePreferencesRequested(): boolean {
   return useSyncExternalStore(subscribe, asksForPreferences);
+}
+
+function asksForPasswordHelp(): boolean {
+  return window.location.hash === FORGOTTEN_PASSWORD_ADDRESS;
+}
+
+/** True when someone at the sign-in form has forgotten their password. */
+export function usePasswordHelpRequested(): boolean {
+  return useSyncExternalStore(subscribe, asksForPasswordHelp);
 }
 
 export function goToSignIn(): void {
