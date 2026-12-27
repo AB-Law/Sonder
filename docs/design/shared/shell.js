@@ -1,4 +1,6 @@
 /* Adds the menu, the phone bar and the shared behaviour to every app page. */
+import { addCapture } from "./capture.js";
+
 const shapes = {
   today: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   inbox: "M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5",
@@ -26,9 +28,9 @@ export const icon = (name) =>
 
 const places = [
   { id: "today", name: "Today", key: "G T", href: "../today/today.html" },
-  { id: "inbox", name: "Inbox", key: "G I" },
-  { id: "library", name: "Library", key: "G L", href: "../writing/writing.html" },
-  { id: "search", name: "Search", key: "Ctrl K" },
+  { id: "inbox", name: "Inbox", key: "G I", href: "../inbox/inbox.html" },
+  { id: "library", name: "Library", key: "G L", href: "../library/library.html" },
+  { id: "search", name: "Search", key: "Ctrl K", href: "../search/search.html" },
 ];
 const settings = { id: "settings", name: "Settings" };
 const current = document.body.dataset.place;
@@ -45,7 +47,7 @@ document.body.insertAdjacentHTML(
   "afterbegin",
   `<nav class="menu" id="menu" aria-label="Main">
     <span class="brand">Sonder</span>
-    <button type="button" class="capture" data-later>${icon("capture")}<span>Capture</span><kbd>C</kbd></button>
+    <button type="button" class="capture" data-capture>${icon("capture")}<span>Capture</span><kbd>C</kbd></button>
     ${places.map((place) => link(place)).join("")}
     ${link(settings, "settings")}
   </nav>`,
@@ -56,7 +58,7 @@ document.body.insertAdjacentHTML(
   `<nav class="phone-bar" aria-label="Main">
     ${link({ ...byId("today"), key: "" })}
     ${link({ ...byId("inbox"), key: "" })}
-    <button type="button" class="capture" aria-label="Capture a thought" data-later>${icon("capture")}</button>
+    <button type="button" class="capture" aria-label="Capture a thought" data-capture>${icon("capture")}</button>
     ${link({ ...byId("search"), key: "" })}
     <button type="button" data-opens="more" ${current === "library" ? 'aria-current="true"' : ""}>${icon("more")}<span>More</span></button>
   </nav>
@@ -64,7 +66,7 @@ document.body.insertAdjacentHTML(
     ${link({ ...byId("library"), key: "" })}
     ${link(settings)}
   </div>
-  <p class="toast" id="toast" role="status" hidden>That screen is designed in a later task.</p>`,
+  <p class="toast" id="toast" role="status" hidden></p>`,
 );
 
 for (const slot of document.querySelectorAll("[data-icon]")) {
@@ -84,6 +86,16 @@ export function setOpen(id, open) {
   }
 }
 
+let fading;
+
+/** Says something short at the bottom of the page. */
+export function announce(message) {
+  clearTimeout(fading);
+  toast.textContent = message;
+  toast.hidden = false;
+  fading = setTimeout(() => (toast.hidden = true), 3000);
+}
+
 function toggleMenu() {
   if (root.dataset.menu === "side") {
     root.dataset.menu = "hidden";
@@ -97,8 +109,7 @@ document.addEventListener("click", (event) => {
   const { target } = event;
   if (target.closest('[data-later], [href="#later"]')) {
     event.preventDefault();
-    toast.hidden = false;
-    setTimeout(() => (toast.hidden = true), 2500);
+    announce("That screen is designed in a later task.");
   }
   if (target.closest(".menu-button")) toggleMenu();
   else if (!target.closest(".menu")) menu.classList.remove("open");
@@ -114,11 +125,17 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     setOpen("details", document.querySelector("#details").hidden);
   }
+  if (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    location.href = byId("search").href;
+  }
   if (event.key === "Escape") {
     menu.classList.remove("open");
     setOpen("more", false);
   }
 });
+
+addCapture({ icon, announce });
 
 for (const part of document.querySelectorAll("[data-open]")) {
   setOpen(part.id, part.dataset.open === "wide" && innerWidth > 1000);

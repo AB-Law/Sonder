@@ -1,4 +1,5 @@
 /* The app shell: page header, side panel and phone bar. Load after menu.css. */
+@import url("popup.css");
 body {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder note types</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="library.css" />
+  </head>
+  <body data-page="library/types" data-place="library" data-states="types empty loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Library / Types</span>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <nav class="sub" aria-label="Library">
+              <a href="library.html" >Notes</a>
+              <a href="types.html" aria-current="page">Types</a>
+            </nav>
+            <div data-when="types empty">
+              <h1>Types</h1>
+              <p class="lead">A type gives a note its own fields. You make your own: none are built in.</p>
+              <button class="primary" id="new-type" type="button">New type</button>
+              <div id="types" data-when="types">
+              <section class="type">
+                <h2>Book</h2>
+                <ul><li><span>Author</span><span class="meta">Text</span></li><li><span>Pages</span><span class="meta">Number</span></li><li><span>Finished on</span><span class="meta">Date</span></li><li><span>Shelf</span><span class="meta">Choice: To read, Reading, Read</span></li></ul>
+                <button class="tool lined add-field" type="button">+ Add a field</button>
+              </section>
+              <section class="type">
+                <h2>Person</h2>
+                <ul><li><span>Role</span><span class="meta">Text</span></li><li><span>Born</span><span class="meta">Date</span></li></ul>
+                <button class="tool lined add-field" type="button">+ Add a field</button>
+              </section>
+              <section class="type">
+                <h2>Idea</h2>
+                <ul><li><span>Status</span><span class="meta">Choice: Rough, Growing, Finished</span></li></ul>
+                <button class="tool lined add-field" type="button">+ Add a field</button>
+              </section>
+              </div>
+              <div class="nothing" data-when="empty">
+                <h2>No types yet</h2>
+                <p>Notes work without one. Add a type when you want the same fields on many notes.</p>
+              </div>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading types</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>Types did not open</h1>
+              <p>Sonder is not answering. Nothing you wrote is lost.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dialog id="type-form" aria-labelledby="type-name">
+        <form method="dialog">
+          <h2 id="type-name">New type</h2>
+          <label>Name<input id="name" /></label>
+          <div class="actions">
+            <small>A type cannot be renamed or deleted yet.</small>
+            <button class="tool lined" type="button" data-cancel>Cancel</button>
+            <button class="primary" value="save">Create</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="field-form" aria-labelledby="field-name">
+        <form method="dialog">
+          <h2 id="field-name">Add a field</h2>
+          <label>Name<input id="field" /></label>
+          <label>Kind<select id="kind"><option>Text</option><option>Number</option><option>Date</option><option>Choice</option></select></label>
+          <label id="choices-row" hidden>Choices, separated by commas<input id="choices" /></label>
+          <div class="actions">
+            <small>A field cannot be renamed or deleted yet.</small>
+            <button class="tool lined" type="button" data-cancel>Cancel</button>
+            <button class="primary" value="save">Add</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="types.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

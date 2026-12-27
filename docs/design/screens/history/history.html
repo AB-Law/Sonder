@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder version history</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="history.css" />
+  </head>
+  <body data-page="history/history" data-place="library" data-states="versions single offline loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <a class="tool lined" href="../links/links.html" data-icon="back">Back to the note</a>
+        <span class="path">History</span>
+      </header>
+      <p class="banner" data-when="offline">
+        Sonder is offline. Older versions cannot be opened or restored until it is back.
+      </p>
+      <div class="body history">
+        <section class="times" aria-label="Versions" data-when="versions single">
+          <ul id="versions"></ul>
+        </section>
+        <div class="writing">
+          <div class="column">
+            <div data-when="versions single">
+              <div class="bar">
+                <p id="which" role="status"></p>
+                <label id="compare-row"><input type="checkbox" id="compare" checked /> Show what restoring would change</label>
+                <button class="primary" id="restore" type="button">Restore this version</button>
+              </div>
+              <article>
+                <h1>Why cities forget their rivers</h1>
+                <div class="doc" id="preview"></div>
+              </article>
+            </div>
+            <div class="nothing" data-when="offline">
+              <h1>History needs the connection</h1>
+              <p>The newest text is safe on this device.</p>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading versions</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>History did not open</h1>
+              <p>Sonder is not answering. Nothing you wrote is lost.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="history.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

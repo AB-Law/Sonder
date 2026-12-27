@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder search</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="search.css" />
+  </head>
+  <body data-page="search/search" data-place="search" data-states="results start none offline loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Search</span>
+      </header>
+      <p class="banner" data-when="offline">
+        Sonder is offline. Search needs the connection; writing and capture still work.
+      </p>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <h1 class="unseen">Search</h1>
+            <input class="field query" id="query" type="search" aria-label="Words to find" placeholder="Find exact words" value="water" />
+            <div class="filters">
+              <label>Type<select class="field" id="type"><option value="">Any</option><option>Journal</option><option>Inbox</option><option>Idea</option><option>Note</option><option>Person</option></select></label>
+              <label>Edited<select class="field" id="when"><option value="">Any time</option><option value="7">Past week</option><option value="31">Past month</option><option value="range">Between two dates</option></select></label>
+              <span class="filters" id="range" hidden>
+                <label>From<input class="field" type="date" id="from" value="2026-12-01" /></label>
+                <label>To<input class="field" type="date" id="to" value="2026-12-27" /></label>
+              </span>
+              <button class="tool" id="clear" type="button" hidden>Clear filters</button>
+            </div>
+            <div data-when="results none">
+              <p class="meta" id="count" role="status"></p>
+              <ul class="rows" id="rows"></ul>
+              <div class="nothing" id="nothing" hidden>
+                <h2>Nothing matches</h2>
+                <p>Search finds the exact words. Try fewer of them, or clear the filters.</p>
+              </div>
+            </div>
+            <div class="nothing" data-when="start">
+              <h2>Search everything you wrote</h2>
+              <p>Journal, Inbox and notes. It runs in your own copy of Sonder.</p>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading results</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>Search did not run</h1>
+              <p>Sonder is not answering. Nothing you wrote is lost.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="search.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

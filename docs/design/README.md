@@ -1,7 +1,7 @@
 # Screen designs
 
-Clickable designs for the front page, register, sign in, the daily page and the
-writing screen. They are pictures you can press, not app code: nothing is saved
+Clickable designs for the front page, register, sign in, the daily page, the
+writing screen, the Inbox, search, the Library, links, history and conflicts. They are pictures you can press, not app code: nothing is saved
 or sent. The web app follows them but does not import them.
 
 ## Open them
@@ -17,6 +17,13 @@ fonts come from Google here; the app should ship its own copies.
 | [Sign in](screens/account/sign-in.html) | [Ink](screens/account/pictures/sign-in-ink.png) | [Paper, refused](screens/account/pictures/sign-in-paper.png) | [Phone](screens/account/pictures/sign-in-phone.png) |
 | [Daily page](screens/today/today.html) | [Ink](screens/today/pictures/ink.png), [empty](screens/today/pictures/empty.png) | [Paper](screens/today/pictures/paper.png) | [Phone](screens/today/pictures/phone.png) |
 | [Writing](screens/writing/writing.html) | [Ink](screens/writing/pictures/ink.png), [split, offline](screens/writing/pictures/split.png) | [Paper](screens/writing/pictures/paper.png) | [Write](screens/writing/pictures/phone.png), [map](screens/writing/pictures/map-phone.png) |
+| [Inbox](screens/inbox/inbox.html) | [Ink](screens/inbox/pictures/ink.png), [capture](screens/inbox/pictures/capture.png), [sort](screens/inbox/pictures/sort.png) | [Paper](screens/inbox/pictures/paper.png) | [Phone](screens/inbox/pictures/phone.png) |
+| [Search](screens/search/search.html) | [Ink](screens/search/pictures/ink.png) | [Paper](screens/search/pictures/paper.png) | [Phone](screens/search/pictures/phone.png) |
+| [Library](screens/library/library.html) | [Ink](screens/library/pictures/ink.png) | [Paper](screens/library/pictures/paper.png) | [Phone](screens/library/pictures/phone.png) |
+| [Note types](screens/library/types.html) | [Ink](screens/library/pictures/types-ink.png) | [Paper](screens/library/pictures/types-paper.png) | [Phone](screens/library/pictures/types-phone.png) |
+| [Links](screens/links/links.html) | [Ink](screens/links/pictures/ink.png), [@ picker](screens/links/pictures/picker.png) | [Paper](screens/links/pictures/paper.png) | [Phone](screens/links/pictures/phone.png), [@ picker](screens/links/pictures/picker-phone.png) |
+| [Version history](screens/history/history.html) | [Ink](screens/history/pictures/ink.png) | [Paper](screens/history/pictures/paper.png) | [Phone](screens/history/pictures/phone.png) |
+| [Two versions](screens/conflict/conflict.html) | [Ink](screens/conflict/pictures/ink.png) | [Paper](screens/conflict/pictures/paper.png) | [Phone](screens/conflict/pictures/phone.png) |
 
 ## Folders
 
@@ -29,22 +36,7 @@ fonts come from Google here; the app should ship its own copies.
 
 ## Decisions
 
-- **Menu:** a side panel with names. One button [hides it](screens/today/pictures/menu-hidden.png)
-  and brings it back. On a phone it is a bar at the bottom. A top bar was
-  rejected.
-- **One account:** the front page offers "Create account" until one exists, then
-  only "Sign in". Register then says the copy is taken.
-- **Google sign-in later:** its button goes under the sign-in form, after "or".
-  [The picture](screens/account/pictures/sign-in-google-later.png) shows the room
-  kept for it. Leave it out of the app until it works.
-- **Only what exists:** a menu item, or a feature on the front page, appears when
-  its feature ships. Spaces and Explore join the menu later.
-- **Daily page:** formatting and details stay closed until asked for. Days ahead
-  cannot be opened. A dot marks a day with writing.
-- **Phone:** Write and Map, no Split. The toolbar sits above the keyboard.
-- **Map:** everything also works from the keyboard, and as a list.
-- **Fonts:** Instrument Serif for visitors, Newsreader for writing, Inter for
-  buttons and labels.
+What is settled about each screen is in [decisions.md](decisions.md).
 
 ## Colours
 
