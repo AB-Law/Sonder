@@ -106,5 +106,9 @@ class WrongCredentialsError(AccountError):
     """The email or the password is wrong. It does not say which."""
 
 
+class NoAccountError(AccountError):
+    """There is no account yet."""
+
+
 class PasswordLengthError(AccountError):
     """A new password is too short or too long."""

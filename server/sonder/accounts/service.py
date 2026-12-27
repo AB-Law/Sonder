@@ -2,6 +2,7 @@
 
 import asyncio
 
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts import passwords, repository
@@ -13,6 +14,7 @@ from sonder.accounts.schemas import (
     AccountId,
     Credentials,
     NewAccount,
+    NoAccountError,
     PasswordLengthError,
     Preferences,
     RegistrationClosedError,
@@ -34,6 +36,7 @@ __all__ = [
     "Accounts",
     "Credentials",
     "NewAccount",
+    "NoAccountError",
     "PasswordLengthError",
     "Preferences",
     "RegistrationClosedError",
@@ -47,7 +50,7 @@ _NO_ACCOUNT_HASH = passwords.hash_password("no account has this password")
 
 
 class Accounts:
-    """Registers the one account, signs browsers in and out, keeps preferences."""
+    """The one account: registering, signing in and out, password, preferences."""
 
     def __init__(self, database: Database) -> None:
         self._database = database
@@ -80,6 +83,10 @@ class Accounts:
         if found is None or not matches:
             raise WrongCredentialsError
         async with self._database.transaction() as session:
+            # A reset may have finished while the old password was being checked.
+            current = await repository.locked_password_hash(session)
+            if current != found.password_hash:
+                raise WrongCredentialsError
             await repository.remove_expired_sign_ins(session)
             return await _sign_in(session, _to_account(found))
 
@@ -87,6 +94,20 @@ class Accounts:
         """Forget this browser. A token that is not signed in changes nothing."""
         async with self._database.transaction() as session:
             await repository.remove_sign_in(session, token_hash(token))
+
+    async def reset_password(self, new: SecretStr) -> None:
+        """Set a new password without the old one, and end every sign-in.
+
+        Only for someone who already controls this computer: never call it from
+        a web request.
+        """
+        password = new.get_secret_value()
+        passwords.check_new_password(password)
+        hashed = await asyncio.to_thread(passwords.hash_password, password)
+        async with self._database.transaction() as session:
+            if not await repository.set_password_hash(session, hashed):
+                raise NoAccountError
+            await repository.remove_all_sign_ins(session, ACCOUNT_ID)
 
     async def preferences(self, owner: AccountId) -> Preferences:
         async with self._database.transaction() as session:

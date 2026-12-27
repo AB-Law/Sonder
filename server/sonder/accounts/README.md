@@ -9,6 +9,8 @@ Sign-in, preferences and consent. Consent is not built yet.
 - `register(new)` creates the one account and signs in.
 - `sign_in(credentials)` signs a browser in and returns its token.
 - `sign_out(token)` ends that sign-in.
+- `reset_password(new)` sets a new password without the old one and ends every
+  sign-in. Only [cli](../cli/README.md) calls it.
 - `signed_in(token)` gives the account, or nothing.
 - `is_registered()` says whether the account exists.
 - `preferences(owner)` and `set_preferences(owner, chosen)` read and replace the
@@ -30,9 +32,9 @@ The data and errors are in [schemas.py](schemas.py). `Account.id`, an
   matters most. See [passwords.py](passwords.py).
 - The browser holds a random token and the database holds only its hash, so
   signing out really ends it. It lasts 30 days. See [tokens.py](tokens.py).
-- The email is only a name to sign in with. Sonder never sends email, so a
-  forgotten password cannot be reset from the app yet.
-
+- The email is only a name to sign in with. Sonder never sends email.
+- A forgotten password is reset by a command on the computer that runs Sonder,
+  never by the web app or its API: whoever can run it already controls the copy.
 - Preferences are columns of the account, so they belong to it and no other.
 - A time zone is an IANA name, such as `Asia/Kolkata`, checked against
   [time_zones.py](time_zones.py). It is empty until the app first opens, and
@@ -41,7 +43,8 @@ The data and errors are in [schemas.py](schemas.py). `Account.id`, an
 ## Tests
 
 [tests/accounts](../../tests/accounts/test_sign_in.py) and
-[test_preferences.py](../../tests/api/test_preferences.py). Test case IDs start
+[test_preferences.py](../../tests/api/test_preferences.py), and the reset in
+[tests/cli](../../tests/cli/test_reset_password.py). Test case IDs start
 with `ACCT`.
 
 ## Where to look next

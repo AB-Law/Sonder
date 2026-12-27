@@ -21,6 +21,17 @@ cd web && npm ci && npm run dev
 Open <http://127.0.0.1:5173> and choose "Create account". The API's own page is at
 <http://127.0.0.1:8000/docs>. Everything listens on this computer only.
 
+## Forgot your password?
+
+On the computer that runs Sonder, in this folder:
+
+```sh
+docker compose run --rm api python -m sonder.cli.reset_password
+```
+
+It asks for the new password twice without showing it, then signs out every
+browser. Your notes are not touched. There is no reset by email or web page.
+
 ## Work on it
 
 You need [uv](https://docs.astral.sh/uv/), [Node](https://nodejs.org/) 24,
@@ -46,6 +57,7 @@ Docker and `make`.
 | [server](server/README.md) | The backend: layers and how to change it |
 | [api](server/sonder/api/README.md) | Answers web requests |
 | [worker](server/sonder/worker/README.md) | Runs background jobs |
+| [cli](server/sonder/cli/README.md) | Commands run on this computer |
 | [extraction](server/sonder/extraction/README.md) | Turns notes into suggestions |
 | [assistant](server/sonder/assistant/README.md) | Chat with citations, and Home |
 | [library](server/sonder/library/README.md) | Imports, files and export |
