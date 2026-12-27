@@ -4,6 +4,8 @@ __pycache__/
 .ruff_cache/
 .env
 node_modules/
+# The web app's API client, made by `npm run client`.
+web/src/api/generated/
 dist/
 # Images from your notes.
 server/data/
