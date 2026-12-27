@@ -3,7 +3,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses, LinksBacklinksData, LinksBacklinksErrors, LinksBacklinksResponses, LinksCreateData, LinksCreateErrors, LinksCreateResponses, LinksOutgoingData, LinksOutgoingErrors, LinksOutgoingResponses, LinksRemoveData, LinksRemoveErrors, LinksRemoveResponses, LinksRenameData, LinksRenameErrors, LinksRenameResponses, NotesCreateData, NotesCreateErrors, NotesCreateResponses, NotesReadData, NotesReadErrors, NotesReadResponses, NotesReadVersionData, NotesReadVersionErrors, NotesReadVersionResponses, NotesSaveData, NotesSaveErrors, NotesSaveResponses, NoteTypesAddFieldData, NoteTypesAddFieldErrors, NoteTypesAddFieldResponses, NoteTypesAllTypesData, NoteTypesAllTypesErrors, NoteTypesAllTypesResponses, NoteTypesCreateData, NoteTypesCreateErrors, NoteTypesCreateResponses, NoteTypesPropertiesData, NoteTypesPropertiesErrors, NoteTypesPropertiesResponses, NoteTypesSetTypeData, NoteTypesSetTypeErrors, NoteTypesSetTypeResponses, NoteTypesSetValuesData, NoteTypesSetValuesErrors, NoteTypesSetValuesResponses, PreferencesChangeData, PreferencesChangeErrors, PreferencesChangeResponses, PreferencesCurrentData, PreferencesCurrentErrors, PreferencesCurrentResponses, SearchFindData, SearchFindErrors, SearchFindResponses } from './types.gen';
+import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, DailyPagesOpenDayData, DailyPagesOpenDayErrors, DailyPagesOpenDayResponses, DailyPagesTodayData, DailyPagesTodayErrors, DailyPagesTodayResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses, LinksBacklinksData, LinksBacklinksErrors, LinksBacklinksResponses, LinksCreateData, LinksCreateErrors, LinksCreateResponses, LinksOutgoingData, LinksOutgoingErrors, LinksOutgoingResponses, LinksRemoveData, LinksRemoveErrors, LinksRemoveResponses, LinksRenameData, LinksRenameErrors, LinksRenameResponses, NotesCreateData, NotesCreateErrors, NotesCreateResponses, NotesReadData, NotesReadErrors, NotesReadResponses, NotesReadVersionData, NotesReadVersionErrors, NotesReadVersionResponses, NotesSaveData, NotesSaveErrors, NotesSaveResponses, NoteTypesAddFieldData, NoteTypesAddFieldErrors, NoteTypesAddFieldResponses, NoteTypesAllTypesData, NoteTypesAllTypesErrors, NoteTypesAllTypesResponses, NoteTypesCreateData, NoteTypesCreateErrors, NoteTypesCreateResponses, NoteTypesPropertiesData, NoteTypesPropertiesErrors, NoteTypesPropertiesResponses, NoteTypesSetTypeData, NoteTypesSetTypeErrors, NoteTypesSetTypeResponses, NoteTypesSetValuesData, NoteTypesSetValuesErrors, NoteTypesSetValuesResponses, PreferencesChangeData, PreferencesChangeErrors, PreferencesChangeResponses, PreferencesCurrentData, PreferencesCurrentErrors, PreferencesCurrentResponses, SearchFindData, SearchFindErrors, SearchFindResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -176,6 +176,16 @@ export const noteTypesSetType = <ThrowOnError extends boolean = false>(options: 
         ...options.headers
     }
 });
+
+/**
+ * Today
+ */
+export const dailyPagesToday = <ThrowOnError extends boolean = false>(options?: Options<DailyPagesTodayData, ThrowOnError>): RequestResult<DailyPagesTodayResponses, DailyPagesTodayErrors, ThrowOnError> => (options?.client ?? client).put<DailyPagesTodayResponses, DailyPagesTodayErrors, ThrowOnError>({ url: '/daily-pages/today', ...options });
+
+/**
+ * Open Day
+ */
+export const dailyPagesOpenDay = <ThrowOnError extends boolean = false>(options: Options<DailyPagesOpenDayData, ThrowOnError>): RequestResult<DailyPagesOpenDayResponses, DailyPagesOpenDayErrors, ThrowOnError> => (options.client ?? client).put<DailyPagesOpenDayResponses, DailyPagesOpenDayErrors, ThrowOnError>({ url: '/daily-pages/{day}', ...options });
 
 /**
  * Create

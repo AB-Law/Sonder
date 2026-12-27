@@ -21,6 +21,7 @@ from sonder.notes.service import (
     Notes,
     NoteTypeExistsError,
     NoteTypeNotFoundError,
+    NoTimeZoneError,
     Saved,
     UnknownBaseError,
     UnknownFieldError,
@@ -47,6 +48,7 @@ _REFUSALS: dict[type[NoteError], tuple[int, str]] = {
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "This is not a document with a separate ID for every paragraph.",
     ),
+    NoTimeZoneError: (status.HTTP_409_CONFLICT, "Save a time zone first."),
     NoteTypeNotFoundError: (status.HTTP_404_NOT_FOUND, "There is no such type."),
     NoteTypeExistsError: (
         status.HTTP_409_CONFLICT,

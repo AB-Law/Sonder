@@ -25,7 +25,8 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 | `set_values(owner, note_id, ValueChanges)` | Fills in or empties fields |
 
 [Search](../search/README.md) uses `NoteTextSearch.matches`.
-`NoteReferences` gives other modules `names` and `paragraph_texts` for note IDs.
+`NoteReferences` gives other modules `names`, `paragraph_texts` and
+`journal_notes` for note IDs. `DailyPages` holds [journal pages](daily_pages.md).
 A note's name is its first paragraph with words, cut at 200 characters.
 
 A field is text, a number, a date (`2026-01-31`) or a choice from a list.
@@ -43,6 +44,7 @@ Each new version also queues the job named `NOTE_SAVED_JOB`, carrying
 - [type_service.py](type_service.py), [type_repository.py](type_repository.py)
   and [type_tables.py](type_tables.py): the same three parts for types.
 - [field_values.py](field_values.py): which values each kind of field accepts.
+- [versions.py](versions.py): storing a version, shared with daily pages.
 
 ## Tables
 
@@ -111,7 +113,7 @@ the tables. [test_owners.py](../../tests/notes/test_owners.py) covers two accoun
 database, and [test_field_values.py](../../tests/notes/test_field_values.py)
 which values are accepted. The endpoints are in
 [tests/api](../../tests/api/test_note_types.py).
-Test cases still to come are JOUR-1, JOUR-2, INBX-1, HIST-1 and the
+Test cases still to come are INBX-1, HIST-1 and the
 rest of SAVE-1 to SAVE-8.
 
 ## Where to look next
