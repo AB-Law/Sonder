@@ -1,0 +1,135 @@
+/* The growing web of notes, as in docs/design/screens/front-page. */
+.note-web {
+  position: relative;
+  height: 520px;
+  margin-top: 16px;
+}
+
+.note-web svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.note-web line {
+  stroke: var(--color-control);
+  opacity: 0.8;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition:
+    stroke-dashoffset 0.9s ease,
+    opacity 0.3s;
+}
+
+.note-web line.shown {
+  stroke-dashoffset: 0;
+}
+
+.note-web line.chosen {
+  stroke: var(--color-accent);
+  opacity: 1;
+}
+
+.note-web .pulse {
+  stroke: var(--color-accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 160;
+  opacity: 0;
+  animation: travel 5s linear infinite;
+}
+
+.note-web .pulse.shown {
+  opacity: 1;
+}
+
+.web.paused .pulse {
+  animation-play-state: paused;
+}
+
+@keyframes travel {
+  from {
+    stroke-dashoffset: 160;
+  }
+}
+
+.note-web button {
+  position: absolute;
+  cursor: pointer;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  max-width: 190px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: radial-gradient(closest-side, var(--color-page) 70%, transparent);
+  line-height: 1.25;
+  opacity: 0;
+  transform: translate(-50%, -13px) scale(0.92);
+  visibility: hidden;
+  transition:
+    opacity 0.5s,
+    transform 0.5s;
+}
+
+.note-web button.shown {
+  opacity: 1;
+  transform: translate(-50%, -13px);
+  visibility: visible;
+}
+
+.note-web button::before {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  content: "";
+}
+
+/* Each kind has its own shape, so colour is never the only difference. */
+.note-web .journal::before {
+  background: var(--color-accent);
+}
+
+.note-web .book::before {
+  border-radius: 2px;
+}
+
+.note-web .story::before {
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.note-web .topic::before {
+  border: 3px solid var(--color-accent);
+  background: var(--color-page);
+}
+
+.note-web strong {
+  font: 400 21px/1.15 var(--font-display);
+}
+
+.note-web small {
+  color: var(--color-quiet);
+  font-size: 13px;
+}
+
+.note-web [aria-pressed="true"] strong {
+  color: var(--color-accent);
+}
+
+@media (max-width: 640px) {
+  .note-web {
+    height: 540px;
+  }
+
+  .note-web button {
+    max-width: 138px;
+    padding: 6px;
+  }
+
+  .note-web strong {
+    font-size: 19px;
+  }
+}
