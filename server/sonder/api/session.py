@@ -6,7 +6,12 @@ from typing import Annotated
 
 from fastapi import Cookie, Depends, HTTPException, Request, Response, status
 
-from sonder.accounts.service import SIGN_IN_LASTS, Account, AccountId, Accounts
+from sonder.accounts.service import (
+    SIGN_IN_LASTS,
+    Account,
+    AccountId,
+    Accounts,
+)
 
 COOKIE_NAME = "sonder_session"
 
@@ -55,23 +60,25 @@ async def signed_in_account(accounts: Accounts, token: str | None) -> Account:
 
 
 def require_sign_in(accounts: Accounts) -> Callable[..., Awaitable[None]]:
-    """A check that the app runs before every route."""
+    """A check that the app runs before every route.
+
+    It keeps the account on the request, so a route does not look it up again.
+    """
 
     async def check(request: Request, token: Token = None) -> None:
         if request.url.path not in PUBLIC_PATHS:
-            account = await signed_in_account(accounts, token)
-            request.state.account_id = account.id
+            request.state.account = await signed_in_account(accounts, token)
 
     return check
 
 
-def _owner(request: Request) -> AccountId:
-    """Whose request this is. Fails on a public route, which has no owner."""
-    account_id: object = request.state.account_id
-    if not isinstance(account_id, int):
-        raise TypeError("The sign-in check did not store an account ID.")
-    return AccountId(account_id)
+def signed_in_owner(request: Request) -> AccountId:
+    """Who is asking. A route on a public path has nobody, and is refused."""
+    account = getattr(request.state, "account", None)
+    if not isinstance(account, Account):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sign in first.")
+    return account.id
 
 
-# A route takes `owner: Owner` to learn who is signed in.
-Owner = Annotated[AccountId, Depends(_owner)]
+# What a route takes to work only with the signed-in person's own things.
+Owner = Annotated[AccountId, Depends(signed_in_owner)]
