@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  // There is no sign-in yet, so the app is only served to this computer.
+  // Each person runs their own copy, so it is only served to this computer.
   server: {
     host: "127.0.0.1",
     port: 5173,

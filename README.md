@@ -12,8 +12,9 @@ You need Docker. This starts the database, the API and the worker:
 make up
 ```
 
-Then open <http://127.0.0.1:8000/docs> to see the API. There is no sign-in yet,
-so everything listens on this computer only.
+Then open <http://127.0.0.1:8000/docs> to see the API. Register once with
+`POST /auth/register`; there are no sign-in screens yet. Everything listens on
+this computer only.
 
 ## Work on it
 

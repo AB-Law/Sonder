@@ -1,0 +1,99 @@
+"""The public side of the accounts module."""
+
+import asyncio
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from sonder.accounts import passwords, repository
+from sonder.accounts.schemas import (
+    PASSWORD_MAX_LENGTH,
+    PASSWORD_MIN_LENGTH,
+    Account,
+    AccountError,
+    Credentials,
+    NewAccount,
+    PasswordLengthError,
+    RegistrationClosedError,
+    SignedIn,
+    WrongCredentialsError,
+)
+from sonder.accounts.tables import AccountRow
+from sonder.accounts.tokens import SIGN_IN_LASTS, new_token, token_hash
+from sonder.database.service import Database
+
+__all__ = [
+    "PASSWORD_MAX_LENGTH",
+    "PASSWORD_MIN_LENGTH",
+    "SIGN_IN_LASTS",
+    "Account",
+    "AccountError",
+    "Accounts",
+    "Credentials",
+    "NewAccount",
+    "PasswordLengthError",
+    "RegistrationClosedError",
+    "SignedIn",
+    "WrongCredentialsError",
+]
+
+# Checked when the email is wrong, so that both mistakes take as long.
+_NO_ACCOUNT_HASH = passwords.hash_password("no account has this password")
+
+
+class Accounts:
+    """Registers the one account, and signs browsers in and out."""
+
+    def __init__(self, database: Database) -> None:
+        self._database = database
+
+    async def is_registered(self) -> bool:
+        async with self._database.transaction() as session:
+            return await repository.account(session) is not None
+
+    async def register(self, new: NewAccount) -> SignedIn:
+        """Create the account and sign in. Only works once per copy."""
+        password = new.password.get_secret_value()
+        passwords.check_new_password(password)
+        hashed = await asyncio.to_thread(passwords.hash_password, password)
+        async with self._database.transaction() as session:
+            if not await repository.add_account(session, new.name, new.email, hashed):
+                raise RegistrationClosedError
+            account = Account(name=new.name, email=new.email)
+            return await _sign_in(session, account)
+
+    async def sign_in(self, credentials: Credentials) -> SignedIn:
+        async with self._database.transaction() as session:
+            row = await repository.account(session)
+        found = row if row is not None and row.email == credentials.email else None
+        # Outside the transaction, so a slow check holds no database connection.
+        matches = await asyncio.to_thread(
+            passwords.password_matches,
+            found.password_hash if found else _NO_ACCOUNT_HASH,
+            credentials.password.get_secret_value(),
+        )
+        if found is None or not matches:
+            raise WrongCredentialsError
+        async with self._database.transaction() as session:
+            await repository.remove_expired_sign_ins(session)
+            return await _sign_in(session, _to_account(found))
+
+    async def sign_out(self, token: str) -> None:
+        """Forget this browser. A token that is not signed in changes nothing."""
+        async with self._database.transaction() as session:
+            await repository.remove_sign_in(session, token_hash(token))
+
+    async def signed_in(self, token: str) -> Account | None:
+        """The account this token is signed in to, if it still is."""
+        async with self._database.transaction() as session:
+            row = await repository.signed_in_account(session, token_hash(token))
+            return _to_account(row) if row else None
+
+
+async def _sign_in(session: AsyncSession, account: Account) -> SignedIn:
+    token = new_token()
+    await repository.add_sign_in(session, token_hash(token), SIGN_IN_LASTS)
+    return SignedIn.model_validate({"account": account, "token": token})
+
+
+def _to_account(row: AccountRow) -> Account:
+    return Account(name=row.name, email=row.email)
