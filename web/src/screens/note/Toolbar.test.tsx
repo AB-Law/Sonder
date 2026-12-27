@@ -44,6 +44,7 @@ test.each([
 test.each([
   ["Bulleted list", "ul li"],
   ["Numbered list", "ol li"],
+  ["Check list", "ul[data-type=taskList] li"],
   ["Centre", "p[style*='text-align: center']"],
 ])("%s changes the paragraph, and changes it back", async (name, shown) => {
   const text = await open();
@@ -74,4 +75,42 @@ test.each([
   fireEvent.change(list, { target: { value } });
 
   expect(list).toHaveProperty("value", value);
+});
+
+test("Tick item ticks and unticks, and only shows in a check list", async () => {
+  const text = await open();
+  expect(screen.queryByRole("button", { name: "Tick item" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Check list" }));
+  const tick = screen.getByRole("button", { name: "Tick item" });
+
+  fireEvent.click(tick);
+
+  expect(text.querySelector("li[data-checked=true]")).not.toBeNull();
+  fireEvent.click(tick);
+  expect(text.querySelector("li[data-checked=true]")).toBeNull();
+});
+
+test("a table can be added, changed and removed", async () => {
+  const text = await open();
+  const press = (name: string) => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  };
+  const size = () => [
+    text.querySelectorAll("tr").length,
+    text.querySelectorAll("tr:first-child > *").length,
+  ];
+  expect(screen.queryByRole("button", { name: "Add row" })).toBeNull();
+
+  press("Table");
+  expect(size()).toEqual([2, 2]);
+  expect(screen.queryByRole("button", { name: "Table" })).toBeNull();
+
+  press("Add row");
+  press("Add column");
+  expect(size()).toEqual([3, 3]);
+  press("Remove row");
+  press("Remove column");
+  expect(size()).toEqual([2, 2]);
+  press("Remove table");
+  expect(text.querySelector("table")).toBeNull();
 });

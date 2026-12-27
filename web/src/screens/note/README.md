@@ -10,6 +10,7 @@ what works today.
 - [useNote.ts](useNote.ts): reads the note.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [extensions.ts](extensions.ts): what a note may hold.
+- [blocks.ts](blocks.ts): check lists and tables.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
 - [tools.tsx](tools.tsx): its buttons, and [icons.tsx](icons.tsx) their drawings.
 - [ToolbarSelect.tsx](ToolbarSelect.tsx): its drop-down lists.
@@ -39,8 +40,11 @@ what works today.
   as names, not CSS. Pasted text cannot bring other fonts or sizes.
 - A choice made by keyboard in a toolbar list keeps the focus there, so the
   arrows can step through it (WCAG 3.2.2).
-- From the design, still to come: the side menu, topics and labels, Split and
-  Map, the Details panel, check lists, images and tables.
+- Still to come from the design: the side menu, topics, labels, Split, Map,
+  the Details panel and images.
+- "Tick item" and Ctrl Enter tick a box, because Tab indents and never reaches it.
+- A new table is two by two with a header row, for screen readers. Its row and
+  column buttons show only inside it, and it cannot hold another table.
 - Escape leaves the text for the toolbar, because Tab indents lists. Escape
   there goes back.
 
@@ -48,7 +52,9 @@ what works today.
 
 [NoteScreen.test.tsx](NoteScreen.test.tsx) covers loading, empty and error
 states, [Toolbar.test.tsx](Toolbar.test.tsx) covers each toolbar action,
+[blocks.test.tsx](blocks.test.tsx) covers lists, tables and their paragraph IDs,
 [noteSaver.test.ts](noteSaver.test.ts) covers saving,
 [write.spec.ts](../../../e2e/write.spec.ts) covers SAVE-1 and SAVE-5, and
 [format.spec.ts](../../../e2e/format.spec.ts) checks that styles survive a
-reload and work by keyboard.
+reload and work by keyboard, as
+[blocks.spec.ts](../../../e2e/blocks.spec.ts) does for ticks and tables.
