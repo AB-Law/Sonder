@@ -7,6 +7,7 @@ const SHAPES = {
   checks: "M4 5h6v6H4zM5.5 8l1.5 1.5L9 6.5M13 8h7M4 14h6v6H4zM13 17h7",
   tick: "M5 13l4 4L19 7",
   table: "M4 5h16v14H4zM4 10h16M4 15h16M10 5v14",
+  picture: "M4 5h16v14H4zM8 10a1.5 1.5 0 100-.1M4 17l5-5 4 4 3-3 4 4",
 } as const;
 
 export function Icon({ shape }: { shape: keyof typeof SHAPES }) {

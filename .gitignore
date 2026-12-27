@@ -5,5 +5,7 @@ __pycache__/
 .env
 node_modules/
 dist/
+# Images from your notes.
+server/data/
 playwright-report/
 test-results/

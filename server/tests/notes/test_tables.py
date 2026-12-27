@@ -13,6 +13,7 @@ from sqlalchemy.sql.schema import SchemaItem
 
 from sonder.database.service import Base, Database, sqlalchemy_url
 from sonder.graph import tables as graph_tables
+from sonder.library import tables as library_tables
 from sonder.notes.tables import MAIN_WORLD_ID, ObjectRow, ObjectVersionRow, PassageRow
 from sonder.settings import Settings
 from tests.accounts_in_database import OWNER, add_account
@@ -140,6 +141,7 @@ def test_the_migrations_build_what_the_classes_describe(
 ) -> None:
     # Every table class has to be loaded, or its table looks like an extra one.
     assert graph_tables.LinkRow.__tablename__ in Base.metadata.tables
+    assert library_tables.ImageRow.__tablename__ in Base.metadata.tables
     engine = create_engine(sqlalchemy_url(migrated_database.database_url))
     with engine.connect() as connection:
         context = MigrationContext.configure(
