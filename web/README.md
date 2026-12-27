@@ -1,7 +1,7 @@
 # Web app
 
-What you see in the browser: React, TypeScript (strict), Vite and Tailwind. It
-has no real screens yet.
+What you see in the browser: React, TypeScript (strict), Vite and Tailwind. So far it has
+the register and sign-in screens.
 
 ## Work on it
 
@@ -33,8 +33,11 @@ writes `src/api/generated`, so never edit it. After an API change, run
 
 | To change               | Look in                          |
 | ----------------------- | -------------------------------- |
+| A screen                | [screens](src/screens/README.md) |
+| Parts screens share     | [shared](src/shared/README.md)   |
+| Who is signed in        | [session](src/session/README.md) |
 | Colours, light and dark | [theme.css](src/theme/theme.css) |
-| What the page shows     | [App.tsx](src/App.tsx)           |
+| Which screen shows      | [App.tsx](src/App.tsx)           |
 | Calling the API         | [client.ts](src/api/client.ts)   |
 | How the app starts      | [main.tsx](src/main.tsx)         |
 
@@ -44,10 +47,13 @@ writes `src/api/generated`, so never edit it. After an API change, run
   server passes it to the backend, so the API needs no CORS.
 - The generated folder is not linted or formatted, because it casts. The type
   check still covers it.
+- Fonts are installed with the app (`@fontsource`, Open Font License), so no
+  page asks another site for them.
 - Hey API writes the client because it supports TypeScript 6. Its version is
   pinned, so an upgrade cannot silently change the saved files.
 
 ## Tests
 
+Component tests answer API calls with [fakeApi.ts](src/test/fakeApi.ts).
 Each test sits beside the file it tests, as `*.test.ts` or `*.test.tsx`. Browser
 tests run the whole app: see [e2e/README.md](e2e/README.md).

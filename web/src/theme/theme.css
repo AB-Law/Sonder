@@ -12,6 +12,13 @@
   --color-quiet: light-dark(#66625b, #a29e96);
   --color-accent: light-dark(#8a5a1f, #d9a05b);
   --color-selected: light-dark(#faf7f0, #2a2a30);
+  --color-control: light-dark(#857d6e, #706c65);
+  --color-on-accent: light-dark(#faf7f0, #17120a);
+  --color-accent-hover: light-dark(#6f4614, #edbe80);
+  --color-danger: light-dark(#a3311f, #f0917f);
+
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
 }
 
 /* Follows the computer's setting, unless data-theme picks one. */
@@ -30,4 +37,30 @@
 body {
   background-color: var(--color-page);
   color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-hover);
+  outline-offset: 3px;
+}
+
+/* A screen rises into place as it opens. */
+.arrive {
+  animation: arrive 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

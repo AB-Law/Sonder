@@ -1,8 +1,9 @@
 # Browser tests
 
 [Playwright](https://playwright.dev/) opens a real Chromium browser and uses the
-app the way a person would. It starts the API and the web app itself, against the
-real database.
+app the way a person would. It starts its own API and web app, on ports 8100 and
+5174, with its own database `sonder_e2e`, emptied before every run. Your account
+and notes are never touched.
 
 ## Run them
 
@@ -26,7 +27,7 @@ Do `make setup` once. It also downloads the browser. On Linux, you may also need
   the bottom of the workflow run page. Download it, unzip it, then run
   `npx playwright show-report <folder>` in `web/`.
 - "Timed out waiting for webServer" means a program did not start. Check that
-  the database is up and migrated: `make db migrate`.
+  the database is up: `make db`.
 
 ## Add a test
 
@@ -38,4 +39,5 @@ fixed pause.
 ## Settings
 
 [playwright.config.ts](../playwright.config.ts) holds the addresses, the browser
-and what gets started. Outside CI, a server that is already running is reused.
+and what gets started. The API is started by
+[e2e_api.py](../../server/tests/e2e_api.py).

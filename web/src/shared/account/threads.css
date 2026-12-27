@@ -1,0 +1,32 @@
+.threads {
+  width: 100%;
+  max-width: 460px;
+
+  path {
+    fill: none;
+    stroke: var(--color-control);
+    stroke-width: 1.5;
+  }
+
+  .pulse {
+    stroke: var(--color-accent);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 119.9;
+    animation: thread 4.8s linear infinite;
+  }
+
+  circle {
+    fill: var(--color-ink);
+  }
+
+  .gold {
+    fill: var(--color-accent);
+  }
+}
+
+@keyframes thread {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
