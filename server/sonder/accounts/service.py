@@ -10,6 +10,7 @@ from sonder.accounts.schemas import (
     PASSWORD_MIN_LENGTH,
     Account,
     AccountError,
+    AccountId,
     Credentials,
     NewAccount,
     PasswordLengthError,
@@ -17,7 +18,7 @@ from sonder.accounts.schemas import (
     SignedIn,
     WrongCredentialsError,
 )
-from sonder.accounts.tables import AccountRow
+from sonder.accounts.tables import ACCOUNT_ID, AccountRow
 from sonder.accounts.tokens import SIGN_IN_LASTS, new_token, token_hash
 from sonder.database.service import Database
 
@@ -27,6 +28,7 @@ __all__ = [
     "SIGN_IN_LASTS",
     "Account",
     "AccountError",
+    "AccountId",
     "Accounts",
     "Credentials",
     "NewAccount",
@@ -58,7 +60,7 @@ class Accounts:
         async with self._database.transaction() as session:
             if not await repository.add_account(session, new.name, new.email, hashed):
                 raise RegistrationClosedError
-            account = Account(name=new.name, email=new.email)
+            account = Account(id=AccountId(ACCOUNT_ID), name=new.name, email=new.email)
             return await _sign_in(session, account)
 
     async def sign_in(self, credentials: Credentials) -> SignedIn:
@@ -96,4 +98,4 @@ async def _sign_in(session: AsyncSession, account: Account) -> SignedIn:
 
 
 def _to_account(row: AccountRow) -> Account:
-    return Account(name=row.name, email=row.email)
+    return Account(id=AccountId(row.id), name=row.name, email=row.email)

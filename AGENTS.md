@@ -19,6 +19,10 @@ and read its rules and decisions before you edit.
 6. Update the module README in the same commit as a change to a rule, decision
    or public function.
 7. An exception to a limit needs a comment with the reason, for that one rule.
+8. Everything a user writes has an owner. A new table holding user content has
+   `owner_id`, or a required link to a row that has one. Every query on it is
+   limited to one owner, and a test shows that another account cannot read or
+   change it.
 
 ## Work from an issue
 

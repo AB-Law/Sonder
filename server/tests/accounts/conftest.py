@@ -15,7 +15,7 @@ from sonder.settings import Settings
 def client(migrated_database: Settings) -> Iterator[TestClient]:
     engine = create_engine(sqlalchemy_url(migrated_database.database_url))
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE account, sign_in"))
+        connection.execute(text("TRUNCATE account, sign_in CASCADE"))
     engine.dispose()
     with TestClient(create_app(migrated_database)) as test_client:
         yield test_client

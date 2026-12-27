@@ -15,6 +15,7 @@ from sonder.notes import service
 from sonder.notes.service import NOTE_SAVED_JOB, NewNote, NoteNotFoundError, Notes
 from sonder.settings import Settings
 from sonder.worker.app import run_worker
+from tests.accounts_in_database import OWNER
 from tests.notes.builders import Run, change, new_note
 from tests.notes.crash import CRASHED
 
@@ -43,12 +44,12 @@ def test_each_new_text_queues_one_job(run: Run) -> None:
     new = new_note((uuid4(), "start"))
 
     async def work(notes: Notes, database: Database) -> None:
-        first = await notes.create(new)
+        first = await notes.create(OWNER, new)
         edit = change(first, (uuid4(), "edited"))
-        await notes.save(edit)
+        await notes.save(OWNER, edit)
         # The same requests sent again store nothing, so they announce nothing.
-        await notes.create(new)
-        await notes.save(edit)
+        await notes.create(OWNER, new)
+        await notes.save(OWNER, edit)
 
         assert await queued(database, new.note_id) == [
             (str(first.id), "todo"),
@@ -78,10 +79,10 @@ def test_a_failure_between_the_save_and_the_job_leaves_neither(
     async def work(notes: Notes, database: Database) -> None:
         monkeypatch.setattr(service, "queue_job", failing)
         with pytest.raises(Broken):
-            await notes.create(new)
+            await notes.create(OWNER, new)
 
         with pytest.raises(NoteNotFoundError):
-            await notes.latest(new.note_id)
+            await notes.latest(OWNER, new.note_id)
         assert await queued(database, new.note_id) == []
 
     run(work)
@@ -110,10 +111,10 @@ def test_save_6_a_crash_leaves_both_the_text_and_its_job_or_neither(
     async def work(notes: Notes, database: Database) -> None:
         assert len(await queued(database, new.note_id)) == kept
         if kept:
-            assert (await notes.latest(new.note_id)).version.id == new.version_id
+            assert (await notes.latest(OWNER, new.note_id)).version.id == new.version_id
         else:
             with pytest.raises(NoteNotFoundError):
-                await notes.latest(new.note_id)
+                await notes.latest(OWNER, new.note_id)
 
     run(work)
 
@@ -122,7 +123,7 @@ def test_the_worker_runs_the_job(run: Run, migrated_database: Settings) -> None:
     new = new_note((uuid4(), "start"))
 
     async def create(notes: Notes, _database: Database) -> None:
-        await notes.create(new)
+        await notes.create(OWNER, new)
 
     async def check(_notes: Notes, database: Database) -> None:
         jobs = await queued(database, new.note_id)

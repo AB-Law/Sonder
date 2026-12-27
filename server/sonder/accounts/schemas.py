@@ -1,8 +1,12 @@
 """The data that goes into and out of the accounts module, and what can go wrong."""
 
-from typing import Annotated
+from typing import Annotated, NewType
 
-from pydantic import BaseModel, ConfigDict, SecretStr, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints
+
+# Which account something belongs to. A type of its own, so that no other
+# number can be passed where an owner is meant.
+AccountId = NewType("AccountId", int)
 
 PASSWORD_MIN_LENGTH = 15
 # Far above any real password, so hashing a huge text cannot stall the app.
@@ -43,6 +47,8 @@ class Credentials(Frozen):
 class Account(Frozen):
     """What may be shown about the account. It has no password in any form."""
 
+    # Names the owner of what is stored. It is not sent to the browser.
+    id: AccountId = Field(exclude=True)
     name: str
     email: str
 
