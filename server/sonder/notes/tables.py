@@ -14,6 +14,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    Integer,
     UniqueConstraint,
     func,
 )
@@ -21,6 +22,7 @@ from sqlalchemy import text as sql
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
+from sonder.accounts.service import AccountId
 from sonder.database.service import Base
 
 # Real life. A space that is kept separate will get a world ID of its own.
@@ -31,8 +33,11 @@ class ObjectRow(Base):
     """One thing you write. Its text lives in its versions."""
 
     __tablename__ = "object"
+    __table_args__ = (Index(None, "owner_id"),)
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
+    # Whose it is. Its versions and passages belong to the same account.
+    owner_id: Mapped[AccountId] = mapped_column(Integer, ForeignKey("account.id"))
     world_id: Mapped[UUID] = mapped_column(server_default=sql(f"'{MAIN_WORLD_ID}'"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

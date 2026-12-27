@@ -1,42 +1,69 @@
-"""Reads and writes the note tables, inside a transaction the caller opens."""
+"""Reads and writes the note tables, inside a transaction the caller opens.
+
+Every query is limited to one owner, except `version_id_is_used`.
+"""
 
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from sonder.accounts.service import AccountId
 from sonder.notes.schemas import Paragraph
 from sonder.notes.tables import ObjectRow, ObjectVersionRow, PassageRow
 
 
-async def add_note_if_new(session: AsyncSession, note_id: UUID) -> None:
+async def add_note_if_new(
+    session: AsyncSession, owner: AccountId, note_id: UUID
+) -> None:
     """If another transaction is adding the same note, wait for it first."""
-    await session.execute(insert(ObjectRow).values(id=note_id).on_conflict_do_nothing())
+    added = insert(ObjectRow).values(id=note_id, owner_id=owner)
+    await session.execute(added.on_conflict_do_nothing())
 
 
-async def lock_note(session: AsyncSession, note_id: UUID) -> bool:
+async def lock_note(session: AsyncSession, owner: AccountId, note_id: UUID) -> bool:
     """Make other saves of this note wait until this transaction ends.
 
-    False if there is no such note.
+    False if the owner has no such note.
     """
     found = await session.scalar(
-        select(ObjectRow.id).where(ObjectRow.id == note_id).with_for_update()
+        select(ObjectRow.id)
+        .where(ObjectRow.id == note_id, ObjectRow.owner_id == owner)
+        .with_for_update()
     )
     return found is not None
 
 
+def _versions_of(owner: AccountId) -> Select[ObjectVersionRow]:
+    return (
+        select(ObjectVersionRow)
+        .join(ObjectRow, ObjectRow.id == ObjectVersionRow.object_id)
+        .where(ObjectRow.owner_id == owner)
+    )
+
+
 async def version_by_id(
-    session: AsyncSession, version_id: UUID
+    session: AsyncSession, owner: AccountId, version_id: UUID
 ) -> ObjectVersionRow | None:
-    return await session.get(ObjectVersionRow, version_id)
+    return await session.scalar(
+        _versions_of(owner).where(ObjectVersionRow.id == version_id)
+    )
+
+
+async def version_id_is_used(session: AsyncSession, version_id: UUID) -> bool:
+    """Looks at every account, as IDs are unique across them. Gives no text."""
+    found = await session.scalar(
+        select(ObjectVersionRow.id).where(ObjectVersionRow.id == version_id)
+    )
+    return found is not None
 
 
 async def version_by_number(
-    session: AsyncSession, note_id: UUID, number: int
+    session: AsyncSession, owner: AccountId, note_id: UUID, number: int
 ) -> ObjectVersionRow | None:
     return await session.scalar(
-        select(ObjectVersionRow).where(
+        _versions_of(owner).where(
             ObjectVersionRow.object_id == note_id,
             ObjectVersionRow.number == number,
         )
@@ -44,10 +71,10 @@ async def version_by_number(
 
 
 async def latest_version(
-    session: AsyncSession, note_id: UUID
+    session: AsyncSession, owner: AccountId, note_id: UUID
 ) -> ObjectVersionRow | None:
     return await session.scalar(
-        select(ObjectVersionRow)
+        _versions_of(owner)
         .where(ObjectVersionRow.object_id == note_id)
         .order_by(ObjectVersionRow.number.desc())
         .limit(1)
@@ -64,12 +91,15 @@ async def add_version(session: AsyncSession, row: ObjectVersionRow) -> None:
 
 async def update_passages(
     session: AsyncSession,
+    owner: AccountId,
     version: ObjectVersionRow,
     paragraphs: tuple[Paragraph, ...],
 ) -> None:
     """Make the note's passages match the paragraphs of its newest version."""
     rows = await session.scalars(
-        select(PassageRow).where(PassageRow.object_id == version.object_id)
+        select(PassageRow)
+        .join(ObjectRow, ObjectRow.id == PassageRow.object_id)
+        .where(PassageRow.object_id == version.object_id, ObjectRow.owner_id == owner)
     )
     unused = {row.id: row for row in rows}
     for position, paragraph in enumerate(paragraphs):

@@ -8,6 +8,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, JsonValue
 
+from sonder.accounts.service import AccountId
+
 # The editor's document, with its formatting.
 Content = dict[str, JsonValue]
 
@@ -71,6 +73,7 @@ class Note(Frozen):
 class NoteSaved(Frozen):
     """A note has a new text. Later work, such as AI reading, starts from this."""
 
+    owner_id: AccountId
     note_id: UUID
     version_id: UUID
 
