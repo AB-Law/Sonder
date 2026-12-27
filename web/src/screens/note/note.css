@@ -236,6 +236,41 @@
   pointer-events: none;
 }
 
+.note-image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 10px;
+}
+
+.note-image.ProseMirror-selectednode,
+.ProseMirror-selectednode > .note-image {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.note-image input {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-page);
+  font: 400 14px var(--font-sans);
+}
+
+.note-image-missing {
+  padding: 24px;
+  border: 1px dashed var(--color-control);
+  border-radius: 10px;
+  color: var(--color-quiet);
+  font: 400 14px var(--font-sans);
+  text-align: center;
+}
+
 .note-outline {
   display: grid;
   gap: 18px;

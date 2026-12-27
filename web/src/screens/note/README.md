@@ -11,10 +11,10 @@ what works today.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [Labels and type](labels-and-type.md): topics, #labels and the Details panel.
 - [extensions.ts](extensions.ts): what a note may hold.
-- [blocks.ts](blocks.ts): check lists and tables.
+- [blocks.ts](blocks.ts): check lists and tables. [images.md](images.md): pictures.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
-- [tools.tsx](tools.tsx): its buttons, and [icons.tsx](icons.tsx) their drawings.
-  [ToolbarSelect.tsx](ToolbarSelect.tsx) is its drop-down lists.
+- [tools.tsx](tools.tsx): its buttons, [icons.tsx](icons.tsx) their drawings and
+  [ToolbarSelect.tsx](ToolbarSelect.tsx) its drop-down lists.
 - [paragraphStyle.ts](paragraphStyle.ts): text, title, headings and quote.
   [textMarks.ts](textMarks.ts) is font and size for chosen words.
 - [noteSaver.ts](noteSaver.ts): when to save, and trying again.
@@ -41,7 +41,8 @@ what works today.
   as names, not CSS. Pasted text cannot bring other fonts or sizes.
 - A choice made by keyboard in a toolbar list keeps the focus there, so the
   arrows can step through it (WCAG 3.2.2).
-- To come: the side menu, Split, Map, images, and links and history in Details.
+- Still to come from the design: the side menu, topics, labels, Split, Map,
+  and the Details panel.
 - "Tick item" and Ctrl Enter tick a box, because Tab indents and never reaches it.
 - A new table is two by two with a header row, for screen readers. Its row and
   column buttons show only inside it, and it cannot hold another table.

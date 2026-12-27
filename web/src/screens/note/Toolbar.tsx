@@ -1,5 +1,5 @@
 import { useEditorState, type Editor } from "@tiptap/react";
-import { Fragment, type Ref } from "react";
+import { Fragment, type ReactNode, type Ref } from "react";
 
 import { isStyle, setStyle, styleAt, STYLES } from "./paragraphStyle";
 import { FONT, SIZE, type TextChoice } from "./textMarks";
@@ -117,9 +117,11 @@ function Buttons({ editor, on, hidden }: ButtonsProps) {
 interface Props {
   editor: Editor;
   ref: Ref<HTMLDivElement>;
+  /** Buttons that need more than the editor, shown after the rest. */
+  children?: ReactNode;
 }
 
-export function Toolbar({ editor, ref }: Props) {
+export function Toolbar({ editor, ref, children }: Props) {
   const active = useEditorState({
     editor,
     selector: () => ({
@@ -153,6 +155,7 @@ export function Toolbar({ editor, ref }: Props) {
         style={active.style}
       />
       <Buttons editor={editor} on={active.on} hidden={active.hidden} />
+      {children}
     </div>
   );
 }

@@ -4,6 +4,7 @@ Registering works only once per database, so the tests must never use yours.
 """
 
 import os
+from tempfile import TemporaryDirectory
 
 import uvicorn
 from alembic import command
@@ -29,7 +30,9 @@ def main() -> None:
     url = server_url.set(drivername="postgresql", database=DATABASE)
     os.environ["SONDER_DATABASE_URL"] = url.render_as_string(hide_password=False)
     command.upgrade(Config(SERVER / "alembic.ini"), "head")
-    uvicorn.run("sonder.api.app:create_app", factory=True, port=PORT)
+    with TemporaryDirectory() as files:
+        os.environ["SONDER_FILES_DIR"] = files
+        uvicorn.run("sonder.api.app:create_app", factory=True, port=PORT)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 import pytest
@@ -34,11 +35,10 @@ def empty_database() -> Generator[Settings]:
     with admin.connect() as connection:
         connection.execute(text(f'CREATE DATABASE "{name}"'))
     url = server_url.set(drivername="postgresql", database=name)
-    settings = Settings(
-        database_url=PostgresDsn(url.render_as_string(hide_password=False))
-    )
+    database_url = PostgresDsn(url.render_as_string(hide_password=False))
     try:
-        yield settings
+        with TemporaryDirectory() as files:
+            yield Settings(database_url=database_url, files_dir=Path(files))
     finally:
         with admin.connect() as connection:
             connection.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
