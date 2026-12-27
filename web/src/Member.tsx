@@ -9,6 +9,8 @@ import { usePreferences } from "./session/usePreferences";
 import { LibraryScreen } from "./screens/library/LibraryScreen";
 import { useLibraryPlace } from "./shared/libraryAddress";
 import { useNoteAddress } from "./shared/noteAddress";
+import { useSearchRequested, useSearchShortcut } from "./shared/searchAddress";
+import { SearchScreen } from "./screens/search/SearchScreen";
 import { useTheme } from "./theme/useTheme";
 
 // The editor is the largest part of the app, so it is fetched when first needed.
@@ -29,11 +31,16 @@ export function Member({ account, onSignedOut }: Props) {
   const asked = usePreferencesRequested();
   const note = useNoteAddress();
   const library = useLibraryPlace();
+  const search = useSearchRequested();
+  useSearchShortcut();
   const { state } = preferences;
   useTheme(state.kind === "ready" ? state.preferences.theme : "system");
 
   if (asked) {
     return <PreferencesScreen controls={preferences} />;
+  }
+  if (search) {
+    return <SearchScreen />;
   }
   if (library) {
     return <LibraryScreen place={library} />;

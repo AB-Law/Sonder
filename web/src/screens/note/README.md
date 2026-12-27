@@ -7,18 +7,18 @@ what works today.
 ## The files
 
 - [NoteScreen.tsx](NoteScreen.tsx): loading, not found and failed.
-- [useNote.ts](useNote.ts): reads the note.
+- [useNote.ts](useNote.ts) reads it; [useFoundParagraph.ts](useFoundParagraph.ts)
+  goes to the paragraph in the address and marks it until the note changes.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [Labels and type](labels-and-type.md): topics, #labels and the Details panel.
-- [extensions.ts](extensions.ts): what a note may hold.
-- [blocks.ts](blocks.ts): check lists and tables.
+- [extensions.ts](extensions.ts): what a note may hold;
+  [blocks.ts](blocks.ts) is check lists and tables.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
 - [tools.tsx](tools.tsx): its buttons, and [icons.tsx](icons.tsx) their drawings.
   [ToolbarSelect.tsx](ToolbarSelect.tsx) is its drop-down lists.
 - [paragraphStyle.ts](paragraphStyle.ts): text, title, headings and quote.
   [textMarks.ts](textMarks.ts) is font and size for chosen words.
-- [noteSaver.ts](noteSaver.ts): when to save, and trying again.
-- [noteApi.ts](noteApi.ts): the note calls, as named outcomes.
+- [noteSaver.ts](noteSaver.ts): when to save; [noteApi.ts](noteApi.ts): the calls.
 - [SaveStatus.tsx](SaveStatus.tsx): "Saved", and what went wrong.
 
 ## Rules that must stay true

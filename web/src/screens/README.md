@@ -13,6 +13,7 @@ One folder per screen, with its parts and tests together. They follow the
 | [note](note/README.md)             | Writing one note, saved as you type               |
 | [preferences](preferences)         | Time zone and light or dark, at `#preferences`    |
 | [library](library/README.md)       | Collections, labels and types, at `#library`      |
+| [search](search/README.md)         | Finding notes by their words, at `#search`        |
 
 ## Rules
 

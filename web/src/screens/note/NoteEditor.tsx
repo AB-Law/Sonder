@@ -10,6 +10,7 @@ import { NoteLabels } from "./NoteLabels";
 import { NoteSaver } from "./noteSaver";
 import { SaveBanners, SaveLabel } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
+import { useFoundParagraph } from "./useFoundParagraph";
 import { useStored } from "./useStored";
 
 interface Props {
@@ -69,6 +70,8 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
       saver.changed(changed.state.doc);
     },
   });
+
+  useFoundParagraph(editor);
 
   return (
     <main className="note">
