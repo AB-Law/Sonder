@@ -16,6 +16,7 @@
   --color-on-accent: light-dark(#faf7f0, #17120a);
   --color-accent-hover: light-dark(#6f4614, #edbe80);
   --color-danger: light-dark(#a3311f, #f0917f);
+  --color-highlight: light-dark(#f0d9ae, #5c4826);
 
   --font-display: "Instrument Serif", Georgia, serif;
   --font-writing: "Newsreader Variable", Georgia, serif;

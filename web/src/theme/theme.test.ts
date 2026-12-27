@@ -57,6 +57,7 @@ test.each(["light", "dark"] as const)(
 test.each([
   ["on-accent", "accent", 4.5],
   ["on-accent", "accent-hover", 4.5],
+  ["ink", "highlight", 4.5],
   ["control", "page", 3],
   ["control", "panel", 3],
 ])("%s stands out enough on %s in both themes", (front, back, minimum) => {
