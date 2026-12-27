@@ -6,6 +6,8 @@ import { PreferencesScreen } from "./screens/preferences/PreferencesScreen";
 import { SignedInScreen } from "./screens/signed-in/SignedInScreen";
 import { usePreferencesRequested } from "./session/address";
 import { usePreferences } from "./session/usePreferences";
+import { LibraryScreen } from "./screens/library/LibraryScreen";
+import { useLibraryPlace } from "./shared/libraryAddress";
 import { useNoteAddress } from "./shared/noteAddress";
 import { useTheme } from "./theme/useTheme";
 
@@ -26,11 +28,15 @@ export function Member({ account, onSignedOut }: Props) {
   const preferences = usePreferences();
   const asked = usePreferencesRequested();
   const note = useNoteAddress();
+  const library = useLibraryPlace();
   const { state } = preferences;
   useTheme(state.kind === "ready" ? state.preferences.theme : "system");
 
   if (asked) {
     return <PreferencesScreen controls={preferences} />;
+  }
+  if (library) {
+    return <LibraryScreen place={library} />;
   }
   return note ? (
     <Suspense fallback={<OpeningScreen />}>

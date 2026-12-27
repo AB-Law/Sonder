@@ -5,9 +5,12 @@ import { rememberNote } from "../../shared/lastNote";
 import { openHome } from "../../shared/noteAddress";
 import { EXTENSIONS } from "./extensions";
 import type { Content } from "./noteApi";
+import { NoteDetails } from "./NoteDetails";
+import { NoteLabels } from "./NoteLabels";
 import { NoteSaver } from "./noteSaver";
 import { SaveBanners, SaveLabel } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
+import { useStored } from "./useStored";
 
 interface Props {
   noteId: string;
@@ -40,6 +43,7 @@ function useSaver({ noteId, versionId }: Omit<Props, "content">) {
 
 export function NoteEditor({ noteId, content, versionId }: Props) {
   const { saver, state } = useSaver({ noteId, versionId });
+  const stored = useStored(versionId, state.status);
   const toolbar = useRef<HTMLDivElement>(null);
   const editor: Editor = useEditor({
     extensions: EXTENSIONS,
@@ -73,6 +77,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
           ← Home
         </button>
         <SaveLabel status={state.status} />
+        <NoteDetails noteId={noteId} stored={stored} />
       </header>
       <SaveBanners state={state} />
       <Toolbar editor={editor} ref={toolbar} />
@@ -80,6 +85,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
         Press Escape to move to the formatting toolbar, and again to come back.
       </p>
       <div className="note-writing">
+        {stored && <NoteLabels noteId={noteId} />}
         <EditorContent editor={editor} className="note-column" />
       </div>
     </main>
