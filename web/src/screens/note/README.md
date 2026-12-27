@@ -6,9 +6,9 @@ what works today.
 
 ## The files
 
-- [NoteScreen.tsx](NoteScreen.tsx): loading, not found and failed.
-- [useNote.ts](useNote.ts): reads the note.
+- [NoteScreen.tsx](NoteScreen.tsx) with [useNote.ts](useNote.ts): reading it.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
+- [DayEditor.tsx](DayEditor.tsx): the [daily page](../today/README.md)'s editor.
 - [Labels and type](labels-and-type.md): topics, #labels and the Details panel.
 - [extensions.ts](extensions.ts): what a note may hold.
 - [blocks.ts](blocks.ts): check lists and tables. [images.md](images.md): pictures.
@@ -19,7 +19,7 @@ what works today.
   [textMarks.ts](textMarks.ts) is font and size for chosen words.
 - [noteSaver.ts](noteSaver.ts): when to save, and trying again.
 - [noteApi.ts](noteApi.ts): the note calls, as named outcomes.
-- [SaveStatus.tsx](SaveStatus.tsx): "Saved", and what went wrong.
+  [SaveStatus.tsx](SaveStatus.tsx) is "Saved", and what went wrong.
 
 ## Rules that must stay true
 
@@ -33,10 +33,9 @@ what works today.
 - A save goes 800 ms after typing stops, and at least every 5 seconds while it
   does not.
 - A new note is stored at its first written character.
-- The editor is downloaded when a note is first opened, not with the app.
-- The title is the first heading of the document. The API has no title field.
-- The text is kept only while the page is open. Keeping it on the device is
-  [offline saving](https://github.com/AB-Law/Sonder/issues/11).
+- The editor is downloaded when first needed.
+- The title is the first heading; the API has no title field.
+- Text stays on the page until [offline saving](https://github.com/AB-Law/Sonder/issues/11).
 - Font and size apply to the chosen words, not the whole note, and are stored
   as names, not CSS. Pasted text cannot bring other fonts or sizes.
 - A choice made by keyboard in a toolbar list keeps the focus there, so the

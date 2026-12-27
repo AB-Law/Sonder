@@ -30,7 +30,8 @@ export interface SavedNote {
   noteId: string;
   /** Null for a note that is not stored yet. */
   versionId: string | null;
-  onStored: () => void;
+  /** `words` says whether the stored text has any. */
+  onStored: (words: boolean) => void;
 }
 
 export class NoteSaver {
@@ -39,7 +40,8 @@ export class NoteSaver {
   private baseId: string | null;
   private unsent: Doc | null = null;
   private request: SaveRequest | null = null;
-  private sending = false;
+  private inFlight: Promise<void> | null = null;
+  private words = false;
   private timer: number | undefined;
   private deadline: number | null = null;
 
@@ -61,8 +63,9 @@ export class NoteSaver {
       return;
     }
     this.unsent = doc;
+    this.words = doc.textContent.trim() !== "";
     window.addEventListener("beforeunload", warnBeforeLeaving);
-    if (this.request !== null && !this.sending) {
+    if (this.request !== null && this.inFlight === null) {
       return; // Waiting to send the earlier one again.
     }
     this.show("saving");
@@ -123,19 +126,34 @@ export class NoteSaver {
     return this.request;
   }
 
-  private async send(): Promise<void> {
-    if (this.sending) {
-      return;
+  /** Sends everything waiting. Ends early if a save is not accepted. */
+  readonly finish = async (): Promise<void> => {
+    do {
+      await this.send();
+    } while (this.state.status === "saving" && this.waiting());
+  };
+
+  private waiting(): boolean {
+    return this.unsent !== null || this.request !== null;
+  }
+
+  private send(): Promise<void> {
+    if (this.inFlight !== null) {
+      return this.inFlight;
     }
     window.clearTimeout(this.timer);
     this.timer = undefined;
     const request = this.nextRequest();
     if (request === null) {
-      return;
+      return Promise.resolve();
     }
-    this.sending = true;
+    this.inFlight = this.deliver(request);
+    return this.inFlight;
+  }
+
+  private async deliver(request: SaveRequest): Promise<void> {
     const reply = await sendSave(request);
-    this.sending = false;
+    this.inFlight = null;
     if (reply.kind === "saved") {
       this.stored(request, reply.conflict);
     } else if (reply.kind === "refused") {
@@ -152,7 +170,7 @@ export class NoteSaver {
     if (conflict) {
       this.state = { ...this.state, conflict };
     }
-    this.note.onStored();
+    this.note.onStored(this.words);
     if (this.unsent === null) {
       window.removeEventListener("beforeunload", warnBeforeLeaving);
       this.show("saved");
