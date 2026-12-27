@@ -10,10 +10,10 @@ what works today.
 - [useNote.ts](useNote.ts): reads the note.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [extensions.ts](extensions.ts): what a note may hold.
-- [blocks.ts](blocks.ts): check lists and tables.
+- [blocks.ts](blocks.ts): check lists and tables. [images.md](images.md): pictures.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
-- [tools.tsx](tools.tsx): its buttons, and [icons.tsx](icons.tsx) their drawings.
-- [ToolbarSelect.tsx](ToolbarSelect.tsx): its drop-down lists.
+- [tools.tsx](tools.tsx): its buttons, [icons.tsx](icons.tsx) their drawings and
+  [ToolbarSelect.tsx](ToolbarSelect.tsx) its drop-down lists.
 - [paragraphStyle.ts](paragraphStyle.ts): text, title, headings and quote.
 - [textMarks.ts](textMarks.ts): font and size for chosen words.
 - [noteSaver.ts](noteSaver.ts): when to save, and trying again.
@@ -41,7 +41,7 @@ what works today.
 - A choice made by keyboard in a toolbar list keeps the focus there, so the
   arrows can step through it (WCAG 3.2.2).
 - Still to come from the design: the side menu, topics, labels, Split, Map,
-  the Details panel and images.
+  and the Details panel.
 - "Tick item" and Ctrl Enter tick a box, because Tab indents and never reaches it.
 - A new table is two by two with a header row, for screen readers. Its row and
   column buttons show only inside it, and it cannot hold another table.

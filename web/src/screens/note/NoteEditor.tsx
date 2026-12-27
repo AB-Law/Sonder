@@ -4,10 +4,14 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { rememberNote } from "../../shared/lastNote";
 import { openHome } from "../../shared/noteAddress";
 import { EXTENSIONS } from "./extensions";
+import { ImageBanners } from "./ImageBanners";
+import { ImageButton } from "./ImageButton";
 import type { Content } from "./noteApi";
 import { NoteSaver } from "./noteSaver";
+import { pictureHandlers } from "./pictureInput";
 import { SaveBanners, SaveLabel } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
+import { useImages } from "./useImages";
 
 interface Props {
   noteId: string;
@@ -41,6 +45,7 @@ function useSaver({ noteId, versionId }: Omit<Props, "content">) {
 export function NoteEditor({ noteId, content, versionId }: Props) {
   const { saver, state } = useSaver({ noteId, versionId });
   const toolbar = useRef<HTMLDivElement>(null);
+  const images = useImages({ noteId, saver });
   const editor: Editor = useEditor({
     extensions: EXTENSIONS,
     content,
@@ -60,6 +65,10 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
         toolbar.current?.querySelector("select")?.focus();
         return true;
       },
+      ...pictureHandlers(
+        (files) => images.add(editor, files),
+        (position) => editor.commands.setTextSelection(position),
+      ),
     },
     onUpdate: ({ editor: changed }) => {
       saver.changed(changed.state.doc);
@@ -75,7 +84,14 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
         <SaveLabel status={state.status} />
       </header>
       <SaveBanners state={state} />
-      <Toolbar editor={editor} ref={toolbar} />
+      <ImageBanners {...images.adding} />
+      <Toolbar editor={editor} ref={toolbar}>
+        <ImageButton
+          onPick={(files) => {
+            images.add(editor, files);
+          }}
+        />
+      </Toolbar>
       <p id="note-keys" className="sr-only">
         Press Escape to move to the formatting toolbar, and again to come back.
       </p>
