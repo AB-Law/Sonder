@@ -76,9 +76,22 @@ table.
 - Name the migration after your issue:
   [how to add one](server/migrations/README.md).
 - The order is the order in which the owner merges. If another migration merged
-  first, merge `origin/main`, run `make migration-reorder`, then `make client` if
-  the API changed. Rerun `make check` and `make test-integration` before you say
+  first, merge `origin/main` and run `make migration-reorder`. Rerun `make check` and `make test-integration` before you say
   the pull request is ready.
+
+## The web API client is not committed
+
+`web/src/api/generated` is made from the server code whenever the web app is
+run, built or checked. Never commit it.
+
+On a branch that still changes those files, merging `origin/main` reports
+"modify/delete" conflicts for them. Drop them and finish the merge:
+
+```sh
+git rm -r --cached web/src/api/generated
+# fix any other conflicts, then
+git commit
+```
 
 ## Before and after opening a pull request
 

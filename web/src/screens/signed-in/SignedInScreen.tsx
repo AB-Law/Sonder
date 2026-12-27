@@ -9,6 +9,7 @@ import { openNewNote, openNote } from "../../shared/noteAddress";
 import { Notice } from "../../shared/Notice";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { SEARCH_ADDRESS } from "../../shared/searchAddress";
+import { openToday } from "../../shared/todayAddress";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 
 const PLACES = [
@@ -22,7 +23,7 @@ interface Props {
   onSignedOut: () => void;
 }
 
-/** A way into writing, until the daily page replaces it. */
+/** The ways into writing, until the side menu replaces this screen. */
 export function SignedInScreen({ account, onSignedOut }: Props) {
   useDocumentTitle("Sonder");
   const [leaving, setLeaving] = useState(false);
@@ -47,6 +48,7 @@ export function SignedInScreen({ account, onSignedOut }: Props) {
     <main className="grid min-h-dvh place-content-center justify-items-center gap-4 p-6 text-center">
       <h1 className="font-display text-4xl text-accent">Sonder</h1>
       <p className="text-quiet">Signed in as {account.name}.</p>
+      <PrimaryButton onClick={openToday}>Today</PrimaryButton>
       <PrimaryButton onClick={openNewNote}>New note</PrimaryButton>
       {last && (
         <button

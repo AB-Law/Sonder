@@ -5,7 +5,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  // src/api/generated is written by `make client`; the type check still covers it.
+  // src/api/generated is written by `npm run client`; the type check still covers it.
   globalIgnores([
     "dist",
     "playwright-report",

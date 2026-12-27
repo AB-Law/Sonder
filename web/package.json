@@ -7,10 +7,16 @@
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
+    "client": "uv run --frozen --directory ../server python -m sonder.api.openapi ../web/node_modules/.cache/openapi.json && openapi-ts",
+    "predev": "npm run client",
     "dev": "vite",
+    "prebuild": "npm run client",
     "build": "vite build",
+    "prelint": "npm run client",
     "lint": "eslint --max-warnings 0 . && prettier --check .",
+    "pretypes": "npm run client",
     "types": "tsc --noEmit",
+    "pretest": "npm run client",
     "test": "vitest run",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",

@@ -14,7 +14,7 @@ export interface NoteAddress {
   fresh: boolean;
 }
 
-function goTo(path: string, state: "fresh" | null): void {
+export function goTo(path: string, state: "fresh" | null): void {
   window.history.pushState(state, "", path);
   window.dispatchEvent(new Event(CHANGED));
 }

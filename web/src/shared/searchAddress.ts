@@ -4,15 +4,13 @@
  */
 import { useEffect, useSyncExternalStore } from "react";
 
-import { onAddressChange } from "./noteAddress";
+import { goTo, onAddressChange } from "./noteAddress";
 
 export const SEARCH_ADDRESS = "#search";
 
 export function openSearch(): void {
   if (window.location.hash !== SEARCH_ADDRESS) {
-    window.history.pushState(null, "", `/${SEARCH_ADDRESS}`);
-    // The other screens listen for this to see that the address moved.
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    goTo(`/${SEARCH_ADDRESS}`, null);
   }
 }
 

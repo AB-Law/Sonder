@@ -1,19 +1,15 @@
 # Run `make check` before every commit. All targets work from this folder.
 RUN = uv run --frozen
 
-# The web client of the API. OUT is relative to web/.
-CLIENT = src/api/generated
-CACHE = node_modules/.cache
-OUT = $(CLIENT)
-
-.PHONY: client client-check check setup lint types layers lengths docs test format test-integration db migrate migrations migration-reorder api worker up \
+.PHONY: client check setup lint types layers lengths docs test format test-integration db migrate migrations migration-reorder api worker up \
 	web e2e browser-tests
 
-check: lint types layers lengths docs migrations test client-check web
+check: lint types layers lengths docs migrations test web
 
 setup:
 	cd server && uv sync
 	cd web && npm ci
+	$(MAKE) client
 	cd web && npx playwright install chromium
 
 lint:
@@ -45,17 +41,10 @@ migration-reorder:
 test:
 	cd server && $(RUN) pytest -m "not integration"
 
-# Run this after changing what the API accepts or returns.
+# The web app's API client, made from the server and not saved in git. The npm
+# scripts that need it make it themselves; see web/package.json.
 client:
-	mkdir -p web/$(CACHE)
-	cd server && $(RUN) python -m sonder.api.openapi > ../web/$(CACHE)/openapi.json
-	cd web && CLIENT_OUT=$(OUT) npx openapi-ts
-
-# Makes a fresh client and fails if the saved one differs.
-client-check:
-	$(MAKE) client OUT=$(CACHE)/client
-	diff -ru web/$(CLIENT) web/$(CACHE)/client || \
-		{ echo "The API client is out of date. Run: make client"; exit 1; }
+	cd web && npm run client
 
 web:
 	cd web && npm run lint

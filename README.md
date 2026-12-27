@@ -42,7 +42,7 @@ Docker and `make`.
 | `make setup` | Install Python and all libraries |
 | `make check` | Every code limit and the fast tests |
 | `make db` then `make test-integration` | Tests against a real database |
-| `make client` | Update the web app's API client |
+| `make client` | Make the web app's API client again |
 | `make e2e` | Browser tests of the whole app |
 | `make db migrate api` | Run the API with reload on file changes |
 | `make worker` | Run the background worker |
