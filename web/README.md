@@ -15,6 +15,12 @@ You need Node 24 (22.22 or later also works). Run these in this folder:
 
 `make check`, from the top folder, lints, type checks, tests and builds it.
 
+## Calling the API
+
+Import from [src/api/client.ts](src/api/client.ts). [Hey API](https://heyapi.dev/)
+writes `src/api/generated`, so never edit it. After an API change, run
+`make client` in the top folder; `make check` fails until you do.
+
 ## Rules
 
 - Use the theme colours (`text-ink`, `bg-panel`), never a colour code, so both
@@ -29,19 +35,19 @@ You need Node 24 (22.22 or later also works). Run these in this folder:
 | ----------------------- | -------------------------------- |
 | Colours, light and dark | [theme.css](src/theme/theme.css) |
 | What the page shows     | [App.tsx](src/App.tsx)           |
+| Calling the API         | [client.ts](src/api/client.ts)   |
 | How the app starts      | [main.tsx](src/main.tsx)         |
 
 ## Decisions
 
-- Light and dark follow the computer's setting. `data-theme="light"` or `"dark"`
-  on the page element overrides it.
-- TypeScript stays on 6.0, because the type-aware lint rules do not yet support
-  version 7.
+- The browser calls `/api/...` on the app's own address and the development
+  server passes it to the backend, so the API needs no CORS.
+- The generated folder is not linted or formatted, because it casts. The type
+  check still covers it.
+- Hey API writes the client because it supports TypeScript 6. Its version is
+  pinned, so an upgrade cannot silently change the saved files.
 
 ## Tests
 
-Each test sits beside the file it tests, as `*.test.ts` or `*.test.tsx`.
-[theme.test.ts](src/theme/theme.test.ts) checks that text is readable in both
-themes.
-
-Browser tests run the whole app: see [e2e/README.md](e2e/README.md).
+Each test sits beside the file it tests, as `*.test.ts` or `*.test.tsx`. Browser
+tests run the whole app: see [e2e/README.md](e2e/README.md).

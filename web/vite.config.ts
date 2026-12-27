@@ -5,7 +5,17 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   // There is no sign-in yet, so the app is only served to this computer.
-  server: { host: "127.0.0.1", port: 5173 },
+  server: {
+    host: "127.0.0.1",
+    port: 5173,
+    // The browser calls /api on the app's own address, so no CORS is needed.
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8000",
+        rewrite: (path) => path.replace(/^\/api/, ""),
+      },
+    },
+  },
   // Files ending .spec.ts in e2e/ belong to Playwright, not to Vitest.
   test: { environment: "jsdom", include: ["src/**/*.test.{ts,tsx}"] },
 });

@@ -5,7 +5,13 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  globalIgnores(["dist", "playwright-report", "test-results"]),
+  // src/api/generated is written by `make client`; the type check still covers it.
+  globalIgnores([
+    "dist",
+    "playwright-report",
+    "test-results",
+    "src/api/generated",
+  ]),
   js.configs.recommended,
   {
     rules: {
