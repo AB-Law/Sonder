@@ -17,6 +17,9 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 - Note types ([note_types.py](note_types.py)): `GET` and `POST /note-types`,
   `POST /note-types/{type_id}/fields`, `GET` and `PATCH
   /notes/{note_id}/properties`, and `PUT /notes/{note_id}/type`.
+- Links ([links.py](links.py)): `POST /links`, `PATCH` and `DELETE
+  /links/{link_id}`, `GET /notes/{note_id}/links` and
+  `GET /notes/{note_id}/backlinks`.
 - A route takes `owner: Owner` from [session.py](session.py) to learn who is
   signed in.
 

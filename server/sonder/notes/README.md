@@ -4,8 +4,8 @@ Objects, versions, passages, note types and privacy settings.
 
 ## Public functions
 
-Other modules use only [service.py](service.py): the `Notes` and `NoteTypes`
-classes, and the data and errors they take and give, defined in
+Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
+`NoteReferences` classes, and the data and errors they take and give, defined in
 [schemas.py](schemas.py) and [type_schemas.py](type_schemas.py).
 
 | Method | Does |
@@ -24,6 +24,9 @@ classes, and the data and errors they take and give, defined in
 | `set_type(owner, note_id, type_id)` | Gives a note a type, or none |
 | `set_values(owner, note_id, ValueChanges)` | Fills in or empties fields |
 
+`NoteReferences` gives other modules `names` and `paragraph_texts` for note IDs.
+A note's name is its first paragraph with words, cut at 200 characters.
+
 A field is text, a number, a date (`2026-01-31`) or a choice from a list.
 
 `owner` is the `AccountId` of the person signed in.
@@ -37,6 +40,7 @@ Each new version also queues the job named `NOTE_SAVED_JOB`, carrying
 
 - [paragraphs.py](paragraphs.py): the rule for finding paragraphs in a document.
 - [repository.py](repository.py): the database queries for text.
+- [references.py](references.py): names and paragraphs, for other modules.
 - [type_service.py](type_service.py), [type_repository.py](type_repository.py)
   and [type_tables.py](type_tables.py): the same three parts for types.
 - [field_values.py](field_values.py): which values each kind of field accepts.
@@ -67,6 +71,7 @@ Each new version also queues the job named `NOTE_SAVED_JOB`, carrying
 
 ## Decisions
 
+- A note has no separate title field, so its name is read from its text.
 - The owner is stored once, on `object`. Versions and passages are reached
   through it, so they cannot disagree about whose they are.
 - Another account's note ID is refused as not found, or as already used when
