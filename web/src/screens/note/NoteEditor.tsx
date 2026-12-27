@@ -7,11 +7,14 @@ import { EXTENSIONS } from "./extensions";
 import { ImageBanners } from "./ImageBanners";
 import { ImageButton } from "./ImageButton";
 import type { Content } from "./noteApi";
+import { NoteDetails } from "./NoteDetails";
+import { NoteLabels } from "./NoteLabels";
 import { NoteSaver } from "./noteSaver";
 import { pictureHandlers } from "./pictureInput";
 import { SaveBanners, SaveLabel } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
 import { useImages } from "./useImages";
+import { useStored } from "./useStored";
 
 interface Props {
   noteId: string;
@@ -44,6 +47,7 @@ function useSaver({ noteId, versionId }: Omit<Props, "content">) {
 
 export function NoteEditor({ noteId, content, versionId }: Props) {
   const { saver, state } = useSaver({ noteId, versionId });
+  const stored = useStored(versionId, state.status);
   const toolbar = useRef<HTMLDivElement>(null);
   const images = useImages({ noteId, saver });
   const editor: Editor = useEditor({
@@ -82,6 +86,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
           ← Home
         </button>
         <SaveLabel status={state.status} />
+        <NoteDetails noteId={noteId} stored={stored} />
       </header>
       <SaveBanners state={state} />
       <ImageBanners {...images.adding} />
@@ -96,6 +101,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
         Press Escape to move to the formatting toolbar, and again to come back.
       </p>
       <div className="note-writing">
+        {stored && <NoteLabels noteId={noteId} />}
         <EditorContent editor={editor} className="note-column" />
       </div>
     </main>

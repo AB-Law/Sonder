@@ -10,6 +10,11 @@ What more than one screen uses.
 | [primaryStyle.ts](primaryStyle.ts)         | Its look, for links too         |
 | [useMediaQuery.ts](useMediaQuery.ts)       | Screen size and motion settings |
 | [useDocumentTitle.ts](useDocumentTitle.ts) | Names the browser tab           |
+| [useLoad.ts](useLoad.ts)                   | Loading, failed or ready        |
+| [noteAddress.ts](noteAddress.ts)           | The address of a note           |
+| [libraryAddress.ts](libraryAddress.ts)     | The addresses in the Library    |
+| [groupApi.ts](groupApi.ts)                 | Tags and collections calls      |
+| [typeApi.ts](typeApi.ts)                   | Lists the note types            |
 
 ## Rules
 

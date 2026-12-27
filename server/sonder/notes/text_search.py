@@ -1,27 +1,37 @@
 """Finds the owner's notes by the words in their paragraphs.
 
-The words must all be in the same paragraph. Each note is listed once, with the
-paragraph that matches best.
+The words can be in different paragraphs of a note. A quoted phrase has to be in
+one. Each note is listed once, with its most relevant paragraph: the one with the
+most of the words.
 """
 
-import unicodedata
+from collections.abc import Iterable
 from datetime import datetime
+from functools import reduce
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import (
+    CTE,
     ColumnElement,
+    Integer,
     Select,
     String,
+    Subquery,
+    UnaryExpression,
     and_,
     func,
+    literal,
     literal_column,
+    not_,
+    or_,
     select,
 )
 from sqlalchemy.dialects.postgresql import distinct_on
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
+from sonder.notes.query_terms import Terms, terms_of
 from sonder.notes.references import first_words
 from sonder.notes.tables import SEARCHED_CHARACTERS, ObjectRow, PassageRow
 
@@ -33,7 +43,7 @@ _SNIPPET_OPTIONS = 'StartSel="", StopSel=""'
 class TextQuery(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    # Read like a web search: "a phrase" in quotes, -word to leave out, or.
+    # Read by query_terms.py.
     words: str
     type_id: UUID | None
     created_from: datetime | None
@@ -60,9 +70,12 @@ class NoteTextSearch:
     async def matches(
         self, owner: AccountId, query: TextQuery
     ) -> tuple[TextMatch, ...]:
-        """The best matches first, then the newest notes."""
+        """Notes with more of the words in one paragraph first, then the newest."""
+        choices = terms_of(query.words)
+        if not choices:
+            return ()
         async with self._database.transaction() as session:
-            rows = (await session.execute(_statement(owner, query))).all()
+            rows = (await session.execute(_statement(owner, query, choices))).all()
             names = await first_words(session, owner, [row[0] for row in rows])
         return tuple(
             TextMatch(
@@ -87,37 +100,131 @@ def _filters(owner: AccountId, query: TextQuery) -> list[ColumnElement[bool]]:
     return filters
 
 
-def _statement(owner: AccountId, query: TextQuery) -> Select[UUID, UUID, datetime, str]:
-    wanted = func.websearch_to_tsquery(
-        _SIMPLE, unicodedata.normalize("NFC", query.words)
+def _as_query(term: str) -> ColumnElement[str]:
+    return func.websearch_to_tsquery(_SIMPLE, term, type_=String())
+
+
+def _has(term: str) -> ColumnElement[bool]:
+    return PassageRow.search_words.bool_op("@@")(_as_query(term))
+
+
+def _satisfies(
+    terms: Terms, has: dict[str, ColumnElement[bool]]
+) -> ColumnElement[bool]:
+    """Whether a note, as the group of its paragraphs, has what was asked for."""
+    # A term with no words in it, such as an emoji, is not asked for.
+    wanted = (
+        or_(func.numnode(_as_query(term)) == 0, func.bool_or(has[term]))
+        for term in terms.wanted
     )
-    rank = func.ts_rank(PassageRow.search_words, wanted)
-    best = (
+    return and_(
+        or_(*(func.bool_or(has[term]) for term in terms.wanted)),
+        *wanted,
+        *(not_(func.bool_or(has[term])) for term in terms.unwanted),
+    )
+
+
+def _any_of(terms: Iterable[str]) -> ColumnElement[str]:
+    queries = (_as_query(term) for term in terms)
+    return reduce(lambda left, right: left.op("||")(right), queries)
+
+
+def _count(matched: Iterable[ColumnElement[bool]]) -> ColumnElement[int]:
+    """How many of the words a paragraph has."""
+    return reduce(
+        lambda total, has: total + func.cast(has, Integer), matched, literal(0)
+    )
+
+
+def _statement(
+    owner: AccountId, query: TextQuery, choices: tuple[Terms, ...]
+) -> Select[UUID, UUID, datetime, str]:
+    wanted = tuple(dict.fromkeys(t for choice in choices for t in choice.wanted))
+    unwanted = tuple(t for choice in choices for t in choice.unwanted)
+    top = _top_notes(owner, query, choices, tuple(dict.fromkeys(wanted + unwanted)))
+    return _with_snippets(top, wanted)
+
+
+def _top_notes(
+    owner: AccountId,
+    query: TextQuery,
+    choices: tuple[Terms, ...],
+    terms: tuple[str, ...],
+) -> CTE:
+    """The notes to return, with what they are ordered by."""
+    wanted = dict.fromkeys(t for choice in choices for t in choice.wanted)
+    names = {term: f"has_{number}" for number, term in enumerate(terms)}
+    # The paragraphs that have any of the terms. Kept small and worked out once,
+    # so that grouping them does not have to sort the search words themselves.
+    hits = (
         select(
             PassageRow.object_id,
-            PassageRow.id,
             ObjectRow.created_at,
-            rank.label("rank"),
+            func.ts_rank(PassageRow.search_words, _any_of(wanted)).label("rank"),
+            *(_has(term).label(names[term]) for term in terms),
         )
         .join(ObjectRow, ObjectRow.id == PassageRow.object_id)
-        .where(PassageRow.search_words.bool_op("@@")(wanted), *_filters(owner, query))
-        .ext(distinct_on(PassageRow.object_id))
-        .order_by(PassageRow.object_id, rank.desc(), PassageRow.position)
+        .where(
+            PassageRow.search_words.bool_op("@@")(_any_of(terms)),
+            *_filters(owner, query),
+        )
+        .cte("hits")
+        .prefix_with("MATERIALIZED")
+    )
+    has: dict[str, ColumnElement[bool]] = {t: hits.c[names[t]] for t in terms}
+    found = (
+        select(
+            hits.c.object_id,
+            hits.c.created_at,
+            func.max(_count(has[term] for term in wanted)).label("words"),
+            func.max(hits.c.rank).label("rank"),
+        )
+        .group_by(hits.c.object_id, hits.c.created_at)
+        .having(or_(*(_satisfies(choice, has) for choice in choices)))
         .subquery()
     )
-    order = (best.c.rank.desc(), best.c.created_at.desc(), best.c.object_id)
-    top = select(best).order_by(*order).limit(query.limit).subquery()
-    # Text is read and snippets are made only for the notes that are returned.
+    return select(found).order_by(*_note_order(found)).limit(query.limit).cte("top")
+
+
+def _note_order(notes: Subquery | CTE) -> tuple[UnaryExpression[object], ...]:
+    columns = notes.c
+    return (
+        columns.words.desc(),
+        columns.rank.desc(),
+        columns.created_at.desc(),
+        columns.object_id.asc(),
+    )
+
+
+def _with_snippets(
+    top: CTE, terms: tuple[str, ...]
+) -> Select[UUID, UUID, datetime, str]:
+    """Picks each note's paragraph. Only the returned notes are read for this."""
+    wanted = _any_of(terms)
+    best_first = (
+        _count(_has(term) for term in terms).desc(),
+        func.ts_rank(PassageRow.search_words, wanted).desc(),
+        PassageRow.position,
+    )
+    best = (
+        select(PassageRow.object_id, PassageRow.id, PassageRow.text)
+        .join(top, top.c.object_id == PassageRow.object_id)
+        # No word filter here, so the database reads these notes only. A paragraph
+        # with a word still comes first.
+        .where(PassageRow.position.is_not(None))
+        .ext(distinct_on(PassageRow.object_id))
+        .order_by(PassageRow.object_id, *best_first)
+        .subquery()
+    )
     snippet = func.ts_headline(
         _SIMPLE,
-        func.left(PassageRow.text, SEARCHED_CHARACTERS),
+        func.left(best.c.text, SEARCHED_CHARACTERS),
         wanted,
         _SNIPPET_OPTIONS,
         type_=PassageRow.text.type,
     )
-    same = and_(PassageRow.object_id == top.c.object_id, PassageRow.id == top.c.id)
     return (
-        select(top.c.object_id, top.c.id, top.c.created_at, snippet.label("snippet"))
-        .join(PassageRow, same)
-        .order_by(top.c.rank.desc(), top.c.created_at.desc(), top.c.object_id)
+        select(top.c.object_id, best.c.id, top.c.created_at, snippet.label("snippet"))
+        .join(best, best.c.object_id == top.c.object_id)
+        .order_by(*_note_order(top))
     )

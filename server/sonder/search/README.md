@@ -26,18 +26,24 @@ reads its tables.
 
 - PostgreSQL full text search with the `simple` configuration: whole words in any
   language, with no stemming. "walk" does not find "walking".
-- The words must all be in one paragraph, and a note is listed once.
+- The words can be anywhere in a note. A quoted phrase has to be in one
+  paragraph. A note is listed once, with the paragraph that has most of the words.
+- Notes with more of the words in one paragraph come first.
 - The database works out the search words when a paragraph is stored, so a save
   is searchable at once and older notes were filled in. No job does it.
 - Words can be written as in a web search: `"a phrase"`, `-word` and `or`.
+  `-word` leaves out a note that has the word anywhere. A search with only
+  left-out words finds nothing.
 - Emoji are kept in the text but cannot be searched for.
-- With 10,000 notes of 600 words, a word in most paragraphs takes about 300 ms.
-  Rarer words take under 200 ms.
+- With 5,000 notes of 600 words, searches take under 200 ms. With 10,000, a word
+  in most paragraphs takes about 400 ms.
 
 ## Tests
 
 [test_search.py](../../tests/search/test_search.py) covers SRCH-1 and the search
-half of SAVE-8, filters and a second account.
+half of SAVE-8, words across paragraphs, filters and a second account.
+[test_query_terms.py](../../tests/notes/test_query_terms.py) covers how what is
+typed is split.
 [test_search_migration.py](../../tests/search/test_search_migration.py) covers
 notes written before search. Export does not exist yet, and SRCH-2 comes with
 search by meaning.

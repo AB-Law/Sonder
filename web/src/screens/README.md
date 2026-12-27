@@ -12,6 +12,7 @@ One folder per screen, with its parts and tests together. They follow the
 | [signed-in](signed-in)             | "New note" and "Sign out", until the daily page   |
 | [note](note/README.md)             | Writing one note, saved as you type               |
 | [preferences](preferences)         | Time zone and light or dark, at `#preferences`    |
+| [library](library/README.md)       | Collections, labels and types, at `#library`      |
 
 ## Rules
 

@@ -10,6 +10,7 @@ interface Reply {
 type Answer = Reply | "never" | "down";
 
 export interface Sent {
+  method: string;
   path: string;
   body: string;
 }
@@ -30,8 +31,9 @@ function respond(answer: Answer): Promise<Response> {
 }
 
 /**
- * Answers each path with what the test gives, and records what was sent. Change
- * the answers during a test to change what happens next.
+ * Answers each path with what the test gives, and records what was sent. A key
+ * such as "POST /tags" answers that method only. Change the answers during a
+ * test to change what happens next.
  */
 export function fakeApi(answers: Record<string, Answer>): Sent[] {
   const sent: Sent[] = [];
@@ -41,8 +43,9 @@ export function fakeApi(answers: Record<string, Answer>): Sent[] {
     fetch: async (input, init) => {
       const request = new Request(input, init);
       const path = new URL(request.url).pathname.replace("/api", "");
-      sent.push({ path, body: await request.text() });
-      return respond(answers[path] ?? "down");
+      const { method } = request;
+      sent.push({ method, path, body: await request.text() });
+      return respond(answers[`${method} ${path}`] ?? answers[path] ?? "down");
     },
   });
   return sent;

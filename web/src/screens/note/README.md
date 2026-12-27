@@ -1,6 +1,6 @@
 # Writing screen
 
-One note: its title, its text and whether it is saved. It follows the
+One note: its title, text, labels, type and save state. It follows the
 [writing design](../../../../docs/design/screens/writing/writing.html), with only
 what works today.
 
@@ -9,13 +9,14 @@ what works today.
 - [NoteScreen.tsx](NoteScreen.tsx): loading, not found and failed.
 - [useNote.ts](useNote.ts): reads the note.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
+- [Labels and type](labels-and-type.md): topics, #labels and the Details panel.
 - [extensions.ts](extensions.ts): what a note may hold.
 - [blocks.ts](blocks.ts): check lists and tables. [images.md](images.md): pictures.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
 - [tools.tsx](tools.tsx): its buttons, [icons.tsx](icons.tsx) their drawings and
   [ToolbarSelect.tsx](ToolbarSelect.tsx) its drop-down lists.
 - [paragraphStyle.ts](paragraphStyle.ts): text, title, headings and quote.
-- [textMarks.ts](textMarks.ts): font and size for chosen words.
+  [textMarks.ts](textMarks.ts) is font and size for chosen words.
 - [noteSaver.ts](noteSaver.ts): when to save, and trying again.
 - [noteApi.ts](noteApi.ts): the note calls, as named outcomes.
 - [SaveStatus.tsx](SaveStatus.tsx): "Saved", and what went wrong.
