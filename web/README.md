@@ -1,7 +1,7 @@
 # Web app
 
 What you see in the browser: React, TypeScript (strict), Vite and Tailwind. So far it has
-the register and sign-in screens.
+the front page and the register and sign-in screens.
 
 ## Work on it
 
@@ -54,6 +54,7 @@ writes `src/api/generated`, so never edit it. After an API change, run
 
 ## Tests
 
-Component tests answer API calls with [fakeApi.ts](src/test/fakeApi.ts).
+Component tests answer API calls with [fakeApi.ts](src/test/fakeApi.ts), and
+[browser.ts](src/test/browser.ts) stands in for what jsdom lacks.
 Each test sits beside the file it tests, as `*.test.ts` or `*.test.tsx`. Browser
 tests run the whole app: see [e2e/README.md](e2e/README.md).
