@@ -3,6 +3,8 @@ import { useState } from "react";
 import type { Account } from "../../api/client";
 import { signOut } from "../../session/accountApi";
 import { PREFERENCES_ADDRESS } from "../../session/address";
+import { lastNote } from "../../shared/lastNote";
+import { openNewNote, openNote } from "../../shared/noteAddress";
 import { Notice } from "../../shared/Notice";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
@@ -12,11 +14,12 @@ interface Props {
   onSignedOut: () => void;
 }
 
-/** A placeholder until the daily page replaces it. */
+/** A way into writing, until the daily page replaces it. */
 export function SignedInScreen({ account, onSignedOut }: Props) {
   useDocumentTitle("Sonder");
   const [leaving, setLeaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  const last = lastNote();
 
   async function leave() {
     if (leaving) {
@@ -35,9 +38,19 @@ export function SignedInScreen({ account, onSignedOut }: Props) {
   return (
     <main className="grid min-h-dvh place-content-center justify-items-center gap-4 p-6 text-center">
       <h1 className="font-display text-4xl text-accent">Sonder</h1>
-      <p className="text-quiet">
-        Signed in as {account.name}. Writing comes next.
-      </p>
+      <p className="text-quiet">Signed in as {account.name}.</p>
+      <PrimaryButton onClick={openNewNote}>New note</PrimaryButton>
+      {last && (
+        <button
+          type="button"
+          className="text-accent underline underline-offset-4"
+          onClick={() => {
+            openNote(last);
+          }}
+        >
+          Continue your last note
+        </button>
+      )}
       {failed && (
         <Notice>You are still signed in, because Sonder did not answer.</Notice>
       )}

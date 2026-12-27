@@ -18,6 +18,7 @@
   --color-danger: light-dark(#a3311f, #f0917f);
 
   --font-display: "Instrument Serif", Georgia, serif;
+  --font-writing: "Newsreader Variable", Georgia, serif;
   --font-sans: "Inter Variable", system-ui, sans-serif;
 }
 

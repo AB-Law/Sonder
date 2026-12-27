@@ -10,6 +10,9 @@ export default defineConfig({
   testDir: "e2e",
   // A test.only left in by mistake would silently skip every other test.
   forbidOnly: onCi,
+  // The tests share one database and its one account, so they take turns, in
+  // file name order: account.spec.ts creates the account.
+  workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL: WEB_URL, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
