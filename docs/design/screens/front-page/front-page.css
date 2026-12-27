@@ -1,47 +1,4 @@
-/* The three screens a visitor sees: front page, register and sign in. */
-.wrap {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 clamp(20px, 4vw, 48px);
-}
-
-h1,
-h2,
-h3,
-.tagline,
-.brand {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 1.02;
-}
-
-em {
-  color: var(--accent);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--accent);
-  font-size: 30px;
-  text-decoration: none;
-}
-
-.arrive {
-  animation: arrive 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-}
-
-/* Front page */
+/* The front page, apart from its web of notes. */
 .top {
   display: flex;
   align-items: center;

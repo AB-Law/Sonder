@@ -1,4 +1,4 @@
-/* Register and sign in. Needs tokens.css and visitor.css. */
+/* Register and sign in. Load after the shared tokens.css and visitor.css. */
 .account {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

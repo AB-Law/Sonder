@@ -5,83 +5,19 @@
     <meta name="viewport" content="width=device-width" />
     <title>Sonder screen designs</title>
     <meta name="claude:search" content="Clickable designs for a private notebook app. Pick a screen (front page, register, sign in, daily page, writing), a theme, a size and a state such as offline, and try the screen in the frame below." />
-    <link rel="stylesheet" href="tokens.css" />
-    <style>
-      body {
-        display: grid;
-        grid-template-rows: auto minmax(0, 1fr);
-        height: 100dvh;
-        background: var(--line);
-        font-size: 14px;
-      }
-      header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: end;
-        gap: 6px 14px;
-        padding: 8px 14px;
-        border-bottom: 1px solid var(--control);
-        background: var(--page);
-      }
-      h1 {
-        margin: 0 8px 8px 0;
-        font-size: 14px;
-      }
-      label {
-        display: grid;
-        color: var(--quiet);
-        font-size: 13px;
-      }
-      select {
-        min-height: 36px;
-        padding: 0 8px;
-        border: 1px solid var(--control);
-        border-radius: 8px;
-        background: var(--page);
-        color: var(--ink);
-      }
-      iframe {
-        justify-self: center;
-        width: 100%;
-        height: 100%;
-        border: 0;
-        background: var(--page);
-      }
-      .phone {
-        align-self: center;
-        width: 390px;
-        max-width: 100%;
-        max-height: 844px;
-      }
-      @media (max-width: 600px) {
-        h1,
-        .size {
-          display: none;
-        }
-        header {
-          gap: 6px;
-          padding: 6px 10px;
-        }
-        label {
-          flex: 1 1 28%;
-        }
-        select {
-          min-height: 44px;
-          font-size: 16px;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="shared/tokens.css" />
+    <link rel="stylesheet" href="review/viewer.css" />
   </head>
   <body>
     <header>
       <h1>Sonder designs</h1>
       <label>Screen
         <select id="screen">
-          <option value="front-page">Front page</option>
-          <option value="register">Register</option>
-          <option value="sign-in">Sign in</option>
-          <option value="today">Daily page</option>
-          <option value="writing">Writing</option>
+          <option value="front-page/front-page">Front page</option>
+          <option value="account/register">Register</option>
+          <option value="account/sign-in">Sign in</option>
+          <option value="today/today">Daily page</option>
+          <option value="writing/writing">Writing</option>
         </select>
       </label>
       <label>State<select id="state"></select></label>
@@ -98,7 +34,7 @@
         </select>
       </label>
     </header>
-    <iframe id="frame" title="The chosen screen" src="front-page.html"></iframe>
-    <script type="module" src="index.js"></script>
+    <iframe id="frame" title="The chosen screen" src="screens/front-page/front-page.html"></iframe>
+    <script type="module" src="review/viewer.js"></script>
   </body>
 </html>

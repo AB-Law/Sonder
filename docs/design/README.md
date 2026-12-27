@@ -12,15 +12,24 @@ fonts come from Google here; the app should ship its own copies.
 
 | Screen | Ink | Paper | Phone |
 | --- | --- | --- | --- |
-| [Front page](front-page.html) | [Ink](screens/front-page-ink.png) | [Paper](screens/front-page-paper.png) | [Phone](screens/front-page-phone.png) |
-| [Register](register.html) | [Ink](screens/register-ink.png) | [Paper, errors](screens/register-paper.png) | [Phone](screens/register-phone.png) |
-| [Sign in](sign-in.html) | [Ink](screens/sign-in-ink.png) | [Paper, refused](screens/sign-in-paper.png) | [Phone](screens/sign-in-phone.png) |
-| [Daily page](today.html) | [Ink](screens/today-ink.png), [empty](screens/today-empty.png) | [Paper](screens/today-paper.png) | [Phone](screens/today-phone.png) |
-| [Writing](writing.html) | [Ink](screens/writing-ink.png), [split, offline](screens/writing-split.png) | [Paper](screens/writing-paper.png) | [Write](screens/writing-phone.png), [map](screens/writing-map-phone.png) |
+| [Front page](screens/front-page/front-page.html) | [Ink](screens/front-page/pictures/ink.png) | [Paper](screens/front-page/pictures/paper.png) | [Phone](screens/front-page/pictures/phone.png) |
+| [Register](screens/account/register.html) | [Ink](screens/account/pictures/register-ink.png) | [Paper, errors](screens/account/pictures/register-paper.png) | [Phone](screens/account/pictures/register-phone.png) |
+| [Sign in](screens/account/sign-in.html) | [Ink](screens/account/pictures/sign-in-ink.png) | [Paper, refused](screens/account/pictures/sign-in-paper.png) | [Phone](screens/account/pictures/sign-in-phone.png) |
+| [Daily page](screens/today/today.html) | [Ink](screens/today/pictures/ink.png), [empty](screens/today/pictures/empty.png) | [Paper](screens/today/pictures/paper.png) | [Phone](screens/today/pictures/phone.png) |
+| [Writing](screens/writing/writing.html) | [Ink](screens/writing/pictures/ink.png), [split, offline](screens/writing/pictures/split.png) | [Paper](screens/writing/pictures/paper.png) | [Write](screens/writing/pictures/phone.png), [map](screens/writing/pictures/map-phone.png) |
+
+## Folders
+
+| Folder | What is in it |
+| --- | --- |
+| `index.html` | Start here: shows any screen, theme, size and state |
+| `screens/` | One folder per screen, with its page, styles, script and pictures |
+| `shared/` | Colours, menu and editor used by several screens |
+| `review/` | Only runs `index.html`. Not part of the design |
 
 ## Decisions
 
-- **Menu:** a side panel with names. One button [hides it](screens/menu-hidden.png)
+- **Menu:** a side panel with names. One button [hides it](screens/today/pictures/menu-hidden.png)
   and brings it back. On a phone it is a bar at the bottom. A top bar was
   rejected.
 - **One account:** the front page offers "Create account" until one exists, then
@@ -36,7 +45,7 @@ fonts come from Google here; the app should ship its own copies.
 
 ## Colours
 
-[tokens.css](tokens.css) repeats
+[tokens.css](shared/tokens.css) repeats
 [theme.css](../../web/src/theme/theme.css) and proposes four more: `control`
 (edges of inputs), `on-accent` (text on gold), `accent-hover` and `danger`.
 Add them there with the first screen that needs them.

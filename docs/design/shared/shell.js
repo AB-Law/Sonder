@@ -25,9 +25,9 @@ export const icon = (name) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${shapes[name]}"/></svg>`;
 
 const places = [
-  { id: "today", name: "Today", key: "G T", href: "today.html" },
+  { id: "today", name: "Today", key: "G T", href: "../today/today.html" },
   { id: "inbox", name: "Inbox", key: "G I" },
-  { id: "library", name: "Library", key: "G L", href: "writing.html" },
+  { id: "library", name: "Library", key: "G L", href: "../writing/writing.html" },
   { id: "search", name: "Search", key: "Ctrl K" },
 ];
 const settings = { id: "settings", name: "Settings" };

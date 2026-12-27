@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>Sonder writing screen</title>
-    <link rel="stylesheet" href="tokens.css" />
-    <link rel="stylesheet" href="menu.css" />
-    <link rel="stylesheet" href="app.css" />
-    <link rel="stylesheet" href="editor.css" />
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
     <link rel="stylesheet" href="map.css" />
   </head>
-  <body data-page="writing" data-place="library" data-states="written empty saving offline loading failed">
+  <body data-page="writing/writing" data-place="library" data-states="written empty saving offline loading failed">
     <main class="page" data-view="write">
       <header class="head">
         <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
@@ -88,7 +88,7 @@
           <label>Who may read it<select><option>Cloud AI allowed</option><option>Local AI only</option><option>No AI</option></select></label>
           <h2>Linked here</h2>
           <ul>
-            <li><a href="today.html">Sunday, 27 December</a><span>Journal, today</span></li>
+            <li><a href="../today/today.html">Sunday, 27 December</a><span>Journal, today</span></li>
             <li><a href="#later">A walk by the canal</a><span>Note, 3 weeks ago</span></li>
           </ul>
           <h2>History</h2>
@@ -96,10 +96,10 @@
         </aside>
       </div>
     </main>
-    <script type="module" src="shell.js"></script>
-    <script type="module" src="editor.js"></script>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="../../shared/editor.js"></script>
     <script type="module" src="writing.js"></script>
     <script type="module" src="map.js"></script>
-    <script type="module" src="review.js"></script>
+    <script type="module" src="../../review/page.js"></script>
   </body>
 </html>

@@ -4,7 +4,7 @@ const MONTH = 11; // December, counted from 0
 const TODAY = 27;
 
 const pages = {
-  27: `<p>Long walk this evening. I kept thinking about <a href="writing.html">the river under the market road</a>, and whether anyone who shops there knows.</p>
+  27: `<p>Long walk this evening. I kept thinking about <a href="../writing/writing.html">the river under the market road</a>, and whether anyone who shops there knows.</p>
     <p>The minister in chapter three would know. He would have signed the order.</p>
     <ul class="checks"><li><input type="checkbox" aria-label="Done" checked>Return the library book</li><li><input type="checkbox" aria-label="Done">Ask about the survey map</li></ul>`,
   26: "<p>Slow morning, two cups of tea, no plans. Read forty pages without looking up.</p>",

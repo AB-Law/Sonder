@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>Create your Sonder account</title>
-    <link rel="stylesheet" href="tokens.css" />
-    <link rel="stylesheet" href="visitor.css" />
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/visitor.css" />
     <link rel="stylesheet" href="account.css" />
   </head>
-  <body data-page="register" data-states="empty errors creating unreachable closed">
+  <body data-page="account/register" data-states="empty errors creating unreachable closed">
     <div class="account">
       <aside>
-        <a class="brand" href="front-page.html">Sonder</a>
+        <a class="brand" href="../front-page/front-page.html">Sonder</a>
         <p class="tagline">No thought<br /><em>stands alone.</em></p>
         <svg class="threads" viewBox="0 0 440 240" aria-hidden="true">
           <path d="M20 160C90 160 90 50 170 50S250 120 320 120S370 40 420 40" />
@@ -35,7 +35,7 @@
           Sonder is not answering, so the account was not created. Check that it is running, then try
           again.
         </p>
-        <form data-when="empty errors creating unreachable" data-next="today.html" novalidate>
+        <form data-when="empty errors creating unreachable" data-next="../today/today.html" novalidate>
           <div class="field">
             <label for="name">Name</label>
             <input id="name" autocomplete="name" aria-describedby="name-wrong" />
@@ -70,6 +70,6 @@
       </main>
     </div>
     <script type="module" src="account.js"></script>
-    <script type="module" src="review.js"></script>
+    <script type="module" src="../../review/page.js"></script>
   </body>
 </html>

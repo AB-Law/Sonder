@@ -23,5 +23,5 @@ addEventListener("message", ({ source, data }) => {
   send();
 });
 
-screen.addEventListener("change", () => (frame.src = `${screen.value}.html`));
+screen.addEventListener("change", () => (frame.src = `screens/${screen.value}.html`));
 for (const choice of [state, theme, size]) choice.addEventListener("change", send);

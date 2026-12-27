@@ -1,5 +1,5 @@
 /* Views, topics and labels on the writing screen. */
-import { setOpen } from "./shell.js";
+import { setOpen } from "../../shared/shell.js";
 
 const page = document.querySelector(".page");
 const views = document.querySelectorAll("#views button");
