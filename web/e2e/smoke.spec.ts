@@ -10,3 +10,9 @@ test("the app opens", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sonder" })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("the app's address reaches the API", async ({ request }) => {
+  const response = await request.get("/api/health");
+
+  expect(await response.json()).toEqual({ status: "ok" });
+});

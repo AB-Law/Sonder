@@ -1,4 +1,6 @@
 dist
+# Written by `make client`.
+src/api/generated
 package-lock.json
 playwright-report
 test-results
