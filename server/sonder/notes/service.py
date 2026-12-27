@@ -19,6 +19,14 @@ from sonder.notes.group_schemas import (
 )
 from sonder.notes.group_service import NoteGroups
 from sonder.notes.inbox_service import Inbox
+from sonder.notes.list_schemas import (
+    InvalidCursorError,
+    ListedNote,
+    ListOrder,
+    ListQuery,
+    NotePage,
+)
+from sonder.notes.list_service import NoteList
 from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.references import NoteReferences, ParagraphKey
 from sonder.notes.schemas import (
@@ -82,7 +90,11 @@ __all__ = [
     "GroupedNote",
     "Inbox",
     "InvalidContentError",
+    "InvalidCursorError",
     "InvalidValueError",
+    "ListOrder",
+    "ListQuery",
+    "ListedNote",
     "NewGroup",
     "NewNote",
     "NewNoteType",
@@ -91,7 +103,9 @@ __all__ = [
     "NoteError",
     "NoteExistsError",
     "NoteGroups",
+    "NoteList",
     "NoteNotFoundError",
+    "NotePage",
     "NoteProperties",
     "NoteReferences",
     "NoteSaved",

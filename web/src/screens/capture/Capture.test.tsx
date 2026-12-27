@@ -36,7 +36,10 @@ test("a thought is saved with no title or type", async () => {
 
   await screen.findByText("Saved to the Inbox");
 
-  expect(screen.queryByRole("dialog")).toBeNull();
+  // The box closes just after the message appears.
+  await vi.waitFor(() => {
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
   expect(sent[0]?.body).toContain('"text":"under the road"');
   openBox();
   expect(box()).toHaveProperty("value", "");

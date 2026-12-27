@@ -24,10 +24,10 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 | `set_type(owner, note_id, type_id)` | Gives a note a type, or none |
 | `set_values(owner, note_id, ValueChanges)` | Fills in or empties fields |
 
-`NoteGroups` holds [tags and collections](groups.md), `DailyPages` holds
-[journal pages](daily_pages.md) and `Inbox` holds [captured thoughts](inbox.md). [Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences`
-gives other modules `names`, `paragraph_texts`, `journal_notes` and
-`inbox_notes` for note IDs.
+`NoteGroups` holds [tags and collections](groups.md), `DailyPages` [journal pages](daily_pages.md),
+`Inbox` [captured thoughts](inbox.md) and `NoteList` [all notes](listing.md).
+[Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences` gives other
+modules `names`, `paragraph_texts`, `journal_notes` and `inbox_notes` for note IDs.
 A note's name is its first paragraph with words, cut at 200 characters.
 A field is text, a number, a date (`2026-01-31`) or a choice from a list.
 `owner` is the `AccountId` of the person signed in. A refused request raises a
