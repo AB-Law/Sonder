@@ -1,12 +1,12 @@
 # Graph
 
 Mentions, links, claims, merges and your review decisions. It is in the knowledge layer.
-So far it holds links between notes.
+So far it holds links between notes, and where their boxes sit on each map.
 
 ## Public functions
 
-Other modules use only [service.py](service.py): the `Links` class, and the data
-and errors in [schemas.py](schemas.py).
+Other modules use only [service.py](service.py): the `Links` and `NoteMaps` classes,
+and the data and errors in [schemas.py](schemas.py).
 
 | Method | Does |
 | --- | --- |
@@ -15,6 +15,8 @@ and errors in [schemas.py](schemas.py).
 | `backlinks(owner, note_id)` | What links to a note, with the paragraph |
 | `rename(owner, link_id, kind)` | Changes what the link says |
 | `remove(owner, link_id)` | Deletes the link, not the notes |
+| `NoteMaps.place(owner, map_note_id, box)` | Remembers where a box is |
+| `NoteMaps.positions(owner, map_note_id)` | The boxes placed on that map |
 
 A link's kind is relates to (the default), causes, part of or contradicts.
 
@@ -23,7 +25,9 @@ A link's kind is relates to (the default), causes, part of or contradicts.
 - [tables.py](tables.py): the `link` table, made by migration
   [0006](../../migrations/versions/0006_links.py).
 - [repository.py](repository.py): its queries.
-- Endpoints: [api/links.py](../api/links.py).
+- [maps.py](maps.py) and [map_repository.py](map_repository.py): the
+  `map_position` table, one place for each box on each note's map.
+- Endpoints: [api/links.py](../api/links.py) and [api/maps.py](../api/maps.py).
 
 ## Rules that must stay true
 
@@ -42,11 +46,18 @@ A link's kind is relates to (the default), causes, part of or contradicts.
   not remove the link: whoever removes the mention removes the link.
 - The device chooses the link ID, so a link sent twice is stored once.
 - Deleting a note (not built yet) has to remove the links that start from it.
+  The positions on its own map go with it, by themselves.
+- Each note has its own map, so the same box can sit elsewhere on another.
+  The open note's own box can be placed too.
+- A box never placed has no position: the screen lays it out.
+- Removing a link keeps the box's position, for when the link comes back.
+- A box is saved one at a time, and the last save wins.
 
 ## Tests
 
 [tests/graph/test_links.py](../../tests/graph/test_links.py) covers LINK-1 to
-LINK-3 and two accounts. Still to come: REVW-1, REVW-2 and GRPH-1 to GRPH-3.
+LINK-3 and two accounts.
+[test_maps.py](../../tests/graph/test_maps.py) covers map positions. Still to come: REVW-1, REVW-2 and GRPH-1 to GRPH-3.
 
 ## Where to look next
 

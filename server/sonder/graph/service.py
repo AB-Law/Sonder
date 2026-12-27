@@ -7,8 +7,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph import repository
+from sonder.graph.maps import NoteMaps
 from sonder.graph.schemas import (
     Backlink,
+    BoxPosition,
     Link,
     LinkedNoteNotFoundError,
     LinkError,
@@ -18,6 +20,7 @@ from sonder.graph.schemas import (
     NewLink,
     Origin,
     OutgoingLink,
+    Place,
     ReviewState,
     UnknownParagraphError,
 )
@@ -26,6 +29,7 @@ from sonder.notes.service import NoteReferences
 
 __all__ = [
     "Backlink",
+    "BoxPosition",
     "Link",
     "LinkError",
     "LinkIdReusedError",
@@ -34,8 +38,10 @@ __all__ = [
     "LinkedNoteNotFoundError",
     "Links",
     "NewLink",
+    "NoteMaps",
     "Origin",
     "OutgoingLink",
+    "Place",
     "ReviewState",
     "UnknownParagraphError",
 ]

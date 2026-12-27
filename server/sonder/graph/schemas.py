@@ -4,7 +4,10 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+
+# How far from the middle of a map a box can be put, either way.
+FARTHEST = 100_000
 
 
 class LinkKind(StrEnum):
@@ -67,6 +70,19 @@ class Backlink(Frozen):
     source_name: str
     # The paragraph that holds the link, if it is still in the source's text.
     passage_text: str | None
+
+
+class Place(Frozen):
+    """A spot on a map. The middle is 0, 0; x goes right and y goes down."""
+
+    x: float = Field(ge=-FARTHEST, le=FARTHEST, allow_inf_nan=False)
+    y: float = Field(ge=-FARTHEST, le=FARTHEST, allow_inf_nan=False)
+
+
+class BoxPosition(Place):
+    """Where one note's box is on a map."""
+
+    note_id: UUID
 
 
 class LinkError(Exception):

@@ -39,6 +39,26 @@ export type Backlink = {
 };
 
 /**
+ * BoxPosition
+ *
+ * Where one note's box is on a map.
+ */
+export type BoxPosition = {
+    /**
+     * X
+     */
+    x: number;
+    /**
+     * Y
+     */
+    y: number;
+    /**
+     * Note Id
+     */
+    note_id: string;
+};
+
+/**
  * Credentials
  */
 export type Credentials = {
@@ -424,6 +444,22 @@ export type Paragraph = {
      * Text
      */
     text: string;
+};
+
+/**
+ * Place
+ *
+ * A spot on a map. The middle is 0, 0; x goes right and y goes down.
+ */
+export type Place = {
+    /**
+     * X
+     */
+    x: number;
+    /**
+     * Y
+     */
+    y: number;
 };
 
 /**
@@ -1983,6 +2019,80 @@ export type LinksBacklinksResponses = {
 };
 
 export type LinksBacklinksResponse = LinksBacklinksResponses[keyof LinksBacklinksResponses];
+
+export type MapsPositionsData = {
+    body?: never;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/map';
+};
+
+export type MapsPositionsErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MapsPositionsError = MapsPositionsErrors[keyof MapsPositionsErrors];
+
+export type MapsPositionsResponses = {
+    /**
+     * Response Maps Positions
+     *
+     * Successful Response
+     */
+    200: Array<BoxPosition>;
+};
+
+export type MapsPositionsResponse = MapsPositionsResponses[keyof MapsPositionsResponses];
+
+export type MapsPlaceData = {
+    body: Place;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+        /**
+         * Box Note Id
+         */
+        box_note_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/map/{box_note_id}';
+};
+
+export type MapsPlaceErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MapsPlaceError = MapsPlaceErrors[keyof MapsPlaceErrors];
+
+export type MapsPlaceResponses = {
+    /**
+     * Successful Response
+     */
+    200: BoxPosition;
+};
+
+export type MapsPlaceResponse = MapsPlaceResponses[keyof MapsPlaceResponses];
 
 export type SearchFindData = {
     body: SearchQuery;
