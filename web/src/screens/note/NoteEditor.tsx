@@ -77,7 +77,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
       <SaveBanners state={state} />
       <Toolbar editor={editor} ref={toolbar} />
       <p id="note-keys" className="sr-only">
-        Press Escape to move to the formatting toolbar.
+        Press Escape to move to the formatting toolbar, and again to come back.
       </p>
       <div className="note-writing">
         <EditorContent editor={editor} className="note-column" />

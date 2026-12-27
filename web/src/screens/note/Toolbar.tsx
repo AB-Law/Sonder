@@ -1,48 +1,91 @@
-import {
-  useEditorState,
-  type ChainedCommands,
-  type Editor,
-} from "@tiptap/react";
-import type { Ref } from "react";
+import { useEditorState, type Editor } from "@tiptap/react";
+import { Fragment, type Ref } from "react";
 
-type Style = "text" | "title" | "heading" | "subheading" | "quote";
+import { isStyle, setStyle, styleAt, STYLES } from "./paragraphStyle";
+import { FONT, SIZE, type TextChoice } from "./textMarks";
+import { ToolbarSelect } from "./ToolbarSelect";
+import { GROUPS, type Tool } from "./tools";
 
-const STYLES: Record<Style, string> = {
-  text: "Text",
-  title: "Title",
-  heading: "Heading",
-  subheading: "Subheading",
-  quote: "Quote",
-};
-
-const LEVELS = { title: 1, heading: 2, subheading: 3 } as const;
-
-function styleAt(editor: Editor): Style {
-  const headings = ["title", "heading", "subheading"] as const;
-  const heading = headings.find((name) =>
-    editor.isActive("heading", { level: LEVELS[name] }),
-  );
-  return heading ?? (editor.isActive("blockquote") ? "quote" : "text");
+/** The empty value stands for plain text, which has no mark. */
+function chosen(editor: Editor, { mark }: TextChoice): string {
+  const value: unknown = editor.getAttributes(mark).value;
+  return typeof value === "string" ? value : "";
 }
 
-function isStyle(value: string): value is Style {
-  return value in STYLES;
-}
-
-function setStyle(editor: Editor, style: Style): void {
-  const chain: ChainedCommands = editor.chain().focus();
-  if (style === "quote") {
-    chain.setParagraph().setBlockquote().run();
-    return;
-  }
-  if (editor.isActive("blockquote")) {
-    chain.unsetBlockquote();
-  }
-  if (style === "text") {
-    chain.setParagraph().run();
+function choose(editor: Editor, { mark }: TextChoice, value: string): void {
+  const chain = editor.chain();
+  if (value === "") {
+    chain.unsetMark(mark).run();
   } else {
-    chain.setHeading({ level: LEVELS[style] }).run();
+    chain.setMark(mark, { value }).run();
   }
+}
+
+function ToolButton({ editor, tool, on }: Omit<ButtonProps, "key">) {
+  const { name, keys, face, run } = tool;
+  return (
+    <button
+      type="button"
+      className="note-tool note-button"
+      aria-label={name}
+      title={keys === undefined ? name : `${name} (${keys})`}
+      aria-pressed={tool.isOn === undefined ? undefined : on}
+      // Keeps the chosen words chosen, and the keyboard up on a phone.
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
+      onClick={() => run(editor.chain().focus(), on).run()}
+    >
+      {face}
+    </button>
+  );
+}
+
+interface ButtonProps {
+  editor: Editor;
+  tool: Tool;
+  on: boolean;
+}
+
+interface ListsProps {
+  editor: Editor;
+  font: string;
+  size: string;
+  style: string;
+}
+
+function Lists({ editor, font, size, style }: ListsProps) {
+  const choices = [
+    [FONT, font],
+    [SIZE, size],
+  ] as const;
+  return (
+    <>
+      {choices.map(([choice, value]) => (
+        <ToolbarSelect
+          key={choice.mark}
+          editor={editor}
+          label={choice.label}
+          value={value}
+          options={{ "": choice.plain, ...choice.others }}
+          onPick={(picked) => {
+            choose(editor, choice, picked);
+          }}
+        />
+      ))}
+      <ToolbarSelect
+        editor={editor}
+        label="Paragraph style"
+        value={style}
+        options={STYLES}
+        onPick={(picked) => {
+          if (isStyle(picked)) {
+            setStyle(editor, picked);
+          }
+        }}
+      />
+    </>
+  );
 }
 
 interface Props {
@@ -54,47 +97,45 @@ export function Toolbar({ editor, ref }: Props) {
   const active = useEditorState({
     editor,
     selector: () => ({
+      font: chosen(editor, FONT),
+      size: chosen(editor, SIZE),
       style: styleAt(editor),
-      bullets: editor.isActive("bulletList"),
-      numbers: editor.isActive("orderedList"),
+      on: GROUPS.flat()
+        .filter((tool) => tool.isOn?.(editor))
+        .map((tool) => tool.name),
     }),
   });
-
   return (
-    <div ref={ref} role="toolbar" aria-label="Formatting" className="note-bar">
-      <select
-        aria-label="Paragraph style"
-        className="note-tool"
-        value={active.style}
-        onChange={(event) => {
-          const { value } = event.target;
-          if (isStyle(value)) {
-            setStyle(editor, value);
-          }
-        }}
-      >
-        {Object.entries(STYLES).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
-      <button
-        type="button"
-        className="note-tool"
-        aria-pressed={active.bullets}
-        onClick={() => editor.chain().focus().toggleBulletList().run()}
-      >
-        Bulleted list
-      </button>
-      <button
-        type="button"
-        className="note-tool"
-        aria-pressed={active.numbers}
-        onClick={() => editor.chain().focus().toggleOrderedList().run()}
-      >
-        Numbered list
-      </button>
+    <div
+      ref={ref}
+      role="toolbar"
+      aria-label="Formatting"
+      className="note-bar"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          editor.commands.focus();
+        }
+      }}
+    >
+      <Lists
+        editor={editor}
+        font={active.font}
+        size={active.size}
+        style={active.style}
+      />
+      {GROUPS.map((group) => (
+        <Fragment key={group[0]?.name}>
+          <span className="note-split" aria-hidden="true" />
+          {group.map((tool) => (
+            <ToolButton
+              key={tool.name}
+              editor={editor}
+              tool={tool}
+              on={active.on.includes(tool.name)}
+            />
+          ))}
+        </Fragment>
+      ))}
     </div>
   );
 }

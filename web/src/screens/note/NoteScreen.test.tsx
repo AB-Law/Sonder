@@ -68,7 +68,7 @@ test("Escape leaves the text for the toolbar", async () => {
   fireEvent.keyDown(text, { key: "Escape" });
 
   expect(document.activeElement).toBe(
-    screen.getByRole("combobox", { name: "Paragraph style" }),
+    screen.getByRole("combobox", { name: "Font" }),
   );
 });
 
