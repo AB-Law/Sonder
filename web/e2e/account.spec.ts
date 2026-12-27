@@ -5,6 +5,10 @@ const PASSWORD = "a short sentence works";
 
 test("register, sign out and sign in again, by keyboard", async ({ page }) => {
   await page.goto("/");
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Create account" })
+    .press("Enter");
 
   await expect(
     page.getByRole("heading", { name: "Create your account" }),
@@ -32,4 +36,16 @@ test("register, sign out and sign in again, by keyboard", async ({ page }) => {
   // The sign-in is remembered when the page is opened again.
   await page.reload();
   await expect(page.getByText("Signed in as Sam")).toBeVisible();
+
+  // Once the account exists, the front page offers only to sign in.
+  await page.context().clearCookies();
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Create/ })).toHaveCount(0);
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Sign in" })
+    .press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
 });

@@ -1,0 +1,9 @@
+/* The search box above its results. */
+.query {
+  margin-bottom: 12px;
+  font: 400 24px var(--writing);
+}
+
+.rows li {
+  align-items: baseline;
+}

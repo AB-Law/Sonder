@@ -1,0 +1,75 @@
+/* Versions on the left, the chosen one on the right. */
+.times {
+  flex: none;
+  width: 240px;
+  overflow: auto;
+  padding: 12px;
+  border-right: 1px solid var(--line);
+}
+
+.times ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.times button {
+  display: grid;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.times span {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.times [aria-current] {
+  background: light-dark(var(--panel), var(--selected));
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.bar p {
+  margin: 0 auto 0 0;
+}
+
+.doc ins {
+  background: light-dark(#f0d9ae, #5c4826);
+  text-decoration: none;
+}
+
+.doc del {
+  color: var(--quiet);
+}
+
+.head a.tool {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+@media (max-width: 720px) {
+  .body.history {
+    flex-direction: column;
+  }
+
+  .times {
+    width: auto;
+    max-height: 30dvh;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}

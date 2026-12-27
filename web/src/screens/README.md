@@ -3,13 +3,14 @@
 One folder per screen, with its parts and tests together. They follow the
 [designs](../../../docs/design/README.md).
 
-| Folder                 | Screen                                            |
-| ---------------------- | ------------------------------------------------- |
-| [opening](opening)     | Waiting for the app, or saying it does not answer |
-| [register](register)   | Creates the one account, on the first run         |
-| [sign-in](sign-in)     | Signs in after that                               |
-| [signed-in](signed-in) | "New note" and "Sign out", until the daily page   |
-| [note](note)           | Writing one note, saved as you type               |
+| Folder                             | Screen                                            |
+| ---------------------------------- | ------------------------------------------------- |
+| [front-page](front-page/README.md) | What a visitor sees first                         |
+| [opening](opening)                 | Waiting for the app, or saying it does not answer |
+| [register](register)               | Creates the one account, on the first run         |
+| [sign-in](sign-in)                 | Signs in after that                               |
+| [signed-in](signed-in)             | "New note" and "Sign out", until the daily page   |
+| [note](note/README.md)             | Writing one note, saved as you type               |
 
 ## Rules
 

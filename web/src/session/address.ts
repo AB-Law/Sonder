@@ -1,0 +1,36 @@
+/**
+ * The front page and the account forms have addresses of their own, so the
+ * browser's Back button moves between them.
+ */
+import { useSyncExternalStore } from "react";
+
+export const REGISTER_ADDRESS = "#register";
+export const SIGN_IN_ADDRESS = "#sign-in";
+export const FRONT_PAGE_ADDRESS = "#";
+
+function subscribe(onChange: () => void): () => void {
+  window.addEventListener("hashchange", onChange);
+  return () => {
+    window.removeEventListener("hashchange", onChange);
+  };
+}
+
+function asksForAccount(): boolean {
+  const { hash } = window.location;
+  return hash === REGISTER_ADDRESS || hash === SIGN_IN_ADDRESS;
+}
+
+/** True when the visitor asked for a form rather than the front page. */
+export function useAccountRequested(): boolean {
+  return useSyncExternalStore(subscribe, asksForAccount);
+}
+
+export function goToSignIn(): void {
+  window.location.hash = SIGN_IN_ADDRESS;
+}
+
+/** Drops the form's address once someone is in, without a step in history. */
+export function clearAddress(): void {
+  const { pathname, search } = window.location;
+  window.history.replaceState(null, "", `${pathname}${search}`);
+}

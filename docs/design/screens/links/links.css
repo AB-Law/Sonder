@@ -1,0 +1,57 @@
+/* The @ picker, removed links and the backlinks. */
+.picker-box {
+  max-width: 380px;
+  padding: 6px;
+  border: 1px solid var(--control);
+  border-radius: 14px;
+  background: var(--page);
+  box-shadow: 0 12px 32px #0005;
+}
+
+.picker-box ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picker-box li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.picker-box li[aria-selected="true"] {
+  background: light-dark(var(--panel), var(--selected));
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.picker-box small {
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.gone {
+  color: var(--quiet);
+  text-decoration: line-through;
+}
+
+.gone small {
+  display: inline-block;
+}
+
+.details mark {
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.head a.tool {
+  color: var(--ink);
+  text-decoration: none;
+}

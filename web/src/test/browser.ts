@@ -1,0 +1,55 @@
+/**
+ * Stands in for what the browser has and jsdom lacks. A test says which media
+ * queries match, and when a watched element comes into view.
+ */
+import { afterEach } from "vitest";
+
+export const matching = new Set<string>();
+
+const watching = new Set<FakeObserver>();
+
+class FakeObserver {
+  constructor(
+    private readonly tell: (entries: { isIntersecting: boolean }[]) => void,
+  ) {}
+
+  observe(): void {
+    watching.add(this);
+  }
+
+  disconnect(): void {
+    watching.delete(this);
+  }
+
+  show(): void {
+    this.tell([{ isIntersecting: true }]);
+  }
+}
+
+export function scrollIntoView(): void {
+  for (const observer of watching) {
+    observer.show();
+  }
+}
+
+// Some tests run without a page, in Node alone.
+if (typeof window !== "undefined") {
+  Object.defineProperty(window, "IntersectionObserver", {
+    configurable: true,
+    writable: true,
+    value: FakeObserver,
+  });
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: (query: string) => ({
+      matches: matching.has(query),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }),
+  });
+}
+
+afterEach(() => {
+  matching.clear();
+});

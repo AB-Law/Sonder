@@ -1,10 +1,19 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
 import { App } from "./App";
 import { ACCOUNT, fakeApi } from "./test/fakeApi";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, "", "/");
+});
 
 const SIGNED_OUT = { status: 401 };
 
@@ -20,17 +29,25 @@ test("it says it is opening until the app answers", () => {
 });
 
 test.each([
-  [true, "Create your account"],
-  [false, "Welcome back"],
-])("with registration open: %s, it shows %s", async (open, title) => {
-  fakeApi({
-    "/auth/me": SIGNED_OUT,
-    "/auth/registration": { status: 200, body: { open } },
-  });
-  render(<App />);
+  [true, "Create account", "Create your account"],
+  [false, "Sign in", "Welcome back"],
+])(
+  "with registration open: %s, the front page leads by %s to %s",
+  async (open, link, title) => {
+    fakeApi({
+      "/auth/me": SIGNED_OUT,
+      "/auth/registration": { status: 200, body: { open } },
+    });
+    render(<App />);
+    await heading("No thoughtstands alone.");
 
-  expect(await heading(title)).toBeDefined();
-});
+    fireEvent.click(
+      within(screen.getByRole("banner")).getByRole("link", { name: link }),
+    );
+
+    expect(await heading(title)).toBeDefined();
+  },
+);
 
 test("when nothing answers it says so, and can try again", async () => {
   const answers: Parameters<typeof fakeApi>[0] = { "/auth/me": "down" };

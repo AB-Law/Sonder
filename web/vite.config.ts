@@ -18,5 +18,9 @@ export default defineConfig({
     },
   },
   // Files ending .spec.ts in e2e/ belong to Playwright, not to Vitest.
-  test: { environment: "jsdom", include: ["src/**/*.test.{ts,tsx}"] },
+  test: {
+    environment: "jsdom",
+    include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["src/test/browser.ts"],
+  },
 });

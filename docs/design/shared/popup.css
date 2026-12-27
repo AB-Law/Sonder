@@ -1,0 +1,63 @@
+/* Pop-ups: quick capture, sorting, and small forms. */
+dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 20px 22px;
+  border: 1px solid var(--control);
+  border-radius: 16px;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: 0 20px 60px #0007;
+}
+
+dialog::backdrop {
+  background: #0008;
+}
+
+dialog h2 {
+  margin: 0 0 14px;
+  font: 500 24px/1.3 var(--writing);
+}
+
+dialog label {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+dialog :is(input, select, textarea),
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+dialog textarea {
+  min-height: 130px;
+  resize: vertical;
+  font: 400 19px/1.6 var(--writing);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.actions small {
+  margin-right: auto;
+  color: var(--quiet);
+  font-size: 13px;
+}

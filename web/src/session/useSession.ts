@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import type { Account } from "../api/client";
+import { clearAddress, goToSignIn } from "./address";
 import { openSession, type Opening } from "./accountApi";
 
 export type Session = Opening | { kind: "loading" };
@@ -29,9 +30,11 @@ export function useSession(): SessionControls {
       load();
     },
     signedIn: (account) => {
+      clearAddress();
       setSession({ kind: "signed-in", account });
     },
     showSignIn: () => {
+      goToSignIn();
       setSession({ kind: "sign-in" });
     },
   };

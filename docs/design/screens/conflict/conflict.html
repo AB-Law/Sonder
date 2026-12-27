@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder two versions</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="conflict.css" />
+  </head>
+  <body data-page="conflict/conflict" data-place="library" data-states="choosing chosen offline loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Library / Ideas</span>
+      </header>
+      <p class="banner" data-when="offline">
+        Sonder is offline. Both versions are safe. Choose when the connection is back.
+      </p>
+      <div class="body">
+        <div class="writing">
+          <div class="compare">
+            <div data-when="choosing offline">
+              <h1>Two versions of this note</h1>
+              <p class="lead">“Why cities forget their rivers” was changed on two devices. Keep one. The other stays in its history.</p>
+              <div class="switch" role="group" aria-label="Which version to read">
+                <button type="button" data-show="1" aria-pressed="true">This laptop</button>
+                <button type="button" data-show="2" aria-pressed="false">Phone</button>
+              </div>
+              <div class="sides" data-showing="1">
+            <section class="side" data-side="1" aria-labelledby="side-1">
+              <h2 id="side-1">This laptop</h2>
+              <p class="meta">Today at 6:52 pm</p>
+              <div class="doc"><p>Most cities were founded because of water, and then spent a century hiding it.</p><p><mark>Rivers get covered, renamed or turned into drains.</mark></p><p>The old survey map marks streams where there are now parking lots.</p></div>
+              <button class="primary" type="button" data-keep="this laptop">Keep this one</button>
+            </section>
+            <section class="side" data-side="2" aria-labelledby="side-2">
+              <h2 id="side-2">Phone</h2>
+              <p class="meta">Today at 7:04 pm</p>
+              <div class="doc"><p>Most cities were founded because of water, and then spent a century hiding it.</p><p>The old survey map marks streams where there are now parking lots.</p><p><mark>Ask who at the market still remembers the smell.</mark></p></div>
+              <button class="primary" type="button" data-keep="the phone">Keep this one</button>
+            </section>
+              </div>
+              <p class="meta">Highlighted lines are in one version only.</p>
+            </div>
+            <div class="nothing" data-when="chosen">
+              <h1 id="kept">Kept the version from this laptop</h1>
+              <p>The other one is in the note’s history, so you can still copy from it.</p>
+              <a class="primary" href="../links/links.html">Open the note</a>
+              <a class="tool lined" href="../history/history.html">See history</a>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading both versions</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>The versions did not open</h1>
+              <p>Sonder is not answering. Both versions are safe.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="conflict.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

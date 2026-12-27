@@ -1,0 +1,72 @@
+/* The Library's collections, and the list of types. */
+.sub {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.sub a,
+.collections button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.sub [aria-current],
+.collections [aria-pressed="true"] {
+  background: light-dark(var(--panel), var(--selected));
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.collections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.type {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.type h2 {
+  margin: 0 0 6px;
+  font: 500 24px var(--writing);
+}
+
+.type ul {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.type li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 6px 0;
+}
+
+.type .meta {
+  color: var(--quiet);
+}
+
+#new-type {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 720px) {
+  .sub a,
+  .collections button {
+    min-height: 44px;
+  }
+}
