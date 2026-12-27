@@ -95,6 +95,38 @@ export type FieldDefinition = {
 export type FieldKind = 'text' | 'number' | 'date' | 'choice';
 
 /**
+ * Group
+ *
+ * A tag or a collection.
+ */
+export type Group = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * GroupedNote
+ *
+ * A note in a group. Its name is empty if nothing is written.
+ */
+export type GroupedNote = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -168,6 +200,20 @@ export type NewAccount = {
      * Email
      */
     email: string;
+};
+
+/**
+ * NewGroup
+ */
+export type NewGroup = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -1122,6 +1168,482 @@ export type NoteTypesSetTypeResponses = {
 };
 
 export type NoteTypesSetTypeResponse = NoteTypesSetTypeResponses[keyof NoteTypesSetTypeResponses];
+
+export type TagsAllGroupsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/tags';
+};
+
+export type TagsAllGroupsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TagsAllGroupsError = TagsAllGroupsErrors[keyof TagsAllGroupsErrors];
+
+export type TagsAllGroupsResponses = {
+    /**
+     * Response Tags All Groups
+     *
+     * Successful Response
+     */
+    200: Array<Group>;
+};
+
+export type TagsAllGroupsResponse = TagsAllGroupsResponses[keyof TagsAllGroupsResponses];
+
+export type TagsCreateData = {
+    body: NewGroup;
+    path?: never;
+    query?: never;
+    url: '/tags';
+};
+
+export type TagsCreateErrors = {
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TagsCreateError = TagsCreateErrors[keyof TagsCreateErrors];
+
+export type TagsCreateResponses = {
+    /**
+     * Successful Response
+     */
+    201: Group;
+};
+
+export type TagsCreateResponse = TagsCreateResponses[keyof TagsCreateResponses];
+
+export type TagsRemoveData = {
+    body?: never;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+    };
+    query?: never;
+    url: '/tags/{group_id}';
+};
+
+export type TagsRemoveErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TagsRemoveError = TagsRemoveErrors[keyof TagsRemoveErrors];
+
+export type TagsRemoveResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type TagsRemoveResponse = TagsRemoveResponses[keyof TagsRemoveResponses];
+
+export type TagsNotesData = {
+    body?: never;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+    };
+    query?: never;
+    url: '/tags/{group_id}/notes';
+};
+
+export type TagsNotesErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TagsNotesError = TagsNotesErrors[keyof TagsNotesErrors];
+
+export type TagsNotesResponses = {
+    /**
+     * Response Tags Notes
+     *
+     * Successful Response
+     */
+    200: Array<GroupedNote>;
+};
+
+export type TagsNotesResponse = TagsNotesResponses[keyof TagsNotesResponses];
+
+export type TagsRemoveNoteData = {
+    body?: never;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/tags/{group_id}/notes/{note_id}';
+};
+
+export type TagsRemoveNoteErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TagsRemoveNoteError = TagsRemoveNoteErrors[keyof TagsRemoveNoteErrors];
+
+export type TagsRemoveNoteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type TagsRemoveNoteResponse = TagsRemoveNoteResponses[keyof TagsRemoveNoteResponses];
+
+export type TagsAddNoteData = {
+    body?: never;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/tags/{group_id}/notes/{note_id}';
+};
+
+export type TagsAddNoteErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TagsAddNoteError = TagsAddNoteErrors[keyof TagsAddNoteErrors];
+
+export type TagsAddNoteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type TagsAddNoteResponse = TagsAddNoteResponses[keyof TagsAddNoteResponses];
+
+export type TagsOfNoteData = {
+    body?: never;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/tags';
+};
+
+export type TagsOfNoteErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TagsOfNoteError = TagsOfNoteErrors[keyof TagsOfNoteErrors];
+
+export type TagsOfNoteResponses = {
+    /**
+     * Response Tags Of Note
+     *
+     * Successful Response
+     */
+    200: Array<Group>;
+};
+
+export type TagsOfNoteResponse = TagsOfNoteResponses[keyof TagsOfNoteResponses];
+
+export type CollectionsAllGroupsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/collections';
+};
+
+export type CollectionsAllGroupsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CollectionsAllGroupsError = CollectionsAllGroupsErrors[keyof CollectionsAllGroupsErrors];
+
+export type CollectionsAllGroupsResponses = {
+    /**
+     * Response Collections All Groups
+     *
+     * Successful Response
+     */
+    200: Array<Group>;
+};
+
+export type CollectionsAllGroupsResponse = CollectionsAllGroupsResponses[keyof CollectionsAllGroupsResponses];
+
+export type CollectionsCreateData = {
+    body: NewGroup;
+    path?: never;
+    query?: never;
+    url: '/collections';
+};
+
+export type CollectionsCreateErrors = {
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CollectionsCreateError = CollectionsCreateErrors[keyof CollectionsCreateErrors];
+
+export type CollectionsCreateResponses = {
+    /**
+     * Successful Response
+     */
+    201: Group;
+};
+
+export type CollectionsCreateResponse = CollectionsCreateResponses[keyof CollectionsCreateResponses];
+
+export type CollectionsRemoveData = {
+    body?: never;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+    };
+    query?: never;
+    url: '/collections/{group_id}';
+};
+
+export type CollectionsRemoveErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CollectionsRemoveError = CollectionsRemoveErrors[keyof CollectionsRemoveErrors];
+
+export type CollectionsRemoveResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type CollectionsRemoveResponse = CollectionsRemoveResponses[keyof CollectionsRemoveResponses];
+
+export type CollectionsNotesData = {
+    body?: never;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+    };
+    query?: never;
+    url: '/collections/{group_id}/notes';
+};
+
+export type CollectionsNotesErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CollectionsNotesError = CollectionsNotesErrors[keyof CollectionsNotesErrors];
+
+export type CollectionsNotesResponses = {
+    /**
+     * Response Collections Notes
+     *
+     * Successful Response
+     */
+    200: Array<GroupedNote>;
+};
+
+export type CollectionsNotesResponse = CollectionsNotesResponses[keyof CollectionsNotesResponses];
+
+export type CollectionsRemoveNoteData = {
+    body?: never;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/collections/{group_id}/notes/{note_id}';
+};
+
+export type CollectionsRemoveNoteErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CollectionsRemoveNoteError = CollectionsRemoveNoteErrors[keyof CollectionsRemoveNoteErrors];
+
+export type CollectionsRemoveNoteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type CollectionsRemoveNoteResponse = CollectionsRemoveNoteResponses[keyof CollectionsRemoveNoteResponses];
+
+export type CollectionsAddNoteData = {
+    body?: never;
+    path: {
+        /**
+         * Group Id
+         */
+        group_id: string;
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/collections/{group_id}/notes/{note_id}';
+};
+
+export type CollectionsAddNoteErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CollectionsAddNoteError = CollectionsAddNoteErrors[keyof CollectionsAddNoteErrors];
+
+export type CollectionsAddNoteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type CollectionsAddNoteResponse = CollectionsAddNoteResponses[keyof CollectionsAddNoteResponses];
+
+export type CollectionsOfNoteData = {
+    body?: never;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/collections';
+};
+
+export type CollectionsOfNoteErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CollectionsOfNoteError = CollectionsOfNoteErrors[keyof CollectionsOfNoteErrors];
+
+export type CollectionsOfNoteResponses = {
+    /**
+     * Response Collections Of Note
+     *
+     * Successful Response
+     */
+    200: Array<Group>;
+};
+
+export type CollectionsOfNoteResponse = CollectionsOfNoteResponses[keyof CollectionsOfNoteResponses];
 
 export type LinksCreateData = {
     body: NewLink;
