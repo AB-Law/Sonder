@@ -11,6 +11,8 @@ from sonder.notes.service import (
     Change,
     Content,
     FieldExistsError,
+    GroupExistsError,
+    GroupNotFoundError,
     InvalidContentError,
     InvalidValueError,
     NewNote,
@@ -55,6 +57,14 @@ _REFUSALS: dict[type[NoteError], tuple[int, str]] = {
     FieldExistsError: (
         status.HTTP_409_CONFLICT,
         "A field with this name or ID already exists.",
+    ),
+    GroupNotFoundError: (
+        status.HTTP_404_NOT_FOUND,
+        "There is no such tag or collection.",
+    ),
+    GroupExistsError: (
+        status.HTTP_409_CONFLICT,
+        "This name or ID is already in use.",
     ),
     UnknownFieldError: (
         status.HTTP_422_UNPROCESSABLE_CONTENT,

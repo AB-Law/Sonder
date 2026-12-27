@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
 import { ACCOUNT, fakeApi } from "../../test/fakeApi";
+import { ForgottenPasswordScreen } from "./ForgottenPasswordScreen";
 import { SignInScreen } from "./SignInScreen";
 
 afterEach(cleanup);
@@ -28,6 +29,21 @@ test("it starts empty, with no Google button yet", () => {
   expect(screen.getByLabelText("Email")).toHaveProperty("value", "");
   expect(screen.queryByRole("alert")).toBeNull();
   expect(screen.queryByText(/Google/)).toBeNull();
+});
+
+test("a forgotten password has a link to its help", () => {
+  show();
+
+  const link = screen.getByRole("link", { name: "Forgot your password?" });
+  expect(link.getAttribute("href")).toBe("#forgotten-password");
+});
+
+test("the help gives the command and a way back", () => {
+  render(<ForgottenPasswordScreen />);
+
+  expect(screen.getByText(/sonder\.cli\.reset_password/)).toBeDefined();
+  const back = screen.getByRole("link", { name: "Back to sign in" });
+  expect(back.getAttribute("href")).toBe("#sign-in");
 });
 
 test("while signing in, the button says so", () => {

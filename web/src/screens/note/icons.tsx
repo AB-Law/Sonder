@@ -4,6 +4,9 @@ const SHAPES = {
   numbers: "M10 6h10M10 12h10M10 18h10M4 5h1v4M4 15h2l-2 4h2",
   centre: "M4 6h16M7 12h10M5 18h14",
   divider: "M4 12h16",
+  checks: "M4 5h6v6H4zM5.5 8l1.5 1.5L9 6.5M13 8h7M4 14h6v6H4zM13 17h7",
+  tick: "M5 13l4 4L19 7",
+  table: "M4 5h16v14H4zM4 10h16M4 15h16M10 5v14",
 } as const;
 
 export function Icon({ shape }: { shape: keyof typeof SHAPES }) {

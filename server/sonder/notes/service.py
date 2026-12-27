@@ -7,6 +7,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database, Job, queue_job
 from sonder.notes import repository
+from sonder.notes.group_schemas import (
+    Group,
+    GroupedNote,
+    GroupExistsError,
+    GroupKind,
+    GroupNotFoundError,
+    NewGroup,
+)
+from sonder.notes.group_service import NoteGroups
 from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.references import NoteReferences, ParagraphKey
 from sonder.notes.schemas import (
@@ -53,13 +62,20 @@ __all__ = [
     "FieldExistsError",
     "FieldKind",
     "FieldValue",
+    "Group",
+    "GroupExistsError",
+    "GroupKind",
+    "GroupNotFoundError",
+    "GroupedNote",
     "InvalidContentError",
     "InvalidValueError",
+    "NewGroup",
     "NewNote",
     "NewNoteType",
     "Note",
     "NoteError",
     "NoteExistsError",
+    "NoteGroups",
     "NoteNotFoundError",
     "NoteProperties",
     "NoteReferences",

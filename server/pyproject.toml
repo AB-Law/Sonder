@@ -72,7 +72,7 @@ name = "A module only uses modules in the layers below it"
 type = "layers"
 # "|" also stops modules in the same layer from using each other.
 layers = [
-    "api | worker",
+    "api | worker | cli",
     "extraction | assistant | library",
     "graph | spaces | search",
     "ai_gateway",
