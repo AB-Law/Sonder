@@ -1,0 +1,87 @@
+import { EditorContent, useEditor, type Editor } from "@tiptap/react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+import { rememberNote } from "../../shared/lastNote";
+import { openHome } from "../../shared/noteAddress";
+import { EXTENSIONS } from "./extensions";
+import type { Content } from "./noteApi";
+import { NoteSaver } from "./noteSaver";
+import { SaveBanners, SaveLabel } from "./SaveStatus";
+import { Toolbar } from "./Toolbar";
+
+interface Props {
+  noteId: string;
+  content: Content;
+  versionId: string | null;
+}
+
+/** Saves on a pause, and at once when the writer switches away or leaves. */
+function useSaver({ noteId, versionId }: Omit<Props, "content">) {
+  const [saver] = useState(
+    () =>
+      new NoteSaver({
+        noteId,
+        versionId,
+        onStored: () => {
+          rememberNote(noteId);
+        },
+      }),
+  );
+  useEffect(() => {
+    document.addEventListener("visibilitychange", saver.flush);
+    return () => {
+      document.removeEventListener("visibilitychange", saver.flush);
+      saver.flush();
+    };
+  }, [saver]);
+  const state = useSyncExternalStore(saver.subscribe, saver.snapshot);
+  return { saver, state };
+}
+
+export function NoteEditor({ noteId, content, versionId }: Props) {
+  const { saver, state } = useSaver({ noteId, versionId });
+  const toolbar = useRef<HTMLDivElement>(null);
+  const editor: Editor = useEditor({
+    extensions: EXTENSIONS,
+    content,
+    autofocus: versionId === null ? "start" : false,
+    editorProps: {
+      attributes: {
+        role: "textbox",
+        "aria-multiline": "true",
+        "aria-label": "Note text",
+        "aria-describedby": "note-keys",
+      },
+      // Tab indents a list, so there has to be another way out of the text.
+      handleKeyDown: (_view, event) => {
+        if (event.key !== "Escape") {
+          return false;
+        }
+        toolbar.current?.querySelector("select")?.focus();
+        return true;
+      },
+    },
+    onUpdate: ({ editor: changed }) => {
+      saver.changed(changed.state.doc);
+    },
+  });
+
+  return (
+    <main className="note">
+      <header className="note-head">
+        <button type="button" className="note-tool" onClick={openHome}>
+          ← Home
+        </button>
+        <SaveLabel status={state.status} />
+      </header>
+      <SaveBanners state={state} />
+      <Toolbar editor={editor} ref={toolbar} />
+      <p id="note-keys" className="sr-only">
+        Press Escape to move to the formatting toolbar.
+      </p>
+      <div className="note-writing">
+        <EditorContent editor={editor} className="note-column" />
+      </div>
+    </main>
+  );
+}

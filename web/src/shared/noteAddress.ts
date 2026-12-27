@@ -1,0 +1,53 @@
+/**
+ * A note has an address, /notes/<id>, so a reload shows the same note and the
+ * browser's Back button leaves it.
+ */
+import { useMemo, useSyncExternalStore } from "react";
+
+const NOTE_PATH = /^\/notes\/([0-9a-f-]{36})$/;
+const CHANGED = "sonder:address";
+
+export interface NoteAddress {
+  id: string;
+  /** Made by "New note", so finding nothing stored is expected. */
+  fresh: boolean;
+}
+
+function goTo(path: string, state: "fresh" | null): void {
+  window.history.pushState(state, "", path);
+  window.dispatchEvent(new Event(CHANGED));
+}
+
+export function openNewNote(): void {
+  goTo(`/notes/${crypto.randomUUID()}`, "fresh");
+}
+
+export function openNote(id: string): void {
+  goTo(`/notes/${id}`, null);
+}
+
+export function openHome(): void {
+  goTo("/", null);
+}
+
+function subscribe(onChange: () => void): () => void {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener(CHANGED, onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener(CHANGED, onChange);
+  };
+}
+
+function currentPath(): string {
+  return window.location.pathname;
+}
+
+/** The note the address names, or null anywhere else. */
+export function useNoteAddress(): NoteAddress | null {
+  const path = useSyncExternalStore(subscribe, currentPath);
+  return useMemo(() => {
+    const id = NOTE_PATH.exec(path)?.[1];
+    return id ? { id, fresh: window.history.state === "fresh" } : null;
+  }, [path]);
+}
