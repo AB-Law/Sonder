@@ -12,6 +12,9 @@ export const RETRY_MS = 3000;
 export type SaveStatus =
   "untouched" | "saving" | "saved" | "offline" | "signed-out" | "refused";
 
+/** A save that ended this way did not reach the app. */
+const NOT_SENT = new Set<SaveStatus>(["offline", "signed-out", "refused"]);
+
 export interface SaveState {
   status: SaveStatus;
   conflict: boolean;
@@ -68,6 +71,29 @@ export class NoteSaver {
     this.show("saving");
     this.deadline ??= Date.now() + LONGEST_WAIT_MS;
     this.wait(Math.min(PAUSE_MS, this.deadline - Date.now()));
+  }
+
+  /**
+   * Stores a note that is not stored yet, even an empty one, and says whether it
+   * is stored.
+   */
+  storeNow(doc: Doc): Promise<boolean> {
+    if (this.baseId !== null) {
+      return Promise.resolve(true);
+    }
+    return new Promise((resolve) => {
+      const stop = this.subscribe(() => {
+        if (this.baseId !== null || NOT_SENT.has(this.state.status)) {
+          stop();
+          resolve(this.baseId !== null);
+        }
+      });
+      if (this.request === null) {
+        this.unsent = doc;
+        this.show("saving");
+      }
+      this.flush();
+    });
   }
 
   /** Sends what is waiting now, for when the writer is leaving. */

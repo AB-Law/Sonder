@@ -1,4 +1,4 @@
-/** What a note may hold: headings, quotes, lists, tables, dividers and styled text. */
+/** What a note may hold: styled text, lists, tables, dividers and pictures. */
 import { getSchema } from "@tiptap/core";
 import Highlight from "@tiptap/extension-highlight";
 import TextAlign from "@tiptap/extension-text-align";
@@ -7,6 +7,7 @@ import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 
 import { BLOCKS } from "./blocks";
+import { NoteImage } from "./noteImage";
 import type { Content } from "./noteApi";
 import { TEXT_MARKS } from "./textMarks";
 
@@ -24,6 +25,7 @@ export const EXTENSIONS = [
   }),
   ...TEXT_MARKS,
   ...BLOCKS,
+  NoteImage,
   // The backend finds each paragraph by this ID, in `attrs.id`.
   UniqueID.configure({
     types: ["paragraph", "heading"],

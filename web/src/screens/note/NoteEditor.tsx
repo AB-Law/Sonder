@@ -5,12 +5,16 @@ import { rememberNote } from "../../shared/lastNote";
 import { openHome } from "../../shared/noteAddress";
 import { keepUntilSaved } from "../../shared/pendingSaves";
 import { EXTENSIONS } from "./extensions";
+import { ImageBanners } from "./ImageBanners";
+import { ImageButton } from "./ImageButton";
 import type { Content } from "./noteApi";
 import { NoteDetails } from "./NoteDetails";
 import { NoteLabels } from "./NoteLabels";
 import { NoteSaver } from "./noteSaver";
+import { pictureHandlers } from "./pictureInput";
 import { SaveBanners, SaveLabel } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
+import { useImages } from "./useImages";
 import { useStored } from "./useStored";
 
 interface Props {
@@ -58,6 +62,7 @@ interface Writing extends Props {
 export function useNoteEditor(writing: Writing) {
   const { noteId, content, versionId, label, onEscape, onStored } = writing;
   const { saver, state } = useSaver({ noteId, versionId, onStored });
+  const images = useImages({ noteId, saver });
   const editor: Editor = useEditor({
     extensions: EXTENSIONS,
     content,
@@ -77,12 +82,16 @@ export function useNoteEditor(writing: Writing) {
         onEscape();
         return true;
       },
+      ...pictureHandlers(
+        (files) => images.add(editor, files),
+        (position) => editor.commands.setTextSelection(position),
+      ),
     },
     onUpdate: ({ editor: changed }) => {
       saver.changed(changed.state.doc);
     },
   });
-  return { editor, state };
+  return { editor, state, images };
 }
 
 /** Read by screen readers only. */
@@ -96,7 +105,7 @@ export function ToolbarHint() {
 
 export function NoteEditor({ noteId, content, versionId }: Props) {
   const toolbar = useRef<HTMLDivElement>(null);
-  const { editor, state } = useNoteEditor({
+  const { editor, state, images } = useNoteEditor({
     noteId,
     content,
     versionId,
@@ -118,7 +127,14 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
         <NoteDetails noteId={noteId} stored={stored} />
       </header>
       <SaveBanners state={state} />
-      <Toolbar editor={editor} ref={toolbar} />
+      <ImageBanners {...images.adding} />
+      <Toolbar editor={editor} ref={toolbar}>
+        <ImageButton
+          onPick={(files) => {
+            images.add(editor, files);
+          }}
+        />
+      </Toolbar>
       <ToolbarHint />
       <div className="note-writing">
         {stored && <NoteLabels noteId={noteId} />}

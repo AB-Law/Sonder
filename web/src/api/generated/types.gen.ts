@@ -1962,3 +1962,87 @@ export type SearchFindResponses = {
 };
 
 export type SearchFindResponse = SearchFindResponses[keyof SearchFindResponses];
+
+export type ImagesAddData = {
+    body: Blob | File;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+        /**
+         * Image Id
+         */
+        image_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/images/{image_id}';
+};
+
+export type ImagesAddErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Content Too Large
+     */
+    413: unknown;
+    /**
+     * Unsupported Media Type
+     */
+    415: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ImagesAddError = ImagesAddErrors[keyof ImagesAddErrors];
+
+export type ImagesAddResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ImagesAddResponse = ImagesAddResponses[keyof ImagesAddResponses];
+
+export type ImagesReadData = {
+    body?: never;
+    path: {
+        /**
+         * Image Id
+         */
+        image_id: string;
+    };
+    query?: never;
+    url: '/images/{image_id}';
+};
+
+export type ImagesReadErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ImagesReadError = ImagesReadErrors[keyof ImagesReadErrors];
+
+export type ImagesReadResponses = {
+    /**
+     * Successful Response
+     */
+    200: Blob | File;
+};
+
+export type ImagesReadResponse = ImagesReadResponses[keyof ImagesReadResponses];

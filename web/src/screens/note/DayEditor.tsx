@@ -5,6 +5,8 @@ import { createPortal, flushSync } from "react-dom";
 
 import type { DayEditorProps } from "../../shared/dayEditor";
 import { canShow } from "./extensions";
+import { ImageBanners } from "./ImageBanners";
+import { ImageButton } from "./ImageButton";
 import { ToolbarHint, useNoteEditor } from "./NoteEditor";
 import { SaveBanners, SaveLabel } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
@@ -13,7 +15,7 @@ import "./note.css";
 function Editable(props: DayEditorProps) {
   const { toolbarOpen, onOpenToolbar } = props;
   const toolbar = useRef<HTMLDivElement>(null);
-  const { editor, state } = useNoteEditor({
+  const { editor, state, images } = useNoteEditor({
     noteId: props.noteId,
     content: props.content,
     versionId: props.versionId,
@@ -31,11 +33,18 @@ function Editable(props: DayEditorProps) {
       {createPortal(<SaveLabel status={state.status} />, props.statusSlot)}
       {createPortal(
         <div className="contents" hidden={!toolbarOpen}>
-          <Toolbar editor={editor} ref={toolbar} />
+          <Toolbar editor={editor} ref={toolbar}>
+            <ImageButton
+              onPick={(files) => {
+                images.add(editor, files);
+              }}
+            />
+          </Toolbar>
         </div>,
         props.toolbarSlot,
       )}
       <SaveBanners state={state} />
+      <ImageBanners {...images.adding} />
       <ToolbarHint />
       <EditorContent editor={editor} />
     </>
