@@ -1,6 +1,7 @@
 """A throwaway database for the integration tests."""
 
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
@@ -16,9 +17,15 @@ from sonder.settings import Settings
 SERVER = Path(__file__).resolve().parents[1]
 
 
-@pytest.fixture(scope="session")
-def migrated_database() -> Iterator[Settings]:
-    """Create an empty database, migrate it, and drop it after the tests."""
+def migrate(settings: Settings, revision: str = "head") -> None:
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("SONDER_DATABASE_URL", str(settings.database_url))
+        command.upgrade(Config(SERVER / "alembic.ini"), revision)
+
+
+@contextmanager
+def empty_database() -> Generator[Settings]:
+    """Create a database with nothing in it, and drop it afterwards."""
     server_url = sqlalchemy_url(Settings().database_url)
     name = f"sonder_test_{uuid4().hex}"
     admin = create_engine(server_url, isolation_level="AUTOCOMMIT")
@@ -29,11 +36,16 @@ def migrated_database() -> Iterator[Settings]:
         database_url=PostgresDsn(url.render_as_string(hide_password=False))
     )
     try:
-        with pytest.MonkeyPatch.context() as patch:
-            patch.setenv("SONDER_DATABASE_URL", str(settings.database_url))
-            command.upgrade(Config(SERVER / "alembic.ini"), "head")
         yield settings
     finally:
         with admin.connect() as connection:
             connection.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
         admin.dispose()
+
+
+@pytest.fixture(scope="session")
+def migrated_database() -> Iterator[Settings]:
+    """One migrated database that the integration tests share."""
+    with empty_database() as settings:
+        migrate(settings)
+        yield settings

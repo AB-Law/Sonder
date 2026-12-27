@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.database.service import Database, Job, queue_job
 from sonder.notes import service
 from sonder.notes.service import NewNote, Notes
+from tests.accounts_in_database import OWNER
 
 CRASHED = 70
 
@@ -41,7 +42,7 @@ POINTS = {
 async def main(database_url: str, point: str, note: str) -> None:
     service.queue_job = POINTS[point]
     notes = Notes(Database(PostgresDsn(database_url)))
-    await notes.create(NewNote.model_validate_json(note))
+    await notes.create(OWNER, NewNote.model_validate_json(note))
     crash()
 
 

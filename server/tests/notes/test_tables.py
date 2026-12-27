@@ -14,6 +14,7 @@ from sqlalchemy.sql.schema import SchemaItem
 from sonder.database.service import Base, Database, sqlalchemy_url
 from sonder.notes.tables import MAIN_WORLD_ID, ObjectRow, ObjectVersionRow, PassageRow
 from sonder.settings import Settings
+from tests.accounts_in_database import OWNER, add_account
 
 pytestmark = pytest.mark.integration
 
@@ -28,6 +29,7 @@ def with_database(
         finally:
             await database.close()
 
+    add_account(settings)
     asyncio.run(run())
 
 
@@ -42,7 +44,7 @@ def version(object_id: UUID, number: int, based_on: UUID | None) -> ObjectVersio
 
 
 async def add_note(database: Database) -> ObjectVersionRow:
-    note = ObjectRow(id=uuid4())
+    note = ObjectRow(id=uuid4(), owner_id=OWNER)
     first = version(note.id, 1, None)
     async with database.transaction() as session:
         session.add(note)
@@ -112,7 +114,7 @@ def test_an_error_saves_nothing(migrated_database: Settings) -> None:
 
     async def fail_after_saving(database: Database) -> None:
         async with database.transaction() as session:
-            session.add(ObjectRow(id=note_id))
+            session.add(ObjectRow(id=note_id, owner_id=OWNER))
             await session.flush()
             raise RuntimeError("stop")
 

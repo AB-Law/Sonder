@@ -12,7 +12,8 @@ Sign-in, preferences and consent. Preferences and consent are not built yet.
 - `signed_in(token)` gives the account, or nothing.
 - `is_registered()` says whether the account exists.
 
-The data and errors are in [schemas.py](schemas.py).
+The data and errors are in [schemas.py](schemas.py). `Account.id`, an
+`AccountId`, names the owner of stored writing and is not sent to the browser.
 
 ## Rules that must stay true
 
