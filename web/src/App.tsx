@@ -3,8 +3,12 @@ import { Member } from "./Member";
 import { FrontPageScreen } from "./screens/front-page/FrontPageScreen";
 import { OpeningScreen } from "./screens/opening/OpeningScreen";
 import { RegisterScreen } from "./screens/register/RegisterScreen";
+import { ForgottenPasswordScreen } from "./screens/sign-in/ForgottenPasswordScreen";
 import { SignInScreen } from "./screens/sign-in/SignInScreen";
-import { useAccountRequested } from "./session/address";
+import {
+  useAccountRequested,
+  usePasswordHelpRequested,
+} from "./session/address";
 import { useSession } from "./session/useSession";
 
 interface VisitorProps {
@@ -16,14 +20,18 @@ interface VisitorProps {
 /** Someone not signed in: the front page, then the form they ask for. */
 function Visitor({ hasAccount, onSignedIn, onSignIn }: VisitorProps) {
   const formRequested = useAccountRequested();
+  const passwordHelpRequested = usePasswordHelpRequested();
 
   if (!formRequested) {
     return <FrontPageScreen hasAccount={hasAccount} />;
   }
-  return hasAccount ? (
-    <SignInScreen onSignedIn={onSignedIn} />
+  if (!hasAccount) {
+    return <RegisterScreen onSignedIn={onSignedIn} onSignIn={onSignIn} />;
+  }
+  return passwordHelpRequested ? (
+    <ForgottenPasswordScreen />
   ) : (
-    <RegisterScreen onSignedIn={onSignedIn} onSignIn={onSignIn} />
+    <SignInScreen onSignedIn={onSignedIn} />
   );
 }
 

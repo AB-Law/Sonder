@@ -24,6 +24,12 @@ test("register, sign out and sign in again, by keyboard", async ({ page }) => {
     page.getByRole("heading", { name: "Welcome back" }),
   ).toBeVisible();
 
+  await page
+    .getByRole("link", { name: "Forgot your password?" })
+    .press("Enter");
+  await expect(page.getByText("sonder.cli.reset_password")).toBeVisible();
+  await page.getByRole("link", { name: "Back to sign in" }).press("Enter");
+
   await page.getByLabel("Email").fill(EMAIL);
   await page.getByLabel("Password", { exact: true }).fill("not the password");
   await page.keyboard.press("Enter");
