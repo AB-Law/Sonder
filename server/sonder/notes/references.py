@@ -37,7 +37,7 @@ class NoteReferences:
                 )
             )
             names = dict.fromkeys(found, "")
-            names.update(await _first_words(session, owner, note_ids))
+            names.update(await first_words(session, owner, note_ids))
         return names
 
     async def paragraph_texts(
@@ -58,9 +58,10 @@ class NoteReferences:
             return {(note_id, key): text for note_id, key, text in rows}
 
 
-async def _first_words(
+async def first_words(
     session: AsyncSession, owner: AccountId, note_ids: Collection[UUID]
 ) -> dict[UUID, str]:
+    """The name of each of the owner's notes that has words."""
     rows = await session.execute(
         select(PassageRow.object_id, PassageRow.text)
         .join(ObjectRow, ObjectRow.id == PassageRow.object_id)

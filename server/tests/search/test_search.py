@@ -1,0 +1,189 @@
+"""Keyword search through the web API, on a real database."""
+
+from collections.abc import Iterator
+from uuid import UUID, uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, TypeAdapter
+from sqlalchemy import create_engine, text
+
+from sonder.database.service import sqlalchemy_url
+from sonder.settings import Settings
+from tests.notes.builders import document
+from tests.two_accounts import MINE, THEIRS, signed_in, two_signed_in_accounts
+
+pytestmark = pytest.mark.integration
+
+
+class Hit(BaseModel):
+    note_id: UUID
+    name: str
+    paragraph_id: UUID
+    snippet: str
+
+
+HITS = TypeAdapter(list[Hit])
+
+
+@pytest.fixture(scope="module")
+def two_accounts() -> Iterator[Settings]:
+    with two_signed_in_accounts() as settings:
+        yield settings
+
+
+@pytest.fixture
+def client(two_accounts: Settings) -> Iterator[TestClient]:
+    engine = create_engine(sqlalchemy_url(two_accounts.database_url))
+    with engine.begin() as connection:
+        connection.execute(text("TRUNCATE object, note_type CASCADE"))
+    engine.dispose()
+    yield from signed_in(two_accounts, MINE)
+
+
+@pytest.fixture
+def stranger(two_accounts: Settings) -> Iterator[TestClient]:
+    yield from signed_in(two_accounts, THEIRS)
+
+
+def write(client: TestClient, *paragraphs: str) -> UUID:
+    note_id = uuid4()
+    body = {
+        "note_id": str(note_id),
+        "version_id": str(uuid4()),
+        "content": document(*((uuid4(), words) for words in paragraphs)),
+    }
+    assert client.post("/notes", json=body).status_code == 201
+    return note_id
+
+
+def search(client: TestClient, words: str, **filters: object) -> list[Hit]:
+    reply = client.post("/search", json={"words": words, **filters})
+    assert reply.status_code == 200
+    return HITS.validate_json(reply.content)
+
+
+def found(client: TestClient, words: str, **filters: object) -> list[UUID]:
+    return [hit.note_id for hit in search(client, words, **filters)]
+
+
+def test_srch_1_a_word_used_once_finds_its_note_first(client: TestClient) -> None:
+    write(client, "Notes on the garden")
+    wanted = write(client, "Trip plans", "We saw a pangolin at dusk")
+    write(client, "More garden notes")
+
+    hits = search(client, "PANGOLIN")
+
+    assert [hit.note_id for hit in hits] == [wanted]
+    assert hits[0].name == "Trip plans"
+    assert hits[0].snippet == "We saw a pangolin at dusk"
+
+
+def test_an_edited_note_is_found_by_its_new_words_only(client: TestClient) -> None:
+    note_id = write(client, "the old lighthouse")
+    first = client.get(f"/notes/{note_id}").json()["version"]
+    client.post(
+        f"/notes/{note_id}/versions",
+        json={
+            "version_id": str(uuid4()),
+            "based_on_id": first["id"],
+            "content": document((uuid4(), "a new harbour")),
+        },
+    )
+
+    assert found(client, "harbour") == [note_id]
+    assert found(client, "lighthouse") == []
+
+
+@pytest.mark.parametrize(
+    ("written", "searched"),
+    [
+        ("मेरी हिन्दी कहानी 🌱", "हिन्दी"),
+        ("மழையில் ஒரு புத்தகம் 🌧️", "புத்தகம்"),
+        ("A quiet café 👩‍👩‍👧", "café"),
+        # Typed as one character, searched as a letter and an accent.
+        ("क़िला and a crème brûlée", "cre\u0300me"),
+    ],
+)
+def test_save_8_other_scripts_are_found_and_survive(
+    client: TestClient, written: str, searched: str
+) -> None:
+    note_id = write(client, written)
+
+    hits = search(client, searched)
+    stored = client.get(f"/notes/{note_id}").json()["paragraphs"][0]["text"]
+
+    assert [hit.note_id for hit in hits] == [note_id]
+    assert hits[0].snippet == written
+    assert stored == written
+
+
+def test_part_of_a_hindi_word_is_not_a_match(client: TestClient) -> None:
+    write(client, "हिन्दी कहानी")
+
+    assert found(client, "कह") == []
+
+
+def test_words_are_read_like_a_web_search(client: TestClient) -> None:
+    both = write(client, "red kite over the hill")
+    kite = write(client, "a kite that is blue")
+
+    assert found(client, "red kite") == [both]
+    assert found(client, '"kite over"') == [both]
+    assert found(client, "kite -red") == [kite]
+    assert found(client, "🌱 & | ! :*") == []
+
+
+def test_a_note_is_listed_once_with_the_most_matches_first(client: TestClient) -> None:
+    less = write(client, "otter", "another otter")
+    more = write(client, "otter otter otter")
+
+    assert found(client, "otter") == [more, less]
+    assert found(client, "otter", limit=1) == [more]
+
+
+def test_results_can_be_filtered_by_type(client: TestClient) -> None:
+    type_id = str(uuid4())
+    client.post("/note-types", json={"type_id": type_id, "name": "Book"})
+    book = write(client, "dune")
+    write(client, "dune walk")
+    client.put(f"/notes/{book}/type", json={"type_id": type_id})
+
+    assert found(client, "dune", type_id=type_id) == [book]
+
+
+def test_results_can_be_filtered_by_date(client: TestClient) -> None:
+    note_id = write(client, "monsoon")
+
+    assert found(client, "monsoon", created_from="2000-01-01T00:00:00Z") == [note_id]
+    assert found(client, "monsoon", created_from="2999-01-01T00:00:00Z") == []
+    assert found(client, "monsoon", created_before="2000-01-01T00:00:00Z") == []
+
+
+def test_another_account_finds_nothing(
+    client: TestClient, stranger: TestClient
+) -> None:
+    write(client, "my secret marmalade")
+
+    assert found(stranger, "marmalade") == []
+
+
+def test_a_very_long_paragraph_is_still_saved(client: TestClient) -> None:
+    words = " ".join(f"w{number}" for number in range(200_000))
+    note_id = write(client, f"findme {words}")
+
+    assert found(client, "findme") == [note_id]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"words": "   "},
+        {"words": "a" * 201},
+        {"words": "a\u0000b"},
+        {"words": "a", "limit": 500},
+        {"words": "a", "created_from": "2026-01-01T00:00:00"},
+    ],
+)
+def test_a_bad_search_is_refused(client: TestClient, body: dict[str, object]) -> None:
+    assert client.post("/search", json=body).status_code == 422

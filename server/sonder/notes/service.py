@@ -27,6 +27,7 @@ from sonder.notes.schemas import (
     VersionIdReusedError,
 )
 from sonder.notes.tables import ObjectVersionRow
+from sonder.notes.text_search import NoteTextSearch, TextMatch, TextQuery
 from sonder.notes.type_schemas import (
     FieldDefinition,
     FieldExistsError,
@@ -63,6 +64,7 @@ __all__ = [
     "NoteProperties",
     "NoteReferences",
     "NoteSaved",
+    "NoteTextSearch",
     "NoteType",
     "NoteTypeExistsError",
     "NoteTypeNotFoundError",
@@ -71,6 +73,8 @@ __all__ = [
     "Paragraph",
     "ParagraphKey",
     "Saved",
+    "TextMatch",
+    "TextQuery",
     "TypeChoice",
     "UnknownBaseError",
     "UnknownFieldError",
