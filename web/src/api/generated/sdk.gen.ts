@@ -3,7 +3,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses, NotesCreateData, NotesCreateErrors, NotesCreateResponses, NotesReadData, NotesReadErrors, NotesReadResponses, NotesReadVersionData, NotesReadVersionErrors, NotesReadVersionResponses, NotesSaveData, NotesSaveErrors, NotesSaveResponses, NoteTypesAddFieldData, NoteTypesAddFieldErrors, NoteTypesAddFieldResponses, NoteTypesAllTypesData, NoteTypesAllTypesErrors, NoteTypesAllTypesResponses, NoteTypesCreateData, NoteTypesCreateErrors, NoteTypesCreateResponses, NoteTypesPropertiesData, NoteTypesPropertiesErrors, NoteTypesPropertiesResponses, NoteTypesSetTypeData, NoteTypesSetTypeErrors, NoteTypesSetTypeResponses, NoteTypesSetValuesData, NoteTypesSetValuesErrors, NoteTypesSetValuesResponses } from './types.gen';
+import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses, LinksBacklinksData, LinksBacklinksErrors, LinksBacklinksResponses, LinksCreateData, LinksCreateErrors, LinksCreateResponses, LinksOutgoingData, LinksOutgoingErrors, LinksOutgoingResponses, LinksRemoveData, LinksRemoveErrors, LinksRemoveResponses, LinksRenameData, LinksRenameErrors, LinksRenameResponses, NotesCreateData, NotesCreateErrors, NotesCreateResponses, NotesReadData, NotesReadErrors, NotesReadResponses, NotesReadVersionData, NotesReadVersionErrors, NotesReadVersionResponses, NotesSaveData, NotesSaveErrors, NotesSaveResponses, NoteTypesAddFieldData, NoteTypesAddFieldErrors, NoteTypesAddFieldResponses, NoteTypesAllTypesData, NoteTypesAllTypesErrors, NoteTypesAllTypesResponses, NoteTypesCreateData, NoteTypesCreateErrors, NoteTypesCreateResponses, NoteTypesPropertiesData, NoteTypesPropertiesErrors, NoteTypesPropertiesResponses, NoteTypesSetTypeData, NoteTypesSetTypeErrors, NoteTypesSetTypeResponses, NoteTypesSetValuesData, NoteTypesSetValuesErrors, NoteTypesSetValuesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -159,3 +159,42 @@ export const noteTypesSetType = <ThrowOnError extends boolean = false>(options: 
         ...options.headers
     }
 });
+
+/**
+ * Create
+ */
+export const linksCreate = <ThrowOnError extends boolean = false>(options: Options<LinksCreateData, ThrowOnError>): RequestResult<LinksCreateResponses, LinksCreateErrors, ThrowOnError> => (options.client ?? client).post<LinksCreateResponses, LinksCreateErrors, ThrowOnError>({
+    url: '/links',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove
+ */
+export const linksRemove = <ThrowOnError extends boolean = false>(options: Options<LinksRemoveData, ThrowOnError>): RequestResult<LinksRemoveResponses, LinksRemoveErrors, ThrowOnError> => (options.client ?? client).delete<LinksRemoveResponses, LinksRemoveErrors, ThrowOnError>({ url: '/links/{link_id}', ...options });
+
+/**
+ * Rename
+ */
+export const linksRename = <ThrowOnError extends boolean = false>(options: Options<LinksRenameData, ThrowOnError>): RequestResult<LinksRenameResponses, LinksRenameErrors, ThrowOnError> => (options.client ?? client).patch<LinksRenameResponses, LinksRenameErrors, ThrowOnError>({
+    url: '/links/{link_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Outgoing
+ */
+export const linksOutgoing = <ThrowOnError extends boolean = false>(options: Options<LinksOutgoingData, ThrowOnError>): RequestResult<LinksOutgoingResponses, LinksOutgoingErrors, ThrowOnError> => (options.client ?? client).get<LinksOutgoingResponses, LinksOutgoingErrors, ThrowOnError>({ url: '/notes/{note_id}/links', ...options });
+
+/**
+ * Backlinks
+ */
+export const linksBacklinks = <ThrowOnError extends boolean = false>(options: Options<LinksBacklinksData, ThrowOnError>): RequestResult<LinksBacklinksResponses, LinksBacklinksErrors, ThrowOnError> => (options.client ?? client).get<LinksBacklinksResponses, LinksBacklinksErrors, ThrowOnError>({ url: '/notes/{note_id}/backlinks', ...options });

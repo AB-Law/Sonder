@@ -22,6 +22,23 @@ export type Account = {
 };
 
 /**
+ * Backlink
+ *
+ * A link to a note, as that note sees it.
+ */
+export type Backlink = {
+    link: Link;
+    /**
+     * Source Name
+     */
+    source_name: string;
+    /**
+     * Passage Text
+     */
+    passage_text: string | null;
+};
+
+/**
  * Credentials
  */
 export type Credentials = {
@@ -97,6 +114,49 @@ export type Health = {
 export type JsonValue = unknown;
 
 /**
+ * Link
+ */
+export type Link = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * From Note Id
+     */
+    from_note_id: string;
+    /**
+     * To Note Id
+     */
+    to_note_id: string;
+    kind: LinkKind;
+    /**
+     * Passage Id
+     */
+    passage_id: string | null;
+    origin: Origin;
+    review_state: ReviewState;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * LinkKind
+ *
+ * What the first note has to do with the second.
+ */
+export type LinkKind = 'relates_to' | 'causes' | 'part_of' | 'contradicts';
+
+/**
+ * Naming
+ */
+export type Naming = {
+    kind: LinkKind;
+};
+
+/**
  * NewAccount
  */
 export type NewAccount = {
@@ -108,6 +168,31 @@ export type NewAccount = {
      * Email
      */
     email: string;
+};
+
+/**
+ * NewLink
+ *
+ * A link you make. The device chooses its ID.
+ */
+export type NewLink = {
+    /**
+     * Link Id
+     */
+    link_id: string;
+    /**
+     * From Note Id
+     */
+    from_note_id: string;
+    /**
+     * To Note Id
+     */
+    to_note_id: string;
+    kind?: LinkKind;
+    /**
+     * Passage Id
+     */
+    passage_id?: string | null;
 };
 
 /**
@@ -202,6 +287,24 @@ export type NoteType = {
 };
 
 /**
+ * Origin
+ */
+export type Origin = 'you' | 'ai';
+
+/**
+ * OutgoingLink
+ *
+ * A link from a note. `target_name` is null once the target is removed.
+ */
+export type OutgoingLink = {
+    link: Link;
+    /**
+     * Target Name
+     */
+    target_name: string | null;
+};
+
+/**
  * Paragraph
  */
 export type Paragraph = {
@@ -226,6 +329,11 @@ export type Registration = {
      */
     open: boolean;
 };
+
+/**
+ * ReviewState
+ */
+export type ReviewState = 'suggested' | 'accepted' | 'rejected';
 
 /**
  * Saved
@@ -890,3 +998,176 @@ export type NoteTypesSetTypeResponses = {
 };
 
 export type NoteTypesSetTypeResponse = NoteTypesSetTypeResponses[keyof NoteTypesSetTypeResponses];
+
+export type LinksCreateData = {
+    body: NewLink;
+    path?: never;
+    query?: never;
+    url: '/links';
+};
+
+export type LinksCreateErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LinksCreateError = LinksCreateErrors[keyof LinksCreateErrors];
+
+export type LinksCreateResponses = {
+    /**
+     * Successful Response
+     */
+    201: Link;
+};
+
+export type LinksCreateResponse = LinksCreateResponses[keyof LinksCreateResponses];
+
+export type LinksRemoveData = {
+    body?: never;
+    path: {
+        /**
+         * Link Id
+         */
+        link_id: string;
+    };
+    query?: never;
+    url: '/links/{link_id}';
+};
+
+export type LinksRemoveErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LinksRemoveError = LinksRemoveErrors[keyof LinksRemoveErrors];
+
+export type LinksRemoveResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type LinksRemoveResponse = LinksRemoveResponses[keyof LinksRemoveResponses];
+
+export type LinksRenameData = {
+    body: Naming;
+    path: {
+        /**
+         * Link Id
+         */
+        link_id: string;
+    };
+    query?: never;
+    url: '/links/{link_id}';
+};
+
+export type LinksRenameErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LinksRenameError = LinksRenameErrors[keyof LinksRenameErrors];
+
+export type LinksRenameResponses = {
+    /**
+     * Successful Response
+     */
+    200: Link;
+};
+
+export type LinksRenameResponse = LinksRenameResponses[keyof LinksRenameResponses];
+
+export type LinksOutgoingData = {
+    body?: never;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/links';
+};
+
+export type LinksOutgoingErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LinksOutgoingError = LinksOutgoingErrors[keyof LinksOutgoingErrors];
+
+export type LinksOutgoingResponses = {
+    /**
+     * Response Links Outgoing
+     *
+     * Successful Response
+     */
+    200: Array<OutgoingLink>;
+};
+
+export type LinksOutgoingResponse = LinksOutgoingResponses[keyof LinksOutgoingResponses];
+
+export type LinksBacklinksData = {
+    body?: never;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/backlinks';
+};
+
+export type LinksBacklinksErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LinksBacklinksError = LinksBacklinksErrors[keyof LinksBacklinksErrors];
+
+export type LinksBacklinksResponses = {
+    /**
+     * Response Links Backlinks
+     *
+     * Successful Response
+     */
+    200: Array<Backlink>;
+};
+
+export type LinksBacklinksResponse = LinksBacklinksResponses[keyof LinksBacklinksResponses];

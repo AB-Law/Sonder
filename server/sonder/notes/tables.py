@@ -36,6 +36,8 @@ class ObjectRow(Base):
     __tablename__ = "object"
     __table_args__ = (
         Index(None, "owner_id"),
+        # Lets other tables point at a note of the same owner only.
+        UniqueConstraint("owner_id", "id"),
         ForeignKeyConstraint(
             ["owner_id", "type_id"], [NoteTypeRow.owner_id, NoteTypeRow.id]
         ),
