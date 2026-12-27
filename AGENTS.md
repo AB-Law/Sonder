@@ -56,9 +56,34 @@ To claim a free task:
 3. If the other agent claimed it first, remove your label and comment, and pick
    another task.
 
-Only one open task, across both agents, may add a database migration. If your
-task needs one, say so in your claim comment. If another claimed task or open
-pull request already has one that is not merged, pick a different task.
+Do not work at the same time on tasks that change the same part of the app: the
+same module in `server/sonder` or the same screen in `web/src`. Do the second
+after the first is merged.
 
 Start your branch name with the issue number. If you stop work on a task, remove
 your claim.
+
+## Database migrations
+
+Both agents may have an unmerged migration at the same time, but not for the same
+table.
+
+- In your claim comment, list the tables your migration creates or changes, for
+  example `Migration: object, link`. A foreign key that only points at a table
+  does not change it.
+- If a claimed task or open pull request already lists one of your tables, the
+  earlier claim goes first. Wait until it is merged.
+- Name the migration after your issue:
+  [how to add one](server/migrations/README.md).
+- The order is the order in which the owner merges. If another migration merged
+  first, merge `origin/main`, run `make migration-reorder`, then `make client` if
+  the API changed. Rerun `make check` and `make test-integration` before you say
+  the pull request is ready.
+
+## Before and after opening a pull request
+
+- Before you open it, merge the latest `origin/main` and rerun the checks.
+- After any merge to `main`, check your own open pull requests. Fix conflicts and
+  two migration heads without being asked.
+- Fix the Semgrep findings (the `semgrep-cloud-platform/scan` check) before you
+  say a pull request is ready.
