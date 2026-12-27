@@ -1,5 +1,7 @@
 """Settings, read once from the environment where the program starts."""
 
+from pathlib import Path
+
 from pydantic import PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,3 +18,6 @@ class Settings(BaseSettings):
     # Turn on when the app is served over https. Some browsers drop a secure
     # cookie on a plain http address, even on this computer.
     secure_cookie: bool = False
+    # Where the images in notes are kept. A relative path starts at the folder
+    # the program runs in.
+    files_dir: Path = Path("data/files")

@@ -11,6 +11,7 @@ from sonder.accounts.service import Accounts
 from sonder.api.accounts import accounts_router
 from sonder.api.errors import invalid_request
 from sonder.api.health import health_router
+from sonder.api.images import image_refused, images_router
 from sonder.api.links import link_refused, links_router
 from sonder.api.note_types import note_types_router
 from sonder.api.notes import note_refused, notes_router
@@ -19,6 +20,7 @@ from sonder.api.search import search_router
 from sonder.api.session import SessionCookie, require_sign_in
 from sonder.database.service import Database
 from sonder.graph.service import LinkError, Links
+from sonder.library.service import ImageError, Images
 from sonder.notes.service import NoteError, Notes, NoteTypes
 from sonder.search.service import Search
 from sonder.settings import Settings
@@ -48,6 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(RequestValidationError, invalid_request)
     app.add_exception_handler(NoteError, note_refused)
     app.add_exception_handler(LinkError, link_refused)
+    app.add_exception_handler(ImageError, image_refused)
     app.include_router(health_router(database))
     cookie = SessionCookie(secure=settings.secure_cookie)
     app.include_router(accounts_router(accounts, cookie))
@@ -56,4 +59,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(note_types_router(NoteTypes(database)))
     app.include_router(links_router(Links(database)))
     app.include_router(search_router(Search(database)))
+    app.include_router(images_router(Images(database, settings.files_dir)))
     return app
