@@ -4,6 +4,7 @@ import type { Account } from "../../api/client";
 import { signOut } from "../../session/accountApi";
 import { PREFERENCES_ADDRESS } from "../../session/address";
 import { lastNote } from "../../shared/lastNote";
+import { LIBRARY_ADDRESS } from "../../shared/libraryAddress";
 import { openNewNote, openNote } from "../../shared/noteAddress";
 import { Notice } from "../../shared/Notice";
 import { PrimaryButton } from "../../shared/PrimaryButton";
@@ -59,6 +60,12 @@ export function SignedInScreen({ account, onSignedOut }: Props) {
       <PrimaryButton busy={leaving} onClick={() => void leave()}>
         {leaving ? "Signing out…" : "Sign out"}
       </PrimaryButton>
+      <a
+        href={LIBRARY_ADDRESS}
+        className="flex min-h-11 items-center text-accent underline"
+      >
+        Library
+      </a>
       <a
         href={PREFERENCES_ADDRESS}
         className="flex min-h-11 items-center text-accent underline"

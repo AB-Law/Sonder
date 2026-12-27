@@ -1,6 +1,6 @@
 # Writing screen
 
-One note: its title, its text and whether it is saved. It follows the
+One note: its title, text, labels, type and save state. It follows the
 [writing design](../../../../docs/design/screens/writing/writing.html), with only
 what works today.
 
@@ -9,17 +9,18 @@ what works today.
 - [NoteScreen.tsx](NoteScreen.tsx): loading, not found and failed.
 - [useNote.ts](useNote.ts): reads the note.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
-- [DayEditor.tsx](DayEditor.tsx): the same editor for the [daily page](../today/README.md).
+- [DayEditor.tsx](DayEditor.tsx): the [daily page](../today/README.md)'s editor.
+- [Labels and type](labels-and-type.md): topics, #labels and the Details panel.
 - [extensions.ts](extensions.ts): what a note may hold.
 - [blocks.ts](blocks.ts): check lists and tables.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
 - [tools.tsx](tools.tsx): its buttons, and [icons.tsx](icons.tsx) their drawings.
-- [ToolbarSelect.tsx](ToolbarSelect.tsx): its drop-down lists.
+  [ToolbarSelect.tsx](ToolbarSelect.tsx) is its drop-down lists.
 - [paragraphStyle.ts](paragraphStyle.ts): text, title, headings and quote.
-- [textMarks.ts](textMarks.ts): font and size for chosen words.
+  [textMarks.ts](textMarks.ts) is font and size for chosen words.
 - [noteSaver.ts](noteSaver.ts): when to save, and trying again.
 - [noteApi.ts](noteApi.ts): the note calls, as named outcomes.
-- [SaveStatus.tsx](SaveStatus.tsx): "Saved", and what went wrong.
+  [SaveStatus.tsx](SaveStatus.tsx) is "Saved", and what went wrong.
 
 ## Rules that must stay true
 
@@ -33,16 +34,14 @@ what works today.
 - A save goes 800 ms after typing stops, and at least every 5 seconds while it
   does not.
 - A new note is stored at its first written character.
-- The editor is downloaded when a note is first opened, not with the app.
-- The title is the first heading of the document. The API has no title field.
-- The text is kept only while the page is open. Keeping it on the device is
-  [offline saving](https://github.com/AB-Law/Sonder/issues/11).
+- The editor is downloaded when first needed.
+- The title is the first heading; the API has no title field.
+- Text stays on the page until [offline saving](https://github.com/AB-Law/Sonder/issues/11).
 - Font and size apply to the chosen words, not the whole note, and are stored
   as names, not CSS. Pasted text cannot bring other fonts or sizes.
 - A choice made by keyboard in a toolbar list keeps the focus there, so the
   arrows can step through it (WCAG 3.2.2).
-- Still to come from the design: the side menu, topics, labels, Split, Map,
-  the Details panel and images.
+- To come: the side menu, Split, Map, images, and links and history in Details.
 - "Tick item" and Ctrl Enter tick a box, because Tab indents and never reaches it.
 - A new table is two by two with a header row, for screen readers. Its row and
   column buttons show only inside it, and it cannot hold another table.

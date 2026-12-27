@@ -13,6 +13,8 @@ import {
   usePreferences,
   type PreferencesState,
 } from "./session/usePreferences";
+import { LibraryScreen } from "./screens/library/LibraryScreen";
+import { useLibraryPlace } from "./shared/libraryAddress";
 import { useNoteAddress } from "./shared/noteAddress";
 import { useDayAddress } from "./shared/todayAddress";
 import { useTheme } from "./theme/useTheme";
@@ -59,6 +61,7 @@ export function Member({ account, onSignedOut }: Props) {
   const asked = usePreferencesRequested();
   const note = useNoteAddress();
   const day = useDayAddress();
+  const library = useLibraryPlace();
   const { state } = preferences;
   useTheme(state.kind === "ready" ? state.preferences.theme : "system");
 
@@ -67,6 +70,9 @@ export function Member({ account, onSignedOut }: Props) {
   }
   if (day) {
     return <Day asked={day} state={state} />;
+  }
+  if (library) {
+    return <LibraryScreen place={library} />;
   }
   return note ? (
     <Suspense fallback={<OpeningScreen />}>

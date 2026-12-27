@@ -1,0 +1,67 @@
+/* The panel beside the text, after docs/design/screens/writing. */
+.details {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(300px, 100%);
+  overflow: auto;
+  padding: 16px 20px;
+  border-left: 1px solid var(--color-line);
+  background: var(--color-panel);
+  font-size: 14px;
+}
+
+/* The panel sits beside the text rather than over it, where there is room. */
+@media (min-width: 1100px) {
+  .note:has(.details) {
+    padding-right: 300px;
+  }
+}
+
+.details > .note-tool {
+  align-self: flex-end;
+}
+
+.details h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.details-field {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.details input,
+.details select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+  background: var(--color-page);
+  font-weight: 400;
+}
+
+.details a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.details-failed,
+.details [role="alert"] {
+  color: var(--color-danger);
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  .details input,
+  .details select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

@@ -4,7 +4,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-import { goTo, subscribe } from "./noteAddress";
+import { goTo, onAddressChange } from "./noteAddress";
 
 const DAY_PATH = /^\/today(?:\/(\d{4}-\d{2}-\d{2}))?$/;
 
@@ -30,7 +30,9 @@ function isDay(text: string): boolean {
 
 /** "today", a date, or null when the address is not a daily page. */
 export function useDayAddress(): string | null {
-  const match = DAY_PATH.exec(useSyncExternalStore(subscribe, currentPath));
+  const match = DAY_PATH.exec(
+    useSyncExternalStore(onAddressChange, currentPath),
+  );
   if (match === null) {
     return null;
   }

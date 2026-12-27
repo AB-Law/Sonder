@@ -6,9 +6,12 @@ import { openHome } from "../../shared/noteAddress";
 import { keepUntilSaved } from "../../shared/pendingSaves";
 import { EXTENSIONS } from "./extensions";
 import type { Content } from "./noteApi";
+import { NoteDetails } from "./NoteDetails";
+import { NoteLabels } from "./NoteLabels";
 import { NoteSaver } from "./noteSaver";
 import { SaveBanners, SaveLabel } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
+import { useStored } from "./useStored";
 
 interface Props {
   noteId: string;
@@ -103,6 +106,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
     },
     onEscape: () => toolbar.current?.querySelector("select")?.focus(),
   });
+  const stored = useStored(versionId, state.status);
 
   return (
     <main className="note">
@@ -111,11 +115,13 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
           ← Home
         </button>
         <SaveLabel status={state.status} />
+        <NoteDetails noteId={noteId} stored={stored} />
       </header>
       <SaveBanners state={state} />
       <Toolbar editor={editor} ref={toolbar} />
       <ToolbarHint />
       <div className="note-writing">
+        {stored && <NoteLabels noteId={noteId} />}
         <EditorContent editor={editor} className="note-column" />
       </div>
     </main>

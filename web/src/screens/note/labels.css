@@ -1,0 +1,72 @@
+/* Topics and labels above the title, after docs/design/screens/writing. */
+/* Two classes, to win over the column's own margin. */
+.note-column.labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 18px;
+  font-size: 14px;
+}
+
+.labels-quiet {
+  color: var(--color-quiet);
+}
+
+.label-topic,
+.label-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+}
+
+.label-topic a {
+  padding: 0 4px 0 12px;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.label-topic button {
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 999px;
+}
+
+.label-tag {
+  padding: 0 12px;
+  color: var(--color-quiet);
+}
+
+.labels input {
+  flex: 1;
+  min-width: 160px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.labels input:hover {
+  border-color: var(--color-control);
+}
+
+.labels-problem {
+  width: 100%;
+  color: var(--color-danger);
+}
+
+@media (max-width: 720px) {
+  .label-topic,
+  .label-tag,
+  .label-topic button,
+  .labels input {
+    min-height: 44px;
+  }
+
+  .labels input {
+    font-size: 16px;
+  }
+}

@@ -30,11 +30,14 @@ export function openHome(): void {
   goTo("/", null);
 }
 
-export function subscribe(onChange: () => void): () => void {
+/** Calls `onChange` whenever the address moves, however it moved. */
+export function onAddressChange(onChange: () => void): () => void {
   window.addEventListener("popstate", onChange);
+  window.addEventListener("hashchange", onChange);
   window.addEventListener(CHANGED, onChange);
   return () => {
     window.removeEventListener("popstate", onChange);
+    window.removeEventListener("hashchange", onChange);
     window.removeEventListener(CHANGED, onChange);
   };
 }
@@ -45,7 +48,7 @@ function currentPath(): string {
 
 /** The note the address names, or null anywhere else. */
 export function useNoteAddress(): NoteAddress | null {
-  const path = useSyncExternalStore(subscribe, currentPath);
+  const path = useSyncExternalStore(onAddressChange, currentPath);
   return useMemo(() => {
     const id = NOTE_PATH.exec(path)?.[1];
     return id ? { id, fresh: window.history.state === "fresh" } : null;

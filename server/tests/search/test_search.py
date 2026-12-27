@@ -134,6 +134,49 @@ def test_words_are_read_like_a_web_search(client: TestClient) -> None:
     assert found(client, "🌱 & | ! :*") == []
 
 
+def test_words_in_different_paragraphs_find_the_note(client: TestClient) -> None:
+    note_id = write(client, "Goa", "packing list", "the trip in May")
+
+    hits = search(client, "goa trip")
+
+    assert [hit.note_id for hit in hits] == [note_id]
+    assert hits[0].snippet == "Goa"
+
+
+def test_the_paragraph_with_most_of_the_words_is_shown(client: TestClient) -> None:
+    write(client, "goa goa goa", "we booked the goa trip")
+
+    assert search(client, "goa trip")[0].snippet == "we booked the goa trip"
+
+
+def test_words_split_between_two_notes_find_neither(client: TestClient) -> None:
+    write(client, "goa")
+    write(client, "trip")
+
+    assert found(client, "goa trip") == []
+
+
+def test_a_left_out_word_anywhere_removes_the_note(client: TestClient) -> None:
+    write(client, "goa", "rain all week")
+    dry = write(client, "goa", "sunshine")
+
+    assert found(client, "goa -rain") == [dry]
+
+
+def test_a_phrase_has_to_be_in_one_paragraph(client: TestClient) -> None:
+    write(client, "a red", "kite")
+
+    assert found(client, '"red kite"') == []
+
+
+def test_either_side_of_or_can_match(client: TestClient) -> None:
+    goa = write(client, "goa", "trip")
+    pune = write(client, "pune")
+
+    assert set(found(client, "goa trip or pune")) == {goa, pune}
+    assert found(client, "goa pune or 🌱") == []
+
+
 def test_a_note_is_listed_once_with_the_most_matches_first(client: TestClient) -> None:
     less = write(client, "otter", "another otter")
     more = write(client, "otter otter otter")
