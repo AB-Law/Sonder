@@ -3,7 +3,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, DailyPagesOpenDayData, DailyPagesOpenDayErrors, DailyPagesOpenDayResponses, DailyPagesTodayData, DailyPagesTodayErrors, DailyPagesTodayResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses, LinksBacklinksData, LinksBacklinksErrors, LinksBacklinksResponses, LinksCreateData, LinksCreateErrors, LinksCreateResponses, LinksOutgoingData, LinksOutgoingErrors, LinksOutgoingResponses, LinksRemoveData, LinksRemoveErrors, LinksRemoveResponses, LinksRenameData, LinksRenameErrors, LinksRenameResponses, NotesCreateData, NotesCreateErrors, NotesCreateResponses, NotesReadData, NotesReadErrors, NotesReadResponses, NotesReadVersionData, NotesReadVersionErrors, NotesReadVersionResponses, NotesSaveData, NotesSaveErrors, NotesSaveResponses, NoteTypesAddFieldData, NoteTypesAddFieldErrors, NoteTypesAddFieldResponses, NoteTypesAllTypesData, NoteTypesAllTypesErrors, NoteTypesAllTypesResponses, NoteTypesCreateData, NoteTypesCreateErrors, NoteTypesCreateResponses, NoteTypesPropertiesData, NoteTypesPropertiesErrors, NoteTypesPropertiesResponses, NoteTypesSetTypeData, NoteTypesSetTypeErrors, NoteTypesSetTypeResponses, NoteTypesSetValuesData, NoteTypesSetValuesErrors, NoteTypesSetValuesResponses, PreferencesChangeData, PreferencesChangeErrors, PreferencesChangeResponses, PreferencesCurrentData, PreferencesCurrentErrors, PreferencesCurrentResponses, SearchFindData, SearchFindErrors, SearchFindResponses } from './types.gen';
+import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, CollectionsAddNoteData, CollectionsAddNoteErrors, CollectionsAddNoteResponses, CollectionsAllGroupsData, CollectionsAllGroupsErrors, CollectionsAllGroupsResponses, CollectionsCreateData, CollectionsCreateErrors, CollectionsCreateResponses, CollectionsNotesData, CollectionsNotesErrors, CollectionsNotesResponses, CollectionsOfNoteData, CollectionsOfNoteErrors, CollectionsOfNoteResponses, CollectionsRemoveData, CollectionsRemoveErrors, CollectionsRemoveNoteData, CollectionsRemoveNoteErrors, CollectionsRemoveNoteResponses, CollectionsRemoveResponses, DailyPagesOpenDayData, DailyPagesOpenDayErrors, DailyPagesOpenDayResponses, DailyPagesTodayData, DailyPagesTodayErrors, DailyPagesTodayResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses, LinksBacklinksData, LinksBacklinksErrors, LinksBacklinksResponses, LinksCreateData, LinksCreateErrors, LinksCreateResponses, LinksOutgoingData, LinksOutgoingErrors, LinksOutgoingResponses, LinksRemoveData, LinksRemoveErrors, LinksRemoveResponses, LinksRenameData, LinksRenameErrors, LinksRenameResponses, NotesCreateData, NotesCreateErrors, NotesCreateResponses, NotesReadData, NotesReadErrors, NotesReadResponses, NotesReadVersionData, NotesReadVersionErrors, NotesReadVersionResponses, NotesSaveData, NotesSaveErrors, NotesSaveResponses, NoteTypesAddFieldData, NoteTypesAddFieldErrors, NoteTypesAddFieldResponses, NoteTypesAllTypesData, NoteTypesAllTypesErrors, NoteTypesAllTypesResponses, NoteTypesCreateData, NoteTypesCreateErrors, NoteTypesCreateResponses, NoteTypesPropertiesData, NoteTypesPropertiesErrors, NoteTypesPropertiesResponses, NoteTypesSetTypeData, NoteTypesSetTypeErrors, NoteTypesSetTypeResponses, NoteTypesSetValuesData, NoteTypesSetValuesErrors, NoteTypesSetValuesResponses, PreferencesChangeData, PreferencesChangeErrors, PreferencesChangeResponses, PreferencesCurrentData, PreferencesCurrentErrors, PreferencesCurrentResponses, SearchFindData, SearchFindErrors, SearchFindResponses, TagsAddNoteData, TagsAddNoteErrors, TagsAddNoteResponses, TagsAllGroupsData, TagsAllGroupsErrors, TagsAllGroupsResponses, TagsCreateData, TagsCreateErrors, TagsCreateResponses, TagsNotesData, TagsNotesErrors, TagsNotesResponses, TagsOfNoteData, TagsOfNoteErrors, TagsOfNoteResponses, TagsRemoveData, TagsRemoveErrors, TagsRemoveNoteData, TagsRemoveNoteErrors, TagsRemoveNoteResponses, TagsRemoveResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -186,6 +186,90 @@ export const dailyPagesToday = <ThrowOnError extends boolean = false>(options?: 
  * Open Day
  */
 export const dailyPagesOpenDay = <ThrowOnError extends boolean = false>(options: Options<DailyPagesOpenDayData, ThrowOnError>): RequestResult<DailyPagesOpenDayResponses, DailyPagesOpenDayErrors, ThrowOnError> => (options.client ?? client).put<DailyPagesOpenDayResponses, DailyPagesOpenDayErrors, ThrowOnError>({ url: '/daily-pages/{day}', ...options });
+
+/**
+ * All Groups
+ */
+export const tagsAllGroups = <ThrowOnError extends boolean = false>(options?: Options<TagsAllGroupsData, ThrowOnError>): RequestResult<TagsAllGroupsResponses, TagsAllGroupsErrors, ThrowOnError> => (options?.client ?? client).get<TagsAllGroupsResponses, TagsAllGroupsErrors, ThrowOnError>({ url: '/tags', ...options });
+
+/**
+ * Create
+ */
+export const tagsCreate = <ThrowOnError extends boolean = false>(options: Options<TagsCreateData, ThrowOnError>): RequestResult<TagsCreateResponses, TagsCreateErrors, ThrowOnError> => (options.client ?? client).post<TagsCreateResponses, TagsCreateErrors, ThrowOnError>({
+    url: '/tags',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove
+ */
+export const tagsRemove = <ThrowOnError extends boolean = false>(options: Options<TagsRemoveData, ThrowOnError>): RequestResult<TagsRemoveResponses, TagsRemoveErrors, ThrowOnError> => (options.client ?? client).delete<TagsRemoveResponses, TagsRemoveErrors, ThrowOnError>({ url: '/tags/{group_id}', ...options });
+
+/**
+ * Notes
+ */
+export const tagsNotes = <ThrowOnError extends boolean = false>(options: Options<TagsNotesData, ThrowOnError>): RequestResult<TagsNotesResponses, TagsNotesErrors, ThrowOnError> => (options.client ?? client).get<TagsNotesResponses, TagsNotesErrors, ThrowOnError>({ url: '/tags/{group_id}/notes', ...options });
+
+/**
+ * Remove Note
+ */
+export const tagsRemoveNote = <ThrowOnError extends boolean = false>(options: Options<TagsRemoveNoteData, ThrowOnError>): RequestResult<TagsRemoveNoteResponses, TagsRemoveNoteErrors, ThrowOnError> => (options.client ?? client).delete<TagsRemoveNoteResponses, TagsRemoveNoteErrors, ThrowOnError>({ url: '/tags/{group_id}/notes/{note_id}', ...options });
+
+/**
+ * Add Note
+ */
+export const tagsAddNote = <ThrowOnError extends boolean = false>(options: Options<TagsAddNoteData, ThrowOnError>): RequestResult<TagsAddNoteResponses, TagsAddNoteErrors, ThrowOnError> => (options.client ?? client).put<TagsAddNoteResponses, TagsAddNoteErrors, ThrowOnError>({ url: '/tags/{group_id}/notes/{note_id}', ...options });
+
+/**
+ * Of Note
+ */
+export const tagsOfNote = <ThrowOnError extends boolean = false>(options: Options<TagsOfNoteData, ThrowOnError>): RequestResult<TagsOfNoteResponses, TagsOfNoteErrors, ThrowOnError> => (options.client ?? client).get<TagsOfNoteResponses, TagsOfNoteErrors, ThrowOnError>({ url: '/notes/{note_id}/tags', ...options });
+
+/**
+ * All Groups
+ */
+export const collectionsAllGroups = <ThrowOnError extends boolean = false>(options?: Options<CollectionsAllGroupsData, ThrowOnError>): RequestResult<CollectionsAllGroupsResponses, CollectionsAllGroupsErrors, ThrowOnError> => (options?.client ?? client).get<CollectionsAllGroupsResponses, CollectionsAllGroupsErrors, ThrowOnError>({ url: '/collections', ...options });
+
+/**
+ * Create
+ */
+export const collectionsCreate = <ThrowOnError extends boolean = false>(options: Options<CollectionsCreateData, ThrowOnError>): RequestResult<CollectionsCreateResponses, CollectionsCreateErrors, ThrowOnError> => (options.client ?? client).post<CollectionsCreateResponses, CollectionsCreateErrors, ThrowOnError>({
+    url: '/collections',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove
+ */
+export const collectionsRemove = <ThrowOnError extends boolean = false>(options: Options<CollectionsRemoveData, ThrowOnError>): RequestResult<CollectionsRemoveResponses, CollectionsRemoveErrors, ThrowOnError> => (options.client ?? client).delete<CollectionsRemoveResponses, CollectionsRemoveErrors, ThrowOnError>({ url: '/collections/{group_id}', ...options });
+
+/**
+ * Notes
+ */
+export const collectionsNotes = <ThrowOnError extends boolean = false>(options: Options<CollectionsNotesData, ThrowOnError>): RequestResult<CollectionsNotesResponses, CollectionsNotesErrors, ThrowOnError> => (options.client ?? client).get<CollectionsNotesResponses, CollectionsNotesErrors, ThrowOnError>({ url: '/collections/{group_id}/notes', ...options });
+
+/**
+ * Remove Note
+ */
+export const collectionsRemoveNote = <ThrowOnError extends boolean = false>(options: Options<CollectionsRemoveNoteData, ThrowOnError>): RequestResult<CollectionsRemoveNoteResponses, CollectionsRemoveNoteErrors, ThrowOnError> => (options.client ?? client).delete<CollectionsRemoveNoteResponses, CollectionsRemoveNoteErrors, ThrowOnError>({ url: '/collections/{group_id}/notes/{note_id}', ...options });
+
+/**
+ * Add Note
+ */
+export const collectionsAddNote = <ThrowOnError extends boolean = false>(options: Options<CollectionsAddNoteData, ThrowOnError>): RequestResult<CollectionsAddNoteResponses, CollectionsAddNoteErrors, ThrowOnError> => (options.client ?? client).put<CollectionsAddNoteResponses, CollectionsAddNoteErrors, ThrowOnError>({ url: '/collections/{group_id}/notes/{note_id}', ...options });
+
+/**
+ * Of Note
+ */
+export const collectionsOfNote = <ThrowOnError extends boolean = false>(options: Options<CollectionsOfNoteData, ThrowOnError>): RequestResult<CollectionsOfNoteResponses, CollectionsOfNoteErrors, ThrowOnError> => (options.client ?? client).get<CollectionsOfNoteResponses, CollectionsOfNoteErrors, ThrowOnError>({ url: '/notes/{note_id}/collections', ...options });
 
 /**
  * Create

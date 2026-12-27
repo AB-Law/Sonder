@@ -9,6 +9,15 @@ from sonder.database.service import Database
 from sonder.notes import repository
 from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError
 from sonder.notes.daily_service import DailyPages
+from sonder.notes.group_schemas import (
+    Group,
+    GroupedNote,
+    GroupExistsError,
+    GroupKind,
+    GroupNotFoundError,
+    NewGroup,
+)
+from sonder.notes.group_service import NoteGroups
 from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.references import NoteReferences, ParagraphKey
 from sonder.notes.schemas import (
@@ -65,14 +74,21 @@ __all__ = [
     "FieldExistsError",
     "FieldKind",
     "FieldValue",
+    "Group",
+    "GroupExistsError",
+    "GroupKind",
+    "GroupNotFoundError",
+    "GroupedNote",
     "InvalidContentError",
     "InvalidValueError",
+    "NewGroup",
     "NewNote",
     "NewNoteType",
     "NoTimeZoneError",
     "Note",
     "NoteError",
     "NoteExistsError",
+    "NoteGroups",
     "NoteNotFoundError",
     "NoteProperties",
     "NoteReferences",
