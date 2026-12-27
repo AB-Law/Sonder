@@ -7,6 +7,8 @@ from sonder.database.service import sqlalchemy_url
 from sonder.settings import Settings
 
 OWNER = AccountId(1)
+# A copy allows one account. Tests of ownership add this one as well.
+OTHER = AccountId(2)
 
 
 def add_account(settings: Settings, account_id: AccountId = OWNER) -> None:

@@ -11,8 +11,10 @@ from sonder.accounts.service import Accounts
 from sonder.api.accounts import accounts_router
 from sonder.api.errors import invalid_request
 from sonder.api.health import health_router
+from sonder.api.note_types import note_types_router
 from sonder.api.session import SessionCookie, require_sign_in
 from sonder.database.service import Database
+from sonder.notes.service import NoteTypes
 from sonder.settings import Settings
 
 
@@ -41,4 +43,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health_router(database))
     cookie = SessionCookie(secure=settings.secure_cookie)
     app.include_router(accounts_router(accounts, cookie))
+    app.include_router(note_types_router(NoteTypes(database)))
     return app

@@ -4,9 +4,9 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Cookie, HTTPException, Request, Response, status
+from fastapi import Cookie, Depends, HTTPException, Request, Response, status
 
-from sonder.accounts.service import SIGN_IN_LASTS, Account, Accounts
+from sonder.accounts.service import SIGN_IN_LASTS, Account, AccountId, Accounts
 
 COOKIE_NAME = "sonder_session"
 
@@ -59,6 +59,19 @@ def require_sign_in(accounts: Accounts) -> Callable[..., Awaitable[None]]:
 
     async def check(request: Request, token: Token = None) -> None:
         if request.url.path not in PUBLIC_PATHS:
-            await signed_in_account(accounts, token)
+            account = await signed_in_account(accounts, token)
+            request.state.account_id = account.id
 
     return check
+
+
+def _owner(request: Request) -> AccountId:
+    """Whose request this is. Fails on a public route, which has no owner."""
+    account_id: object = request.state.account_id
+    if not isinstance(account_id, int):
+        raise TypeError("The sign-in check did not store an account ID.")
+    return AccountId(account_id)
+
+
+# A route takes `owner: Owner` to learn who is signed in.
+Owner = Annotated[AccountId, Depends(_owner)]

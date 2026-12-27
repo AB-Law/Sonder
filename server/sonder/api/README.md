@@ -11,6 +11,11 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 - `GET /health/ready` says the database can be reached, or answers 503.
 - Under `/auth` ([accounts.py](accounts.py)): `GET /registration`,
   `POST /register`, `POST /sign-in`, `POST /sign-out` and `GET /me`.
+- Note types ([note_types.py](note_types.py)): `GET` and `POST /note-types`,
+  `POST /note-types/{type_id}/fields`, `GET` and `PATCH
+  /notes/{note_id}/properties`, and `PUT /notes/{note_id}/type`.
+- A route takes `owner: Owner` from [session.py](session.py) to learn who is
+  signed in.
 
 ## Rules that must stay true
 

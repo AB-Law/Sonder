@@ -3,7 +3,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses } from './types.gen';
+import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses, NoteTypesAddFieldData, NoteTypesAddFieldErrors, NoteTypesAddFieldResponses, NoteTypesAllTypesData, NoteTypesAllTypesErrors, NoteTypesAllTypesResponses, NoteTypesCreateData, NoteTypesCreateErrors, NoteTypesCreateResponses, NoteTypesPropertiesData, NoteTypesPropertiesErrors, NoteTypesPropertiesResponses, NoteTypesSetTypeData, NoteTypesSetTypeErrors, NoteTypesSetTypeResponses, NoteTypesSetValuesData, NoteTypesSetValuesErrors, NoteTypesSetValuesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -67,3 +67,61 @@ export const accountsSignOut = <ThrowOnError extends boolean = false>(options?: 
  * Current
  */
 export const accountsCurrent = <ThrowOnError extends boolean = false>(options?: Options<AccountsCurrentData, ThrowOnError>): RequestResult<AccountsCurrentResponses, AccountsCurrentErrors, ThrowOnError> => (options?.client ?? client).get<AccountsCurrentResponses, AccountsCurrentErrors, ThrowOnError>({ url: '/auth/me', ...options });
+
+/**
+ * All Types
+ */
+export const noteTypesAllTypes = <ThrowOnError extends boolean = false>(options?: Options<NoteTypesAllTypesData, ThrowOnError>): RequestResult<NoteTypesAllTypesResponses, NoteTypesAllTypesErrors, ThrowOnError> => (options?.client ?? client).get<NoteTypesAllTypesResponses, NoteTypesAllTypesErrors, ThrowOnError>({ url: '/note-types', ...options });
+
+/**
+ * Create
+ */
+export const noteTypesCreate = <ThrowOnError extends boolean = false>(options: Options<NoteTypesCreateData, ThrowOnError>): RequestResult<NoteTypesCreateResponses, NoteTypesCreateErrors, ThrowOnError> => (options.client ?? client).post<NoteTypesCreateResponses, NoteTypesCreateErrors, ThrowOnError>({
+    url: '/note-types',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Add Field
+ */
+export const noteTypesAddField = <ThrowOnError extends boolean = false>(options: Options<NoteTypesAddFieldData, ThrowOnError>): RequestResult<NoteTypesAddFieldResponses, NoteTypesAddFieldErrors, ThrowOnError> => (options.client ?? client).post<NoteTypesAddFieldResponses, NoteTypesAddFieldErrors, ThrowOnError>({
+    url: '/note-types/{type_id}/fields',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Properties
+ */
+export const noteTypesProperties = <ThrowOnError extends boolean = false>(options: Options<NoteTypesPropertiesData, ThrowOnError>): RequestResult<NoteTypesPropertiesResponses, NoteTypesPropertiesErrors, ThrowOnError> => (options.client ?? client).get<NoteTypesPropertiesResponses, NoteTypesPropertiesErrors, ThrowOnError>({ url: '/notes/{note_id}/properties', ...options });
+
+/**
+ * Set Values
+ */
+export const noteTypesSetValues = <ThrowOnError extends boolean = false>(options: Options<NoteTypesSetValuesData, ThrowOnError>): RequestResult<NoteTypesSetValuesResponses, NoteTypesSetValuesErrors, ThrowOnError> => (options.client ?? client).patch<NoteTypesSetValuesResponses, NoteTypesSetValuesErrors, ThrowOnError>({
+    url: '/notes/{note_id}/properties',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Set Type
+ */
+export const noteTypesSetType = <ThrowOnError extends boolean = false>(options: Options<NoteTypesSetTypeData, ThrowOnError>): RequestResult<NoteTypesSetTypeResponses, NoteTypesSetTypeErrors, ThrowOnError> => (options.client ?? client).put<NoteTypesSetTypeResponses, NoteTypesSetTypeErrors, ThrowOnError>({
+    url: '/notes/{note_id}/type',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

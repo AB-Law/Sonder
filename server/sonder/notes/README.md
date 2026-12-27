@@ -1,11 +1,12 @@
 # Notes
 
-Objects, versions, passages and privacy settings.
+Objects, versions, passages, note types and privacy settings.
 
 ## Public functions
 
-Other modules use only [service.py](service.py): the `Notes` class, and the
-types and errors it takes and gives, defined in [schemas.py](schemas.py).
+Other modules use only [service.py](service.py): the `Notes` and `NoteTypes`
+classes, and the data and errors they take and give, defined in
+[schemas.py](schemas.py) and [type_schemas.py](type_schemas.py).
 
 | Method | Does |
 | --- | --- |
@@ -13,6 +14,17 @@ types and errors it takes and gives, defined in [schemas.py](schemas.py).
 | `save(owner, Change)` | Adds a version, and returns the other text if they conflict |
 | `latest(owner, note_id)` | The newest version and its paragraphs |
 | `version(owner, note_id, version_id)` | Any saved version |
+
+| `NoteTypes` method | Does |
+| --- | --- |
+| `all(owner)` | Every type with its fields |
+| `create(owner, NewNoteType)` | Stores a type and its fields |
+| `add_field(owner, type_id, FieldDefinition)` | Adds a field to a type |
+| `properties(owner, note_id)` | A note's type and field values |
+| `set_type(owner, note_id, type_id)` | Gives a note a type, or none |
+| `set_values(owner, note_id, ValueChanges)` | Fills in or empties fields |
+
+A field is text, a number, a date (`2026-01-31`) or a choice from a list.
 
 `owner` is the `AccountId` of the person signed in.
 
@@ -24,26 +36,34 @@ Each new version also queues the job named `NOTE_SAVED_JOB`, carrying
 ## The files
 
 - [paragraphs.py](paragraphs.py): the rule for finding paragraphs in a document.
-- [repository.py](repository.py): the database queries.
+- [repository.py](repository.py): the database queries for text.
+- [type_service.py](type_service.py), [type_repository.py](type_repository.py)
+  and [type_tables.py](type_tables.py): the same three parts for types.
+- [field_values.py](field_values.py): which values each kind of field accepts.
 
 ## Tables
 
 [tables.py](tables.py) describes them. Migration
 [0002](../../migrations/versions/0002_note_tables.py) creates them, and
 [0004](../../migrations/versions/0004_note_owners.py) adds the owner.
+[0005](../../migrations/versions/0005_note_types.py) adds the types.
 
 | Table | Holds |
 | --- | --- |
 | `object` | One thing you write, its owner and its world |
 | `object_version` | Every saved text, and the version it was edited from |
 | `passage` | Each paragraph as it reads now, with an ID that never changes |
+| `note_type` | A kind of note, such as a book, and its owner |
+| `field_definition` | The fields of a type |
+| `field_value` | What one note holds in one field |
 
 ## Rules that must stay true
 
 1. The text you wrote is the permanent record.
 2. Nothing is overwritten silently. Conflicting edits are both kept.
 3. A version and its job are saved together, or neither is.
-4. No account can read or change another's notes.
+4. No account can read or change another's notes, types or field values.
+5. Changing a note's type changes none of its text.
 
 ## Decisions
 
@@ -67,6 +87,13 @@ Each new version also queues the job named `NOTE_SAVED_JOB`, carrying
 - A version ID sent again with a different text is refused, not ignored.
 - Paragraphs are read from the document itself, so the two cannot disagree. Each
   paragraph, heading and code block needs a UUID in `attrs.id`.
+- Values of an earlier type stay stored, and show again if the note returns to
+  it. A value is replaced or removed only when that field is set.
+- The database refuses a note whose type belongs to another account.
+- No types are built in. Book and Person are types the owner creates.
+- Types and fields cannot yet be renamed or deleted.
+- A change of type or values adds no version and queues no job.
+- A refused value is never repeated in the reply or the error.
 - Everything is in the main world, `MAIN_WORLD_ID`, until spaces exist.
 
 ## Tests
@@ -75,6 +102,10 @@ Each new version also queues the job named `NOTE_SAVED_JOB`, carrying
 reading, including SAVE-3. [test_jobs.py](../../tests/notes/test_jobs.py) covers
 the queued job, including SAVE-6. Beside them are tests of the paragraph rule and
 the tables. [test_owners.py](../../tests/notes/test_owners.py) covers two accounts.
+[test_note_types.py](../../tests/notes/test_note_types.py) covers types on the
+database, and [test_field_values.py](../../tests/notes/test_field_values.py)
+which values are accepted. The endpoints are in
+[tests/api](../../tests/api/test_note_types.py).
 Test cases still to come are JOUR-1, JOUR-2, INBX-1, HIST-1 and the
 rest of SAVE-1 to SAVE-8.
 
