@@ -22,6 +22,8 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 - Links ([links.py](links.py)): `POST /links`, `PATCH` and `DELETE
   /links/{link_id}`, `GET /notes/{note_id}/links` and
   `GET /notes/{note_id}/backlinks`.
+- Search ([search.py](search.py)): `POST /search`. It is a POST so that the
+  words are not written into access logs.
 - A route takes `owner: Owner` from [session.py](session.py) to learn who is
   signed in.
 
