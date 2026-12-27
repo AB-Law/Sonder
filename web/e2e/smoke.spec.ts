@@ -7,7 +7,9 @@ test("the app opens", async ({ page }) => {
   await page.goto("/");
 
   await expect(page).toHaveTitle(/Sonder/);
-  await expect(page.getByText("Sonder", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("banner").getByText("Sonder", { exact: true }),
+  ).toBeVisible();
   expect(errors).toEqual([]);
 });
 
