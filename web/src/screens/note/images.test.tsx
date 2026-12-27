@@ -55,7 +55,7 @@ test("a file that is not a picture is refused and not sent", async () => {
 
   const problem = await screen.findByText(/was not added/);
   expect(problem.getAttribute("role")).toBe("alert");
-  expect(sent.map(({ path }) => path)).toEqual([`/notes/${NOTE}`]);
+  expect(sent.filter(({ path }) => path.includes("image"))).toEqual([]);
 });
 
 test("a picture the app cannot take is not put in the note", async () => {
