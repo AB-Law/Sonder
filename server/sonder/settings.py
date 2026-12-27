@@ -13,3 +13,6 @@ class Settings(BaseSettings):
     database_url: PostgresDsn = PostgresDsn(
         "postgresql://sonder:sonder@localhost:5432/sonder"
     )
+    # Turn on when the app is served over https. Some browsers drop a secure
+    # cookie on a plain http address, even on this computer.
+    secure_cookie: bool = False

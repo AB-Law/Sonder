@@ -13,6 +13,8 @@ Every change to the database, applied in order by Alembic. Run `make migrate`.
   creates the job queue's tables.
 - [0002_note_tables.py](versions/0002_note_tables.py) creates the tables for
   [notes](../sonder/notes/README.md).
+- [0003_account_tables.py](versions/0003_account_tables.py) creates the tables
+  for [accounts](../sonder/accounts/README.md).
 - [sql/](sql/job_queue_procrastinate_3_12_0.sql) is a copy of the schema from
   Procrastinate 3.12.0 (MIT licence). When upgrading Procrastinate, add a new
   migration with its upgrade scripts. Do not replace this copy.

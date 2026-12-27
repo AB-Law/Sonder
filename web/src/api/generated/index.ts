@@ -1,5 +1,5 @@
 // @ts-nocheck
 // Made by `make client`. Do not edit.
 
-export { healthAlive, healthReady, type Options } from './sdk.gen';
-export type { ClientOptions, Health, HealthAliveData, HealthAliveResponse, HealthAliveResponses, HealthReadyData, HealthReadyError, HealthReadyErrors, HealthReadyResponse, HealthReadyResponses, Status } from './types.gen';
+export { accountsCurrent, accountsRegister, accountsRegistration, accountsSignIn, accountsSignOut, healthAlive, healthReady, type Options } from './sdk.gen';
+export type { Account, AccountsCurrentData, AccountsCurrentError, AccountsCurrentErrors, AccountsCurrentResponse, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterError, AccountsRegisterErrors, AccountsRegisterResponse, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationError, AccountsRegistrationErrors, AccountsRegistrationResponse, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInError, AccountsSignInErrors, AccountsSignInResponse, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutError, AccountsSignOutErrors, AccountsSignOutResponse, AccountsSignOutResponses, ClientOptions, Credentials, CredentialsWritable, Health, HealthAliveData, HealthAliveError, HealthAliveErrors, HealthAliveResponse, HealthAliveResponses, HealthReadyData, HealthReadyError, HealthReadyErrors, HealthReadyResponse, HealthReadyResponses, HttpValidationError, NewAccount, NewAccountWritable, Registration, Status, ValidationError } from './types.gen';

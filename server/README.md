@@ -25,6 +25,7 @@ Settings are environment variables that start with `SONDER_`.
 | Variable | Default |
 | --- | --- |
 | `SONDER_DATABASE_URL` | `postgresql://sonder:sonder@localhost:5432/sonder` |
+| `SONDER_SECURE_COOKIE` | `false`. Set `true` only when served over https |
 
 The default password is only safe because the database listens on this computer
 alone. Change it before the database is reachable from anywhere else.
