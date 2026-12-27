@@ -1,5 +1,5 @@
 dist
-# Written by `make client`.
+# Written by `npm run client`.
 src/api/generated
 package-lock.json
 playwright-report
