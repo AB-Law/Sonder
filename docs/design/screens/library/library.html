@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder Library</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="library.css" />
+  </head>
+  <body data-page="library/library" data-place="library" data-states="notes empty offline loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Library</span>
+        <span class="status trouble" role="status" data-when="offline">Showing the copy on this device</span>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <nav class="sub" aria-label="Library">
+              <a href="library.html" aria-current="page">Notes</a>
+              <a href="types.html" >Types</a>
+            </nav>
+            <div data-when="notes empty offline">
+              <h1>Library</h1>
+              <p class="lead">Everything you have written, apart from the journal and the Inbox.</p>
+              <div data-when="notes offline">
+                <div class="collections" id="collections" role="group" aria-label="Collection">
+                  <button type="button" data-collection="" aria-pressed="true">All notes</button>
+                  <button type="button" data-collection="City research" aria-pressed="false">City research</button>
+                  <button type="button" data-collection="The Salt Road" aria-pressed="false">The Salt Road</button>
+                  <button type="button" class="new" id="new-collection">+ New collection</button>
+                </div>
+                <div class="filters">
+                  <label>Type<select class="field" id="type"><option value="">Any</option><option>Idea</option><option>Person</option><option>Book</option><option value="None">No type</option></select></label>
+                  <label>Label<select class="field" id="label"><option value="">Any</option><option value="cities">#cities</option><option value="water">#water</option></select></label>
+                  <label>Order<select class="field" id="order"><option value="recent">Recently edited</option><option value="title">Title A to Z</option></select></label>
+                </div>
+                <ul class="rows" id="rows">
+                <li data-type="Idea" data-tags="cities water" data-collection="City research">
+                  <div class="words">
+                    <a href="../links/links.html">Why cities forget their rivers</a>
+                    <p>Most cities were founded because of water.</p>
+                  </div>
+                  <p class="meta">Idea · #cities #water · 4 minutes ago</p>
+                </li>
+                <li data-type="None" data-tags="water" data-collection="City research">
+                  <div class="words">
+                    <a href="../links/links.html">A walk by the canal</a>
+                    <p>The smell of water, below the market.</p>
+                  </div>
+                  <p class="meta">No type · #water · 3 weeks ago</p>
+                </li>
+                <li data-type="Person" data-tags="" data-collection="The Salt Road">
+                  <div class="words">
+                    <a href="../links/links.html">The minister</a>
+                    <p>Signed the order in chapter three.</p>
+                  </div>
+                  <p class="meta">Person · last month</p>
+                </li>
+                <li data-type="Book" data-tags="cities" data-collection="City research">
+                  <div class="words">
+                    <a href="../links/links.html">The Hidden Thames</a>
+                    <p>Borrowed, due in January.</p>
+                  </div>
+                  <p class="meta">Book · #cities · last month</p>
+                </li>
+                </ul>
+                <div class="nothing" id="none" hidden>
+                  <h2>Nothing matches</h2>
+                  <button class="tool lined" id="clear" type="button">Clear filters</button>
+                </div>
+              </div>
+              <div class="nothing" data-when="empty">
+                <h2>No notes yet</h2>
+                <p>Capture a thought, or start writing.</p>
+                <a class="primary" href="../writing/writing.html">New note</a>
+              </div>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading the Library</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>The Library did not open</h1>
+              <p>Sonder is not answering. Nothing you wrote is lost.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dialog id="collection" aria-labelledby="collection-name">
+        <form method="dialog">
+          <h2 id="collection-name">New collection</h2>
+          <label>Name<input id="name" /></label>
+          <div class="actions">
+            <small>A note can be in many. Removing one never removes a note.</small>
+            <button class="tool lined" type="button" data-cancel>Cancel</button>
+            <button class="primary" value="save">Create</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="library.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

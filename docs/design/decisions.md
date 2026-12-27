@@ -1,0 +1,33 @@
+# Screen design decisions
+
+Part of [Screen designs](README.md).
+
+- **Menu:** a side panel with names. One button [hides it](screens/today/pictures/menu-hidden.png)
+  and brings it back. On a phone it is a bar at the bottom. A top bar was
+  rejected.
+- **One account:** the front page offers "Create account" until one exists, then
+  only "Sign in". Register then says the copy is taken.
+- **Google sign-in later:** its button goes under the sign-in form, after "or".
+  [The picture](screens/account/pictures/sign-in-google-later.png) shows the room
+  kept for it. Leave it out of the app until it works.
+- **Only what exists:** a menu item, or a feature on the front page, appears when
+  its feature ships. Spaces and Explore join the menu later.
+- **Daily page:** formatting and details stay closed until asked for. Days ahead
+  cannot be opened. A dot marks a day with writing.
+- **Phone:** Write and Map, no Split. The toolbar sits above the keyboard.
+- **Map:** everything also works from the keyboard, and as a list.
+- **Capture:** opens over any screen. No title or type is asked for.
+- **Inbox:** local AI only until sorted. Sorting keeps the words and their
+  history. Deleting can be undone at once.
+- **Search:** exact words, with type and date filters. It finds journal and Inbox
+  text too, inside your own copy.
+- **Types:** none are built in. Nothing offers to rename or delete a type or a
+  field yet. Changing a note's type keeps its text.
+- **Collections and labels:** removing one never removes a note.
+- **Links:** `@` picks or creates a note. A link to a deleted note leaves the
+  words, marked as removed. "Linked here" quotes the sentence.
+- **History:** restoring adds a new version, so nothing is lost.
+- **Two versions:** keep one. The other stays in history. A phone shows one at a
+  time.
+- **Fonts:** Instrument Serif for visitors, Newsreader for writing, Inter for
+  buttons and labels.

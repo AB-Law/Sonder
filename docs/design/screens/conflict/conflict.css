@@ -1,0 +1,70 @@
+/* Two versions side by side. On a phone, one at a time. */
+.compare {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.compare h1 {
+  margin-top: 0;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.side + .side {
+  padding-left: 32px;
+  border-left: 1px solid var(--line);
+}
+
+.side h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.side .meta {
+  margin: 0 0 14px;
+}
+
+.side .doc {
+  flex: 1;
+  font-size: 18px;
+}
+
+.compare .meta {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.compare > div > .switch {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .compare > div > .switch {
+    display: inline-flex;
+    margin-bottom: 16px;
+  }
+
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sides[data-showing="1"] [data-side="2"],
+  .sides[data-showing="2"] [data-side="1"] {
+    display: none;
+  }
+
+  .side + .side {
+    padding-left: 0;
+    border-left: 0;
+  }
+}

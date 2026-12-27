@@ -1,0 +1,22 @@
+/* The Inbox: the captured words are the row. */
+.thought,
+.quote {
+  font: 400 19px/1.6 var(--writing);
+}
+
+.quote {
+  margin: 0 0 16px;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent);
+}
+
+.keys {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .keys {
+    display: none;
+  }
+}
