@@ -4,10 +4,11 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from sonder.database.service import Database
+from sonder.database.service import Database, Job, queue_job
 from sonder.notes import repository
 from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.schemas import (
+    NOTE_SAVED_JOB,
     Change,
     InvalidContentError,
     NewNote,
@@ -15,6 +16,7 @@ from sonder.notes.schemas import (
     NoteError,
     NoteExistsError,
     NoteNotFoundError,
+    NoteSaved,
     Paragraph,
     Saved,
     UnknownBaseError,
@@ -24,6 +26,7 @@ from sonder.notes.schemas import (
 from sonder.notes.tables import ObjectVersionRow
 
 __all__ = [
+    "NOTE_SAVED_JOB",
     "Change",
     "InvalidContentError",
     "NewNote",
@@ -31,6 +34,7 @@ __all__ = [
     "NoteError",
     "NoteExistsError",
     "NoteNotFoundError",
+    "NoteSaved",
     "Notes",
     "Paragraph",
     "Saved",
@@ -61,6 +65,7 @@ class Notes:
             row = _new_row(new, number=1, based_on_id=None)
             await repository.add_version(session, row)
             await repository.update_passages(session, row, paragraphs)
+            await _announce(session, row)
             return _to_version(row)
 
     async def save(self, change: Change) -> Saved:
@@ -75,6 +80,7 @@ class Notes:
                 return await _saved(session, stored)
             row = await _add_change(session, change)
             await repository.update_passages(session, row, paragraphs)
+            await _announce(session, row)
             return await _saved(session, row)
 
     async def latest(self, note_id: UUID) -> Note:
@@ -102,6 +108,16 @@ async def _add_change(session: AsyncSession, change: Change) -> ObjectVersionRow
     row = _new_row(change, number=latest.number + 1, based_on_id=base.id)
     await repository.add_version(session, row)
     return row
+
+
+async def _announce(session: AsyncSession, row: ObjectVersionRow) -> None:
+    """Queue NoteSaved. It is committed with the text, or not at all."""
+    saved = NoteSaved(note_id=row.object_id, version_id=row.id)
+    arguments = {
+        "note_id": str(saved.note_id),
+        "version_id": str(saved.version_id),
+    }
+    await queue_job(session, Job(NOTE_SAVED_JOB, arguments))
 
 
 async def _saved(session: AsyncSession, row: ObjectVersionRow) -> Saved:

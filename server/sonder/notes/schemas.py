@@ -11,6 +11,9 @@ from pydantic import BaseModel, ConfigDict, JsonValue
 # The editor's document, with its formatting.
 Content = dict[str, JsonValue]
 
+# The name of the job that carries NoteSaved.
+NOTE_SAVED_JOB = "notes.note_saved"
+
 
 class Frozen(BaseModel):
     model_config = ConfigDict(frozen=True)
@@ -63,6 +66,13 @@ class Note(Frozen):
 
     version: Version
     paragraphs: tuple[Paragraph, ...]
+
+
+class NoteSaved(Frozen):
+    """A note has a new text. Later work, such as AI reading, starts from this."""
+
+    note_id: UUID
+    version_id: UUID
 
 
 class NoteError(Exception):

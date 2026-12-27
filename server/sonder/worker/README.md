@@ -6,6 +6,7 @@ Runs slow background jobs, such as the AI work on a saved note, so that writing 
 
 - `run_worker()` in [app.py](app.py) runs queued jobs.
 - `python -m sonder.worker` starts it, from [__main__.py](__main__.py).
+- [jobs.py](jobs.py) holds the function that runs for each job.
 
 ## Rules that must stay true
 
@@ -16,11 +17,12 @@ Runs slow background jobs, such as the AI work on a saved note, so that writing 
 ## Decisions
 
 - Procrastinate keeps the job queue in PostgreSQL, so there is no second server to run.
-- There are no jobs yet. The first will arrive with saving notes.
+- The one job so far is "note saved". It only writes a log line, so finished jobs
+  are not waiting for later features. Those will have to read existing notes.
 
 ## Tests
 
-[tests/worker](../../tests/worker/test_app.py) starts it on a real database. Planned: SAVE-6 and EXTR-4.
+[tests/worker](../../tests/worker/test_app.py) starts it on a real database. SAVE-6 is in [tests/notes](../../tests/notes/test_jobs.py). Planned: EXTR-4.
 
 ## Where to look next
 
