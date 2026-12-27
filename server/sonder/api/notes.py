@@ -14,6 +14,7 @@ from sonder.notes.service import (
     GroupExistsError,
     GroupNotFoundError,
     InvalidContentError,
+    InvalidCursorError,
     InvalidValueError,
     NewNote,
     Note,
@@ -49,6 +50,10 @@ _REFUSALS: dict[type[NoteError], tuple[int, str]] = {
     InvalidContentError: (
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "This is not a document with a separate ID for every paragraph.",
+    ),
+    InvalidCursorError: (
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "This is not the place a page of this list ended.",
     ),
     NoTimeZoneError: (status.HTTP_409_CONFLICT, "Save a time zone first."),
     NoteTypeNotFoundError: (status.HTTP_404_NOT_FOUND, "There is no such type."),

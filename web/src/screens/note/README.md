@@ -41,8 +41,7 @@ what works today.
   as names, not CSS. Pasted text cannot bring other fonts or sizes.
 - A choice made by keyboard in a toolbar list keeps the focus there, so the
   arrows can step through it (WCAG 3.2.2).
-- Still to come from the design: the side menu, topics, labels, Split, Map,
-  and the Details panel.
+- Still to come from the design: the side menu, Split and Map.
 - "Tick item" and Ctrl Enter tick a box, because Tab indents and never reaches it.
 - A new table is two by two with a header row, for screen readers. Its row and
   column buttons show only inside it, and it cannot hold another table.

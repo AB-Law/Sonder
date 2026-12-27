@@ -84,8 +84,8 @@ async def first_words(
         .ext(distinct_on(PassageRow.object_id))
         .order_by(PassageRow.object_id, PassageRow.position)
     )
-    return {note_id: _as_name(text) for note_id, text in rows}
+    return {note_id: as_name(text) for note_id, text in rows}
 
 
-def _as_name(text: str) -> str:
+def as_name(text: str) -> str:
     return " ".join(text.split())[:NAME_LENGTH]
