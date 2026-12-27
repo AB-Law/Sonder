@@ -9,20 +9,29 @@ import { onAddressChange } from "./noteAddress";
 export const LIBRARY_ADDRESS = "#library";
 export const TYPES_ADDRESS = "#library/types";
 
+export type NoteOrder = "recent" | "title";
+
+/** How the list of notes is narrowed and ordered. */
 export interface Chosen {
   collection: string | null;
   label: string | null;
+  /** A type's ID, or "none" for the notes without one. */
+  type: string | null;
+  order: NoteOrder;
 }
 
 export type LibraryPlace = { tab: "types" } | { tab: "notes"; chosen: Chosen };
 
-export function notesAddress({ collection, label }: Chosen): string {
+export function notesAddress(chosen: Partial<Chosen>): string {
   const query = new URLSearchParams();
-  if (collection) {
-    query.set("collection", collection);
+  for (const key of ["collection", "label", "type"] as const) {
+    const value = chosen[key];
+    if (value) {
+      query.set(key, value);
+    }
   }
-  if (label) {
-    query.set("label", label);
+  if (chosen.order === "title") {
+    query.set("order", chosen.order);
   }
   const words = query.toString();
   return words ? `${LIBRARY_ADDRESS}?${words}` : LIBRARY_ADDRESS;
@@ -42,6 +51,8 @@ export function placeAt(hash: string): LibraryPlace | null {
     chosen: {
       collection: query.get("collection"),
       label: query.get("label"),
+      type: query.get("type"),
+      order: query.get("order") === "title" ? "title" : "recent",
     },
   };
 }

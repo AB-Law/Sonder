@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
+import { client } from "../../api/generated/client.gen";
 import { placeAt } from "../../shared/libraryAddress";
 import { fakeApi } from "../../test/fakeApi";
 import { LibraryScreen } from "./LibraryScreen";
@@ -41,6 +42,7 @@ test.each([
     "/collections": "never",
     "/tags": "never",
     "/note-types": "never",
+    "/notes": "never",
   });
   open(hash);
 
@@ -110,36 +112,94 @@ test("a name already taken is said, and the form stays", async () => {
   );
 });
 
-test("nothing is listed until something is chosen", async () => {
-  fakeApi({ "/collections": ok([RESEARCH]), "/tags": ok([WATER]) });
-  open("#library");
+const NOTE = {
+  id: "n1",
+  name: "Rivers",
+  preview: "Most cities began by water.",
+  type_name: "Book",
+  labels: ["cities", "water"],
+  edited_at: new Date().toISOString(),
+};
 
-  expect(await screen.findByText(/Choose a collection/)).toBeDefined();
-});
+function page(notes: unknown[], next: string | null = null) {
+  return ok({ notes, next });
+}
 
-test("an empty collection says how to fill it", async () => {
-  fakeApi({
-    "/collections": ok([RESEARCH]),
-    "/tags": ok([]),
-    "/collections/c1/notes": ok([]),
-  });
-  open("#library?collection=c1");
-
-  expect(await screen.findByText(/No notes here yet/)).toBeDefined();
-});
-
-test("a collection and a label list the notes in both", async () => {
-  fakeApi({
+/** The API with one collection, one label and one type. */
+function library(notes: ReturnType<typeof ok> | "down") {
+  const answers: Parameters<typeof fakeApi>[0] = {
     "/collections": ok([RESEARCH]),
     "/tags": ok([WATER]),
-    "/collections/c1/notes": ok([
-      { id: "n1", name: "Rivers" },
-      { id: "n2", name: "Markets" },
-    ]),
-    "/tags/t1/notes": ok([{ id: "n1", name: "Rivers" }]),
-  });
-  open("#library?collection=c1&label=t1");
+    "/note-types": ok([BOOK]),
+    "/notes": notes,
+  };
+  return { answers, sent: fakeApi(answers) };
+}
+
+test("every note is listed with its line, type, labels and last edit", async () => {
+  library(page([NOTE, { ...NOTE, id: "n2", name: "", type_name: null }]));
+  open("#library");
 
   const notes = await screen.findByRole("list", { name: "Notes" });
-  expect(within(notes).getByRole("link").textContent).toBe("Rivers");
+  const [first, second] = within(notes).getAllByRole("listitem");
+
+  expect(first?.textContent).toBe(
+    "RiversMost cities began by water.Book · #cities #water · just now",
+  );
+  expect(second?.textContent).toContain("Untitled");
+  expect(second?.textContent).toContain("No type");
+});
+
+test("choosing a type, label, collection and order asks for those notes", async () => {
+  library(page([NOTE]));
+  const asked: string[] = [];
+  client.interceptors.request.use((request) => {
+    asked.push(new URL(request.url).search);
+    return request;
+  });
+  open("#library?collection=c1&label=t1&type=none&order=title");
+
+  await screen.findByRole("list", { name: "Notes" });
+
+  expect(asked).toContain("?collection=c1&label=t1&type=none&order=title");
+});
+
+test("the next page is added, and takes the keyboard", async () => {
+  const { answers, sent } = library(page([NOTE], "after-rivers"));
+  open("#library");
+  const more = await screen.findByRole("button", { name: "Show more notes" });
+
+  answers["/notes"] = "down";
+  fireEvent.click(more);
+  await screen.findByRole("alert");
+  answers["/notes"] = page([{ ...NOTE, id: "n2", name: "Markets" }]);
+  fireEvent.click(more);
+
+  const added = await screen.findByRole("link", { name: "Markets" });
+  expect(document.activeElement).toBe(added);
+  expect(screen.getByRole("link", { name: "Rivers" })).toBeDefined();
+  expect(screen.queryByRole("button", { name: "Show more notes" })).toBeNull();
+  expect(sent.filter(({ path }) => path === "/notes")).toHaveLength(3);
+});
+
+test("a list that did not open can be tried again", async () => {
+  const { answers } = library("down");
+  open("#library");
+  await screen.findByRole("alert");
+
+  answers["/notes"] = page([NOTE]);
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+  expect(await screen.findByRole("link", { name: "Rivers" })).toBeDefined();
+});
+
+test.each([
+  ["#library", "No notes yet"],
+  ["#library?collection=c1", "No notes here yet"],
+  ["#library?label=t1", "Nothing matches"],
+])("with nothing to show at %s it says %s", async (hash, words) => {
+  library(page([]));
+  open(hash);
+
+  expect(await screen.findByText(new RegExp(words))).toBeDefined();
 });

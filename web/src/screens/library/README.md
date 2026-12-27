@@ -1,14 +1,19 @@
 # Library
 
-Browses notes by collection and label, and makes types and their fields. It
+Lists every note, narrowed by collection, type and label, and makes types and
+their fields. It
 follows the [Library design](../../../../docs/design/screens/library/library.html)
 and [types design](../../../../docs/design/screens/library/types.html).
 
 ## The files
 
 - [LibraryScreen.tsx](LibraryScreen.tsx): the Notes and Types tabs.
-- [NotesTab.tsx](NotesTab.tsx): choosing a collection and label, with
-  [ChosenNotes.tsx](ChosenNotes.tsx) and [useBrowse.ts](useBrowse.ts).
+- [NotesTab.tsx](NotesTab.tsx): what to narrow by, in
+  [Filters.tsx](Filters.tsx), and the list.
+- [NoteListing.tsx](NoteListing.tsx): the pages of notes, drawn by
+  [NoteRows.tsx](NoteRows.tsx), with [NoMatches.tsx](NoMatches.tsx) for none.
+  [useBrowse.ts](useBrowse.ts) reads them, and [editedWhen.ts](editedWhen.ts)
+  puts a time into words.
 - [TypesTab.tsx](TypesTab.tsx): the types, each a
   [TypeSection.tsx](TypeSection.tsx), with [typesApi.ts](typesApi.ts).
 - [FormDialog.tsx](FormDialog.tsx): the pop-up form, used by
@@ -17,15 +22,16 @@ and [types design](../../../../docs/design/screens/library/types.html).
 
 ## Decisions
 
-- Nothing is listed until a collection or label is chosen. The API cannot yet
-  list every note, so "All notes", the type filter, ordering and the line of
-  preview text from the design are still to come.
-- With both chosen, the list holds the notes that are in both.
-- The choice is in the address, so Back from a note returns to the same list.
+- The list is read 50 notes at a time, with "Show more notes" for the next ones.
+  The keyboard moves to the first of them.
+- The filters narrow each other, inside the chosen collection too. Journal pages
+  are not listed, even when tagged.
+- What is chosen is in the address, so Back from a note returns to the same
+  filters and order. It returns to the first page only.
 - Types, fields, tags and collections cannot be renamed here, as in the design.
 
 ## Tests
 
 [LibraryScreen.test.tsx](LibraryScreen.test.tsx) covers loading, empty and error
 states, and [library.spec.ts](../../../e2e/library.spec.ts) tags a book with
-fields and finds it in a collection.
+fields and finds it among all notes and in a collection.

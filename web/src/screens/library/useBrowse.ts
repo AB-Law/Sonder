@@ -1,48 +1,67 @@
-/** The collections and labels there are, and the notes in the chosen ones. */
-import { useCallback } from "react";
+/** What the Library can be narrowed by, and the notes that match, in pages. */
+import { useCallback, useState } from "react";
 
-import {
-  allGroups,
-  notesIn,
-  type Group,
-  type GroupedNote,
-} from "../../shared/groupApi";
+import { notesListing, type NotePage, type NoteType } from "../../api/client";
+import { allGroups, type Group } from "../../shared/groupApi";
 import type { Chosen } from "../../shared/libraryAddress";
+import { allTypes } from "../../shared/typeApi";
 import { useLoad } from "../../shared/useLoad";
 
-export interface Groups {
+export interface Choices {
   collections: Group[];
   labels: Group[];
+  types: NoteType[];
 }
 
-async function readGroups(): Promise<Groups | null> {
-  const [collections, labels] = await Promise.all([
+async function readChoices(): Promise<Choices | null> {
+  const [collections, labels, types] = await Promise.all([
     allGroups("collections"),
     allGroups("tags"),
+    allTypes(),
   ]);
-  return collections && labels ? { collections, labels } : null;
+  return collections && labels && types ? { collections, labels, types } : null;
 }
 
-export function useGroups() {
-  return useLoad(readGroups);
+export function useChoices() {
+  return useLoad(readChoices);
 }
 
-/** With both chosen, only the notes that are in both. */
-export function useChosenNotes({ collection, label }: Chosen) {
-  const load = useCallback(async (): Promise<GroupedNote[] | null> => {
-    const lists = await Promise.all([
-      ...(collection ? [notesIn("collections", collection)] : []),
-      ...(label ? [notesIn("tags", label)] : []),
-    ]);
-    if (lists.some((list) => list === null)) {
-      return null;
+async function readPage(
+  { collection, label, type, order }: Chosen,
+  after: string | null,
+): Promise<NotePage | null> {
+  const query = { collection, label, type, order, after };
+  return (await notesListing({ query })).data ?? null;
+}
+
+export type More = "idle" | "loading" | "failed";
+
+/**
+ * The first page, and the ones asked for after it. Whoever uses this must be
+ * made anew when what is chosen changes, so a late page cannot join another
+ * list.
+ */
+export function useNotePages(chosen: Chosen) {
+  const [asked] = useState(chosen);
+  const load = useCallback(() => readPage(asked, null), [asked]);
+  const { state, retry, replace } = useLoad(load);
+  const [more, setMore] = useState<More>("idle");
+  // Where the newest page starts, so the keyboard can carry on from there.
+  const [added, setAdded] = useState<number | null>(null);
+
+  async function showMore() {
+    if (state.kind !== "ready" || more === "loading") {
+      return;
     }
-    const [first = [], second] = lists.flatMap((list) => (list ? [list] : []));
-    if (!second) {
-      return first;
+    const { notes, next } = state.value;
+    setMore("loading");
+    const page = await readPage(asked, next);
+    setMore(page ? "idle" : "failed");
+    if (page) {
+      replace({ notes: [...notes, ...page.notes], next: page.next });
+      setAdded(notes.length);
     }
-    const both = new Set(second.map((note) => note.id));
-    return first.filter((note) => both.has(note.id));
-  }, [collection, label]);
-  return useLoad(load);
+  }
+
+  return { state, retry, more, added, showMore };
 }
