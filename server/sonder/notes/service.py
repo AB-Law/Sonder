@@ -18,6 +18,7 @@ from sonder.notes.group_schemas import (
     NewGroup,
 )
 from sonder.notes.group_service import NoteGroups
+from sonder.notes.inbox_service import Inbox
 from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.references import NoteReferences, ParagraphKey
 from sonder.notes.schemas import (
@@ -79,6 +80,7 @@ __all__ = [
     "GroupKind",
     "GroupNotFoundError",
     "GroupedNote",
+    "Inbox",
     "InvalidContentError",
     "InvalidValueError",
     "NewGroup",

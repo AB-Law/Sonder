@@ -13,6 +13,7 @@ One folder per screen, with its parts and tests together. They follow the
 | [note](note/README.md)             | Writing one note, saved as you type               |
 | [preferences](preferences)         | Time zone and light or dark, at `#preferences`    |
 | [library](library/README.md)       | Collections, labels and types, at `#library`      |
+| [capture](capture/README.md)       | Saves a thought to the Inbox from any screen      |
 
 ## Rules
 

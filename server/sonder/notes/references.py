@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
-from sonder.notes import daily_repository
+from sonder.notes import daily_repository, inbox_repository
 from sonder.notes.tables import ObjectRow, PassageRow
 
 NAME_LENGTH = 200
@@ -47,6 +47,15 @@ class NoteReferences:
         """Which of these notes are journal pages, and so private."""
         async with self._database.transaction() as session:
             return await daily_repository.journal_notes(
+                session, owner, frozenset(note_ids)
+            )
+
+    async def inbox_notes(
+        self, owner: AccountId, note_ids: Collection[UUID]
+    ) -> frozenset[UUID]:
+        """Which of these notes are in the Inbox, and so private."""
+        async with self._database.transaction() as session:
+            return await inbox_repository.inbox_notes(
                 session, owner, frozenset(note_ids)
             )
 

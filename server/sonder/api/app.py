@@ -14,6 +14,7 @@ from sonder.api.errors import invalid_request
 from sonder.api.groups import groups_router
 from sonder.api.health import health_router
 from sonder.api.images import image_refused, images_router
+from sonder.api.inbox import inbox_router
 from sonder.api.links import link_refused, links_router
 from sonder.api.note_types import note_types_router
 from sonder.api.notes import note_refused, notes_router
@@ -26,6 +27,7 @@ from sonder.library.service import ImageError, Images
 from sonder.notes.service import (
     DailyPages,
     GroupKind,
+    Inbox,
     NoteError,
     NoteGroups,
     Notes,
@@ -70,6 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(groups_router(NoteGroups(database, GroupKind.TAG), "tags"))
     collections = NoteGroups(database, GroupKind.COLLECTION)
     app.include_router(groups_router(collections, "collections"))
+    app.include_router(inbox_router(Inbox(database)))
     app.include_router(links_router(Links(database)))
     app.include_router(search_router(Search(database)))
     app.include_router(images_router(Images(database, settings.files_dir)))

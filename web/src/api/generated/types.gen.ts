@@ -1717,6 +1717,35 @@ export type CollectionsOfNoteResponses = {
 
 export type CollectionsOfNoteResponse = CollectionsOfNoteResponses[keyof CollectionsOfNoteResponses];
 
+export type InboxCaptureData = {
+    body: NewNote;
+    path?: never;
+    query?: never;
+    url: '/inbox';
+};
+
+export type InboxCaptureErrors = {
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type InboxCaptureError = InboxCaptureErrors[keyof InboxCaptureErrors];
+
+export type InboxCaptureResponses = {
+    /**
+     * Successful Response
+     */
+    201: Version;
+};
+
+export type InboxCaptureResponse = InboxCaptureResponses[keyof InboxCaptureResponses];
+
 export type LinksCreateData = {
     body: NewLink;
     path?: never;
