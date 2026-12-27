@@ -11,6 +11,7 @@ from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.schemas import (
     NOTE_SAVED_JOB,
     Change,
+    Content,
     InvalidContentError,
     NewNote,
     Note,
@@ -29,6 +30,7 @@ from sonder.notes.tables import ObjectVersionRow
 __all__ = [
     "NOTE_SAVED_JOB",
     "Change",
+    "Content",
     "InvalidContentError",
     "NewNote",
     "Note",

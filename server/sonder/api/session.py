@@ -4,9 +4,14 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Cookie, HTTPException, Request, Response, status
+from fastapi import Cookie, Depends, HTTPException, Request, Response, status
 
-from sonder.accounts.service import SIGN_IN_LASTS, Account, Accounts
+from sonder.accounts.service import (
+    SIGN_IN_LASTS,
+    Account,
+    AccountId,
+    Accounts,
+)
 
 COOKIE_NAME = "sonder_session"
 
@@ -55,10 +60,25 @@ async def signed_in_account(accounts: Accounts, token: str | None) -> Account:
 
 
 def require_sign_in(accounts: Accounts) -> Callable[..., Awaitable[None]]:
-    """A check that the app runs before every route."""
+    """A check that the app runs before every route.
+
+    It keeps the account on the request, so a route does not look it up again.
+    """
 
     async def check(request: Request, token: Token = None) -> None:
         if request.url.path not in PUBLIC_PATHS:
-            await signed_in_account(accounts, token)
+            request.state.account = await signed_in_account(accounts, token)
 
     return check
+
+
+def signed_in_owner(request: Request) -> AccountId:
+    """Who is asking. A route on a public path has nobody, and is refused."""
+    account = getattr(request.state, "account", None)
+    if not isinstance(account, Account):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sign in first.")
+    return account.id
+
+
+# What a route takes to work only with the signed-in person's own things.
+Owner = Annotated[AccountId, Depends(signed_in_owner)]
