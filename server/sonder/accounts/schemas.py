@@ -1,8 +1,18 @@
 """The data that goes into and out of the accounts module, and what can go wrong."""
 
+from enum import StrEnum
 from typing import Annotated, NewType
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    StringConstraints,
+)
+
+from sonder.accounts.time_zones import known_time_zones
 
 # Which account something belongs to. A type of its own, so that no other
 # number can be passed where an owner is meant.
@@ -57,6 +67,31 @@ class SignedIn(Frozen):
     account: Account
     # Proves who the browser is. Only the cookie ever holds it.
     token: SecretStr
+
+
+def _check_time_zone(name: str) -> str:
+    if name not in known_time_zones():
+        raise ValueError("unknown time zone")
+    return name
+
+
+TimeZone = Annotated[str, AfterValidator(_check_time_zone)]
+
+
+class Theme(StrEnum):
+    """Light or dark, or whatever the computer is set to."""
+
+    SYSTEM = "system"
+    LIGHT = "light"
+    DARK = "dark"
+
+
+class Preferences(Frozen):
+    """How the account wants the app to behave."""
+
+    theme: Theme
+    # Nothing until the app first learns the computer's time zone.
+    time_zone: TimeZone | None
 
 
 class AccountError(Exception):

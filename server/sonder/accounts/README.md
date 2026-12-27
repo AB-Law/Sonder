@@ -1,6 +1,6 @@
 # Accounts
 
-Sign-in, preferences and consent. Preferences and consent are not built yet.
+Sign-in, preferences and consent. Consent is not built yet.
 
 ## Public functions
 
@@ -11,6 +11,8 @@ Sign-in, preferences and consent. Preferences and consent are not built yet.
 - `sign_out(token)` ends that sign-in.
 - `signed_in(token)` gives the account, or nothing.
 - `is_registered()` says whether the account exists.
+- `preferences(owner)` and `set_preferences(owner, chosen)` read and replace the
+  theme and time zone.
 
 The data and errors are in [schemas.py](schemas.py). `Account.id`, an
 `AccountId`, names the owner of stored writing and is not sent to the browser.
@@ -31,9 +33,15 @@ The data and errors are in [schemas.py](schemas.py). `Account.id`, an
 - The email is only a name to sign in with. Sonder never sends email, so a
   forgotten password cannot be reset from the app yet.
 
+- Preferences are columns of the account, so they belong to it and no other.
+- A time zone is an IANA name, such as `Asia/Kolkata`, checked against
+  [time_zones.py](time_zones.py). It is empty until the app first opens, and
+  then takes the computer's. It does not change by itself after that.
+
 ## Tests
 
-[tests/accounts](../../tests/accounts/test_sign_in.py). Test case IDs start
+[tests/accounts](../../tests/accounts/test_sign_in.py) and
+[test_preferences.py](../../tests/api/test_preferences.py). Test case IDs start
 with `ACCT`.
 
 ## Where to look next

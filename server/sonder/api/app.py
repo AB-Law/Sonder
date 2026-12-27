@@ -14,6 +14,7 @@ from sonder.api.health import health_router
 from sonder.api.links import link_refused, links_router
 from sonder.api.note_types import note_types_router
 from sonder.api.notes import note_refused, notes_router
+from sonder.api.preferences import preferences_router
 from sonder.api.session import SessionCookie, require_sign_in
 from sonder.database.service import Database
 from sonder.graph.service import LinkError, Links
@@ -48,6 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health_router(database))
     cookie = SessionCookie(secure=settings.secure_cookie)
     app.include_router(accounts_router(accounts, cookie))
+    app.include_router(preferences_router(accounts))
     app.include_router(notes_router(Notes(database)))
     app.include_router(note_types_router(NoteTypes(database)))
     app.include_router(links_router(Links(database)))

@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +24,20 @@ async def add_account(
 
 async def account(session: AsyncSession) -> AccountRow | None:
     return await session.get(AccountRow, ACCOUNT_ID)
+
+
+async def account_of(session: AsyncSession, account_id: int) -> AccountRow | None:
+    return await session.get(AccountRow, account_id)
+
+
+async def set_preferences(
+    session: AsyncSession, account_id: int, theme: str, time_zone: str | None
+) -> None:
+    await session.execute(
+        update(AccountRow)
+        .where(AccountRow.id == account_id)
+        .values(theme=theme, time_zone=time_zone)
+    )
 
 
 async def add_sign_in(
