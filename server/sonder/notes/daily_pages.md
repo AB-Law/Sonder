@@ -12,7 +12,9 @@ so it is read and saved like any other.
 | `today(owner)` | The page of today's date in the saved time zone |
 | `page(owner, day)` | The page of any date |
 
-Both create an empty page the first time. `NoteReferences.journal_notes(owner,
+| `written_days(owner, first, last)` | The dates in that range whose page has words |
+
+`today` and `page` create an empty page the first time. `NoteReferences.journal_notes(owner,
 note_ids)` says which notes are journal pages.
 
 ## The files

@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.notes.daily_tables import DailyPageRow
+from sonder.notes.tables import PassageRow
 
 
 async def lock_day(session: AsyncSession, owner: AccountId, day: date) -> None:
@@ -25,6 +26,25 @@ async def note_of(session: AsyncSession, owner: AccountId, day: date) -> UUID | 
 
 def add(session: AsyncSession, owner: AccountId, day: date, note_id: UUID) -> None:
     session.add(DailyPageRow(owner_id=owner, day=day, note_id=note_id))
+
+
+async def days_with_words(
+    session: AsyncSession, owner: AccountId, first: date, last: date
+) -> tuple[date, ...]:
+    """The days from first to last whose page has any words, oldest first."""
+    days = await session.scalars(
+        select(DailyPageRow.day)
+        .join(PassageRow, PassageRow.object_id == DailyPageRow.note_id)
+        .where(
+            DailyPageRow.owner_id == owner,
+            DailyPageRow.day.between(first, last),
+            PassageRow.position.is_not(None),
+            PassageRow.text.regexp_match(r"\S"),
+        )
+        .distinct()
+        .order_by(DailyPageRow.day)
+    )
+    return tuple(days)
 
 
 async def journal_notes(

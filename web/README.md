@@ -1,11 +1,11 @@
 # Web app
 
-What you see in the browser: React, TypeScript (strict), Vite and Tailwind. So far it has
-the front page, register and sign-in, writing and preferences screens.
+What you see in the browser: React, TypeScript (strict), Vite and Tailwind. So far: the
+front page, sign-in, writing, the daily page, the Library and preferences.
 
 ## Work on it
 
-You need Node 24 (22.22 or later also works). Run these in this folder:
+You need Node 24 (22.22+ also works) and uv. Run these in this folder:
 
 | Command          | What it does                                       |
 | ---------------- | -------------------------------------------------- |
@@ -18,8 +18,8 @@ You need Node 24 (22.22 or later also works). Run these in this folder:
 ## Calling the API
 
 Import from [src/api/client.ts](src/api/client.ts). [Hey API](https://heyapi.dev/)
-writes `src/api/generated`, so never edit it. After an API change, run
-`make client` in the top folder; `make check` fails until you do.
+writes `src/api/generated` from the server code; git ignores it. After an API
+change while `npm run dev` is running, run `npm run client`.
 
 ## Rules
 
@@ -50,7 +50,7 @@ writes `src/api/generated`, so never edit it. After an API change, run
 - Fonts are installed with the app (`@fontsource`, Open Font License), so no
   page asks another site for them.
 - Hey API writes the client because it supports TypeScript 6. Its version is
-  pinned, so an upgrade cannot silently change the saved files.
+  pinned. The client is not committed, as it made pull requests conflict.
 
 ## Tests
 

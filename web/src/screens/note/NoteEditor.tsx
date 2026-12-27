@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { rememberNote } from "../../shared/lastNote";
 import { openHome } from "../../shared/noteAddress";
+import { keepUntilSaved } from "../../shared/pendingSaves";
 import { EXTENSIONS } from "./extensions";
 import { ImageBanners } from "./ImageBanners";
 import { ImageButton } from "./ImageButton";
@@ -25,19 +26,22 @@ interface Props {
 const TEXTBOX = {
   role: "textbox",
   "aria-multiline": "true",
-  "aria-label": "Note text",
   "aria-describedby": "note-keys",
 };
 
 /** Saves on a pause, and at once when the writer switches away or leaves. */
-function useSaver({ noteId, versionId }: Omit<Props, "content">) {
+function useSaver({
+  noteId,
+  versionId,
+  onStored,
+}: Pick<Writing, "noteId" | "versionId" | "onStored">) {
   const [saver] = useState(
     () =>
       new NoteSaver({
         noteId,
         versionId,
-        onStored: () => {
-          rememberNote(noteId);
+        onStored: (words) => {
+          onStored?.(words);
         },
       }),
   );
@@ -45,30 +49,38 @@ function useSaver({ noteId, versionId }: Omit<Props, "content">) {
     document.addEventListener("visibilitychange", saver.flush);
     return () => {
       document.removeEventListener("visibilitychange", saver.flush);
-      saver.flush();
+      keepUntilSaved(saver.finish());
     };
   }, [saver]);
   const state = useSyncExternalStore(saver.subscribe, saver.snapshot);
   return { saver, state };
 }
 
-export function NoteEditor({ noteId, content, versionId }: Props) {
-  const { saver, state } = useSaver({ noteId, versionId });
-  const stored = useStored(versionId, state.status);
-  const toolbar = useRef<HTMLDivElement>(null);
+interface Writing extends Props {
+  /** What a screen reader calls the text. */
+  label: string;
+  /** Escape was pressed in the text: go to the toolbar. */
+  onEscape: () => void;
+  onStored?: ((words: boolean) => void) | undefined;
+}
+
+/** The editor and its saving, shared with the daily page. */
+export function useNoteEditor(writing: Writing) {
+  const { noteId, content, versionId, label, onEscape, onStored } = writing;
+  const { saver, state } = useSaver({ noteId, versionId, onStored });
   const images = useImages({ noteId, saver });
   const editor: Editor = useEditor({
     extensions: EXTENSIONS,
     content,
     autofocus: versionId === null ? "start" : false,
     editorProps: {
-      attributes: TEXTBOX,
+      attributes: { ...TEXTBOX, "aria-label": label },
       // Tab indents a list, so there has to be another way out of the text.
       handleKeyDown: (_view, event) => {
         if (event.key !== "Escape") {
           return false;
         }
-        toolbar.current?.querySelector("select")?.focus();
+        onEscape();
         return true;
       },
       ...pictureHandlers(
@@ -80,6 +92,31 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
       saver.changed(changed.state.doc);
     },
   });
+  return { editor, state, images };
+}
+
+/** Read by screen readers only. */
+export function ToolbarHint() {
+  return (
+    <p id="note-keys" className="sr-only">
+      Press Escape to move to the formatting toolbar, and again to come back.
+    </p>
+  );
+}
+
+export function NoteEditor({ noteId, content, versionId }: Props) {
+  const toolbar = useRef<HTMLDivElement>(null);
+  const { editor, state, images } = useNoteEditor({
+    noteId,
+    content,
+    versionId,
+    label: "Note text",
+    onStored: () => {
+      rememberNote(noteId);
+    },
+    onEscape: () => toolbar.current?.querySelector("select")?.focus(),
+  });
+  const stored = useStored(versionId, state.status);
 
   return (
     <main className="note">
@@ -99,9 +136,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
           }}
         />
       </Toolbar>
-      <p id="note-keys" className="sr-only">
-        Press Escape to move to the formatting toolbar, and again to come back.
-      </p>
+      <ToolbarHint />
       <div className="note-writing">
         {stored && <NoteLabels noteId={noteId} />}
         <EditorContent editor={editor} className="note-column" />
