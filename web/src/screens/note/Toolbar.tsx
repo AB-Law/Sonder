@@ -88,6 +88,32 @@ function Lists({ editor, font, size, style }: ListsProps) {
   );
 }
 
+interface ButtonsProps {
+  editor: Editor;
+  on: string[];
+  hidden: string[];
+}
+
+/** A group with nothing to show leaves no divider behind. */
+function Buttons({ editor, on, hidden }: ButtonsProps) {
+  const groups = GROUPS.map((group) =>
+    group.filter((tool) => !hidden.includes(tool.name)),
+  ).filter((group) => group.length > 0);
+  return groups.map((group) => (
+    <Fragment key={group[0]?.name}>
+      <span className="note-split" aria-hidden="true" />
+      {group.map((tool) => (
+        <ToolButton
+          key={tool.name}
+          editor={editor}
+          tool={tool}
+          on={on.includes(tool.name)}
+        />
+      ))}
+    </Fragment>
+  ));
+}
+
 interface Props {
   editor: Editor;
   ref: Ref<HTMLDivElement>;
@@ -102,6 +128,9 @@ export function Toolbar({ editor, ref }: Props) {
       style: styleAt(editor),
       on: GROUPS.flat()
         .filter((tool) => tool.isOn?.(editor))
+        .map((tool) => tool.name),
+      hidden: GROUPS.flat()
+        .filter((tool) => tool.isShown?.(editor) === false)
         .map((tool) => tool.name),
     }),
   });
@@ -123,19 +152,7 @@ export function Toolbar({ editor, ref }: Props) {
         size={active.size}
         style={active.style}
       />
-      {GROUPS.map((group) => (
-        <Fragment key={group[0]?.name}>
-          <span className="note-split" aria-hidden="true" />
-          {group.map((tool) => (
-            <ToolButton
-              key={tool.name}
-              editor={editor}
-              tool={tool}
-              on={active.on.includes(tool.name)}
-            />
-          ))}
-        </Fragment>
-      ))}
+      <Buttons editor={editor} on={active.on} hidden={active.hidden} />
     </div>
   );
 }

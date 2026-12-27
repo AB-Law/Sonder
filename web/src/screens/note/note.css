@@ -171,6 +171,63 @@
   list-style: decimal;
 }
 
+.tiptap ul[data-type="taskList"] {
+  padding-left: 0;
+  list-style: none;
+}
+
+.tiptap ul[data-type="taskList"] > li {
+  display: flex;
+  gap: 8px;
+}
+
+.tiptap ul[data-type="taskList"] > li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The label is the target to press: at least 24px each way (WCAG 2.2). */
+.tiptap ul[data-type="taskList"] > li > label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 1.7em;
+  user-select: none;
+}
+
+.tiptap ul[data-type="taskList"] > li input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+
+.tiptap table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.85em;
+}
+
+.tiptap th,
+.tiptap td {
+  position: relative;
+  padding: 6px 10px;
+  border: 1px solid var(--color-control);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tiptap th {
+  background: var(--color-panel);
+  font-weight: 600;
+}
+
+/* Cells chosen together, as when dragging across them. */
+.tiptap .selectedCell {
+  background: var(--color-selected);
+}
+
 .tiptap [data-placeholder]::before {
   float: left;
   height: 0;
