@@ -6,10 +6,10 @@ CLIENT = src/api/generated
 CACHE = node_modules/.cache
 OUT = $(CLIENT)
 
-.PHONY: client client-check check setup lint types layers lengths docs test format test-integration db migrate api worker up \
+.PHONY: client client-check check setup lint types layers lengths docs test format test-integration db migrate migrations migration-reorder api worker up \
 	web e2e browser-tests
 
-check: lint types layers lengths docs test client-check web
+check: lint types layers lengths docs migrations test client-check web
 
 setup:
 	cd server && uv sync
@@ -31,6 +31,16 @@ lengths:
 
 docs:
 	cd server && $(RUN) python -m checks.docs
+
+# One line of migrations, named after their issues.
+migrations:
+	cd server && $(RUN) python -m checks.migrations
+
+# Run after merging main, to put your new migration after main's newest one.
+migration-reorder:
+	git fetch origin main
+	cd server && git ls-tree --name-only origin/main migrations/versions/ | \
+		$(RUN) python -m checks.reorder_migration
 
 test:
 	cd server && $(RUN) pytest -m "not integration"

@@ -26,5 +26,20 @@ Every change to the database, applied in order by Alembic. Run `make migrate`.
 
 ## Adding one
 
-From the `server` folder, run `uv run alembic revision -m "what changes"`, then
-give the new file the next number.
+Name it after its issue, so that two branches never pick the same name. From the
+`server` folder, for issue 71:
+
+`uv run alembic revision --rev-id issue71 -m "what changes"`
+
+A second migration for the same issue is `issue71b`. The numbered files keep
+their names. Do not add new files to the list above: each file says what it does
+in its first line, and a shared list would conflict between branches.
+
+## When another migration merged first
+
+`make check` fails when there are two heads. Merge `origin/main` into your
+branch, then run `make migration-reorder`.
+
+A database that already ran your migration in its old place would skip the one
+now before it. Never run an unmerged migration on data you care about, and after
+reordering, start again with an empty database.
