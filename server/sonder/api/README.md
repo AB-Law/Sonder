@@ -11,6 +11,9 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 - `GET /health/ready` says the database can be reached, or answers 503.
 - Under `/auth` ([accounts.py](accounts.py)): `GET /registration`,
   `POST /register`, `POST /sign-in`, `POST /sign-out` and `GET /me`.
+- Under `/notes` ([notes.py](notes.py)): `POST /notes` creates, `GET /{note_id}`
+  reads the newest text, `POST /{note_id}/versions` saves and
+  `GET /{note_id}/versions/{version_id}` reads an earlier text.
 - Note types ([note_types.py](note_types.py)): `GET` and `POST /note-types`,
   `POST /note-types/{type_id}/fields`, `GET` and `PATCH
   /notes/{note_id}/properties`, and `PUT /notes/{note_id}/type`.
@@ -33,6 +36,12 @@ Answers web requests. It checks the input, calls a module and returns a typed re
   anyone remembering to protect it.
 - The cookie is HttpOnly and SameSite=Strict. `SONDER_SECURE_COOKIE` is for
   https only.
+- A route takes `Owner` from [session.py](session.py) to know whose things to
+  use. It never reads an owner from the request body or address.
+- A save from a stale version succeeds, and the reply carries the other text as
+  `unseen`, so the app can show both.
+- Another account's note is answered as not found. Creating one with its ID says
+  the ID is taken.
 - The app is built by a function, so tests can make their own with a fake database.
 
 ## Tests
@@ -41,6 +50,8 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 [test_openapi.py](../../tests/api/test_openapi.py) covers the client names.
 [test_sign_in_required.py](../../tests/api/test_sign_in_required.py) checks that
 routes are private.
+[test_notes.py](../../tests/api/test_notes.py) covers the note routes, including
+SAVE-3, stale saves and a second account.
 
 ## Where to look next
 

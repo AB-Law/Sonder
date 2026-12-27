@@ -11,6 +11,7 @@ from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.schemas import (
     NOTE_SAVED_JOB,
     Change,
+    Content,
     InvalidContentError,
     NewNote,
     Note,
@@ -45,6 +46,7 @@ from sonder.notes.type_service import NoteTypes
 __all__ = [
     "NOTE_SAVED_JOB",
     "Change",
+    "Content",
     "FieldDefinition",
     "FieldExistsError",
     "FieldKind",

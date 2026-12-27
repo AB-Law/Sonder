@@ -32,6 +32,28 @@ export type Credentials = {
 };
 
 /**
+ * Edit
+ *
+ * A new text for a note, and the version it was edited from.
+ */
+export type Edit = {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Based On Id
+     */
+    based_on_id: string;
+    /**
+     * Content
+     */
+    content: {
+        [key: string]: JsonValue;
+    };
+};
+
+/**
  * FieldDefinition
  */
 export type FieldDefinition = {
@@ -72,6 +94,8 @@ export type Health = {
     status: Status;
 };
 
+export type JsonValue = unknown;
+
 /**
  * NewAccount
  */
@@ -84,6 +108,26 @@ export type NewAccount = {
      * Email
      */
     email: string;
+};
+
+/**
+ * NewNote
+ */
+export type NewNote = {
+    /**
+     * Note Id
+     */
+    note_id: string;
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Content
+     */
+    content: {
+        [key: string]: JsonValue;
+    };
 };
 
 /**
@@ -102,6 +146,19 @@ export type NewNoteType = {
      * Fields
      */
     fields?: Array<FieldDefinition>;
+};
+
+/**
+ * Note
+ *
+ * A note as it reads now.
+ */
+export type Note = {
+    version: Version;
+    /**
+     * Paragraphs
+     */
+    paragraphs: Array<Paragraph>;
 };
 
 /**
@@ -145,6 +202,20 @@ export type NoteType = {
 };
 
 /**
+ * Paragraph
+ */
+export type Paragraph = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
  * Registration
  *
  * Whether the account can still be created, so the app knows what to show.
@@ -154,6 +225,19 @@ export type Registration = {
      * Open
      */
     open: boolean;
+};
+
+/**
+ * Saved
+ *
+ * What a save stored.
+ *
+ * `unseen` is the text that was the latest when this one arrived, if this one
+ * was not edited from it. The two conflict, and both are kept.
+ */
+export type Saved = {
+    version: Version;
+    unseen: Version | null;
 };
 
 /**
@@ -213,6 +297,40 @@ export type ValueChanges = {
     values: {
         [key: string]: string | number | number | null;
     };
+};
+
+/**
+ * Version
+ *
+ * One saved text of a note.
+ */
+export type Version = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Note Id
+     */
+    note_id: string;
+    /**
+     * Number
+     */
+    number: number;
+    /**
+     * Based On Id
+     */
+    based_on_id: string | null;
+    /**
+     * Content
+     */
+    content: {
+        [key: string]: JsonValue;
+    };
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -437,6 +555,145 @@ export type AccountsCurrentResponses = {
 };
 
 export type AccountsCurrentResponse = AccountsCurrentResponses[keyof AccountsCurrentResponses];
+
+export type NotesCreateData = {
+    body: NewNote;
+    path?: never;
+    query?: never;
+    url: '/notes';
+};
+
+export type NotesCreateErrors = {
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NotesCreateError = NotesCreateErrors[keyof NotesCreateErrors];
+
+export type NotesCreateResponses = {
+    /**
+     * Successful Response
+     */
+    201: Version;
+};
+
+export type NotesCreateResponse = NotesCreateResponses[keyof NotesCreateResponses];
+
+export type NotesSaveData = {
+    body: Edit;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/versions';
+};
+
+export type NotesSaveErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NotesSaveError = NotesSaveErrors[keyof NotesSaveErrors];
+
+export type NotesSaveResponses = {
+    /**
+     * Successful Response
+     */
+    200: Saved;
+};
+
+export type NotesSaveResponse = NotesSaveResponses[keyof NotesSaveResponses];
+
+export type NotesReadData = {
+    body?: never;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}';
+};
+
+export type NotesReadErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NotesReadError = NotesReadErrors[keyof NotesReadErrors];
+
+export type NotesReadResponses = {
+    /**
+     * Successful Response
+     */
+    200: Note;
+};
+
+export type NotesReadResponse = NotesReadResponses[keyof NotesReadResponses];
+
+export type NotesReadVersionData = {
+    body?: never;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+        /**
+         * Version Id
+         */
+        version_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/versions/{version_id}';
+};
+
+export type NotesReadVersionErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NotesReadVersionError = NotesReadVersionErrors[keyof NotesReadVersionErrors];
+
+export type NotesReadVersionResponses = {
+    /**
+     * Successful Response
+     */
+    200: Version;
+};
+
+export type NotesReadVersionResponse = NotesReadVersionResponses[keyof NotesReadVersionResponses];
 
 export type NoteTypesAllTypesData = {
     body?: never;

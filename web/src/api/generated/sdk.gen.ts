@@ -3,7 +3,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses, NoteTypesAddFieldData, NoteTypesAddFieldErrors, NoteTypesAddFieldResponses, NoteTypesAllTypesData, NoteTypesAllTypesErrors, NoteTypesAllTypesResponses, NoteTypesCreateData, NoteTypesCreateErrors, NoteTypesCreateResponses, NoteTypesPropertiesData, NoteTypesPropertiesErrors, NoteTypesPropertiesResponses, NoteTypesSetTypeData, NoteTypesSetTypeErrors, NoteTypesSetTypeResponses, NoteTypesSetValuesData, NoteTypesSetValuesErrors, NoteTypesSetValuesResponses } from './types.gen';
+import type { AccountsCurrentData, AccountsCurrentErrors, AccountsCurrentResponses, AccountsRegisterData, AccountsRegisterErrors, AccountsRegisterResponses, AccountsRegistrationData, AccountsRegistrationErrors, AccountsRegistrationResponses, AccountsSignInData, AccountsSignInErrors, AccountsSignInResponses, AccountsSignOutData, AccountsSignOutErrors, AccountsSignOutResponses, HealthAliveData, HealthAliveErrors, HealthAliveResponses, HealthReadyData, HealthReadyErrors, HealthReadyResponses, NotesCreateData, NotesCreateErrors, NotesCreateResponses, NotesReadData, NotesReadErrors, NotesReadResponses, NotesReadVersionData, NotesReadVersionErrors, NotesReadVersionResponses, NotesSaveData, NotesSaveErrors, NotesSaveResponses, NoteTypesAddFieldData, NoteTypesAddFieldErrors, NoteTypesAddFieldResponses, NoteTypesAllTypesData, NoteTypesAllTypesErrors, NoteTypesAllTypesResponses, NoteTypesCreateData, NoteTypesCreateErrors, NoteTypesCreateResponses, NoteTypesPropertiesData, NoteTypesPropertiesErrors, NoteTypesPropertiesResponses, NoteTypesSetTypeData, NoteTypesSetTypeErrors, NoteTypesSetTypeResponses, NoteTypesSetValuesData, NoteTypesSetValuesErrors, NoteTypesSetValuesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -67,6 +67,40 @@ export const accountsSignOut = <ThrowOnError extends boolean = false>(options?: 
  * Current
  */
 export const accountsCurrent = <ThrowOnError extends boolean = false>(options?: Options<AccountsCurrentData, ThrowOnError>): RequestResult<AccountsCurrentResponses, AccountsCurrentErrors, ThrowOnError> => (options?.client ?? client).get<AccountsCurrentResponses, AccountsCurrentErrors, ThrowOnError>({ url: '/auth/me', ...options });
+
+/**
+ * Create
+ */
+export const notesCreate = <ThrowOnError extends boolean = false>(options: Options<NotesCreateData, ThrowOnError>): RequestResult<NotesCreateResponses, NotesCreateErrors, ThrowOnError> => (options.client ?? client).post<NotesCreateResponses, NotesCreateErrors, ThrowOnError>({
+    url: '/notes',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Save
+ */
+export const notesSave = <ThrowOnError extends boolean = false>(options: Options<NotesSaveData, ThrowOnError>): RequestResult<NotesSaveResponses, NotesSaveErrors, ThrowOnError> => (options.client ?? client).post<NotesSaveResponses, NotesSaveErrors, ThrowOnError>({
+    url: '/notes/{note_id}/versions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read
+ */
+export const notesRead = <ThrowOnError extends boolean = false>(options: Options<NotesReadData, ThrowOnError>): RequestResult<NotesReadResponses, NotesReadErrors, ThrowOnError> => (options.client ?? client).get<NotesReadResponses, NotesReadErrors, ThrowOnError>({ url: '/notes/{note_id}', ...options });
+
+/**
+ * Read Version
+ */
+export const notesReadVersion = <ThrowOnError extends boolean = false>(options: Options<NotesReadVersionData, ThrowOnError>): RequestResult<NotesReadVersionResponses, NotesReadVersionErrors, ThrowOnError> => (options.client ?? client).get<NotesReadVersionResponses, NotesReadVersionErrors, ThrowOnError>({ url: '/notes/{note_id}/versions/{version_id}', ...options });
 
 /**
  * All Types
