@@ -38,5 +38,17 @@ jobs:
       - run: make setup
       - run: make check
       - run: make test-integration
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Browser tests
+        run: make migrate browser-tests
+      - name: Keep the browser test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: web/playwright-report
+          if-no-files-found: ignore
       - name: The container image builds
         run: docker compose build
