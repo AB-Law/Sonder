@@ -1,0 +1,129 @@
+/* The daily page: the week, the calendar and the line under the date. */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 36px;
+}
+
+.week button,
+.month button {
+  display: grid;
+  justify-items: center;
+  border-radius: 10px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.week button {
+  gap: 2px;
+  padding: 6px 0 8px;
+}
+
+.week strong {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.week button:hover,
+.month button:hover {
+  background: var(--panel);
+}
+
+.week [aria-current],
+.month [aria-current] {
+  background: light-dark(var(--panel), var(--selected));
+}
+
+.week [aria-current] strong,
+.month [aria-current] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* A dot marks a day with writing. */
+.week button::after,
+.month button::after {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  content: "";
+}
+
+.week .written::after,
+.month .written::after {
+  background: var(--accent);
+}
+
+.week :disabled,
+.month :disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: -8px 0 26px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.picker {
+  position: relative;
+}
+
+.month {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(7, 40px);
+  gap: 2px;
+  padding: 14px;
+  border: 1px solid var(--control);
+  border-radius: 14px;
+  background: var(--page);
+  font-size: 13px;
+  text-align: center;
+}
+
+.month strong {
+  grid-column: 1 / -1;
+  padding-bottom: 6px;
+  font-size: 15px;
+}
+
+.month abbr {
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+.month button {
+  min-height: 40px;
+  align-content: center;
+  padding: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .week {
+    margin-bottom: 24px;
+  }
+
+  .month {
+    position: fixed;
+    top: 60px;
+    right: 12px;
+    left: 12px;
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .month button {
+    min-height: 44px;
+  }
+}

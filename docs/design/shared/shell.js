@@ -1,0 +1,125 @@
+/* Adds the menu, the phone bar and the shared behaviour to every app page. */
+const shapes = {
+  today: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  inbox: "M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5",
+  library: "M5 4v16M10 4v16M15 5l4 15",
+  search: "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4",
+  settings: "M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4",
+  capture: "M12 5v14M5 12h14",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  menu: "M4 6h16v12H4zM9 6v12",
+  details: "M4 6h16v12H4zM15 6v12",
+  format: "M5 18l5-12 5 12M7 14h6M17 18v-6M15 12h4",
+  back: "M14 6l-6 6 6 6",
+  next: "M10 6l6 6-6 6",
+  bullets: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
+  numbers: "M10 6h10M10 12h10M10 18h10M4 5h1v4M4 15h2l-2 4h2",
+  checks: "M4 5h6v6H4zM5.5 8l1.5 1.5L9 6.5M13 8h7M4 14h6v6H4zM13 17h7",
+  centre: "M4 6h16M7 12h10M5 18h14",
+  divider: "M4 12h16",
+  image: "M4 5h16v14H4zM8 10a1.5 1.5 0 100-.1M4 17l5-5 4 4 3-3 4 4",
+  table: "M4 5h16v14H4zM4 10h16M4 15h16M10 5v14",
+};
+
+export const icon = (name) =>
+  `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${shapes[name]}"/></svg>`;
+
+const places = [
+  { id: "today", name: "Today", key: "G T", href: "../today/today.html" },
+  { id: "inbox", name: "Inbox", key: "G I" },
+  { id: "library", name: "Library", key: "G L", href: "../writing/writing.html" },
+  { id: "search", name: "Search", key: "Ctrl K" },
+];
+const settings = { id: "settings", name: "Settings" };
+const current = document.body.dataset.place;
+
+function link({ id, name, key, href }, extra = "") {
+  const here = id === current ? 'aria-current="page"' : "";
+  const hint = key ? `<kbd>${key}</kbd>` : "";
+  return `<a href="${href ?? "#later"}" class="${extra}" ${here}>${icon(id)}<span>${name}</span>${hint}</a>`;
+}
+
+const byId = (id) => places.find((place) => place.id === id);
+
+document.body.insertAdjacentHTML(
+  "afterbegin",
+  `<nav class="menu" id="menu" aria-label="Main">
+    <span class="brand">Sonder</span>
+    <button type="button" class="capture" data-later>${icon("capture")}<span>Capture</span><kbd>C</kbd></button>
+    ${places.map((place) => link(place)).join("")}
+    ${link(settings, "settings")}
+  </nav>`,
+);
+
+document.body.insertAdjacentHTML(
+  "beforeend",
+  `<nav class="phone-bar" aria-label="Main">
+    ${link({ ...byId("today"), key: "" })}
+    ${link({ ...byId("inbox"), key: "" })}
+    <button type="button" class="capture" aria-label="Capture a thought" data-later>${icon("capture")}</button>
+    ${link({ ...byId("search"), key: "" })}
+    <button type="button" data-opens="more" ${current === "library" ? 'aria-current="true"' : ""}>${icon("more")}<span>More</span></button>
+  </nav>
+  <div class="sheet" id="more" hidden>
+    ${link({ ...byId("library"), key: "" })}
+    ${link(settings)}
+  </div>
+  <p class="toast" id="toast" role="status" hidden>That screen is designed in a later task.</p>`,
+);
+
+for (const slot of document.querySelectorAll("[data-icon]")) {
+  slot.insertAdjacentHTML("afterbegin", icon(slot.dataset.icon));
+}
+
+const menu = document.querySelector("#menu");
+const toast = document.querySelector("#toast");
+const root = document.documentElement;
+root.dataset.menu ??= "side";
+
+/** Keeps every button that opens a part in step with it. */
+export function setOpen(id, open) {
+  document.querySelector(`#${id}`).hidden = !open;
+  for (const button of document.querySelectorAll(`[data-opens="${id}"]`)) {
+    button.setAttribute("aria-expanded", String(open));
+  }
+}
+
+function toggleMenu() {
+  if (root.dataset.menu === "side") {
+    root.dataset.menu = "hidden";
+    menu.classList.remove("open");
+  } else if (!menu.classList.toggle("open")) {
+    document.querySelector(".menu-button").focus();
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const { target } = event;
+  if (target.closest('[data-later], [href="#later"]')) {
+    event.preventDefault();
+    toast.hidden = false;
+    setTimeout(() => (toast.hidden = true), 2500);
+  }
+  if (target.closest(".menu-button")) toggleMenu();
+  else if (!target.closest(".menu")) menu.classList.remove("open");
+  const opener = target.closest("[data-opens]");
+  if (opener) {
+    const part = document.querySelector(`#${opener.dataset.opens}`);
+    setOpen(part.id, part.hidden);
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "\\" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    setOpen("details", document.querySelector("#details").hidden);
+  }
+  if (event.key === "Escape") {
+    menu.classList.remove("open");
+    setOpen("more", false);
+  }
+});
+
+for (const part of document.querySelectorAll("[data-open]")) {
+  setOpen(part.id, part.dataset.open === "wide" && innerWidth > 1000);
+}

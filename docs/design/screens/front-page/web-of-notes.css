@@ -1,0 +1,195 @@
+/* The growing web of notes on the front page. */
+.grow {
+  padding-top: clamp(80px, 10vw, 130px);
+}
+
+.web {
+  position: relative;
+  height: 520px;
+  margin-top: 28px;
+}
+
+.web svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.web line {
+  stroke: var(--control);
+  opacity: 0.8;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition:
+    stroke-dashoffset 0.9s ease,
+    opacity 0.3s;
+}
+
+.web line.shown {
+  stroke-dashoffset: 0;
+}
+
+.web line.chosen {
+  stroke: var(--accent);
+  opacity: 1;
+}
+
+.web .pulse {
+  stroke: var(--accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 160;
+  opacity: 0;
+  animation: travel 5s linear infinite;
+}
+
+.web .pulse.shown {
+  opacity: 1;
+}
+
+.web.paused .pulse {
+  animation-play-state: paused;
+}
+
+@keyframes travel {
+  from {
+    stroke-dashoffset: 160;
+  }
+}
+
+.web button {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  max-width: 190px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: radial-gradient(closest-side, var(--page) 70%, transparent);
+  line-height: 1.25;
+  opacity: 0;
+  transform: translate(-50%, -13px) scale(0.92);
+  visibility: hidden;
+  transition:
+    opacity 0.5s,
+    transform 0.5s;
+}
+
+.web button.shown {
+  opacity: 1;
+  transform: translate(-50%, -13px);
+  visibility: visible;
+}
+
+.web button::before {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink);
+  content: "";
+}
+
+/* Each kind has its own shape, so colour is never the only difference. */
+.web .journal::before {
+  background: var(--accent);
+}
+
+.web .book::before {
+  border-radius: 2px;
+}
+
+.web .story::before {
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.web .topic::before {
+  border: 3px solid var(--accent);
+  background: var(--page);
+}
+
+.web strong {
+  font: 400 21px/1.15 var(--display);
+}
+
+.web small {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.web [aria-pressed="true"] strong {
+  color: var(--accent);
+}
+
+.web-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  min-height: 72px;
+}
+
+.stages {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.stages button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.stages [aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+#caption {
+  flex: 1 1 320px;
+  margin: 0;
+  font: 400 24px/1.25 var(--display);
+}
+
+.example {
+  margin: 8px 0 0;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .web {
+    height: 540px;
+  }
+
+  .web button {
+    max-width: 138px;
+    padding: 6px;
+  }
+
+  .web strong {
+    font-size: 19px;
+  }
+
+  .stages {
+    width: 100%;
+  }
+
+  .stages button {
+    flex: 1;
+    padding: 0 4px;
+    font-size: 13px;
+  }
+
+  #caption {
+    flex-basis: 100%;
+    min-height: 60px;
+  }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder daily page</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="today.css" />
+  </head>
+  <body data-page="today/today" data-place="today" data-states="written empty offline loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <button class="tool" id="previous" type="button" data-icon="back" aria-label="Previous day"></button>
+        <button class="tool" id="next" type="button" data-icon="next" aria-label="Next day"></button>
+        <div class="picker">
+          <button class="tool lined" type="button" data-opens="month" data-icon="today">December</button>
+          <div class="month" id="month" data-open="no" hidden></div>
+        </div>
+        <button class="tool lined" id="to-today" type="button">Go to today</button>
+        <span class="status" role="status" data-when="written empty">Saved</span>
+        <span class="status trouble" role="status" data-when="offline">Saved on this device</span>
+        <span class="status" data-when="loading failed"></span>
+        <button class="tool" type="button" data-opens="toolbar" data-icon="format" aria-label="Formatting"></button>
+        <button class="tool" type="button" data-opens="details" data-icon="details" aria-label="Details"></button>
+      </header>
+      <p class="banner" data-when="offline">
+        Sonder is offline. Keep writing: this page is sent when the connection is back.
+      </p>
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting" data-open="no"></div>
+      <div class="body">
+        <div class="writing">
+          <div class="column">
+            <div class="week" id="week" role="group" aria-label="This week"></div>
+            <article data-when="written empty offline">
+              <h1 id="date"></h1>
+              <p class="about"><span>Journal</span><span>No cloud AI reads this</span></p>
+              <div class="doc" id="doc" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="date" data-hint="Write one line or twenty."></div>
+            </article>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading the page</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>This page did not open</h1>
+              <p>Sonder is not answering. What you wrote before is safe where it was saved.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+        <aside class="details" id="details" aria-label="Details" data-open="no" hidden>
+          <button class="tool lined close" type="button" data-opens="details">Close</button>
+          <h2>Details</h2>
+          <label>Who may read it<select><option>Local AI only</option><option>Cloud AI allowed</option><option>No AI</option></select></label>
+          <h2>Linked here</h2>
+          <ul>
+            <li><a href="../writing/writing.html">Why cities forget their rivers</a><span>Idea, 2 days ago</span></li>
+          </ul>
+          <h2>History</h2>
+          <p>4 versions, the last at 6:52 pm</p>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="../../shared/editor.js"></script>
+    <script type="module" src="today.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

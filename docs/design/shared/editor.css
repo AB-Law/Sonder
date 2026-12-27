@@ -1,0 +1,206 @@
+/* The writing area and its toolbar, shared by a note and a daily page. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 20px;
+  border-block: 1px solid var(--line);
+}
+
+.toolbar select {
+  min-height: 36px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--page);
+  font-size: 14px;
+}
+
+.toolbar hr {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  border: 0;
+  background: var(--line);
+}
+
+.toolbar mark,
+.doc mark {
+  border-radius: 3px;
+  background: light-dark(#f0d9ae, #5c4826);
+  color: inherit;
+}
+
+.toolbar mark {
+  padding: 0 5px;
+}
+
+.writing {
+  flex: 1 1 0;
+  overflow: auto;
+  padding: 24px 40px 80px;
+}
+
+.column {
+  max-width: 660px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 14px 0 16px;
+  font: 500 clamp(32px, 4vw, 44px) / 1.15 var(--writing);
+  text-wrap: balance;
+}
+
+.doc {
+  min-height: 240px;
+  font: 400 20px/1.7 var(--writing);
+}
+
+h1:focus-visible,
+.doc:focus-visible {
+  outline: none;
+}
+
+.doc > * {
+  margin: 0 0 0.9em;
+}
+
+.doc h2 {
+  font-size: 1.4em;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.doc h3 {
+  font-size: 1.15em;
+  font-weight: 500;
+}
+
+.doc blockquote {
+  padding: 2px 0 2px 20px;
+  border-left: 2px solid var(--accent);
+}
+
+.doc hr {
+  border: 0;
+  border-top: 1px solid var(--control);
+}
+
+.doc .checks {
+  padding: 0;
+  list-style: none;
+}
+
+.checks input {
+  width: 18px;
+  height: 18px;
+  margin: 0 12px 0 0;
+  accent-color: var(--accent);
+}
+
+.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+
+.doc td {
+  padding: 6px 10px;
+  border: 1px solid var(--control);
+}
+
+.doc .picture {
+  padding: 28px;
+  border: 1px dashed var(--control);
+  border-radius: 10px;
+  color: var(--quiet);
+  text-align: center;
+}
+
+.doc.blank::before {
+  color: var(--quiet);
+  content: attr(data-hint);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.tags > * {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--control);
+  border-radius: 999px;
+  background: none;
+  line-height: 28px;
+}
+
+.tags .topic {
+  border-color: transparent;
+  background: light-dark(var(--panel), var(--selected));
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tags input {
+  width: 136px;
+  border-style: dashed;
+}
+
+.outline span {
+  display: block;
+  height: 16px;
+  margin: 0 0 18px;
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.outline span:first-child {
+  width: 60%;
+  height: 40px;
+}
+
+.outline span:last-child {
+  width: 40%;
+}
+
+@media (max-width: 720px) {
+  /* Sits at the bottom, just above the keyboard, and scrolls sideways. */
+  .toolbar {
+    order: 1;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 10px;
+    border-bottom: 0;
+    scrollbar-width: none;
+  }
+
+  .toolbar > * {
+    flex: none;
+  }
+
+  .toolbar select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .writing {
+    padding: 14px 20px 40px;
+  }
+
+  .tags > * {
+    min-height: 44px;
+    line-height: 42px;
+  }
+
+  .tags input {
+    font-size: 16px;
+  }
+}

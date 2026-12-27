@@ -1,0 +1,159 @@
+/* Register and sign in. Load after the shared tokens.css and visitor.css. */
+.account {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100dvh;
+}
+
+.account aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 20px clamp(20px, 4vw, 48px) 48px;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.tagline {
+  font-size: clamp(46px, 5.6vw, 80px);
+}
+
+.threads {
+  width: 100%;
+  max-width: 460px;
+}
+
+.threads path {
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 1.5;
+}
+
+.threads .pulse {
+  stroke: var(--accent);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 119.9;
+  animation: thread 4.8s linear infinite;
+}
+
+@keyframes thread {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+.threads circle {
+  fill: var(--ink);
+}
+
+.threads .gold {
+  fill: var(--accent);
+}
+
+.account main {
+  display: grid;
+  place-content: center;
+  grid-template-columns: minmax(0, 380px);
+  gap: 20px;
+  padding: 48px 24px;
+}
+
+.account h1 {
+  margin-bottom: 8px;
+  font-size: 50px;
+}
+
+.account main p {
+  margin: 0;
+  color: var(--quiet);
+}
+
+form {
+  display: grid;
+  gap: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.account .field p {
+  font-size: 14px;
+}
+
+.account main .wrong {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.secret {
+  position: relative;
+}
+
+.secret input {
+  padding-right: 76px;
+}
+
+.secret button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 64px;
+  min-height: 44px;
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.notice {
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  border-radius: 10px;
+}
+
+@media (max-width: 760px) {
+  .account {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .account aside {
+    padding: 12px 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .account aside :not(.brand) {
+    display: none;
+  }
+
+  .account main {
+    padding: 36px 20px;
+  }
+
+  .account h1 {
+    font-size: 44px;
+  }
+}

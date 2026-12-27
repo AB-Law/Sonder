@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder screen designs</title>
+    <meta name="claude:search" content="Clickable designs for a private notebook app. Pick a screen (front page, register, sign in, daily page, writing), a theme, a size and a state such as offline, and try the screen in the frame below." />
+    <link rel="stylesheet" href="shared/tokens.css" />
+    <link rel="stylesheet" href="review/viewer.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Sonder designs</h1>
+      <label>Screen
+        <select id="screen">
+          <option value="front-page/front-page">Front page</option>
+          <option value="account/register">Register</option>
+          <option value="account/sign-in">Sign in</option>
+          <option value="today/today">Daily page</option>
+          <option value="writing/writing">Writing</option>
+        </select>
+      </label>
+      <label>State<select id="state"></select></label>
+      <label>Theme
+        <select id="theme">
+          <option value="dark">Ink</option>
+          <option value="light">Paper</option>
+        </select>
+      </label>
+      <label class="size">Size
+        <select id="size">
+          <option value="computer">Computer</option>
+          <option value="phone">Phone</option>
+        </select>
+      </label>
+    </header>
+    <iframe id="frame" title="The chosen screen" src="screens/front-page/front-page.html"></iframe>
+    <script type="module" src="review/viewer.js"></script>
+  </body>
+</html>
