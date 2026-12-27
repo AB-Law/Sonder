@@ -23,6 +23,12 @@ interface Props {
   versionId: string | null;
 }
 
+const TEXTBOX = {
+  role: "textbox",
+  "aria-multiline": "true",
+  "aria-describedby": "note-keys",
+};
+
 /** Saves on a pause, and at once when the writer switches away or leaves. */
 function useSaver({
   noteId,
@@ -68,12 +74,7 @@ export function useNoteEditor(writing: Writing) {
     content,
     autofocus: versionId === null ? "start" : false,
     editorProps: {
-      attributes: {
-        role: "textbox",
-        "aria-multiline": "true",
-        "aria-label": label,
-        "aria-describedby": "note-keys",
-      },
+      attributes: { ...TEXTBOX, "aria-label": label },
       // Tab indents a list, so there has to be another way out of the text.
       handleKeyDown: (_view, event) => {
         if (event.key !== "Escape") {

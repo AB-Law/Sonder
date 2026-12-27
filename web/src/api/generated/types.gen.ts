@@ -195,6 +195,41 @@ export type Link = {
 export type LinkKind = 'relates_to' | 'causes' | 'part_of' | 'contradicts';
 
 /**
+ * ListOrder
+ */
+export type ListOrder = 'recent' | 'title';
+
+/**
+ * ListedNote
+ */
+export type ListedNote = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Preview
+     */
+    preview: string;
+    /**
+     * Type Name
+     */
+    type_name: string | null;
+    /**
+     * Labels
+     */
+    labels: Array<string>;
+    /**
+     * Edited At
+     */
+    edited_at: string;
+};
+
+/**
  * Naming
  */
 export type Naming = {
@@ -303,6 +338,20 @@ export type Note = {
      * Paragraphs
      */
     paragraphs: Array<Paragraph>;
+};
+
+/**
+ * NotePage
+ */
+export type NotePage = {
+    /**
+     * Notes
+     */
+    notes: Array<ListedNote>;
+    /**
+     * Next
+     */
+    next: string | null;
 };
 
 /**
@@ -858,6 +907,51 @@ export type PreferencesChangeResponses = {
 };
 
 export type PreferencesChangeResponse = PreferencesChangeResponses[keyof PreferencesChangeResponses];
+
+export type NotesListingData = {
+    body?: never;
+    path?: never;
+    query?: {
+        order?: ListOrder;
+        /**
+         * Type
+         */
+        type?: string | 'none' | null;
+        /**
+         * Label
+         */
+        label?: string | null;
+        /**
+         * Collection
+         */
+        collection?: string | null;
+        /**
+         * After
+         */
+        after?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/notes';
+};
+
+export type NotesListingErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: unknown;
+};
+
+export type NotesListingResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotePage;
+};
+
+export type NotesListingResponse = NotesListingResponses[keyof NotesListingResponses];
 
 export type NotesCreateData = {
     body: NewNote;

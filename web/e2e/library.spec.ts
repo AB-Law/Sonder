@@ -51,10 +51,13 @@ test("a book with fields is tagged and found in a collection", async ({
   await expect(author).toHaveValue("A writer");
 
   await page.getByRole("link", { name: "City research" }).press("Enter");
-  await expect(page.getByRole("list", { name: "Notes" })).toHaveText(
-    "The Hidden Thames",
-  );
+  const notes = page.getByRole("list", { name: "Notes" });
+  await expect(notes).toContainText("Book · #water");
+  await page.getByRole("button", { name: "All notes" }).press("Enter");
+  await page.getByLabel("Order").selectOption("Title A to Z");
   await page.getByLabel("Label").selectOption("#water");
+  await page.getByLabel("Type").selectOption("Book");
+  await expect(notes.getByRole("listitem")).toHaveCount(1);
   await page.getByRole("link", { name: "The Hidden Thames" }).press("Enter");
   await expect(text).toContainText("The Hidden Thames");
 });
