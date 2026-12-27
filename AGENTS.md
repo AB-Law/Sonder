@@ -19,3 +19,42 @@ and read its rules and decisions before you edit.
 6. Update the module README in the same commit as a change to a rule, decision
    or public function.
 7. An exception to a limit needs a comment with the reason, for that one rule.
+
+## Work from an issue
+
+Read, in this order:
+
+1. The task issue and its comments.
+2. Its parent feature, then that feature's parent epic.
+3. The README of each module you will change.
+
+Do one task per pull request and write `Closes #<number>` in its description.
+The task is done when the issue's "Done when" is true, `make check` passes
+(plus `make test-integration` if you touch the database) and the module README
+is up to date.
+
+## Claim the task first
+
+Two agents, Agent A and Agent B, work here at the same time, and both do backend
+and web. The owner tells you which one you are. If you do not know, ask.
+
+Do not start a task that has any of these:
+
+- an open blocker (an issue under "Blocked by")
+- a `Claimed by Agent A` or `Claimed by Agent B` label or comment
+- a branch or pull request for it
+
+To claim a free task:
+
+1. Add the label `Claimed by Agent <your letter>` and a comment with the same
+   words. If you cannot add the label, the comment is the claim.
+2. Wait a minute, then read the comments again.
+3. If the other agent claimed it first, remove your label and comment, and pick
+   another task.
+
+Only one open task, across both agents, may add a database migration. If your
+task needs one, say so in your claim comment. If another claimed task or open
+pull request already has one that is not merged, pick a different task.
+
+Start your branch name with the issue number. If you stop work on a task, remove
+your claim.
