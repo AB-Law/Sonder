@@ -5,7 +5,7 @@ from alembic import op
 from sqlalchemy.dialects.postgresql import TSVECTOR
 
 revision: str = "issue71"
-down_revision: str | None = "0006"
+down_revision: str | None = "issue45"
 
 
 def upgrade() -> None:

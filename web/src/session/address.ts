@@ -7,6 +7,8 @@ import { useSyncExternalStore } from "react";
 export const REGISTER_ADDRESS = "#register";
 export const SIGN_IN_ADDRESS = "#sign-in";
 export const FRONT_PAGE_ADDRESS = "#";
+export const PREFERENCES_ADDRESS = "#preferences";
+export const HOME_ADDRESS = "#";
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener("hashchange", onChange);
@@ -23,6 +25,15 @@ function asksForAccount(): boolean {
 /** True when the visitor asked for a form rather than the front page. */
 export function useAccountRequested(): boolean {
   return useSyncExternalStore(subscribe, asksForAccount);
+}
+
+function asksForPreferences(): boolean {
+  return window.location.hash === PREFERENCES_ADDRESS;
+}
+
+/** True when someone signed in asked for their preferences. */
+export function usePreferencesRequested(): boolean {
+  return useSyncExternalStore(subscribe, asksForPreferences);
 }
 
 export function goToSignIn(): void {

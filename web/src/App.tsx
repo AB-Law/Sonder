@@ -1,21 +1,11 @@
-import { lazy, Suspense } from "react";
-
 import type { Account } from "./api/client";
+import { Member } from "./Member";
 import { FrontPageScreen } from "./screens/front-page/FrontPageScreen";
 import { OpeningScreen } from "./screens/opening/OpeningScreen";
 import { RegisterScreen } from "./screens/register/RegisterScreen";
 import { SignInScreen } from "./screens/sign-in/SignInScreen";
-import { SignedInScreen } from "./screens/signed-in/SignedInScreen";
 import { useAccountRequested } from "./session/address";
 import { useSession } from "./session/useSession";
-import { useNoteAddress } from "./shared/noteAddress";
-
-// The editor is the largest part of the app, so it is fetched when first needed.
-const NoteScreen = lazy(() =>
-  import("./screens/note/NoteScreen").then((screen) => ({
-    default: screen.NoteScreen,
-  })),
-);
 
 interface VisitorProps {
   hasAccount: boolean;
@@ -40,7 +30,6 @@ function Visitor({ hasAccount, onSignedIn, onSignIn }: VisitorProps) {
 /** Picks the screen for who is at the browser. */
 export function App() {
   const { session, retry, signedIn, showSignIn } = useSession();
-  const note = useNoteAddress();
 
   switch (session.kind) {
     case "loading":
@@ -57,12 +46,6 @@ export function App() {
         />
       );
     case "signed-in":
-      return note ? (
-        <Suspense fallback={<OpeningScreen />}>
-          <NoteScreen key={note.id} address={note} />
-        </Suspense>
-      ) : (
-        <SignedInScreen account={session.account} onSignedOut={showSignIn} />
-      );
+      return <Member account={session.account} onSignedOut={showSignIn} />;
   }
 }

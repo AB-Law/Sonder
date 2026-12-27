@@ -5,7 +5,11 @@ Knows who is at the browser and makes the account calls.
 - [accountApi.ts](accountApi.ts) turns each reply into a named outcome, such as
   `wrong` or `unreachable`. Screens never read status codes.
 - [useSession.ts](useSession.ts) holds which of those the app is showing.
-- [address.ts](address.ts) says whether a visitor asked for a form.
+- [address.ts](address.ts) says whether a form or the preferences were asked
+  for.
+- [preferencesApi.ts](preferencesApi.ts) and
+  [usePreferences.ts](usePreferences.ts) read and save the theme and time zone.
+  The first time, they save this computer's time zone.
 
 ## Decisions
 

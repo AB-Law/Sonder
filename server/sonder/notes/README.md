@@ -24,18 +24,13 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 | `set_type(owner, note_id, type_id)` | Gives a note a type, or none |
 | `set_values(owner, note_id, ValueChanges)` | Fills in or empties fields |
 
-`NoteTextSearch.matches(owner, TextQuery)` finds notes by their words, for
-[search](../search/README.md).
-
+[Search](../search/README.md) uses `NoteTextSearch.matches`.
 `NoteReferences` gives other modules `names` and `paragraph_texts` for note IDs.
 A note's name is its first paragraph with words, cut at 200 characters.
 
 A field is text, a number, a date (`2026-01-31`) or a choice from a list.
-
-`owner` is the `AccountId` of the person signed in.
-
-A refused request raises a `NoteError` and changes nothing.
-
+`owner` is the `AccountId` of the person signed in. A refused request raises a
+`NoteError` and changes nothing.
 Each new version also queues the job named `NOTE_SAVED_JOB`, carrying
 `NoteSaved` (the owner, note and version IDs), for the [worker](../worker/README.md).
 
@@ -44,7 +39,7 @@ Each new version also queues the job named `NOTE_SAVED_JOB`, carrying
 - [paragraphs.py](paragraphs.py): the rule for finding paragraphs in a document.
 - [repository.py](repository.py): the database queries for text.
 - [references.py](references.py): names and paragraphs, for other modules.
-- [text_search.py](text_search.py): the query that finds notes by their words.
+- [text_search.py](text_search.py): finding notes by their words.
 - [type_service.py](type_service.py), [type_repository.py](type_repository.py)
   and [type_tables.py](type_tables.py): the same three parts for types.
 - [field_values.py](field_values.py): which values each kind of field accepts.
@@ -54,9 +49,8 @@ Each new version also queues the job named `NOTE_SAVED_JOB`, carrying
 [tables.py](tables.py) describes them. Migration
 [0002](../../migrations/versions/0002_note_tables.py) creates them, and
 [0004](../../migrations/versions/0004_note_owners.py) adds the owner.
-[0005](../../migrations/versions/0005_note_types.py) adds the types.
-[issue71](../../migrations/versions/issue71_keyword_search.py) adds the indexed
-words of each paragraph.
+[0005](../../migrations/versions/0005_note_types.py) adds the types, and
+[issue71](../../migrations/versions/issue71_keyword_search.py) indexes words.
 
 | Table | Holds |
 | --- | --- |

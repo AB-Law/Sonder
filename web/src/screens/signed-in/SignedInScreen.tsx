@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { Account } from "../../api/client";
 import { signOut } from "../../session/accountApi";
+import { PREFERENCES_ADDRESS } from "../../session/address";
 import { lastNote } from "../../shared/lastNote";
 import { openNewNote, openNote } from "../../shared/noteAddress";
 import { Notice } from "../../shared/Notice";
@@ -56,6 +57,12 @@ export function SignedInScreen({ account, onSignedOut }: Props) {
       <PrimaryButton busy={leaving} onClick={() => void leave()}>
         {leaving ? "Signing out…" : "Sign out"}
       </PrimaryButton>
+      <a
+        href={PREFERENCES_ADDRESS}
+        className="flex min-h-11 items-center text-accent underline"
+      >
+        Preferences
+      </a>
     </main>
   );
 }

@@ -11,6 +11,8 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 - `GET /health/ready` says the database can be reached, or answers 503.
 - Under `/auth` ([accounts.py](accounts.py)): `GET /registration`,
   `POST /register`, `POST /sign-in`, `POST /sign-out` and `GET /me`.
+- `GET` and `PUT /preferences` ([preferences.py](preferences.py)): the theme and
+  time zone of whoever is signed in.
 - Under `/notes` ([notes.py](notes.py)): `POST /notes` creates, `GET /{note_id}`
   reads the newest text, `POST /{note_id}/versions` saves and
   `GET /{note_id}/versions/{version_id}` reads an earlier text.
