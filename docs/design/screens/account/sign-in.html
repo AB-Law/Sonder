@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="../../shared/visitor.css" />
     <link rel="stylesheet" href="account.css" />
   </head>
-  <body data-page="account/sign-in" data-states="empty wrong signing-in unreachable">
+  <body data-page="account/sign-in" data-states="empty wrong signing-in unreachable google-later">
     <div class="account">
       <aside>
         <a class="brand" href="../front-page/front-page.html">Sonder</a>
@@ -49,9 +49,15 @@
               <button type="button" aria-pressed="false" aria-label="Show password">Show</button>
             </div>
           </div>
-          <button class="primary" data-when="empty wrong unreachable">Sign in</button>
+          <button class="primary" data-when="empty wrong unreachable google-later">Sign in</button>
           <button class="primary" type="button" aria-disabled="true" data-when="signing-in">Signing in…</button>
         </form>
+        <!-- Room for Google sign-in. Left out of the app until it works. -->
+        <div class="other-ways" data-when="google-later">
+          <p class="or">or</p>
+          <button type="button" aria-disabled="true" aria-describedby="google-note">Continue with Google</button>
+          <p id="google-note">Not available yet</p>
+        </div>
       </main>
     </div>
     <script type="module" src="account.js"></script>

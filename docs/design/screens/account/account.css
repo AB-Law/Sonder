@@ -133,6 +133,38 @@ form {
   border-radius: 10px;
 }
 
+/* Room for other ways to sign in, under the form. */
+.other-ways {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.or::before,
+.or::after {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.other-ways button {
+  min-height: 48px;
+  border: 1px dashed var(--control);
+  border-radius: 10px;
+  color: var(--quiet);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: default;
+}
+
 @media (max-width: 760px) {
   .account {
     grid-template-columns: minmax(0, 1fr);

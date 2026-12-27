@@ -34,6 +34,9 @@ fonts come from Google here; the app should ship its own copies.
   rejected.
 - **One account:** the front page offers "Create account" until one exists, then
   only "Sign in". Register then says the copy is taken.
+- **Google sign-in later:** its button goes under the sign-in form, after "or".
+  [The picture](screens/account/pictures/sign-in-google-later.png) shows the room
+  kept for it. Leave it out of the app until it works.
 - **Only what exists:** a menu item, or a feature on the front page, appears when
   its feature ships. Spaces and Explore join the menu later.
 - **Daily page:** formatting and details stay closed until asked for. Days ahead
