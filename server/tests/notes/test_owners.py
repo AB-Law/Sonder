@@ -1,14 +1,12 @@
 """One account can never read or change another's notes."""
 
 import asyncio
-from collections.abc import Iterator
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import create_engine, func, select, text
+from sqlalchemy import func, select
 
-from sonder.accounts.service import AccountId
-from sonder.database.service import Database, sqlalchemy_url
+from sonder.database.service import Database
 from sonder.notes.service import (
     NoteExistsError,
     NoteNotFoundError,
@@ -18,29 +16,10 @@ from sonder.notes.service import (
 )
 from sonder.notes.tables import ObjectRow, ObjectVersionRow
 from sonder.settings import Settings
-from tests.accounts_in_database import OWNER, add_account
-from tests.conftest import empty_database, migrate
+from tests.accounts_in_database import OTHER, OWNER
 from tests.notes.builders import Run, Work, change, new_note
 
 pytestmark = pytest.mark.integration
-
-OTHER = AccountId(2)
-
-
-@pytest.fixture(scope="module")
-def two_accounts() -> Iterator[Settings]:
-    """A copy allows one account, so this database has that limit taken off."""
-    with empty_database() as settings:
-        migrate(settings)
-        engine = create_engine(sqlalchemy_url(settings.database_url))
-        with engine.begin() as connection:
-            connection.execute(
-                text("ALTER TABLE account DROP CONSTRAINT ck_account_only_one")
-            )
-        engine.dispose()
-        add_account(settings, OWNER)
-        add_account(settings, OTHER)
-        yield settings
 
 
 @pytest.fixture

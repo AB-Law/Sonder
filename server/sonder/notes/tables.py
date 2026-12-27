@@ -24,6 +24,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Base
+from sonder.notes.type_tables import NoteTypeRow
 
 # Real life. A space that is kept separate will get a world ID of its own.
 MAIN_WORLD_ID = UUID(int=0)
@@ -33,7 +34,12 @@ class ObjectRow(Base):
     """One thing you write. Its text lives in its versions."""
 
     __tablename__ = "object"
-    __table_args__ = (Index(None, "owner_id"),)
+    __table_args__ = (
+        Index(None, "owner_id"),
+        ForeignKeyConstraint(
+            ["owner_id", "type_id"], [NoteTypeRow.owner_id, NoteTypeRow.id]
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
     # Whose it is. Its versions and passages belong to the same account.
@@ -42,6 +48,8 @@ class ObjectRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # Empty for a plain note.
+    type_id: Mapped[UUID | None]
 
 
 class ObjectVersionRow(Base):

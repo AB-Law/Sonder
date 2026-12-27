@@ -1,4 +1,4 @@
-"""A throwaway database for the integration tests."""
+"""A throwaway database for the integration tests, and the app running on one."""
 
 from collections.abc import Generator, Iterator
 from contextlib import contextmanager
@@ -8,9 +8,11 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
 from pydantic import PostgresDsn
 from sqlalchemy import create_engine, text
 
+from sonder.api.app import create_app
 from sonder.database.service import sqlalchemy_url
 from sonder.settings import Settings
 
@@ -49,3 +51,14 @@ def migrated_database() -> Iterator[Settings]:
     with empty_database() as settings:
         migrate(settings)
         yield settings
+
+
+@pytest.fixture
+def client(migrated_database: Settings) -> Iterator[TestClient]:
+    """The app on a database with no account yet."""
+    engine = create_engine(sqlalchemy_url(migrated_database.database_url))
+    with engine.begin() as connection:
+        connection.execute(text("TRUNCATE account, sign_in CASCADE"))
+    engine.dispose()
+    with TestClient(create_app(migrated_database)) as test_client:
+        yield test_client

@@ -10,15 +10,20 @@ from sonder.api.session import Owner
 from sonder.notes.service import (
     Change,
     Content,
+    FieldExistsError,
     InvalidContentError,
+    InvalidValueError,
     NewNote,
     Note,
     NoteError,
     NoteExistsError,
     NoteNotFoundError,
     Notes,
+    NoteTypeExistsError,
+    NoteTypeNotFoundError,
     Saved,
     UnknownBaseError,
+    UnknownFieldError,
     Version,
     VersionIdReusedError,
 )
@@ -41,6 +46,23 @@ _REFUSALS: dict[type[NoteError], tuple[int, str]] = {
     InvalidContentError: (
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "This is not a document with a separate ID for every paragraph.",
+    ),
+    NoteTypeNotFoundError: (status.HTTP_404_NOT_FOUND, "There is no such type."),
+    NoteTypeExistsError: (
+        status.HTTP_409_CONFLICT,
+        "A type with this name or ID already exists.",
+    ),
+    FieldExistsError: (
+        status.HTTP_409_CONFLICT,
+        "A field with this name or ID already exists.",
+    ),
+    UnknownFieldError: (
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "The note's type has no such field.",
+    ),
+    InvalidValueError: (
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "A value does not suit its field.",
     ),
 }
 

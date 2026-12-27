@@ -54,6 +54,30 @@ export type Edit = {
 };
 
 /**
+ * FieldDefinition
+ */
+export type FieldDefinition = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    kind: FieldKind;
+    /**
+     * Choices
+     */
+    choices?: Array<string>;
+};
+
+/**
+ * FieldKind
+ */
+export type FieldKind = 'text' | 'number' | 'date' | 'choice';
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -107,6 +131,24 @@ export type NewNote = {
 };
 
 /**
+ * NewNoteType
+ */
+export type NewNoteType = {
+    /**
+     * Type Id
+     */
+    type_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Fields
+     */
+    fields?: Array<FieldDefinition>;
+};
+
+/**
  * Note
  *
  * A note as it reads now.
@@ -117,6 +159,46 @@ export type Note = {
      * Paragraphs
      */
     paragraphs: Array<Paragraph>;
+};
+
+/**
+ * NoteProperties
+ *
+ * A note's type, and the values of that type's fields.
+ */
+export type NoteProperties = {
+    /**
+     * Note Id
+     */
+    note_id: string;
+    /**
+     * Type Id
+     */
+    type_id: string | null;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: string | number | number;
+    };
+};
+
+/**
+ * NoteType
+ */
+export type NoteType = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Fields
+     */
+    fields: Array<FieldDefinition>;
 };
 
 /**
@@ -164,6 +246,18 @@ export type Saved = {
 export type Status = 'ok' | 'unavailable';
 
 /**
+ * TypeChoice
+ *
+ * The type to give a note. None makes it a plain note.
+ */
+export type TypeChoice = {
+    /**
+     * Type Id
+     */
+    type_id: string | null;
+};
+
+/**
  * ValidationError
  */
 export type ValidationError = {
@@ -188,6 +282,20 @@ export type ValidationError = {
      */
     ctx?: {
         [key: string]: unknown;
+    };
+};
+
+/**
+ * ValueChanges
+ *
+ * New values by field ID. None empties a field. Other fields stay.
+ */
+export type ValueChanges = {
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: string | number | number | null;
     };
 };
 
@@ -586,3 +694,199 @@ export type NotesReadVersionResponses = {
 };
 
 export type NotesReadVersionResponse = NotesReadVersionResponses[keyof NotesReadVersionResponses];
+
+export type NoteTypesAllTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/note-types';
+};
+
+export type NoteTypesAllTypesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NoteTypesAllTypesError = NoteTypesAllTypesErrors[keyof NoteTypesAllTypesErrors];
+
+export type NoteTypesAllTypesResponses = {
+    /**
+     * Response Note Types All Types
+     *
+     * Successful Response
+     */
+    200: Array<NoteType>;
+};
+
+export type NoteTypesAllTypesResponse = NoteTypesAllTypesResponses[keyof NoteTypesAllTypesResponses];
+
+export type NoteTypesCreateData = {
+    body: NewNoteType;
+    path?: never;
+    query?: never;
+    url: '/note-types';
+};
+
+export type NoteTypesCreateErrors = {
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NoteTypesCreateError = NoteTypesCreateErrors[keyof NoteTypesCreateErrors];
+
+export type NoteTypesCreateResponses = {
+    /**
+     * Successful Response
+     */
+    201: NoteType;
+};
+
+export type NoteTypesCreateResponse = NoteTypesCreateResponses[keyof NoteTypesCreateResponses];
+
+export type NoteTypesAddFieldData = {
+    body: FieldDefinition;
+    path: {
+        /**
+         * Type Id
+         */
+        type_id: string;
+    };
+    query?: never;
+    url: '/note-types/{type_id}/fields';
+};
+
+export type NoteTypesAddFieldErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NoteTypesAddFieldError = NoteTypesAddFieldErrors[keyof NoteTypesAddFieldErrors];
+
+export type NoteTypesAddFieldResponses = {
+    /**
+     * Successful Response
+     */
+    201: NoteType;
+};
+
+export type NoteTypesAddFieldResponse = NoteTypesAddFieldResponses[keyof NoteTypesAddFieldResponses];
+
+export type NoteTypesPropertiesData = {
+    body?: never;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/properties';
+};
+
+export type NoteTypesPropertiesErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NoteTypesPropertiesError = NoteTypesPropertiesErrors[keyof NoteTypesPropertiesErrors];
+
+export type NoteTypesPropertiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: NoteProperties;
+};
+
+export type NoteTypesPropertiesResponse = NoteTypesPropertiesResponses[keyof NoteTypesPropertiesResponses];
+
+export type NoteTypesSetValuesData = {
+    body: ValueChanges;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/properties';
+};
+
+export type NoteTypesSetValuesErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NoteTypesSetValuesError = NoteTypesSetValuesErrors[keyof NoteTypesSetValuesErrors];
+
+export type NoteTypesSetValuesResponses = {
+    /**
+     * Successful Response
+     */
+    200: NoteProperties;
+};
+
+export type NoteTypesSetValuesResponse = NoteTypesSetValuesResponses[keyof NoteTypesSetValuesResponses];
+
+export type NoteTypesSetTypeData = {
+    body: TypeChoice;
+    path: {
+        /**
+         * Note Id
+         */
+        note_id: string;
+    };
+    query?: never;
+    url: '/notes/{note_id}/type';
+};
+
+export type NoteTypesSetTypeErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NoteTypesSetTypeError = NoteTypesSetTypeErrors[keyof NoteTypesSetTypeErrors];
+
+export type NoteTypesSetTypeResponses = {
+    /**
+     * Successful Response
+     */
+    200: NoteProperties;
+};
+
+export type NoteTypesSetTypeResponse = NoteTypesSetTypeResponses[keyof NoteTypesSetTypeResponses];
