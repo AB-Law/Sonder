@@ -1,6 +1,6 @@
 # Writing screen
 
-One note: its title, text, labels, type, and whether it is saved. It follows the
+One note: its title, text, labels, type and save state. It follows the
 [writing design](../../../../docs/design/screens/writing/writing.html), with only
 what works today.
 
@@ -41,8 +41,7 @@ what works today.
   as names, not CSS. Pasted text cannot bring other fonts or sizes.
 - A choice made by keyboard in a toolbar list keeps the focus there, so the
   arrows can step through it (WCAG 3.2.2).
-- Still to come from the design: the side menu, Split, Map, images, and the
-  Details panel's links and history.
+- To come: the side menu, Split, Map, images, and links and history in Details.
 - "Tick item" and Ctrl Enter tick a box, because Tab indents and never reaches it.
 - A new table is two by two with a header row, for screen readers. Its row and
   column buttons show only inside it, and it cannot hold another table.
