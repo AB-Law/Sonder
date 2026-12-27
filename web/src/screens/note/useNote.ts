@@ -1,0 +1,41 @@
+import { useCallback, useEffect, useState } from "react";
+
+import type { NoteAddress } from "../../shared/noteAddress";
+import { canShow, NEW_NOTE } from "./extensions";
+import { readNote, type Content } from "./noteApi";
+
+export type NoteState =
+  | { kind: "loading" }
+  | { kind: "ready"; content: Content; versionId: string | null }
+  | { kind: "missing" }
+  | { kind: "unsupported" }
+  | { kind: "failed" };
+
+async function open({ id, fresh }: NoteAddress): Promise<NoteState> {
+  const read = await readNote(id);
+  if (read.kind === "missing" && fresh) {
+    return { kind: "ready", content: NEW_NOTE, versionId: null };
+  }
+  if (read.kind !== "found") {
+    return read;
+  }
+  const { content, id: versionId } = read.version;
+  return canShow(content)
+    ? { kind: "ready", content, versionId }
+    : { kind: "unsupported" };
+}
+
+export function useNote(address: NoteAddress) {
+  const [note, setNote] = useState<NoteState>({ kind: "loading" });
+
+  const load = useCallback(() => {
+    void open(address).then(setNote);
+  }, [address]);
+  useEffect(load, [load]);
+
+  const retry = () => {
+    setNote({ kind: "loading" });
+    load();
+  };
+  return { note, retry };
+}
