@@ -8,6 +8,7 @@ from sonder.accounts.service import AccountId
 from sonder.database.service import Database, Job, queue_job
 from sonder.notes import repository
 from sonder.notes.paragraphs import paragraphs_in
+from sonder.notes.references import NoteReferences, ParagraphKey
 from sonder.notes.schemas import (
     NOTE_SAVED_JOB,
     Change,
@@ -60,6 +61,7 @@ __all__ = [
     "NoteExistsError",
     "NoteNotFoundError",
     "NoteProperties",
+    "NoteReferences",
     "NoteSaved",
     "NoteType",
     "NoteTypeExistsError",
@@ -67,6 +69,7 @@ __all__ = [
     "NoteTypes",
     "Notes",
     "Paragraph",
+    "ParagraphKey",
     "Saved",
     "TypeChoice",
     "UnknownBaseError",
