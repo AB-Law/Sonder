@@ -10,6 +10,7 @@ One folder per screen, with its parts and tests together. They follow the
 | [register](register)               | Creates the one account, on the first run         |
 | [sign-in](sign-in)                 | Signs in after that                               |
 | [signed-in](signed-in)             | Placeholder with "Sign out", until the daily page |
+| [preferences](preferences)         | Time zone and light or dark, at `#preferences`    |
 
 ## Rules
 

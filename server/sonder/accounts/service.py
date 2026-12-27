@@ -14,8 +14,10 @@ from sonder.accounts.schemas import (
     Credentials,
     NewAccount,
     PasswordLengthError,
+    Preferences,
     RegistrationClosedError,
     SignedIn,
+    Theme,
     WrongCredentialsError,
 )
 from sonder.accounts.tables import ACCOUNT_ID, AccountRow
@@ -33,8 +35,10 @@ __all__ = [
     "Credentials",
     "NewAccount",
     "PasswordLengthError",
+    "Preferences",
     "RegistrationClosedError",
     "SignedIn",
+    "Theme",
     "WrongCredentialsError",
 ]
 
@@ -43,7 +47,7 @@ _NO_ACCOUNT_HASH = passwords.hash_password("no account has this password")
 
 
 class Accounts:
-    """Registers the one account, and signs browsers in and out."""
+    """Registers the one account, signs browsers in and out, keeps preferences."""
 
     def __init__(self, database: Database) -> None:
         self._database = database
@@ -83,6 +87,19 @@ class Accounts:
         """Forget this browser. A token that is not signed in changes nothing."""
         async with self._database.transaction() as session:
             await repository.remove_sign_in(session, token_hash(token))
+
+    async def preferences(self, owner: AccountId) -> Preferences:
+        async with self._database.transaction() as session:
+            row = await repository.account_of(session, owner)
+        if row is None:
+            raise LookupError("The signed-in account does not exist.")
+        return Preferences(theme=Theme(row.theme), time_zone=row.time_zone)
+
+    async def set_preferences(self, owner: AccountId, chosen: Preferences) -> None:
+        async with self._database.transaction() as session:
+            await repository.set_preferences(
+                session, owner, chosen.theme, chosen.time_zone
+            )
 
     async def signed_in(self, token: str) -> Account | None:
         """The account this token is signed in to, if it still is."""

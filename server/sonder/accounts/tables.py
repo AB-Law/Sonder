@@ -15,13 +15,18 @@ class AccountRow(Base):
     """The person who uses this copy. There is at most one row."""
 
     __tablename__ = "account"
-    __table_args__ = (CheckConstraint(f"id = {ACCOUNT_ID}", name="only_one"),)
+    __table_args__ = (
+        CheckConstraint(f"id = {ACCOUNT_ID}", name="only_one"),
+        CheckConstraint("theme IN ('system', 'light', 'dark')", name="known_theme"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     name: Mapped[str]
     email: Mapped[str]
     # An Argon2 hash, which carries its own salt. Never the password.
     password_hash: Mapped[str]
+    theme: Mapped[str] = mapped_column(server_default="system")
+    time_zone: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

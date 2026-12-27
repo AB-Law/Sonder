@@ -319,6 +319,19 @@ export type Paragraph = {
 };
 
 /**
+ * Preferences
+ *
+ * How the account wants the app to behave.
+ */
+export type Preferences = {
+    theme: Theme;
+    /**
+     * Time Zone
+     */
+    time_zone: string | null;
+};
+
+/**
  * Registration
  *
  * Whether the account can still be created, so the app knows what to show.
@@ -352,6 +365,13 @@ export type Saved = {
  * Status
  */
 export type Status = 'ok' | 'unavailable';
+
+/**
+ * Theme
+ *
+ * Light or dark, or whatever the computer is set to.
+ */
+export type Theme = 'system' | 'light' | 'dark';
 
 /**
  * TypeChoice
@@ -663,6 +683,56 @@ export type AccountsCurrentResponses = {
 };
 
 export type AccountsCurrentResponse = AccountsCurrentResponses[keyof AccountsCurrentResponses];
+
+export type PreferencesCurrentData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/preferences';
+};
+
+export type PreferencesCurrentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PreferencesCurrentError = PreferencesCurrentErrors[keyof PreferencesCurrentErrors];
+
+export type PreferencesCurrentResponses = {
+    /**
+     * Successful Response
+     */
+    200: Preferences;
+};
+
+export type PreferencesCurrentResponse = PreferencesCurrentResponses[keyof PreferencesCurrentResponses];
+
+export type PreferencesChangeData = {
+    body: Preferences;
+    path?: never;
+    query?: never;
+    url: '/preferences';
+};
+
+export type PreferencesChangeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PreferencesChangeError = PreferencesChangeErrors[keyof PreferencesChangeErrors];
+
+export type PreferencesChangeResponses = {
+    /**
+     * Successful Response
+     */
+    200: Preferences;
+};
+
+export type PreferencesChangeResponse = PreferencesChangeResponses[keyof PreferencesChangeResponses];
 
 export type NotesCreateData = {
     body: NewNote;
