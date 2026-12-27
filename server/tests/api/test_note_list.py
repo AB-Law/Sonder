@@ -1,0 +1,44 @@
+"""The list of notes, through the running app."""
+
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+
+from tests.notes.builders import new_note
+
+pytestmark = pytest.mark.integration
+
+ACCOUNT = {
+    "name": "Test",
+    "email": "test@example.com",
+    "password": "a long test password",
+}
+
+
+def test_notes_are_listed_a_page_at_a_time(client: TestClient) -> None:
+    client.post("/auth/register", json=ACCOUNT)
+    for words in ("First", "Second"):
+        note = new_note((uuid4(), words))
+        client.post("/notes", json=note.model_dump(mode="json"))
+
+    first = client.get("/notes", params={"limit": 1, "type": "none"}).json()
+    rest = client.get("/notes", params={"limit": 1, "after": first["next"]}).json()
+
+    assert [note["name"] for note in first["notes"]] == ["Second"]
+    assert [note["name"] for note in rest["notes"]] == ["First"]
+
+
+@pytest.mark.parametrize(
+    "params", [{"after": "nonsense"}, {"limit": 101}, {"type": "book"}]
+)
+def test_a_request_that_makes_no_sense_is_refused(
+    client: TestClient, params: dict[str, str | int]
+) -> None:
+    client.post("/auth/register", json=ACCOUNT)
+
+    assert client.get("/notes", params=params).status_code == 422
+
+
+def test_the_list_needs_a_sign_in(client: TestClient) -> None:
+    assert client.get("/notes").status_code == 401

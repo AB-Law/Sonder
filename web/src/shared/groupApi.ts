@@ -3,21 +3,18 @@ import {
   collectionsAddNote,
   collectionsAllGroups,
   collectionsCreate,
-  collectionsNotes,
   collectionsOfNote,
   collectionsRemoveNote,
   tagsAddNote,
   tagsAllGroups,
   tagsCreate,
-  tagsNotes,
   tagsOfNote,
   tagsRemoveNote,
   type Group,
-  type GroupedNote,
   type NewGroup,
 } from "../api/client";
 
-export type { Group, GroupedNote };
+export type { Group };
 export type GroupKind = "tags" | "collections";
 
 interface Member {
@@ -27,7 +24,6 @@ interface Member {
 interface Calls {
   all: () => Promise<{ data?: Group[] | undefined }>;
   create: (body: NewGroup) => Promise<{ data?: Group | undefined }>;
-  notes: (id: string) => Promise<{ data?: GroupedNote[] | undefined }>;
   ofNote: (noteId: string) => Promise<{ data?: Group[] | undefined }>;
   add: (member: Member) => Promise<{ response?: Response | undefined }>;
   remove: (member: Member) => Promise<{ response?: Response | undefined }>;
@@ -37,7 +33,6 @@ const CALLS: Record<GroupKind, Calls> = {
   tags: {
     all: () => tagsAllGroups(),
     create: (body) => tagsCreate({ body }),
-    notes: (id) => tagsNotes({ path: { group_id: id } }),
     ofNote: (noteId) => tagsOfNote({ path: { note_id: noteId } }),
     add: (member) => tagsAddNote(member),
     remove: (member) => tagsRemoveNote(member),
@@ -45,7 +40,6 @@ const CALLS: Record<GroupKind, Calls> = {
   collections: {
     all: () => collectionsAllGroups(),
     create: (body) => collectionsCreate({ body }),
-    notes: (id) => collectionsNotes({ path: { group_id: id } }),
     ofNote: (noteId) => collectionsOfNote({ path: { note_id: noteId } }),
     add: (member) => collectionsAddNote(member),
     remove: (member) => collectionsRemoveNote(member),
@@ -54,13 +48,6 @@ const CALLS: Record<GroupKind, Calls> = {
 
 export async function allGroups(kind: GroupKind): Promise<Group[] | null> {
   return (await CALLS[kind].all()).data ?? null;
-}
-
-export async function notesIn(
-  kind: GroupKind,
-  groupId: string,
-): Promise<GroupedNote[] | null> {
-  return (await CALLS[kind].notes(groupId)).data ?? null;
 }
 
 export async function groupsOfNote(
