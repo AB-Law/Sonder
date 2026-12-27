@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 
 const css = readFileSync(new URL("theme.css", import.meta.url), "utf8");
 const COLOUR =
-  /--color-([a-z]+): light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\);/g;
+  /--color-([a-z-]+): light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\);/g;
 
 /** How bright a colour looks, as defined by the WCAG accessibility standard. */
 function luminance(hex: string): number {
@@ -32,7 +32,7 @@ function palette(theme: "light" | "dark"): Map<string, string> {
   return colours;
 }
 
-const TEXT = ["ink", "quiet", "accent"];
+const TEXT = ["ink", "quiet", "accent", "danger"];
 const SURFACES = ["page", "panel", "selected"];
 
 test.each(["light", "dark"] as const)(
@@ -52,3 +52,18 @@ test.each(["light", "dark"] as const)(
     }
   },
 );
+
+// Text on the gold button needs 4.5, and the edge of an input needs 3.
+test.each([
+  ["on-accent", "accent", 4.5],
+  ["on-accent", "accent-hover", 4.5],
+  ["control", "page", 3],
+  ["control", "panel", 3],
+])("%s stands out enough on %s in both themes", (front, back, minimum) => {
+  for (const theme of ["light", "dark"] as const) {
+    const colours = palette(theme);
+    const ratio = contrast(colours.get(front) ?? "", colours.get(back) ?? "");
+
+    expect(ratio, theme).toBeGreaterThanOrEqual(minimum);
+  }
+});

@@ -1,8 +1,8 @@
 # Sonder
 
 A private personal knowledge graph, journal and creative writing app. You write
-freely, and Sonder links what you write. This repository holds the backend and
-web app skeletons: they run, but have no app features yet.
+freely, and Sonder links what you write. So far you can
+create your account and sign in. There is no writing screen yet.
 
 ## Start it
 
@@ -12,9 +12,14 @@ You need Docker. This starts the database, the API and the worker:
 make up
 ```
 
-Then open <http://127.0.0.1:8000/docs> to see the API. Register once with
-`POST /auth/register`; there are no sign-in screens yet. Everything listens on
-this computer only.
+Then, in a second terminal, start the web app:
+
+```sh
+cd web && npm ci && npm run dev
+```
+
+Open <http://127.0.0.1:5173> and create your account. The API's own page is at
+<http://127.0.0.1:8000/docs>. Everything listens on this computer only.
 
 ## Work on it
 

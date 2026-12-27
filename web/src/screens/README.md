@@ -1,0 +1,24 @@
+# Screens
+
+One folder per screen, with its parts and tests together. They follow the
+[designs](../../../docs/design/README.md).
+
+| Folder                 | Screen                                            |
+| ---------------------- | ------------------------------------------------- |
+| [opening](opening)     | Waiting for the app, or saying it does not answer |
+| [register](register)   | Creates the one account, on the first run         |
+| [sign-in](sign-in)     | Signs in after that                               |
+| [signed-in](signed-in) | Placeholder with "Sign out", until the daily page |
+
+## Rules
+
+- A screen imports from [shared](../shared/README.md) and
+  [session](../session/README.md), never from another screen.
+- Name the browser tab with `useDocumentTitle`.
+- No "Continue with Google" button until Google sign-in works.
+
+## Decisions
+
+- [register/problems.ts](register/problems.ts) repeats the backend's limits, so
+  each box can say what is wrong before anything is sent. The backend still has
+  the last word.

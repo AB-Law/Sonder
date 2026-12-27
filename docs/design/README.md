@@ -49,6 +49,6 @@ fonts come from Google here; the app should ship its own copies.
 ## Colours
 
 [tokens.css](shared/tokens.css) repeats
-[theme.css](../../web/src/theme/theme.css) and proposes four more: `control`
-(edges of inputs), `on-accent` (text on gold), `accent-hover` and `danger`.
-Add them there with the first screen that needs them.
+[theme.css](../../web/src/theme/theme.css). The app now has all of them,
+including `control` (edges of inputs), `on-accent` (text on gold),
+`accent-hover` and `danger`.

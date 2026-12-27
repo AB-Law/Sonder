@@ -11,7 +11,8 @@ export default defineConfig({
     // The browser calls /api on the app's own address, so no CORS is needed.
     proxy: {
       "/api": {
-        target: "http://127.0.0.1:8000",
+        // The browser tests point this at an API of their own.
+        target: process.env.SONDER_API_URL ?? "http://127.0.0.1:8000",
         rewrite: (path) => path.replace(/^\/api/, ""),
       },
     },
