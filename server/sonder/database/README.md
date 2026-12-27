@@ -6,6 +6,8 @@ Owns the connection to PostgreSQL. It knows nothing about notes or any other fea
 
 - `Database` in [service.py](service.py): `transaction()`, `is_reachable()` and
   `close()`. A transaction saves everything on success and nothing on an error.
+- `Job` and `queue_job()` in the same file: queue work for the background worker
+  inside an open transaction, so the job exists only if the change does.
 - `Base` in the same file: the parent of every table class.
 - `sqlalchemy_url()` in the same file, used by migrations.
 
@@ -17,6 +19,8 @@ Owns the connection to PostgreSQL. It knows nothing about notes or any other fea
 ## Decisions
 
 - psycopg is the only database driver, shared with the job queue.
+- `queue_job()` hands the transaction's own connection to Procrastinate. That is
+  what makes the change and its job one commit.
 - psycopg has the LGPL licence. Sonder installs it unchanged as a library.
 
 ## Tests

@@ -1,8 +1,10 @@
 """The public side of the database module."""
 
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Mapping
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 
+from procrastinate import App, PsycopgConnector
 from pydantic import PostgresDsn
 from sqlalchemy import URL, MetaData, make_url, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -10,6 +12,25 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import DeclarativeBase
 
 CONNECT_TIMEOUT_SECONDS = 5
+
+# Never opened: it only writes jobs over a connection that a caller already has.
+_job_writer = App(connector=PsycopgConnector())
+
+
+@dataclass(frozen=True)
+class Job:
+    """Work for the background worker: the name of a task and what to pass it."""
+
+    name: str
+    arguments: Mapping[str, str]
+
+
+async def queue_job(session: AsyncSession, job: Job) -> None:
+    """Queue a job that exists only if the session's transaction commits."""
+    connection = await session.connection()
+    pooled = await connection.get_raw_connection()
+    deferrer = _job_writer.configure_task(job.name, connection=pooled.driver_connection)
+    await deferrer.defer_async(**job.arguments)
 
 
 def sqlalchemy_url(database_url: PostgresDsn) -> URL:

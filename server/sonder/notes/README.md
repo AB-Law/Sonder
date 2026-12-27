@@ -16,6 +16,9 @@ types and errors it takes and gives, defined in [schemas.py](schemas.py).
 
 A refused request raises a `NoteError` and changes nothing.
 
+Each new version also queues the job named `NOTE_SAVED_JOB`, carrying
+`NoteSaved` (the note and version IDs), for the [worker](../worker/README.md).
+
 ## The files
 
 - [paragraphs.py](paragraphs.py): the rule for finding paragraphs in a document.
@@ -36,6 +39,7 @@ A refused request raises a `NoteError` and changes nothing.
 
 1. The text you wrote is the permanent record.
 2. Nothing is overwritten silently. Conflicting edits are both kept.
+3. A version and its job are saved together, or neither is.
 
 ## Decisions
 
@@ -49,6 +53,8 @@ A refused request raises a `NoteError` and changes nothing.
 - The database refuses a version or paragraph that points into another note.
 - A stale save is stored as the newest version. The text it did not see stays
   as an earlier version and is returned as `unseen`. Nothing is merged.
+- A change sent twice queues no second job.
+- The job carries IDs only, so no writing is copied into the job queue.
 - Saves of one note wait for each other, so version numbers cannot clash.
 - A version ID sent again with a different text is refused, not ignored.
 - Paragraphs are read from the document itself, so the two cannot disagree. Each
@@ -58,8 +64,9 @@ A refused request raises a `NoteError` and changes nothing.
 ## Tests
 
 [tests/notes](../../tests/notes/test_service.py) covers creating, saving and
-reading, including SAVE-3. Beside it are tests of the paragraph rule and the
-tables. Test cases still to come are JOUR-1, JOUR-2, INBX-1, HIST-1 and the
+reading, including SAVE-3. [test_jobs.py](../../tests/notes/test_jobs.py) covers
+the queued job, including SAVE-6. Beside them are tests of the paragraph rule and
+the tables. Test cases still to come are JOUR-1, JOUR-2, INBX-1, HIST-1 and the
 rest of SAVE-1 to SAVE-8.
 
 ## Where to look next
