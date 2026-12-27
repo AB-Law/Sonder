@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sign in to Sonder</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="visitor.css" />
+    <link rel="stylesheet" href="account.css" />
+  </head>
+  <body data-page="sign-in" data-states="empty wrong signing-in unreachable">
+    <div class="account">
+      <aside>
+        <a class="brand" href="front-page.html">Sonder</a>
+        <p class="tagline">No thought<br /><em>stands alone.</em></p>
+        <svg class="threads" viewBox="0 0 440 240" aria-hidden="true">
+          <path d="M20 160C90 160 90 50 170 50S250 120 320 120S370 40 420 40" />
+          <path d="M20 160C110 160 140 220 200 220S260 200 300 200M170 50C240 50 240 200 300 200" />
+          <path class="pulse" d="M20 160C90 160 90 50 170 50S250 120 320 120S370 40 420 40" />
+          <path class="pulse" d="M20 160C110 160 140 220 200 220S260 200 300 200" />
+          <circle class="gold" cx="20" cy="160" r="8" />
+          <circle cx="170" cy="50" r="11" />
+          <circle cx="320" cy="120" r="8" />
+          <circle cx="300" cy="200" r="7" />
+          <circle class="gold" cx="420" cy="40" r="6" />
+          <circle cx="200" cy="220" r="6" />
+        </svg>
+      </aside>
+      <main class="arrive">
+        <div>
+          <h1>Welcome back</h1>
+          <p>Today’s page is waiting.</p>
+        </div>
+        <p class="notice" role="alert" data-when="wrong">
+          That email and password do not match. Check both, then try again.
+        </p>
+        <p class="notice" role="alert" data-when="unreachable">
+          Sonder is not answering. Check that it is running, then try again.
+        </p>
+        <form data-next="today.html" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="secret">
+              <input id="password" type="password" autocomplete="current-password" />
+              <button type="button" aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <button class="primary" data-when="empty wrong unreachable">Sign in</button>
+          <button class="primary" type="button" aria-disabled="true" data-when="signing-in">Signing in…</button>
+        </form>
+      </main>
+    </div>
+    <script type="module" src="account.js"></script>
+    <script type="module" src="review.js"></script>
+  </body>
+</html>

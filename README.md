@@ -52,6 +52,7 @@ Docker and `make`.
 | [database](server/sonder/database/README.md) | The PostgreSQL connection |
 | [migrations](server/migrations/README.md) | Every database change, in order |
 | [checks](server/checks/README.md) | Scripts that fail the build |
+| [designs](docs/design/README.md) | Clickable designs of the screens |
 | [decisions](docs/decisions/README.md) | Choices that affect several modules |
 
 ## Licence

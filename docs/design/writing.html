@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder writing screen</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="menu.css" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="editor.css" />
+    <link rel="stylesheet" href="map.css" />
+  </head>
+  <body data-page="writing" data-place="library" data-states="written empty saving offline loading failed">
+    <main class="page" data-view="write">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Library / Ideas</span>
+        <span class="status" role="status" data-when="written">Saved</span>
+        <span class="status" data-when="empty loading failed"></span>
+        <span class="status" role="status" data-when="saving">Saving…</span>
+        <span class="status trouble" role="status" data-when="offline">Saved on this device</span>
+        <div class="switch" id="views" role="group" aria-label="View">
+          <button type="button" data-view="write">Write</button>
+          <button type="button" data-view="split">Split</button>
+          <button type="button" data-view="map">Map</button>
+        </div>
+        <button class="tool" type="button" data-opens="details" data-icon="details" aria-label="Details"></button>
+      </header>
+      <p class="banner" data-when="offline">
+        Sonder is offline. Keep writing: this note is sent when the connection is back.
+      </p>
+      <div class="toolbar" role="toolbar" aria-label="Formatting"></div>
+      <div class="body">
+        <div class="writing">
+          <div class="column">
+            <article data-when="written empty saving offline">
+              <div class="tags" id="tags">
+                <a class="topic" href="#later" data-when="written saving offline">City research</a>
+                <button type="button" data-when="written saving offline" aria-label="Remove label cities">#cities ×</button>
+                <button type="button" data-when="written saving offline" aria-label="Remove label water">#water ×</button>
+                <input id="tag" aria-label="Add a topic, or a label starting with #" placeholder="Topic or #label" />
+              </div>
+              <h1 id="title" contenteditable="true">Why cities forget their rivers</h1>
+              <div class="doc" id="doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note text" data-hint="Start anywhere. You can sort it out later.">
+                <p>Most cities were founded because of water, and then spent a century hiding it. <a href="#later">Rivers</a> get covered, renamed or turned into drains.</p>
+                <h2>What the old maps show</h2>
+                <p>The <a href="#later">old survey map</a> marks streams where there are now parking lots.</p>
+                <blockquote>Is forgetting a choice, or what happens when nobody has to walk there?</blockquote>
+                <ul class="checks">
+                  <li><input type="checkbox" aria-label="Done" />Visit the canal before the rains</li>
+                  <li><input type="checkbox" aria-label="Done" />Find the 1920s survey</li>
+                </ul>
+              </div>
+            </article>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading the note</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>This note did not open</h1>
+              <p>Sonder is not answering. What you wrote before is safe where it was saved.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+        <section class="map" aria-label="Map of this note">
+          <form id="add">
+            <input id="idea" aria-label="New note on the map" placeholder="Add a note" />
+            <select id="kind" aria-label="Kind of link">
+              <option>relates to</option>
+              <option>causes</option>
+              <option>part of</option>
+              <option>contradicts</option>
+            </select>
+            <button class="tool lined">Add</button>
+            <button class="tool lined" id="connect" type="button" aria-pressed="false">Connect</button>
+            <button class="tool lined" id="as-list" type="button" aria-pressed="false">List</button>
+          </form>
+          <div class="board" id="board"></div>
+          <ul class="links" id="links" hidden></ul>
+          <p id="help" role="status">Drag a box, or move it with the arrow keys.</p>
+        </section>
+        <aside class="details" id="details" aria-label="Details" data-open="wide">
+          <button class="tool lined close" type="button" data-opens="details">Close</button>
+          <h2>Details</h2>
+          <label>Type<select><option>Idea</option><option>Note</option><option>Person</option><option>Book</option></select></label>
+          <label>Status<select><option>Rough</option><option>Growing</option><option>Finished</option></select></label>
+          <label>Who may read it<select><option>Cloud AI allowed</option><option>Local AI only</option><option>No AI</option></select></label>
+          <h2>Linked here</h2>
+          <ul>
+            <li><a href="today.html">Sunday, 27 December</a><span>Journal, today</span></li>
+            <li><a href="#later">A walk by the canal</a><span>Note, 3 weeks ago</span></li>
+          </ul>
+          <h2>History</h2>
+          <p>12 versions, the last 4 minutes ago</p>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="shell.js"></script>
+    <script type="module" src="editor.js"></script>
+    <script type="module" src="writing.js"></script>
+    <script type="module" src="map.js"></script>
+    <script type="module" src="review.js"></script>
+  </body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder front page</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="visitor.css" />
+    <link rel="stylesheet" href="web-of-notes.css" />
+  </head>
+  <body data-page="front-page" data-states="first-run has-account">
+    <header class="top wrap">
+      <a class="brand" href="front-page.html">Sonder</a>
+      <nav aria-label="On this page">
+        <a href="#grow">How it grows</a>
+        <a href="#features">What it does</a>
+        <a href="#yours">Your copy</a>
+      </nav>
+      <a class="primary" href="register.html" data-when="first-run">Create account</a>
+      <a class="primary" href="sign-in.html" data-when="has-account">Sign in</a>
+    </header>
+
+    <main>
+      <section class="hero wrap arrive">
+        <h1>No thought<br /><em>stands alone.</em></h1>
+        <div>
+          <p>
+            Write your journal, ideas and stories in one place. Sonder finds what connects them, so
+            you never have to file a thing.
+          </p>
+          <a class="primary" href="register.html" data-when="first-run">Start writing</a>
+          <a class="primary" href="sign-in.html" data-when="has-account">Open today’s page</a>
+        </div>
+      </section>
+
+      <section class="grow wrap" id="grow">
+        <h2>Keep writing. Watch it grow.</h2>
+        <div class="web" id="web"></div>
+        <div class="web-foot">
+          <div class="stages" id="stages" role="group" aria-label="How long you have been writing"></div>
+          <p id="caption" aria-live="polite"></p>
+          <button class="plain" id="pause" type="button">Pause motion</button>
+        </div>
+        <p class="example">Example notes. Select one to see the sentence behind its links.</p>
+      </section>
+
+      <section class="features wrap" id="features">
+        <h2>One home for how you think.</h2>
+        <ul class="rows">
+          <li>
+            <h3>Journal</h3>
+            <p>A page is waiting every day. Write one line or twenty.</p>
+          </li>
+          <li>
+            <h3>Spaces</h3>
+            <p>A room for a novel, a research topic or a trip, arranged your way.</p>
+          </li>
+          <li>
+            <h3>Connections</h3>
+            <p>People, places and ideas are linked for you, with the sentence behind each link.</p>
+          </li>
+          <li>
+            <h3>Ask your notes</h3>
+            <p>“What have I changed my mind about?” Answers cite your own words.</p>
+          </li>
+          <li>
+            <h3>Keyboard first</h3>
+            <p>Capture, search and move around without leaving the keys.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="yours" id="yours">
+        <div class="wrap">
+          <h2>Your copy, on your computer.</h2>
+          <ul class="rows">
+            <li>
+              <h3>One account</h3>
+              <p>Yours. There is no Sonder server holding other people’s notes beside your own.</p>
+            </li>
+            <li>
+              <h3>A private journal</h3>
+              <p>Journal and Inbox text never goes to a cloud AI unless you turn that on.</p>
+            </li>
+            <li>
+              <h3>Yours to keep</h3>
+              <p>Export everything as Markdown or JSON whenever you like.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="last wrap">
+        <h2>Start with one paragraph.</h2>
+        <a class="primary" href="register.html" data-when="first-run">Create your account</a>
+        <a class="primary" href="sign-in.html" data-when="has-account">Sign in</a>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span class="brand">Sonder</span>
+        <span>For personal use, on your own computer.</span>
+      </div>
+    </footer>
+    <script type="module" src="web-of-notes.js"></script>
+    <script type="module" src="review.js"></script>
+  </body>
+</html>

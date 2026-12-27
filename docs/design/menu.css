@@ -1,0 +1,105 @@
+/* The menu on a computer. On a phone, app.css replaces it with a bar. */
+
+/* Menu, as a side panel */
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 216px;
+  padding: 14px 12px;
+  background: var(--panel);
+}
+
+.menu .brand {
+  padding: 2px 12px 14px;
+  color: var(--accent);
+  font: 500 24px var(--writing);
+}
+
+.menu a,
+.menu button,
+.sheet a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+.menu a:hover,
+.menu button:hover {
+  color: var(--ink);
+}
+
+.menu [aria-current],
+.phone-bar [aria-current] {
+  background: var(--selected);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.menu .capture {
+  margin-bottom: 12px;
+  border-color: var(--control);
+  color: var(--ink);
+}
+
+.menu .settings {
+  margin-top: auto;
+}
+
+/* Menu, as a top bar (an option for review) */
+[data-menu="top"] body {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-menu="top"] .menu {
+  flex-direction: row;
+  align-items: center;
+  width: auto;
+  padding: 8px 20px;
+}
+
+[data-menu="top"] .menu .brand {
+  padding: 0 16px 0 0;
+}
+
+[data-menu="top"] .menu .capture {
+  order: 1;
+  margin: 0;
+}
+
+[data-menu="top"] .menu .settings {
+  margin: 0 0 0 auto;
+}
+
+[data-menu="top"] .menu kbd,
+[data-menu="top"] .menu-button {
+  display: none;
+}
+
+/* Menu, hidden until asked for */
+[data-menu="hidden"] body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-menu="hidden"] .menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 5;
+  visibility: hidden;
+  box-shadow: 0 0 40px #0006;
+  transform: translateX(-100%);
+  transition:
+    transform 0.2s,
+    visibility 0.2s;
+}
+
+[data-menu="hidden"] .menu.open {
+  visibility: visible;
+  transform: none;
+}

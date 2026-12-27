@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Create your Sonder account</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="visitor.css" />
+    <link rel="stylesheet" href="account.css" />
+  </head>
+  <body data-page="register" data-states="empty errors creating unreachable closed">
+    <div class="account">
+      <aside>
+        <a class="brand" href="front-page.html">Sonder</a>
+        <p class="tagline">No thought<br /><em>stands alone.</em></p>
+        <svg class="threads" viewBox="0 0 440 240" aria-hidden="true">
+          <path d="M20 160C90 160 90 50 170 50S250 120 320 120S370 40 420 40" />
+          <path d="M20 160C110 160 140 220 200 220S260 200 300 200M170 50C240 50 240 200 300 200" />
+          <path class="pulse" d="M20 160C90 160 90 50 170 50S250 120 320 120S370 40 420 40" />
+          <path class="pulse" d="M20 160C110 160 140 220 200 220S260 200 300 200" />
+          <circle class="gold" cx="20" cy="160" r="8" />
+          <circle cx="170" cy="50" r="11" />
+          <circle cx="320" cy="120" r="8" />
+          <circle cx="300" cy="200" r="7" />
+          <circle class="gold" cx="420" cy="40" r="6" />
+          <circle cx="200" cy="220" r="6" />
+        </svg>
+      </aside>
+      <main class="arrive">
+        <div data-when="empty errors creating unreachable">
+          <h1>Create your account</h1>
+          <p>This copy of Sonder is yours alone, so you do this once.</p>
+        </div>
+        <p class="notice" role="alert" data-when="unreachable">
+          Sonder is not answering, so the account was not created. Check that it is running, then try
+          again.
+        </p>
+        <form data-when="empty errors creating unreachable" data-next="today.html" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" autocomplete="name" aria-describedby="name-wrong" />
+            <p class="wrong" id="name-wrong" data-when="errors">Enter a name, or a nickname.</p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="username" aria-describedby="email-help email-wrong" />
+            <p id="email-help" data-when="empty creating unreachable">You sign in with this. Sonder sends no email.</p>
+            <p class="wrong" id="email-wrong" data-when="errors">Enter an email address, like you@example.com.</p>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="secret">
+              <input id="password" type="password" autocomplete="new-password" aria-describedby="password-help password-wrong" />
+              <button type="button" aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+            <p id="password-help" data-when="empty creating unreachable">
+              At least 15 characters. A short sentence works well. There is no reset email, so keep it
+              somewhere safe.
+            </p>
+            <p class="wrong" id="password-wrong" data-when="errors">Use at least 15 characters. This has 9.</p>
+          </div>
+          <button class="primary" data-when="empty errors unreachable">Create account</button>
+          <button class="primary" type="button" aria-disabled="true" data-when="creating">Creating your account…</button>
+        </form>
+        <div data-when="closed">
+          <h1>This copy has an owner</h1>
+          <p>Each copy of Sonder holds one account, and this one is already set up.</p>
+        </div>
+        <a class="primary" href="sign-in.html" data-when="closed">Sign in</a>
+      </main>
+    </div>
+    <script type="module" src="account.js"></script>
+    <script type="module" src="review.js"></script>
+  </body>
+</html>

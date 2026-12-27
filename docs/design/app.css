@@ -1,0 +1,297 @@
+/* The app shell: page header, side panel and phone bar. Load after menu.css. */
+body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  font-size: 15px;
+}
+
+.icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+kbd {
+  margin-left: auto;
+  color: var(--quiet);
+  font: 500 12px var(--ui);
+}
+
+/* Page */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+}
+
+.head .path {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.head .status {
+  margin-left: auto;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.status.trouble {
+  color: var(--ink);
+}
+
+.tool,
+.head select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+}
+
+.tool:hover {
+  background: var(--panel);
+}
+
+.tool[aria-pressed="true"],
+.tool[aria-expanded="true"] {
+  background: var(--selected);
+  color: var(--accent);
+}
+
+[data-theme="light"] .tool:is([aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--panel);
+}
+
+.tool.lined {
+  padding: 0 12px;
+  border-color: var(--line);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.switch {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.switch button {
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.switch [aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.banner {
+  margin: 0 20px 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 14px;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Side panel */
+.details {
+  flex: none;
+  width: 288px;
+  overflow: auto;
+  padding: 18px 20px;
+  background: var(--panel);
+  font-size: 14px;
+}
+
+.details h2 {
+  margin: 26px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.details h2:first-of-type {
+  margin-top: 0;
+}
+
+.details .close[aria-expanded] {
+  float: right;
+  margin-top: -6px;
+  background: none;
+  color: var(--ink);
+}
+
+.details label {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  color: var(--quiet);
+}
+
+.details select {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.details ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.details li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.details li a {
+  display: block;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.details li span,
+.details p {
+  margin: 0;
+  color: var(--quiet);
+}
+
+.phone-bar,
+.sheet {
+  display: none;
+}
+
+.toast {
+  position: fixed;
+  bottom: 88px;
+  left: 50%;
+  z-index: 9;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 14px;
+  transform: translateX(-50%);
+}
+
+/* Phone: the menu becomes a bar at the bottom, whatever it is on a computer. */
+@media (max-width: 720px) {
+  :root[data-menu] body {
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root[data-menu] .menu,
+  :root[data-menu] .menu-button {
+    display: none;
+  }
+
+  .phone-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+  }
+
+  .phone-bar > * {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-height: 50px;
+    padding: 5px 0;
+    border-radius: 10px;
+    color: var(--quiet);
+    font-size: 12px;
+    text-decoration: none;
+  }
+
+  .phone-bar .capture {
+    place-content: center;
+    justify-self: center;
+    width: 50px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .sheet:not([hidden]) {
+    position: fixed;
+    right: 8px;
+    bottom: 76px;
+    z-index: 6;
+    display: grid;
+    width: 200px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+  }
+
+  .sheet a,
+  .tool,
+  .head .switch button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .head {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+
+  .banner {
+    margin: 0 12px 8px;
+  }
+
+  .details {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 7;
+    width: auto;
+    max-height: 75dvh;
+    padding-bottom: 32px;
+    border-top: 1px solid var(--control);
+    border-radius: 18px 18px 0 0;
+    font-size: 16px;
+  }
+
+  .details select {
+    min-height: 44px;
+  }
+}
