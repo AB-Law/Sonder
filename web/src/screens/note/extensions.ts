@@ -1,23 +1,27 @@
-/** What a note may hold: headings, quotes and plain lists. */
+/** What a note may hold: headings, quotes, plain lists, dividers and styled text. */
 import { getSchema } from "@tiptap/core";
+import Highlight from "@tiptap/extension-highlight";
+import TextAlign from "@tiptap/extension-text-align";
 import UniqueID from "@tiptap/extension-unique-id";
 import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 
 import type { Content } from "./noteApi";
+import { TEXT_MARKS } from "./textMarks";
 
 export const EXTENSIONS = [
   StarterKit.configure({
     heading: { levels: [1, 2, 3] },
-    bold: false,
     code: false,
     codeBlock: false,
-    horizontalRule: false,
-    italic: false,
     link: false,
-    strike: false,
-    underline: false,
   }),
+  Highlight,
+  TextAlign.configure({
+    types: ["paragraph", "heading"],
+    alignments: ["left", "center"],
+  }),
+  ...TEXT_MARKS,
   // The backend finds each paragraph by this ID, in `attrs.id`.
   UniqueID.configure({
     types: ["paragraph", "heading"],

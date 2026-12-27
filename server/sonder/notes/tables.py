@@ -10,6 +10,7 @@ from uuid import UUID
 from pydantic import JsonValue
 from sqlalchemy import (
     CheckConstraint,
+    Computed,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -19,7 +20,7 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy import text as sql
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from sonder.accounts.service import AccountId
@@ -28,6 +29,14 @@ from sonder.notes.type_tables import NoteTypeRow
 
 # Real life. A space that is kept separate will get a world ID of its own.
 MAIN_WORLD_ID = UUID(int=0)
+
+# The words of a paragraph, ready to search. "simple" keeps whole words in any
+# language. A longer paragraph than this would not fit and would stop the save.
+SEARCHED_CHARACTERS = 100_000
+_SEARCH_WORDS = (
+    "to_tsvector('simple'::regconfig, "
+    f"left(normalize(text, NFC), {SEARCHED_CHARACTERS}))"
+)
 
 
 class ObjectRow(Base):
@@ -95,6 +104,7 @@ class PassageRow(Base):
         ),
         CheckConstraint("position >= 0", name="position_not_negative"),
         Index(None, "object_id", "position"),
+        Index(None, "search_words", postgresql_using="gin"),
     )
 
     # The ID is unique within its object, so text copied into another note
@@ -106,3 +116,7 @@ class PassageRow(Base):
     position: Mapped[int | None]
     text: Mapped[str]
     changed_in_id: Mapped[UUID]
+    # The database keeps this in step with the text. Only queries use it.
+    search_words: Mapped[str] = mapped_column(
+        TSVECTOR, Computed(_SEARCH_WORDS, persisted=True), deferred=True
+    )

@@ -14,8 +14,17 @@
 }
 
 .note-bar {
+  flex-wrap: wrap;
+  gap: 2px;
   border-block: 1px solid var(--color-line);
-  overflow-x: auto;
+}
+
+.note-split {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--color-line);
 }
 
 .note-status {
@@ -47,6 +56,59 @@
 .note-tool[aria-pressed="true"] {
   background: var(--color-selected);
   color: var(--color-accent);
+}
+
+.note-button {
+  min-width: 36px;
+  padding: 0 10px;
+  border-color: transparent;
+}
+
+.note-icon {
+  width: 18px;
+  height: 18px;
+  margin: 0 auto;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.note-bar mark,
+.tiptap mark {
+  border-radius: 3px;
+  background: var(--color-highlight);
+  color: var(--color-ink);
+}
+
+.note-bar mark {
+  padding: 0 5px;
+}
+
+.tiptap [data-font="inter"] {
+  font-family: var(--font-sans);
+}
+
+.tiptap [data-font="mono"] {
+  font-family: var(--font-mono);
+}
+
+.tiptap [data-size="small"] {
+  font-size: 0.85em;
+}
+
+.tiptap [data-size="large"] {
+  font-size: 1.2em;
+}
+
+.tiptap hr {
+  border: 0;
+  border-top: 1px solid var(--color-control);
+}
+
+.tiptap hr.ProseMirror-selectednode {
+  border-top: 2px solid var(--color-accent);
 }
 
 .note-writing {
@@ -137,12 +199,18 @@
   /* At the bottom, just above the keyboard. */
   .note-bar {
     order: 1;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     padding: 4px 10px;
   }
 
   .note-tool {
     min-height: 44px;
     font-size: 16px;
+  }
+
+  .note-button {
+    min-width: 44px;
   }
 
   .note-writing {

@@ -10,7 +10,11 @@ what works today.
 - [useNote.ts](useNote.ts): reads the note.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [extensions.ts](extensions.ts): what a note may hold.
-- [Toolbar.tsx](Toolbar.tsx): paragraph style and lists.
+- [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
+- [tools.tsx](tools.tsx): its buttons, and [icons.tsx](icons.tsx) their drawings.
+- [ToolbarSelect.tsx](ToolbarSelect.tsx): its drop-down lists.
+- [paragraphStyle.ts](paragraphStyle.ts): text, title, headings and quote.
+- [textMarks.ts](textMarks.ts): font and size for chosen words.
 - [noteSaver.ts](noteSaver.ts): when to save, and trying again.
 - [noteApi.ts](noteApi.ts): the note calls, as named outcomes.
 - [SaveStatus.tsx](SaveStatus.tsx): "Saved", and what went wrong.
@@ -31,12 +35,20 @@ what works today.
 - The title is the first heading of the document. The API has no title field.
 - The text is kept only while the page is open. Keeping it on the device is
   [offline saving](https://github.com/AB-Law/Sonder/issues/11).
+- Font and size apply to the chosen words, not the whole note, and are stored
+  as names, not CSS. Pasted text cannot bring other fonts or sizes.
+- A choice made by keyboard in a toolbar list keeps the focus there, so the
+  arrows can step through it (WCAG 3.2.2).
 - From the design, still to come: the side menu, topics and labels, Split and
-  Map, the Details panel, and other formatting.
-- Escape leaves the text for the toolbar, because Tab indents lists.
+  Map, the Details panel, check lists, images and tables.
+- Escape leaves the text for the toolbar, because Tab indents lists. Escape
+  there goes back.
 
 ## Tests
 
 [NoteScreen.test.tsx](NoteScreen.test.tsx) covers loading, empty and error
-states, [noteSaver.test.ts](noteSaver.test.ts) covers saving, and
-[write.spec.ts](../../../e2e/write.spec.ts) covers SAVE-1 and SAVE-5.
+states, [Toolbar.test.tsx](Toolbar.test.tsx) covers each toolbar action,
+[noteSaver.test.ts](noteSaver.test.ts) covers saving,
+[write.spec.ts](../../../e2e/write.spec.ts) covers SAVE-1 and SAVE-5, and
+[format.spec.ts](../../../e2e/format.spec.ts) checks that styles survive a
+reload and work by keyboard.

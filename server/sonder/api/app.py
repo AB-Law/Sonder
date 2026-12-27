@@ -15,10 +15,12 @@ from sonder.api.links import link_refused, links_router
 from sonder.api.note_types import note_types_router
 from sonder.api.notes import note_refused, notes_router
 from sonder.api.preferences import preferences_router
+from sonder.api.search import search_router
 from sonder.api.session import SessionCookie, require_sign_in
 from sonder.database.service import Database
 from sonder.graph.service import LinkError, Links
 from sonder.notes.service import NoteError, Notes, NoteTypes
+from sonder.search.service import Search
 from sonder.settings import Settings
 
 
@@ -53,4 +55,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(notes_router(Notes(database)))
     app.include_router(note_types_router(NoteTypes(database)))
     app.include_router(links_router(Links(database)))
+    app.include_router(search_router(Search(database)))
     return app
