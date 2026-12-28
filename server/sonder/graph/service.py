@@ -6,17 +6,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
-from sonder.graph import repository
+from sonder.graph import map_repository, repository
 from sonder.graph.maps import NoteMaps
 from sonder.graph.schemas import (
     Backlink,
     BoxPosition,
+    GraphArchive,
     Link,
     LinkedNoteNotFoundError,
     LinkError,
     LinkIdReusedError,
     LinkKind,
     LinkNotFoundError,
+    MapPosition,
     NewLink,
     Origin,
     OutgoingLink,
@@ -30,6 +32,7 @@ from sonder.notes.service import NoteReferences
 __all__ = [
     "Backlink",
     "BoxPosition",
+    "GraphArchive",
     "Link",
     "LinkError",
     "LinkIdReusedError",
@@ -37,6 +40,7 @@ __all__ = [
     "LinkNotFoundError",
     "LinkedNoteNotFoundError",
     "Links",
+    "MapPosition",
     "NewLink",
     "NoteMaps",
     "Origin",
@@ -44,6 +48,7 @@ __all__ = [
     "Place",
     "ReviewState",
     "UnknownParagraphError",
+    "read_graph_archive",
 ]
 
 
@@ -127,6 +132,19 @@ class Links:
         paragraph = (new.from_note_id, new.passage_id)
         if not await self._notes.paragraph_texts(owner, [paragraph]):
             raise UnknownParagraphError(new.passage_id)
+
+
+async def read_graph_archive(session: AsyncSession, owner: AccountId) -> GraphArchive:
+    """Give it a snapshot session, so it agrees with the notes read with it."""
+    links = await repository.all_of(session, owner)
+    boxes = await map_repository.all_of(session, owner)
+    return GraphArchive(
+        links=tuple(_to_link(row) for row in links),
+        map_positions=tuple(
+            MapPosition(map_note_id=b.map_note_id, note_id=b.note_id, x=b.x, y=b.y)
+            for b in boxes
+        ),
+    )
 
 
 async def _existing(session: AsyncSession, owner: AccountId, link_id: UUID) -> LinkRow:

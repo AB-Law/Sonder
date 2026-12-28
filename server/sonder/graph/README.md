@@ -18,6 +18,9 @@ and the data and errors in [schemas.py](schemas.py).
 | `NoteMaps.place(owner, map_note_id, box)` | Remembers where a box is |
 | `NoteMaps.positions(owner, map_note_id)` | The boxes placed on that map |
 
+`read_graph_archive(session, owner)` gives an export every link, in any review
+state, and every map position.
+
 A link's kind is relates to (the default), causes, part of or contradicts.
 
 ## The files
