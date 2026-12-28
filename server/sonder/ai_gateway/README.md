@@ -50,7 +50,8 @@ A `Provider` is one model; `StandInProvider` is the pretend one for tests.
 [tests/ai_gateway](../../tests/ai_gateway/test_gateway.py) covers PRIV-1, PRIV-8,
 mixed private and public text and two accounts;
 [test_routing.py](../../tests/ai_gateway/test_routing.py) the routing rules.
-PRIV-4, PRIV-5, PRIV-7, COST-1 and KEYS-1 come with later tasks.
+PRIV-5 is tested with the [AI queue](../extraction/README.md). PRIV-4, PRIV-7,
+COST-1 and KEYS-1 come with later tasks.
 
 ## Where to look next
 

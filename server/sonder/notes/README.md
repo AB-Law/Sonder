@@ -16,6 +16,9 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 | `version(owner, note_id, version_id)` | Any saved version |
 | `history(owner, note_id)`, `restore(owner, Restore)` | Lists versions; brings one back |
 
+`current_note()` and `every_note_id()` serve the
+[AI queue](../extraction/README.md).
+
 [Note types and their fields](types.md) are `NoteTypes`, `NoteGroups` holds [tags and collections](groups.md), `DailyPages` [journal pages](daily_pages.md),
 `Inbox` [captured thoughts](inbox.md), `NoteList` [all notes](listing.md) and
 `Conflicts` [choosing between two versions](conflicts.md), `NotePrivacy` [who may read a note](privacy.md). [Deletion](deletion.md) is apart.
