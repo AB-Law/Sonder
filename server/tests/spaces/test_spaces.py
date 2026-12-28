@@ -105,6 +105,17 @@ def test_a_type_the_owner_already_has_is_used_again(me: TestClient) -> None:
     assert len(type_names(me)) == 4
 
 
+def test_a_space_is_renamed_and_needs_a_name(me: TestClient) -> None:
+    space = new_space(me)
+    path = f"/spaces/{space['id']}"
+
+    reply = me.put(f"{path}/name", json={"name": "  The Salt Road "})
+
+    assert reply.json() == space | {"name": "The Salt Road"}
+    assert me.put(f"{path}/name", json={"name": "  "}).status_code == 422
+    assert me.get(path).json()["name"] == "The Salt Road"
+
+
 def test_sending_a_space_twice_changes_nothing(me: TestClient) -> None:
     space = new_space(me, "story")
     again = {key: space[key] for key in ("id", "name", "template")}
@@ -161,6 +172,7 @@ def test_another_account_cannot_see_or_change_a_space(
         them.get(path),
         them.get(f"{path}/notes"),
         them.put(f"{path}/switches", json={"status": True}),
+        them.put(f"{path}/name", json={"name": "Taken"}),
         them.put(f"{path}/notes/{theirs}"),
         them.delete(f"{path}/notes/{mine}"),
         them.delete(path),

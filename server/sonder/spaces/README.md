@@ -15,6 +15,7 @@ classes, and the data and errors in [schemas.py](schemas.py) and
 | --- | --- |
 | `all(owner)`, `get(owner, space_id)` | The owner's spaces, oldest first; one of them |
 | `create(owner, NewSpace)` | Makes a space from a template |
+| `rename(owner, space_id, Renaming)` | Gives the space a new name |
 | `switch(owner, space_id, Switches)` | Turns status and timeline on or off |
 | `arrange(owner, space_id, Arrangement)` | Replaces the overview blocks |
 | `overview(owner, space_id)` | The blocks, each with its notes as they are now |

@@ -17,6 +17,7 @@ from sonder.spaces.service import (
     NoteNotInSpaceError,
     NoteStillLinkedError,
     OverviewBlock,
+    Renaming,
     SeparateSpaceHasNotesError,
     SharedNote,
     SharedNotesError,
@@ -102,6 +103,10 @@ def _add_space_routes(router: APIRouter, spaces: Spaces) -> None:
     @router.get("/spaces/{space_id}", responses={NOT_FOUND: {}})
     async def one(space_id: UUID, owner: Owner) -> Space:
         return await spaces.get(owner, space_id)
+
+    @router.put("/spaces/{space_id}/name", responses={NOT_FOUND: {}})
+    async def rename(space_id: UUID, renaming: Renaming, owner: Owner) -> Space:
+        return await spaces.rename(owner, space_id, renaming)
 
     @router.put("/spaces/{space_id}/switches", responses={NOT_FOUND: {}})
     async def switch(space_id: UUID, switches: Switches, owner: Owner) -> Space:

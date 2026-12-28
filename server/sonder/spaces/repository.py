@@ -136,6 +136,16 @@ async def spaces_of_note(
     return [to_space(row) for row in rows]
 
 
+async def set_name(
+    session: AsyncSession, owner: AccountId, space_id: UUID, name: str
+) -> None:
+    await session.execute(
+        update(SpaceRow)
+        .where(SpaceRow.id == space_id, SpaceRow.owner_id == owner)
+        .values(name=name)
+    )
+
+
 async def set_switches(
     session: AsyncSession, owner: AccountId, space_id: UUID, switches: Switches
 ) -> None:

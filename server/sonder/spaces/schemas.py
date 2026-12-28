@@ -47,6 +47,10 @@ class Arrangement(Frozen):
     blocks: Annotated[tuple[Block, ...], AfterValidator(_each_type_once)]
 
 
+class Renaming(Frozen):
+    name: Label
+
+
 class NewSpace(Frozen):
     id: UUID
     name: Label

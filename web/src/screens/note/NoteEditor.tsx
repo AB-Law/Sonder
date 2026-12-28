@@ -80,7 +80,9 @@ export function useNoteEditor(writing: Writing) {
   const editor: Editor = useEditor({
     extensions: EXTENSIONS,
     content: waiting ?? content,
-    autofocus: versionId === null ? "start" : false,
+    // A new note starts at its title, also one stored before it was opened.
+    autofocus:
+      versionId === null || window.history.state === "fresh" ? "start" : false,
     editorProps: {
       attributes: { ...TEXTBOX, "aria-label": label },
       // Tab indents a list, so there has to be another way out of the text.
