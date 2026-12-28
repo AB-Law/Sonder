@@ -17,6 +17,23 @@ Part of the [writing screen](README.md), and of the daily page's editor. Typing
 - [linkSync.ts](linkSync.ts) with [linkMentions.ts](linkMentions.ts): the stored
   links. [linkApi.ts](linkApi.ts): finding and creating notes.
 
+## Linked here
+
+The Details panel lists the notes that link to this one, each with the sentence
+around the link. Choosing one opens it at that paragraph.
+
+- [Backlinks.tsx](Backlinks.tsx): the list, read by
+  [backlinkApi.ts](backlinkApi.ts) each time the panel opens.
+- [linkedSentence.ts](linkedSentence.ts): picks the sentence by this note's name.
+  A link made under an earlier name shows its whole paragraph.
+- A link made on a map has no sentence, and the list says so.
+- Each note is listed once, however many links it has here.
+- Still to come from the design: "Journal" and how long ago, which need the API
+  to say more about each source.
+
+Tests: [Backlinks.test.tsx](Backlinks.test.tsx) covers loading, empty and error
+states, and [linkedSentence.test.ts](linkedSentence.test.ts) the sentence.
+
 ## Rules that must stay true
 
 1. A link holds the note's ID. Its name is only what to show until the current

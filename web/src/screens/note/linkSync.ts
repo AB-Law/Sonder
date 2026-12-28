@@ -96,6 +96,11 @@ export function linksSettled(noteId: string): Promise<void> {
   return queues.get(noteId) ?? Promise.resolve();
 }
 
+/** The same, for every note. */
+export async function allLinksSettled(): Promise<void> {
+  await Promise.allSettled(queues.values());
+}
+
 /** On opening a note: reads the current names, and repairs a missed link. */
 export function openLinks(noteId: string, content: Content): void {
   if (mentionsIn(content).size > 0) {

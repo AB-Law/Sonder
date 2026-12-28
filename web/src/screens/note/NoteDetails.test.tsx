@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
@@ -57,11 +58,12 @@ test("when nothing answers it says so, and can try again", async () => {
   const answers: Parameters<typeof fakeApi>[0] = {};
   fakeApi(answers);
   open();
-  await screen.findByRole("alert");
+  const words = await screen.findByText("Details did not load.");
 
   answers["/note-types"] = ok([]);
   answers[PROPERTIES] = properties(null);
-  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  const failed = within(words.closest("div") ?? document.body);
+  fireEvent.click(failed.getByRole("button", { name: "Try again" }));
 
   expect(await screen.findByText("Make your first type")).toBeDefined();
 });
