@@ -22,6 +22,9 @@ Part of the [writing screen](README.md), and of the daily page's editor. Typing
 The Details panel lists the notes that link to this one, each with the sentence
 around the link. Choosing one opens it at that paragraph.
 
+Each entry also says how long ago its note was edited. A journal page says
+"Journal" instead, as in the design: its name is already its day.
+
 - [Backlinks.tsx](Backlinks.tsx): the list, read by
   [backlinkApi.ts](backlinkApi.ts) each time the panel opens.
 - [linkedSentence.ts](linkedSentence.ts): picks the sentence by this note's name.

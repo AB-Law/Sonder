@@ -20,12 +20,21 @@ function note(name: string) {
   return ok({ paragraphs: [{ id: "p0", text: name }] });
 }
 
-function link(from: string, name: string, text: string | null) {
+const LONG_AGO = new Date(Date.now() - 22 * 24 * 3600 * 1000).toISOString();
+
+function link(
+  from: string,
+  name: string,
+  text: string | null,
+  journal = false,
+) {
   const passage = text === null ? null : `p-${from}`;
   return {
     link: { from_note_id: from, passage_id: passage },
     source_name: name,
     passage_text: text,
+    source_is_journal: journal,
+    source_edited_at: LONG_AGO,
   };
 }
 
@@ -75,7 +84,7 @@ test("each note is listed once, with the sentence around the link", async () => 
   const walk = await screen.findByRole("link", { name: "Walk" });
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
   expect(walk.parentElement?.textContent).toBe(
-    "Walk“The Old survey map helps.”",
+    "Walk“The Old survey map helps.” 3 weeks ago",
   );
   expect(screen.getByRole("link", { name: "Untitled note" })).toBeDefined();
   expect(screen.getByText(/the link is not in its text/)).toBeDefined();
@@ -93,4 +102,22 @@ test("choosing a note opens it at the paragraph", async () => {
   expect(window.location.pathname + window.location.hash).toBe(
     "/notes/a#paragraph-p-a",
   );
+});
+
+test("a journal page says Journal; another note says how long ago", async () => {
+  fakeApi({
+    [NOTE]: note("Rivers"),
+    [LINKS]: ok([
+      link("a", "Sunday, 27 December", "I kept thinking about Rivers.", true),
+      link("b", "A walk", null),
+    ]),
+  });
+  show();
+
+  const [journal, walk] = await screen.findAllByRole("listitem");
+
+  expect(journal?.textContent).toContain("Rivers.” Journal");
+  expect(journal?.textContent).not.toContain("ago");
+  expect(walk?.textContent).toContain("3 weeks ago");
+  expect(walk?.textContent).not.toContain("Journal");
 });

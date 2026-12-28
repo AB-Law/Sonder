@@ -43,7 +43,7 @@ test("a note linked with @ by keyboard lists the link back", async ({
     .getByRole("complementary", { name: "Details" })
     .getByRole("link", { name: "Rivers" })
     .first();
-  await expect(page.getByText(`“See ${name}”`)).toBeVisible();
+  await expect(page.getByText(`“See ${name}” just now`)).toBeVisible();
   await source.press("Enter");
   await expect(text).toContainText(`See ${name}`);
 });

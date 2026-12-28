@@ -12,8 +12,8 @@ and [types design](../../../../docs/design/screens/library/types.html).
   [Filters.tsx](Filters.tsx), and the list.
 - [NoteListing.tsx](NoteListing.tsx): the pages of notes, drawn by
   [NoteRows.tsx](NoteRows.tsx), with [NoMatches.tsx](NoMatches.tsx) for none.
-  [useBrowse.ts](useBrowse.ts) reads them, and [editedWhen.ts](editedWhen.ts)
-  puts a time into words.
+  [useBrowse.ts](useBrowse.ts) reads them, and
+  [editedWhen.ts](../../shared/editedWhen.ts) puts a time into words.
 - [TypesTab.tsx](TypesTab.tsx): the types, each a
   [TypeSection.tsx](TypeSection.tsx), with [typesApi.ts](typesApi.ts).
 - [FormDialog.tsx](../../shared/FormDialog.tsx): the pop-up form, used by

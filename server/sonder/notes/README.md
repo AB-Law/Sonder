@@ -28,9 +28,9 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 `NoteGroups` holds [tags and collections](groups.md), `DailyPages` [journal pages](daily_pages.md),
 `Inbox` [captured thoughts](inbox.md) and `NoteList` [all notes](listing.md). [Deletion](deletion.md) is apart.
 [Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences` gives other
-modules `names`, `paragraph_texts`, `journal_notes` and `inbox_notes` for note IDs.
-A note's name is its first paragraph with words, cut at 200 characters.
-Export reads with `read_notes_archive`; import uses `restore_notes_archive`.
+modules `names`, `paragraph_texts`, `edit_times`, `journal_notes` and
+`inbox_notes` for note IDs. A note's name is its first paragraph with words, cut
+at 200 characters. Export reads with `read_notes_archive`, import uses `restore_notes_archive`.
 A field is text, a number, a date (`2026-01-31`) or a choice from a list.
 `owner` is the signed-in `AccountId`. A refusal raises `NoteError`, changes nothing.
 Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../worker/README.md).

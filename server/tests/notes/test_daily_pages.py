@@ -160,6 +160,7 @@ def test_another_account_has_its_own_page_and_cannot_see_mine(run: Run) -> None:
 
         assert theirs.note.version.note_id != note_id
         assert not await NoteReferences(database).journal_notes(OTHER, [note_id])
+        assert not await NoteReferences(database).edit_times(OTHER, [note_id])
         with pytest.raises(NoteNotFoundError):
             await Notes(database).latest(OTHER, note_id)
         assert await pages.page(OWNER, date(2026, 3, 1)) == mine

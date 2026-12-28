@@ -107,7 +107,10 @@ class Links:
         await self._check_note(owner, note_id)
         async with self._database.transaction() as session:
             rows = await repository.accepted_to(session, owner, note_id)
-        names = await self._notes.names(owner, {row.from_id for row in rows})
+        sources = {row.from_id for row in rows}
+        names = await self._notes.names(owner, sources)
+        journal = await self._notes.journal_notes(owner, sources)
+        edited = await self._notes.edit_times(owner, sources)
         texts = await self._notes.paragraph_texts(
             owner,
             {(row.from_id, row.passage_id) for row in rows if row.passage_id},
@@ -119,6 +122,8 @@ class Links:
                 passage_text=texts.get((row.from_id, row.passage_id))
                 if row.passage_id
                 else None,
+                source_is_journal=row.from_id in journal,
+                source_edited_at=edited[row.from_id],
             )
             for row in rows
         )

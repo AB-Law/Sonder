@@ -70,6 +70,8 @@ class Backlink(Frozen):
     source_name: str
     # The paragraph that holds the link, if it is still in the source's text.
     passage_text: str | None
+    source_is_journal: bool
+    source_edited_at: datetime
 
 
 class Place(Frozen):
