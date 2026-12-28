@@ -14,6 +14,7 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 | `save(owner, Change)` | Adds a version, and returns the other text if they conflict |
 | `latest(owner, note_id)` | The newest version and its paragraphs |
 | `version(owner, note_id, version_id)` | Any saved version |
+| `history(owner, note_id)`, `restore(owner, Restore)` | Lists versions; brings one back |
 
 | `NoteTypes` method | Does |
 | --- | --- |
@@ -86,8 +87,8 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 - A removed paragraph keeps its row with an empty position, so that anything
   pointing at it still can.
 - The database refuses a version or paragraph that points into another note.
-- A stale save is stored as the newest version. The text it did not see stays
-  as an earlier version and is returned as `unseen`. Nothing is merged.
+- A stale save, or restore, is stored as the newest version. The text it did not
+  see stays as an earlier one and is returned as `unseen`. Nothing is merged.
 - A change sent twice queues no second job.
 - The job carries IDs only, so no writing is copied into the job queue.
 - Saves of one note wait for each other, so version numbers cannot clash.
@@ -110,9 +111,8 @@ reading (SAVE-3), [test_jobs.py](../../tests/notes/test_jobs.py) the job (SAVE-6
 the tables. [test_owners.py](../../tests/notes/test_owners.py) covers two accounts.
 [test_note_types.py](../../tests/notes/test_note_types.py) covers types on the
 database, and [test_field_values.py](../../tests/notes/test_field_values.py)
-which values are accepted. The endpoints are in
-[tests/api](../../tests/api/test_note_types.py). Still to come are
-HIST-1 and the rest of SAVE-1 to SAVE-8.
+which values are accepted, [test_history.py](../../tests/notes/test_history.py)
+HIST-1. Endpoints: [tests/api](../../tests/api). To come: the rest of SAVE-1 to 8.
 
 ## Where to look next
 

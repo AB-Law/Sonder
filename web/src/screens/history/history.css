@@ -1,0 +1,153 @@
+/* Versions on the left, the chosen one on the right: docs/design/screens/history. */
+.history-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.history-times {
+  flex: none;
+  width: 240px;
+  overflow: auto;
+  padding: 12px;
+  border-right: 1px solid var(--color-line);
+}
+
+.history-entry {
+  display: grid;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-entry span {
+  color: var(--color-quiet);
+  font-size: 13px;
+}
+
+.history-entry[aria-current="true"] {
+  background: var(--color-selected);
+  color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.history-more {
+  min-height: 32px;
+  padding: 0 12px;
+  color: var(--color-quiet);
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.history-earlier {
+  margin-left: 12px;
+  border-left: 1px solid var(--color-line);
+}
+
+.history-reading {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 16px 40px 80px;
+}
+
+.history-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 14px;
+}
+
+.history-bar p {
+  margin-right: auto;
+}
+
+.history-restore {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history-restore:disabled {
+  opacity: 0.6;
+}
+
+.history-said {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.history-text {
+  font: 400 20px/1.7 var(--font-writing);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.history-text .tiptap > * {
+  margin: 0 0 0.9em;
+}
+
+.history-text ins,
+.history-text del {
+  display: block;
+  text-decoration: none;
+}
+
+.history-text ins {
+  border-radius: 6px;
+  background: var(--color-highlight);
+}
+
+.history-text del {
+  color: var(--color-quiet);
+  text-decoration: line-through;
+}
+
+/* A picture's description box is for writing, not for looking back. */
+.history-text .note-image input {
+  display: none;
+}
+
+.history-message {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+@media (max-width: 720px) {
+  .history-body {
+    flex-direction: column;
+  }
+
+  .history-times {
+    width: auto;
+    max-height: 30dvh;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .history-more {
+    min-height: 44px;
+  }
+
+  .history-reading {
+    padding: 14px 20px 40px;
+  }
+}

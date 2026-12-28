@@ -10,7 +10,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
-from sonder.notes.schemas import Paragraph
+from sonder.notes.schemas import Paragraph, VersionSummary
 from sonder.notes.tables import ObjectRow, ObjectVersionRow, PassageRow
 
 
@@ -78,6 +78,22 @@ async def latest_version(
         .where(ObjectVersionRow.object_id == note_id)
         .order_by(ObjectVersionRow.number.desc())
         .limit(1)
+    )
+
+
+async def version_summaries(
+    session: AsyncSession, owner: AccountId, note_id: UUID
+) -> tuple[VersionSummary, ...]:
+    """Newest first. The text is left out, as a note can have very many."""
+    row = ObjectVersionRow
+    found = await session.execute(
+        select(row.id, row.number, row.based_on_id, row.created_at)
+        .join(ObjectRow, ObjectRow.id == row.object_id)
+        .where(row.object_id == note_id, ObjectRow.owner_id == owner)
+        .order_by(row.number.desc())
+    )
+    return tuple(
+        VersionSummary.model_validate(one, from_attributes=True) for one in found
     )
 
 
