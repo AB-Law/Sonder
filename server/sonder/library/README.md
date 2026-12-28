@@ -37,7 +37,7 @@ Imports are not built yet.
 
 - Images are files in `SONDER_FILES_DIR`, not rows, so the database stays small.
   A backup needs that folder as well as the database. In Docker it is the
-  `files` volume.
+  `files` volume. [backup](../../../backup/README.md) copies both.
 - PNG, JPEG, GIF and WebP up to 10 MB, told apart by their first bytes. SVG is
   refused because it can carry scripts.
 - An image belongs to the note it was added to. Its description is part of the
@@ -47,6 +47,8 @@ Imports are not built yet.
 ## Tests
 
 [tests/library](../../tests/library/test_images.py) covers adding and reading,
+two accounts and which files are refused. The planned test cases PORT-1 to
+PORT-4 are still to come. BACK-1 is in [backup](../../../backup/README.md).
 two accounts and which files are refused.
 [test_export.py](../../tests/library/test_export.py) covers both exports and
 SAVE-8, and [test_markdown.py](../../tests/library/test_markdown.py) the text
