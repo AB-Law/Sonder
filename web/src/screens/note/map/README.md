@@ -1,14 +1,14 @@
 # Map of a note
 
 The note and what it links to, as boxes with named lines. It follows the
-[writing design](../../../../../docs/design/screens/writing/writing.html). It is at
-a note's address plus `#map`, opened by the writing screen's "Map" button. The
-[Write, Split and Map switch](https://github.com/AB-Law/Sonder/issues/70) is still to come.
+[writing design](../../../../../docs/design/screens/writing/writing.html). It shows in the
+[writing screen's](../README.md) Map view, at a note's address plus `#map`, and
+beside the text in Split, at `#split`.
 
 ## The files
 
-- [MapScreen.tsx](MapScreen.tsx): the screen around the map.
-- [NoteMap.tsx](NoteMap.tsx): reading it, with loading and failed.
+- [NoteMap.tsx](NoteMap.tsx): reading it, with loading and failed, and again
+  after each save of the text.
 - [MapView.tsx](MapView.tsx): the map once read, as boxes or as a list.
 - [Board.tsx](Board.tsx): lines and their names; [Box.tsx](Box.tsx): one box.
 - [LinkRow.tsx](LinkRow.tsx): renaming and removing one link.

@@ -1,5 +1,5 @@
 /** The map once it has been read: as boxes, or as a list. */
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import type { OutgoingLink } from "../../../api/client";
 import { useMediaQuery } from "../../../shared/useMediaQuery";
@@ -21,6 +21,9 @@ interface Props {
 function useMapState({ noteId, data, onLinks }: Props) {
   const [words, say] = useState("");
   const latest = useRef(data.links);
+  useLayoutEffect(() => {
+    latest.current = data.links;
+  }, [data.links]);
   const { changes, add } = useLinks({
     noteId,
     current: () => latest.current,

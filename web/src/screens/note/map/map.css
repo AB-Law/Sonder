@@ -1,10 +1,4 @@
 /* The map of a note, after docs/design/screens/writing. */
-.map-screen {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-}
-
 .map-bar,
 .map-picked,
 .map-row {

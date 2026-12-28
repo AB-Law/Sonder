@@ -11,7 +11,8 @@ what works today.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [DayEditor.tsx](DayEditor.tsx): the [daily page](../today/README.md)'s editor.
 - [Labels and type](labels-and-type.md): topics, #labels and the Details panel.
-- [Map](map/README.md): what the note links to, as boxes, at `#map`.
+- [Write, Split and Map](views.md): the view switch.
+- [Map](map/README.md): what the note links to, as boxes.
   [Links](links.md): the @ picker.
 - [extensions.ts](extensions.ts): what a note may hold;
   [blocks.ts](blocks.ts) is check lists and tables, [images.md](images.md) pictures.
@@ -41,7 +42,6 @@ what works today.
   as names, not CSS. Pasted text cannot bring other fonts or sizes.
 - A choice made by keyboard in a toolbar list keeps the focus there, so the
   arrows can step through it (WCAG 3.2.2).
-- Still to come from the design: the side menu and the Split view.
 - "Tick item" and Ctrl Enter tick a box, because Tab indents and never reaches it.
 - A new table is two by two with a header row, for screen readers. Its row and
   column buttons show only inside it, and it cannot hold another table.

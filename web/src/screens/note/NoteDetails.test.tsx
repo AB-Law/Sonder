@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
 
 import { fakeApi } from "../../test/fakeApi";
@@ -18,8 +19,15 @@ function properties(typeId: string | null, values: object = {}) {
   return ok({ note_id: "n1", type_id: typeId, values });
 }
 
+function Details({ stored }: { stored: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <NoteDetails noteId="n1" stored={stored} open={open} onOpen={setOpen} />
+  );
+}
+
 function open(stored = true) {
-  render(<NoteDetails noteId="n1" stored={stored} />);
+  render(<Details stored={stored} />);
   fireEvent.click(screen.getByRole("button", { name: "Details" }));
 }
 

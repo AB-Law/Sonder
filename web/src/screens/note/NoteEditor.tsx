@@ -2,8 +2,6 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { rememberNote } from "../../shared/lastNote";
-import { openMap } from "../../shared/mapAddress";
-import { openHome } from "../../shared/noteAddress";
 import { keepUntilSaved } from "../../shared/pendingSaves";
 import { EXTENSIONS } from "./extensions";
 import { ImageBanners } from "./ImageBanners";
@@ -11,16 +9,18 @@ import { ImageButton } from "./ImageButton";
 import { LinkPicker } from "./LinkPicker";
 import { openLinks, syncLinks } from "./linkSync";
 import type { Content } from "./noteApi";
-import { NoteDetails } from "./NoteDetails";
+import { NoteHead } from "./NoteHead";
 import { NoteLabels } from "./NoteLabels";
+import { NoteMap } from "./map/NoteMap";
 import { NoteSaver } from "./noteSaver";
 import { pictureHandlers } from "./pictureInput";
-import { SaveBanners, SaveLabel } from "./SaveStatus";
+import { SaveBanners } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
 import { useFoundParagraph } from "./useFoundParagraph";
 import { useImages } from "./useImages";
 import type { PickerKeys } from "./usePickerKeys";
 import { useStored } from "./useStored";
+import { useRevision, useView } from "./useView";
 
 interface Props {
   noteId: string;
@@ -111,7 +111,7 @@ export function useNoteEditor(writing: Writing) {
   const picker = (
     <LinkPicker editor={editor} noteId={noteId} keys={pickerKeys} />
   );
-  return { editor, state, images, picker };
+  return { editor, saver, state, images, picker };
 }
 
 /** Read by screen readers only. */
@@ -126,40 +126,34 @@ export function ToolbarHint() {
 
 export function NoteEditor({ noteId, content, versionId }: Props) {
   const toolbar = useRef<HTMLDivElement>(null);
-  const { editor, state, images, picker } = useNoteEditor({
+  const { revision, stored: linksStored } = useRevision(noteId);
+  const { editor, saver, state, images, picker } = useNoteEditor({
     noteId,
     content,
     versionId,
     label: "Note text",
     onStored: () => {
       rememberNote(noteId);
+      linksStored();
     },
     onEscape: () => toolbar.current?.querySelector("select")?.focus(),
   });
   const stored = useStored(versionId, state.status);
 
+  const { view, narrow, show } = useView(noteId, saver);
+
   useFoundParagraph(editor);
 
   return (
-    <main className="note">
-      <header className="note-head">
-        <button type="button" className="note-tool" onClick={openHome}>
-          ← Home
-        </button>
-        <SaveLabel status={state.status} />
-        {stored && (
-          <button
-            type="button"
-            className="note-tool"
-            onClick={() => {
-              openMap(noteId);
-            }}
-          >
-            Map
-          </button>
-        )}
-        <NoteDetails noteId={noteId} stored={stored} />
-      </header>
+    <main className="note" data-view={view}>
+      <NoteHead
+        noteId={noteId}
+        status={state.status}
+        stored={stored}
+        view={view}
+        narrow={narrow}
+        onView={show}
+      />
       <SaveBanners state={state} />
       <ImageBanners {...images.adding} />
       <Toolbar editor={editor} ref={toolbar}>
@@ -170,10 +164,18 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
         />
       </Toolbar>
       <ToolbarHint />
-      <div className="note-writing">
-        {stored && <NoteLabels noteId={noteId} />}
-        <EditorContent editor={editor} className="note-column" />
-        {picker}
+      <div className="note-body">
+        {/* Hidden, never removed, so the text and the cursor stay. */}
+        <div className="note-writing">
+          {stored && <NoteLabels noteId={noteId} />}
+          <EditorContent editor={editor} className="note-column" />
+          {picker}
+        </div>
+        {view !== "write" && (
+          <section className="note-map" aria-label="Map of this note">
+            <NoteMap noteId={noteId} revision={revision} />
+          </section>
+        )}
       </div>
     </main>
   );

@@ -16,10 +16,8 @@ import {
   type PreferencesState,
 } from "./session/usePreferences";
 import { LibraryScreen } from "./screens/library/LibraryScreen";
-import { MapScreen } from "./screens/note/map/MapScreen";
 import { useLibraryPlace } from "./shared/libraryAddress";
-import { useMapRequested } from "./shared/mapAddress";
-import { useNoteAddress, type NoteAddress } from "./shared/noteAddress";
+import { useNoteAddress } from "./shared/noteAddress";
 import { useSearchRequested, useSearchShortcut } from "./shared/searchAddress";
 import { SearchScreen } from "./screens/search/SearchScreen";
 import { useDayAddress } from "./shared/todayAddress";
@@ -61,19 +59,6 @@ function Day({ asked, state }: { asked: string; state: PreferencesState }) {
   );
 }
 
-/** A note, as text or as its map. */
-function OpenNote({ note }: { note: NoteAddress }) {
-  const map = useMapRequested();
-  if (map) {
-    return <MapScreen key={note.id} noteId={note.id} />;
-  }
-  return (
-    <Suspense fallback={<OpeningScreen />}>
-      <NoteScreen key={note.id} address={note} />
-    </Suspense>
-  );
-}
-
 /** Someone signed in: their theme, and the screen they ask for. */
 export function Member({ account, onSignedOut }: Props) {
   const preferences = usePreferences();
@@ -103,7 +88,9 @@ export function Member({ account, onSignedOut }: Props) {
     return <LibraryScreen place={library} />;
   }
   return note ? (
-    <OpenNote note={note} />
+    <Suspense fallback={<OpeningScreen />}>
+      <NoteScreen key={note.id} address={note} />
+    </Suspense>
   ) : (
     <SignedInScreen account={account} onSignedOut={onSignedOut} />
   );

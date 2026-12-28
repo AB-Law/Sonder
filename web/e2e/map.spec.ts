@@ -28,6 +28,7 @@ test("a note is linked on its map, moved, renamed and unlinked by keyboard", asy
   const to = await createNote(page, "Buried streams");
   await page.goto(`/notes/${from}`);
   await page.getByRole("button", { name: "Map" }).press("Enter");
+  const map = page.getByRole("region", { name: "Map of this note" });
 
   const add = page.getByRole("combobox", { name: "Note to add to the map" });
   await add.fill("Buried str");
@@ -35,14 +36,14 @@ test("a note is linked on its map, moved, renamed and unlinked by keyboard", asy
     page.getByRole("option", { name: /Buried streams/ }).first(),
   ).toBeVisible();
   await add.press("Enter");
-  await expect(page.getByRole("status")).toHaveText("Saved");
+  await expect(map.getByRole("status")).toHaveText("Saved");
   const back = await page.request.get(`/api/notes/${to}/backlinks`);
   expect(await back.text()).toContain(from);
 
   const box = page.getByRole("button", { name: "Buried streams", exact: true });
   const start = await box.boundingBox();
   await box.press("ArrowRight");
-  await expect(page.getByRole("status")).toHaveText("Saved");
+  await expect(map.getByRole("status")).toHaveText("Saved");
   await page.reload();
   await expect(box).toBeVisible();
   expect((await box.boundingBox())?.x).toBeCloseTo((start?.x ?? 0) + 20, 0);
