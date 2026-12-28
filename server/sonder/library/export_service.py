@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
-from sonder.graph.service import read_graph_archive
+from sonder.graph.service import read_decisions, read_graph_archive
 from sonder.library import repository
 from sonder.library.export_schemas import ArchivedImage, Export, World
 from sonder.library.files import ImageFiles
@@ -57,6 +57,7 @@ class Exports:
             async with self._database.snapshot() as session:
                 notes = await read_notes_archive(session, owner)
                 graph = await read_graph_archive(session, owner)
+                decisions = await read_decisions(session, owner)
                 rows = await repository.all_of(session, owner)
                 spaces = await read_spaces_archive(session, owner)
             images = [await self._add_image(archive, owner, row) for row in rows]
@@ -65,6 +66,7 @@ class Exports:
                 worlds=_worlds(note.world_id for note in notes.notes),
                 notes=notes,
                 graph=graph,
+                decisions=decisions,
                 images=tuple(images),
                 spaces=spaces,
             )

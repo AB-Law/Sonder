@@ -16,6 +16,7 @@ from sonder.cli import import_json
 from sonder.library.service import Export
 from sonder.settings import Settings
 from tests.conftest import empty_database, migrate
+from tests.library.found_items import add_found_items
 from tests.two_accounts import MINE, THEIRS, signed_in, two_signed_in_accounts
 
 pytestmark = pytest.mark.integration
@@ -62,7 +63,9 @@ def write_everything(client: TestClient, settings: Settings) -> None:
     }
     assert client.post(f"/notes/{note}/versions", json=change).is_success
     _choose_between_two(client, note, first, document(paragraph(WORDS), picture))
-    other = new_note(client, paragraph("Other note"))
+    said = str(uuid4())
+    other = new_note(client, paragraph("Other note", said))
+    add_found_items(settings, other, said)
     _link_and_close(client, note, other)
     stars = str(uuid4())
     field = {"id": stars, "name": "Stars", "kind": "choice", "choices": ["5"]}
@@ -220,6 +223,7 @@ def test_port_1_everything_matches_after_an_import(
     assert all(dict(export.notes).values())
     assert all(dict(export.graph).values())
     assert export.images
+    assert export.decisions
     assert all(space.members for space in export.spaces)
     assert [space.kept_separate for space in export.spaces] == [False, True]
 

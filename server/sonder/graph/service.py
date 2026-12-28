@@ -6,14 +6,36 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
-from sonder.graph import map_repository, repository
+from sonder.graph import decisions, repository
+from sonder.graph.archive import read_decisions, read_graph_archive
+from sonder.graph.archive_schemas import (
+    ArchivedEntity,
+    ArchivedMention,
+    GraphArchive,
+)
 from sonder.graph.deletion import forget_note
+from sonder.graph.findings import Findings
+from sonder.graph.found_schemas import (
+    AiLink,
+    Decision,
+    FindingsError,
+    FoundAcrossWorldsError,
+    FoundInNote,
+    FoundKind,
+    FoundMention,
+    FoundNoteNotFoundError,
+    MentionNotFoundError,
+    NewAiLink,
+    NewMention,
+    NoteFindings,
+    QuoteNotInNoteError,
+    UnknownEntityError,
+)
 from sonder.graph.maps import NoteMaps
 from sonder.graph.restore import restore_graph_archive
 from sonder.graph.schemas import (
     Backlink,
     BoxPosition,
-    GraphArchive,
     Link,
     LinkAcrossWorldsError,
     LinkedNoteNotFoundError,
@@ -31,11 +53,23 @@ from sonder.graph.schemas import (
 )
 from sonder.graph.separation import linked_outside
 from sonder.graph.tables import LinkRow
+from sonder.graph.views import to_link
 from sonder.notes.service import NoteReferences
 
 __all__ = [
+    "AiLink",
+    "ArchivedEntity",
+    "ArchivedMention",
     "Backlink",
     "BoxPosition",
+    "Decision",
+    "Findings",
+    "FindingsError",
+    "FoundAcrossWorldsError",
+    "FoundInNote",
+    "FoundKind",
+    "FoundMention",
+    "FoundNoteNotFoundError",
     "GraphArchive",
     "Link",
     "LinkAcrossWorldsError",
@@ -46,15 +80,22 @@ __all__ = [
     "LinkedNoteNotFoundError",
     "Links",
     "MapPosition",
+    "MentionNotFoundError",
+    "NewAiLink",
     "NewLink",
+    "NewMention",
+    "NoteFindings",
     "NoteMaps",
     "Origin",
     "OutgoingLink",
     "Place",
+    "QuoteNotInNoteError",
     "ReviewState",
+    "UnknownEntityError",
     "UnknownParagraphError",
     "forget_note",
     "linked_outside",
+    "read_decisions",
     "read_graph_archive",
     "restore_graph_archive",
 ]
@@ -88,12 +129,21 @@ class Links:
             row = await _existing(session, owner, link_id)
             await self._check_worlds(owner, {row.from_id, row.to_id}, kind)
             row.kind = kind
-            return _to_link(row)
+            # What you change is yours, so reading the note again leaves it.
+            row.origin = Origin.YOU
+            return to_link(row)
 
     async def remove(self, owner: AccountId, link_id: UUID) -> None:
-        """Delete the link. Both notes stay as they are."""
+        """Delete the link. Both notes stay as they are.
+
+        Removing an AI link also records that you rejected it.
+        """
         async with self._database.transaction() as session:
-            await session.delete(await _existing(session, owner, link_id))
+            row = await _existing(session, owner, link_id)
+            if row.origin == Origin.AI:
+                await decisions.reject_link(session, owner, row.from_id, row.to_id)
+            else:
+                await session.delete(row)
 
     async def outgoing(
         self, owner: AccountId, note_id: UUID
@@ -103,7 +153,7 @@ class Links:
             rows = await repository.accepted_from(session, owner, note_id)
         names = await self._notes.names(owner, {row.to_id for row in rows})
         return tuple(
-            OutgoingLink(link=_to_link(row), target_name=names.get(row.to_id))
+            OutgoingLink(link=to_link(row), target_name=names.get(row.to_id))
             for row in rows
         )
 
@@ -122,7 +172,7 @@ class Links:
         )
         return tuple(
             Backlink(
-                link=_to_link(row),
+                link=to_link(row),
                 source_name=names[row.from_id],
                 passage_text=texts.get((row.from_id, row.passage_id))
                 if row.passage_id
@@ -159,19 +209,6 @@ class Links:
             raise LinkAcrossWorldsError
 
 
-async def read_graph_archive(session: AsyncSession, owner: AccountId) -> GraphArchive:
-    """Give it a snapshot session, so it agrees with the notes read with it."""
-    links = await repository.all_of(session, owner)
-    boxes = await map_repository.all_of(session, owner)
-    return GraphArchive(
-        links=tuple(_to_link(row) for row in links),
-        map_positions=tuple(
-            MapPosition(map_note_id=b.map_note_id, note_id=b.note_id, x=b.x, y=b.y)
-            for b in boxes
-        ),
-    )
-
-
 async def _existing(session: AsyncSession, owner: AccountId, link_id: UUID) -> LinkRow:
     row = await repository.by_id(session, owner, link_id)
     if row is None:
@@ -184,17 +221,4 @@ def _same(stored: LinkRow, sent: NewLink) -> Link:
     ends = (stored.from_id, stored.to_id, stored.passage_id)
     if ends != (sent.from_note_id, sent.to_note_id, sent.passage_id):
         raise LinkIdReusedError(sent.link_id)
-    return _to_link(stored)
-
-
-def _to_link(row: LinkRow) -> Link:
-    return Link(
-        id=row.id,
-        from_note_id=row.from_id,
-        to_note_id=row.to_id,
-        kind=LinkKind(row.kind),
-        passage_id=row.passage_id,
-        origin=Origin(row.origin),
-        review_state=ReviewState(row.review_state),
-        created_at=row.created_at,
-    )
+    return to_link(stored)
