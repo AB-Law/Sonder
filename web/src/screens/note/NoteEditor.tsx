@@ -2,6 +2,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { rememberNote } from "../../shared/lastNote";
+import { openMap } from "../../shared/mapAddress";
 import { openHome } from "../../shared/noteAddress";
 import { keepUntilSaved } from "../../shared/pendingSaves";
 import { EXTENSIONS } from "./extensions";
@@ -146,6 +147,17 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
           ← Home
         </button>
         <SaveLabel status={state.status} />
+        {stored && (
+          <button
+            type="button"
+            className="note-tool"
+            onClick={() => {
+              openMap(noteId);
+            }}
+          >
+            Map
+          </button>
+        )}
         <NoteDetails noteId={noteId} stored={stored} />
       </header>
       <SaveBanners state={state} />

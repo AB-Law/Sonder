@@ -2,7 +2,7 @@
 import type { Editor } from "@tiptap/core";
 import { useLayoutEffect, useState, type RefObject } from "react";
 
-import type { Choice } from "./linkChoices";
+import { ChoiceLabel } from "./ChoiceLabel";
 import { useLinkPicker } from "./useLinkPicker";
 import type { PickerKeys } from "./usePickerKeys";
 import "./links.css";
@@ -78,22 +78,6 @@ function useFollowWindow(open: boolean): void {
   }, [open]);
 }
 
-function Label({ choice }: { choice: Choice }) {
-  if (choice.kind === "retry") {
-    return <span>Try again</span>;
-  }
-  const [name, kind] =
-    choice.kind === "note"
-      ? [choice.target.name, choice.target.kind]
-      : [choice.name, "Create a new note"];
-  return (
-    <>
-      <span className="truncate">{name}</span>
-      <small>{kind}</small>
-    </>
-  );
-}
-
 function said(picker: ReturnType<typeof useLinkPicker>): string {
   const { query, targets, choices, creating } = picker;
   if (creating !== "idle") {
@@ -151,7 +135,7 @@ export function LinkPicker({ editor, noteId, keys }: Props) {
               choose(choice);
             }}
           >
-            <Label choice={choice} />
+            <ChoiceLabel choice={choice} />
           </li>
         ))}
       </ul>

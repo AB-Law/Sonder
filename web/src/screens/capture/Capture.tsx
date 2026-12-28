@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
+import type { CaptureControl } from "../../menu/captureControl";
 import { announceCaptured } from "../../shared/inboxAddress";
 import { CaptureDialog } from "./CaptureDialog";
 import { CaptureNotice } from "./CaptureNotice";
@@ -17,8 +18,13 @@ function notice(saved: boolean, open: boolean, status: Status): string | null {
   return lost && !open ? "Not saved. Your words are still in Capture." : null;
 }
 
+interface Props {
+  /** The screens, with whatever opens the box. */
+  children: (control: CaptureControl) => ReactNode;
+}
+
 /** Quick capture, on every screen of someone signed in. */
-export function Capture() {
+export function Capture({ children }: Props) {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
   const show = useCallback(() => {
@@ -45,17 +51,7 @@ export function Capture() {
 
   return (
     <>
-      {/* Above the writing toolbar, which a phone has at the bottom. */}
-      <button
-        type="button"
-        aria-keyshortcuts={
-          letter ? "C Control+Shift+Space" : "Control+Shift+Space"
-        }
-        onClick={show}
-        className="fixed right-4 bottom-20 z-20 min-h-12 cursor-pointer rounded-full border border-control bg-panel px-5 text-sm font-semibold text-accent shadow-lg md:right-6 md:bottom-6"
-      >
-        + Capture
-      </button>
+      {children({ open: show, letter })}
       <CaptureNotice words={notice(saved, open, thought.status)} />
       {open && (
         <CaptureDialog

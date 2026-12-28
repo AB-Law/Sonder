@@ -15,7 +15,7 @@ async function signIn(page: Page) {
 
 test("the theme and time zone survive signing out", async ({ page }) => {
   await signIn(page);
-  await page.getByRole("link", { name: "Preferences" }).press("Enter");
+  await page.getByRole("link", { name: "Settings" }).press("Enter");
 
   await page.getByLabel("Match this computer").press("ArrowDown");
   await page.getByLabel("Light").press("ArrowDown");
@@ -30,6 +30,6 @@ test("the theme and time zone survive signing out", async ({ page }) => {
 
   await signIn(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole("link", { name: "Preferences" }).click();
+  await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByLabel("Time zone")).toHaveValue("Asia/Tokyo");
 });

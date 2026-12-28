@@ -2,7 +2,7 @@
 .note {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: calc(100dvh - var(--bar-height, 0px));
 }
 
 .note-head,

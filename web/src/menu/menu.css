@@ -1,0 +1,182 @@
+/*
+ * The menu, after docs/design/shared/menu.css. The page itself still scrolls:
+ * the panel and the bar are fixed, and the shell leaves room for them.
+ */
+.shell {
+  --menu-width: 216px;
+  padding-left: var(--menu-width);
+}
+
+/* Room for the button that brings the menu back. */
+.shell[data-menu="hidden"] {
+  --menu-width: 56px;
+}
+
+.menu-toggle {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 11;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--color-quiet);
+  cursor: pointer;
+}
+
+.menu-toggle:hover {
+  color: var(--color-ink);
+}
+
+.menu-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.side-menu:not([hidden]) {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: var(--menu-width);
+  overflow-y: auto;
+  padding: 10px 12px 14px;
+  background: var(--color-panel);
+  font-size: 15px;
+}
+
+/* Beside the menu button. */
+.side-menu-brand {
+  align-self: flex-start;
+  margin: 0 0 14px 44px;
+  color: var(--color-accent);
+  font: 500 24px/36px var(--font-writing);
+}
+
+.side-menu a:not(.side-menu-brand),
+.side-menu button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--color-quiet);
+  cursor: pointer;
+}
+
+.side-menu a:not(.side-menu-brand):hover,
+.side-menu button:hover {
+  color: var(--color-ink);
+}
+
+.side-menu .side-menu-capture {
+  margin-bottom: 12px;
+  border-color: var(--color-control);
+  color: var(--color-ink);
+}
+
+.side-menu .side-menu-settings {
+  margin-top: auto;
+}
+
+.side-menu kbd {
+  margin-left: auto;
+  color: var(--color-quiet);
+  font: 500 12px var(--font-sans);
+}
+
+.shell .side-menu [aria-current],
+.shell .phone-bar [aria-current] {
+  background: var(--color-selected);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.phone-bar {
+  display: none;
+}
+
+/* Phone: a bar at the bottom, whatever the menu is on a computer. */
+@media (max-width: 720px) {
+  .shell,
+  .shell[data-menu="hidden"] {
+    --bar-height: calc(63px + env(safe-area-inset-bottom, 0px));
+    padding: 0 0 var(--bar-height);
+  }
+
+  .menu-toggle,
+  .side-menu:not([hidden]) {
+    display: none;
+  }
+
+  .phone-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    height: var(--bar-height);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--color-line);
+    background: var(--color-panel);
+  }
+
+  .phone-bar > a,
+  .phone-bar > button,
+  .phone-more > button {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    width: 100%;
+    min-height: 50px;
+    padding: 5px 0;
+    border-radius: 10px;
+    color: var(--color-quiet);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .phone-bar > .phone-bar-capture {
+    place-content: center;
+    justify-self: center;
+    width: 50px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .phone-sheet {
+    position: fixed;
+    right: 8px;
+    bottom: calc(var(--bar-height) + 8px);
+    display: grid;
+    width: 200px;
+    padding: 8px;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: var(--color-panel);
+  }
+
+  .phone-sheet a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+  }
+}

@@ -17,7 +17,7 @@ test("a thought is captured by keyboard with no questions", async ({
   page,
 }) => {
   await signIn(page);
-  const button = page.getByRole("button", { name: "+ Capture" });
+  const button = page.getByRole("button", { name: "Capture", exact: true });
   await expect(button).toBeVisible();
   const box = page.getByRole("textbox", { name: "Your thought" });
 
