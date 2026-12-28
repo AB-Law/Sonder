@@ -1,7 +1,14 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
 
+import { matching } from "../../test/browser";
 import { fakeApi } from "../../test/fakeApi";
 import { NoteDetails } from "./NoteDetails";
 
@@ -94,4 +101,68 @@ test("a value that was not saved is said", async () => {
   expect(
     await screen.findByText("That was not saved. Try again."),
   ).toBeDefined();
+});
+
+function panel() {
+  return screen.queryByRole("complementary", { name: "Details" });
+}
+
+function toggle(from: Element = document.body, extra: object = {}) {
+  fireEvent.keyDown(from, { key: "\\", ctrlKey: true, ...extra });
+}
+
+test("Ctrl or Cmd and backslash opens and closes it", () => {
+  fakeApi({});
+  render(<Details stored={false} />);
+
+  toggle();
+  expect(panel()).not.toBeNull();
+  toggle(document.body, { ctrlKey: false, metaKey: true });
+  expect(panel()).toBeNull();
+  // AltGr, which types a backslash on some keyboards.
+  toggle(document.body, { altKey: true });
+  expect(panel()).toBeNull();
+});
+
+test("where it covers the text it takes the focus, and Escape gives it back", () => {
+  fakeApi({});
+  open(false);
+  const close = screen.getByRole("button", { name: "Close" });
+  expect(document.activeElement).toBe(close);
+
+  fireEvent.keyDown(close, { key: "Escape" });
+
+  expect(panel()).toBeNull();
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "Details" }),
+  );
+});
+
+test("where it covers the text, leaving it with the keyboard closes it", () => {
+  fakeApi({});
+  open(false);
+  const button = screen.getByRole("button", { name: "Details" });
+
+  act(() => {
+    button.focus();
+  });
+
+  expect(panel()).toBeNull();
+  expect(document.activeElement).toBe(button);
+});
+
+test("beside the text it takes no focus and stays open", () => {
+  matching.add("(min-width: 1001px)");
+  fakeApi({});
+  open(false);
+  const button = screen.getByRole("button", { name: "Details" });
+  expect(document.activeElement).not.toBe(
+    screen.getByRole("button", { name: "Close" }),
+  );
+
+  act(() => {
+    button.focus();
+  });
+
+  expect(panel()).not.toBeNull();
 });
