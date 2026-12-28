@@ -8,9 +8,11 @@ from pydantic import BaseModel
 
 from sonder.api.session import Owner
 from sonder.spaces.service import (
+    Arrangement,
     NewSpace,
     NoteInAnotherWorldError,
     NoteStillLinkedError,
+    OverviewBlock,
     SeparateSpaceHasNotesError,
     SharedNote,
     SharedNotesError,
@@ -21,6 +23,7 @@ from sonder.spaces.service import (
     SpaceNotFoundError,
     Spaces,
     Switches,
+    UnknownBlockTypeError,
 )
 
 NOT_FOUND = status.HTTP_404_NOT_FOUND
@@ -31,6 +34,7 @@ NO_CONTENT = status.HTTP_204_NO_CONTENT
 _REFUSALS: dict[type[SpaceError], tuple[int, str]] = {
     SpaceNotFoundError: (NOT_FOUND, "There is no such space."),
     SpaceExistsError: (CONFLICT, "A different space already has this ID."),
+    UnknownBlockTypeError: (NOT_FOUND, "There is no such note type."),
     NoteInAnotherWorldError: (CONFLICT, "This note belongs to another world."),
     NoteStillLinkedError: (
         CONFLICT,
@@ -63,6 +67,7 @@ async def space_refused(_request: Request, error: Exception) -> JSONResponse:
 def spaces_router(spaces: Spaces) -> APIRouter:
     router = APIRouter(tags=["spaces"])
     _add_space_routes(router, spaces)
+    _add_overview_routes(router, spaces)
     _add_member_routes(router, spaces, "/spaces/{space_id}/notes")
 
     @router.get("/notes/{note_id}/spaces", responses={NOT_FOUND: {}})
@@ -105,6 +110,16 @@ def _add_space_routes(router: APIRouter, spaces: Spaces) -> None:
     )
     async def remove(space_id: UUID, owner: Owner) -> None:
         await spaces.remove(owner, space_id)
+
+
+def _add_overview_routes(router: APIRouter, spaces: Spaces) -> None:
+    @router.get("/spaces/{space_id}/overview", responses={NOT_FOUND: {}})
+    async def overview(space_id: UUID, owner: Owner) -> list[OverviewBlock]:
+        return await spaces.overview(owner, space_id)
+
+    @router.put("/spaces/{space_id}/blocks", responses={NOT_FOUND: {}})
+    async def arrange(space_id: UUID, arrangement: Arrangement, owner: Owner) -> Space:
+        return await spaces.arrange(owner, space_id, arrangement)
 
 
 def _add_member_routes(router: APIRouter, spaces: Spaces, path: str) -> None:

@@ -40,6 +40,7 @@ from sonder.notes.list_schemas import (
     ListOrder,
     ListQuery,
     NotePage,
+    NoteSummary,
 )
 from sonder.notes.list_service import NoteList
 from sonder.notes.paragraph_reading import ReadableParagraph, readable_paragraphs
@@ -152,6 +153,7 @@ __all__ = [
     "NoteProperties",
     "NoteReferences",
     "NoteSaved",
+    "NoteSummary",
     "NoteTextSearch",
     "NoteType",
     "NoteTypeExistsError",

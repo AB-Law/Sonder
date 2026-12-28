@@ -14,6 +14,8 @@ and errors in [schemas.py](schemas.py).
 | `all(owner)`, `get(owner, space_id)` | The owner's spaces, oldest first; one of them |
 | `create(owner, NewSpace)` | Makes a space from a template |
 | `switch(owner, space_id, Switches)` | Turns status and timeline on or off |
+| `arrange(owner, space_id, Arrangement)` | Replaces the overview blocks |
+| `overview(owner, space_id)` | The blocks, each with its notes as they are now |
 | `remove(owner, space_id)` | Deletes the space, not its notes or types |
 | `add_note`, `remove_note` | Puts a note in a space, or takes it out |
 | `keep_separate(owner, space_id)` | Gives a space its own world |
@@ -31,6 +33,7 @@ and `holds_spaces` serve export and import, and `forget_note` serves deletion.
   migrations [issue170](../../migrations/versions/issue170_spaces.py) and
   [issue171](../../migrations/versions/issue171_separate_worlds.py).
 - [separation.py](separation.py): what goes into a separate world.
+- [overview.py](overview.py): what each block lists.
 - [repository.py](repository.py): the queries. [archive.py](archive.py):
   export, import and deletion.
 - Endpoints: [api/spaces.py](../api/spaces.py).
@@ -57,8 +60,11 @@ and `holds_spaces` serve export and import, and `forget_note` serves deletion.
 - Only the built-in templates. Saving your own comes later.
 - A template's note types are ordinary types of the owner, with no fields. One
   of the same name, in the same capitals, is used again.
-- Overview blocks are kept on the space, in order. A block names a note type.
-  They cannot be changed yet.
+- Overview blocks are kept on the space, in order. A block names a note type,
+  and each type has one block at most. Adding, removing and moving all send the
+  whole list, so sending it twice changes nothing.
+- A block's list is not saved. It is the space's notes of that type, in the
+  order they were put in the space, read each time.
 - A note can be in several spaces. Two spaces may have the same name.
 - The device chooses the space ID, so a space sent twice is made once.
 - What the graph knows about links is handed to `Spaces`, as the two modules
@@ -68,6 +74,7 @@ and `holds_spaces` serve export and import, and `forget_note` serves deletion.
 
 [tests/spaces](../../tests/spaces/test_spaces.py) covers SPCE-3 through the API,
 the templates, removing a space and two accounts.
+[test_overview.py](../../tests/spaces/test_overview.py) covers the blocks.
 [test_worlds.py](../../tests/spaces/test_worlds.py) covers SPCE-1, SPCE-2,
 STOR-1 and STOR-2. Still to come: STOR-3 to STOR-7.
 
