@@ -10,6 +10,14 @@ from sonder.api.session import Owner
 from sonder.notes.service import ListOrder, ListQuery, NoteList, NotePage
 
 
+class NameSearch(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    # Empty finds the notes edited last.
+    name: Annotated[str, Field(max_length=200, pattern=r"^[^\x00]*$")] = ""
+    limit: Annotated[int, Field(ge=1, le=20)] = 10
+
+
 class ListParameters(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -41,5 +49,11 @@ def note_list_router(notes: NoteList) -> APIRouter:
         parameters: Annotated[ListParameters, Query()], owner: Owner
     ) -> NotePage:
         return await notes.page(owner, parameters.as_query())
+
+    # POST, so that the words typed are not written into access logs.
+    @router.post("/find-by-name")
+    async def find_by_name(search: NameSearch, owner: Owner) -> NotePage:
+        query = ListQuery(name=search.name, limit=search.limit)
+        return await notes.page(owner, query)
 
     return router

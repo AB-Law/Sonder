@@ -7,7 +7,8 @@ of preview, its type, its labels and when it was last edited.
 
 `NoteList(database).page(owner, ListQuery)` in [service.py](service.py) answers a
 `NotePage`. [list_schemas.py](list_schemas.py) holds both. The endpoint is
-`GET /notes`: [api/note_list.py](../api/note_list.py).
+`GET /notes`, and `POST /notes/find-by-name` for the @ picker, which takes the
+words in the body so they are not logged: [api/note_list.py](../api/note_list.py).
 
 ## Rules that must stay true
 
@@ -23,6 +24,8 @@ of preview, its type, its labels and when it was last edited.
 - The name is the first paragraph with words, and the preview is the next one.
 - "Recently edited" is the time of the newest version.
 - Title order ignores capitals. Notes with no words come last.
+- `ListQuery.name` keeps the notes whose name holds those letters, ignoring
+  capitals.
 - Filters narrow each other: a note has to satisfy all of them.
 - There is no stored title or edit time, so both are worked out for every note
   of the owner before a page is cut. This needs no migration. Store them on

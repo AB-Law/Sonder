@@ -15,7 +15,7 @@ import "./note.css";
 function Editable(props: DayEditorProps) {
   const { toolbarOpen, onOpenToolbar } = props;
   const toolbar = useRef<HTMLDivElement>(null);
-  const { editor, state, images } = useNoteEditor({
+  const { editor, state, images, picker } = useNoteEditor({
     noteId: props.noteId,
     content: props.content,
     versionId: props.versionId,
@@ -47,6 +47,7 @@ function Editable(props: DayEditorProps) {
       <ImageBanners {...images.adding} />
       <ToolbarHint />
       <EditorContent editor={editor} />
+      {picker}
     </>
   );
 }
