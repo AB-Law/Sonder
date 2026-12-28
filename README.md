@@ -32,6 +32,15 @@ docker compose run --rm api python -m sonder.cli.reset_password
 It asks for the new password twice without showing it, then signs out every
 browser. Your notes are not touched. There is no reset by email or web page.
 
+## Back up and restore
+
+```sh
+docker compose run --rm backup
+```
+
+This writes your notes and images to one file in `backups/`. It is not
+encrypted. To restore it, see [backup](backup/README.md).
+
 ## Work on it
 
 You need [uv](https://docs.astral.sh/uv/), [Node](https://nodejs.org/) 24,
@@ -46,6 +55,8 @@ Docker and `make`.
 | `make e2e` | Browser tests of the whole app |
 | `make db migrate api` | Run the API with reload on file changes |
 | `make worker` | Run the background worker |
+| `make backup`, `make restore FILE=<name>` | [Back up and restore](backup/README.md) |
+| `make restore-test` | Back up and restore a test copy in Docker |
 | `make format` | Tidy the code |
 
 ## Map
@@ -54,6 +65,7 @@ Docker and `make`.
 | --- | --- |
 | [web](web/README.md) | The app in your browser |
 | [browser tests](web/e2e/README.md) | Playwright tests of the whole app |
+| [backup](backup/README.md) | Copies your data to one file and back |
 | [server](server/README.md) | The backend: layers and how to change it |
 | [api](server/sonder/api/README.md) | Answers web requests |
 | [worker](server/sonder/worker/README.md) | Runs background jobs |
