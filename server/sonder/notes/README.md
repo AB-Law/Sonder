@@ -27,7 +27,8 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 
 `NoteGroups` holds [tags and collections](groups.md), `DailyPages` [journal pages](daily_pages.md),
 `Inbox` [captured thoughts](inbox.md), `NoteList` [all notes](listing.md) and
-`Conflicts` [choosing between two versions](conflicts.md). [Deletion](deletion.md) is apart.
+`Conflicts` [choosing between two versions](conflicts.md), `NotePrivacy`
+[who may read a note](privacy.md). [Deletion](deletion.md) is apart.
 [Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences` gives other
 modules `names`, `paragraph_texts`, `edit_times`, `journal_notes` and
 `inbox_notes` for note IDs. A note's name is its first paragraph with words, cut
@@ -39,7 +40,8 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 ## The files
 
 - [paragraphs.py](paragraphs.py) finds paragraphs in a document.
-  [repository.py](repository.py) holds the database queries for text.
+  [repository.py](repository.py) holds the database queries for text, and
+  [text_service.py](text_service.py) the `Notes` class.
 - [references.py](references.py): names and paragraphs, for other modules.
 - [text_search.py](text_search.py): finding notes by words; [last_edit.py](last_edit.py).
   `type_*.py` and `group_*.py` are the same parts for types and groups.
@@ -52,8 +54,7 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 [tables.py](tables.py) describes them. Migration
 [0002](../../migrations/versions/0002_note_tables.py) creates them, and
 [0004](../../migrations/versions/0004_note_owners.py) adds the owner.
-[0005](../../migrations/versions/0005_note_types.py) adds the types,
-[issue71](../../migrations/versions/issue71_keyword_search.py) indexes words and
+[0005](../../migrations/versions/0005_note_types.py) adds the types, [issue71](../../migrations/versions/issue71_keyword_search.py) indexes words and
 [issue62](../../migrations/versions/issue62_tags_and_collections.py) adds groups.
 
 | Table | Holds |
@@ -65,6 +66,7 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 | `field_definition` | The fields of a type |
 | `field_value` | What one note holds in one field |
 | `conflict_choice` | Versions already chosen about ([more](conflicts.md)) |
+| `note_privacy` | Who may read a note ([more](privacy.md)) |
 
 ## Rules that must stay true
 

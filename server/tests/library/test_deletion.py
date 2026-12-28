@@ -106,6 +106,8 @@ def test_hist_2_nothing_of_a_deleted_note_remains(
     assert me.put(f"/notes/{note}/map/{other}", json=box).status_code < 300
     assert me.put(f"/notes/{other}/map/{note}", json=box).status_code < 300
     image = add_image(me, note)
+    closed = {"setting": "no_ai"}
+    assert me.put(f"/notes/{note}/privacy", json=closed).is_success
     assert rows_naming(settings, note)
 
     assert me.delete(f"/notes/{note}").status_code == 204

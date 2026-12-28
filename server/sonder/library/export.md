@@ -23,8 +23,8 @@ link made with @ reads as the name it was made with.
 ## JSON
 
 `sonder.json`, plus `images/`. It is meant to be imported again, so it also holds
-every version, removed paragraphs, links in every review state, map positions and
-the values of a note's earlier types. Its shape is
+every version, removed paragraphs, links in every review state, map positions,
+who may read each note and the values of a note's earlier types. Its shape is
 [export_schemas.py](export_schemas.py), with `format_version` 1.
 
 ## Load it again

@@ -13,6 +13,8 @@ from sonder.notes.daily_tables import DailyPageRow
 from sonder.notes.group_schemas import GroupKind
 from sonder.notes.group_tables import GroupMemberRow, GroupRow
 from sonder.notes.inbox_tables import InboxNoteRow
+from sonder.notes.privacy_schemas import PrivacySetting
+from sonder.notes.privacy_tables import NotePrivacyRow
 from sonder.notes.tables import ObjectRow, ObjectVersionRow, PassageRow
 from sonder.notes.type_schemas import NoteType, UnknownFieldError
 from sonder.notes.type_tables import FieldRow, FieldValueRow, NoteTypeRow
@@ -45,6 +47,11 @@ async def restore_notes_archive(
     )
     session.add_all(
         InboxNoteRow(owner_id=owner, note_id=note_id) for note_id in archive.inbox
+    )
+    session.add_all(
+        NotePrivacyRow(owner_id=owner, note_id=note.id, setting=note.privacy.value)
+        for note in archive.notes
+        if note.privacy is not PrivacySetting.DEFAULT
     )
     await session.flush()
 

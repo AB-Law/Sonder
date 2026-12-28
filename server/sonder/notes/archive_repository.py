@@ -24,6 +24,8 @@ from sonder.notes.daily_tables import DailyPageRow
 from sonder.notes.group_schemas import GroupKind
 from sonder.notes.group_tables import GroupMemberRow, GroupRow
 from sonder.notes.inbox_tables import InboxNoteRow
+from sonder.notes.privacy_schemas import PrivacySetting
+from sonder.notes.privacy_tables import NotePrivacyRow
 from sonder.notes.tables import ObjectRow, ObjectVersionRow, PassageRow
 from sonder.notes.type_tables import FieldValueRow
 
@@ -39,6 +41,7 @@ async def notes(session: AsyncSession, owner: AccountId) -> list[ArchivedNote]:
     passages = await _passages(session, owner)
     values = await _values(session, owner)
     settled = await _settled(session, owner)
+    privacy = await _privacy(session, owner)
     return [
         ArchivedNote(
             id=row.id,
@@ -49,6 +52,7 @@ async def notes(session: AsyncSession, owner: AccountId) -> list[ArchivedNote]:
             versions=tuple(versions[row.id]),
             passages=tuple(passages[row.id]),
             settled=tuple(settled[row.id]),
+            privacy=privacy.get(row.id, PrivacySetting.DEFAULT),
         )
         for row in rows
     ]
@@ -112,6 +116,15 @@ async def _settled(
     for row in rows:
         found[row.object_id].append(row.version_id)
     return found
+
+
+async def _privacy(
+    session: AsyncSession, owner: AccountId
+) -> dict[UUID, PrivacySetting]:
+    rows = await session.scalars(
+        select(NotePrivacyRow).where(NotePrivacyRow.owner_id == owner)
+    )
+    return {row.note_id: PrivacySetting(row.setting) for row in rows}
 
 
 async def _values(
