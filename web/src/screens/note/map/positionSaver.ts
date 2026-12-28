@@ -2,7 +2,7 @@
  * Saves where boxes were put. One save at a time for each box, so an older
  * place never arrives after a newer one.
  */
-import type { Place } from "../../api/client";
+import type { Place } from "../../../api/client";
 
 type Send = (boxId: string, place: Place) => Promise<boolean>;
 

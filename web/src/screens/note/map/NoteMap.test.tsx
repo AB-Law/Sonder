@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
-import { fakeApi } from "../../test/fakeApi";
+import { fakeApi } from "../../../test/fakeApi";
 import { NoteMap } from "./NoteMap";
 
 const NOTE = "/notes/n1";
@@ -20,9 +20,20 @@ function ok(body: unknown) {
   return { status: 200, body };
 }
 
-function link(id: string, to: string, name: string | null) {
+function link(
+  id: string,
+  to: string,
+  name: string | null,
+  passage_id: string | null = null,
+) {
   return {
-    link: { id, from_note_id: "n1", to_note_id: to, kind: "relates_to" },
+    link: {
+      id,
+      from_note_id: "n1",
+      to_note_id: to,
+      kind: "relates_to",
+      passage_id,
+    },
     target_name: name,
   };
 }
@@ -120,9 +131,12 @@ test("a link is renamed from its name on the line", async () => {
 
   const name = screen.getByRole("button", { name: /relates to Rivers/ });
   fireEvent.click(name);
-  fireEvent.change(screen.getByRole("combobox"), {
-    target: { value: "causes" },
-  });
+  fireEvent.change(
+    screen.getByRole("combobox", { name: /relates to Rivers/ }),
+    {
+      target: { value: "causes" },
+    },
+  );
 
   await screen.findByText("Saved");
   expect(changes(sent)[0]?.body).toBe('{"kind":"causes"}');
@@ -152,4 +166,80 @@ test("a deleted note is shown, and its place is not saved", async () => {
   });
 
   expect(changes(sent)).toEqual([]);
+});
+
+const FIND = "POST /notes/find-by-name";
+
+function found(...names: [string, string][]) {
+  const notes = names.map(([id, name]) => ({ id, name, type_name: null }));
+  return ok({ notes, next: null });
+}
+
+function made(to: string, name: string) {
+  return { status: 201, body: link("l2", to, name).link };
+}
+
+function type(words: string) {
+  fireEvent.change(screen.getByRole("combobox", { name: /Note to add/ }), {
+    target: { value: words },
+  });
+}
+
+test("a note found by name is linked, saying what was chosen", async () => {
+  const sent = await open({
+    [FIND]: found(["n3", "Markets"]),
+    "POST /links": made("n3", "Markets"),
+  });
+
+  type("mark");
+  fireEvent.click(await screen.findByRole("option", { name: /Markets/ }));
+
+  expect(await screen.findByRole("button", { name: "Markets" })).toBeDefined();
+  const link = sent.find(({ path }) => path === "/links");
+  expect(link?.body).toContain('"to_note_id":"n3"');
+  expect(link?.body).not.toContain("passage_id");
+});
+
+test("a new note is created from its name and linked", async () => {
+  const sent = await open({
+    [FIND]: found(),
+    "POST /notes": { status: 201, body: {} },
+    "POST /links": made("n9", "Canals"),
+  });
+
+  type("Canals");
+  await screen.findByRole("option", { name: /Canals/ });
+  fireEvent.submit(screen.getByRole("combobox", { name: /Note to add/ }));
+
+  expect(await screen.findByRole("button", { name: "Canals" })).toBeDefined();
+  expect(sent.some(({ path }) => path === "/notes")).toBe(true);
+});
+
+test("a link already on the map is not made again", async () => {
+  const sent = await open({ [FIND]: found(["n2", "Rivers"]) });
+
+  type("Rivers");
+  fireEvent.click(await screen.findByRole("option", { name: /Rivers/ }));
+
+  await screen.findByText("That link is already on the map.");
+  expect(sent.some(({ path }) => path === "/links")).toBe(false);
+});
+
+test("a search that fails is said, and can be tried again", async () => {
+  await open({ [FIND]: "down" });
+
+  type("x");
+
+  await screen.findByText("Notes could not be read");
+  expect(screen.getByRole("option", { name: "Try again" })).toBeDefined();
+});
+
+test("a link made in the text is not removed from the map", async () => {
+  const inText = link("l1", "n2", "Rivers", "p1");
+  await open({ [LINKS]: ok([inText]) });
+
+  fireEvent.click(screen.getByRole("button", { name: "List" }));
+
+  expect(screen.getByText(/remove it there/)).toBeDefined();
+  expect(screen.queryByRole("button", { name: /Remove link/ })).toBeNull();
 });

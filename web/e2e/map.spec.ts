@@ -20,17 +20,24 @@ async function createNote(page: Page, words: string): Promise<string> {
   return id;
 }
 
-test("a note's map is moved, renamed and unlinked by keyboard", async ({
+test("a note is linked on its map, moved, renamed and unlinked by keyboard", async ({
   page,
 }) => {
   await signIn(page);
   const from = await createNote(page, "Why cities forget");
   const to = await createNote(page, "Buried streams");
-  const linked = await page.request.post("/api/links", {
-    data: { link_id: crypto.randomUUID(), from_note_id: from, to_note_id: to },
-  });
-  expect(linked.ok()).toBe(true);
-  await page.goto(`/notes/${from}#map`);
+  await page.goto(`/notes/${from}`);
+  await page.getByRole("button", { name: "Map" }).press("Enter");
+
+  const add = page.getByRole("combobox", { name: "Note to add to the map" });
+  await add.fill("Buried str");
+  await expect(
+    page.getByRole("option", { name: /Buried streams/ }).first(),
+  ).toBeVisible();
+  await add.press("Enter");
+  await expect(page.getByRole("status")).toHaveText("Saved");
+  const back = await page.request.get(`/api/notes/${to}/backlinks`);
+  expect(await back.text()).toContain(from);
 
   const box = page.getByRole("button", { name: "Buried streams", exact: true });
   const start = await box.boundingBox();
@@ -41,7 +48,9 @@ test("a note's map is moved, renamed and unlinked by keyboard", async ({
   expect((await box.boundingBox())?.x).toBeCloseTo((start?.x ?? 0) + 20, 0);
 
   await page.getByRole("button", { name: /relates to Buried/ }).press("Enter");
-  await page.getByRole("combobox").selectOption("causes");
+  await page
+    .getByRole("combobox", { name: "How this note relates to Buried streams" })
+    .selectOption("causes");
   await expect(
     page.getByRole("button", { name: /causes Buried/ }),
   ).toBeVisible();

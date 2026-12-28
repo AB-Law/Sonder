@@ -1,5 +1,5 @@
 /** Where each box goes. The middle of the map is 0, 0, in pixels. */
-import type { OutgoingLink, Place } from "../../api/client";
+import type { OutgoingLink, Place } from "../../../api/client";
 
 export interface MapBox {
   id: string;

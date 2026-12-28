@@ -1,5 +1,5 @@
 /** The boxes, the lines between them and what each line says. */
-import type { OutgoingLink, Place } from "../../api/client";
+import type { OutgoingLink, Place } from "../../../api/client";
 import { at, Box, type Move } from "./Box";
 import { KINDS } from "./kinds";
 import { boardSize, type MapBox, type Spread } from "./layout";

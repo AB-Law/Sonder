@@ -1,6 +1,6 @@
 /** One link: what it says, the note it goes to, and removing it. */
-import type { LinkKind, OutgoingLink } from "../../api/client";
-import { notePath, openNote } from "../../shared/noteAddress";
+import type { LinkKind, OutgoingLink } from "../../../api/client";
+import { notePath, openNote } from "../../../shared/noteAddress";
 import { asKind, KINDS } from "./kinds";
 
 export interface LinkChanges {
@@ -32,6 +32,33 @@ function Target({ id, name }: { id: string; name: string | null }) {
   );
 }
 
+interface RemovalProps {
+  link: OutgoingLink["link"];
+  name: string;
+  changes: LinkChanges;
+}
+
+/** A link in the text would only be made again, so it is removed there. */
+function Removal({ link, name, changes }: RemovalProps) {
+  if (link.passage_id !== null) {
+    return (
+      <span className="text-sm text-quiet">In the text: remove it there</span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className="map-tool"
+      aria-label={`Remove link to ${name}`}
+      onClick={() => {
+        changes.remove(link.id);
+      }}
+    >
+      Remove
+    </button>
+  );
+}
+
 export function LinkRow({ outgoing, changes, autoFocus = false }: Props) {
   const { link, target_name } = outgoing;
   const name = target_name ?? "a deleted note";
@@ -57,16 +84,7 @@ export function LinkRow({ outgoing, changes, autoFocus = false }: Props) {
         ))}
       </select>
       <Target id={link.to_note_id} name={target_name} />
-      <button
-        type="button"
-        className="map-tool"
-        aria-label={`Remove link to ${name || "Untitled"}`}
-        onClick={() => {
-          changes.remove(link.id);
-        }}
-      >
-        Remove
-      </button>
+      <Removal link={link} name={name || "Untitled"} changes={changes} />
     </div>
   );
 }

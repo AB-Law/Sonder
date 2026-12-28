@@ -1,5 +1,5 @@
-import { openNote } from "../../shared/noteAddress";
-import { useDocumentTitle } from "../../shared/useDocumentTitle";
+import { openNote } from "../../../shared/noteAddress";
+import { useDocumentTitle } from "../../../shared/useDocumentTitle";
 import { NoteMap } from "./NoteMap";
 
 export function MapScreen({ noteId }: { noteId: string }) {

@@ -1,8 +1,8 @@
 /** A note and what it links to: loading, failed, not stored or the map. */
 import { useCallback } from "react";
 
-import { PrimaryButton } from "../../shared/PrimaryButton";
-import { useLoad } from "../../shared/useLoad";
+import { PrimaryButton } from "../../../shared/PrimaryButton";
+import { useLoad } from "../../../shared/useLoad";
 import { readMap } from "./mapApi";
 import { MapView } from "./MapView";
 import "./map.css";

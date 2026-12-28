@@ -1,5 +1,6 @@
 /** The calls for one note's map. */
 import {
+  linksCreate,
   linksOutgoing,
   linksRemove,
   linksRename,
@@ -7,11 +8,14 @@ import {
   mapsPositions,
   notesRead,
   type BoxPosition,
+  type Link,
   type LinkKind,
   type OutgoingLink,
   type Paragraph,
   type Place,
-} from "../../api/client";
+} from "../../../api/client";
+import { savesDone } from "../../../shared/pendingSaves";
+import { linksSettled } from "../linkSync";
 
 export interface MapData {
   name: string;
@@ -29,6 +33,9 @@ function nameOf(paragraphs: Paragraph[]): string {
 }
 
 export async function readMap(noteId: string): Promise<Read | null> {
+  // What was just written, and its links, may still be on their way.
+  await savesDone();
+  await linksSettled(noteId);
   const path = { note_id: noteId };
   const [note, links, positions] = await Promise.all([
     notesRead({ path }),
@@ -46,6 +53,23 @@ export async function readMap(noteId: string): Promise<Read | null> {
     links: links.data,
     positions: positions.data,
   };
+}
+
+/** A link with no paragraph: it is on the map, not in the text. */
+export async function addLink(
+  noteId: string,
+  target: string,
+  kind: LinkKind,
+): Promise<Link | null> {
+  const { data } = await linksCreate({
+    body: {
+      link_id: crypto.randomUUID(),
+      from_note_id: noteId,
+      to_note_id: target,
+      kind,
+    },
+  });
+  return data ?? null;
 }
 
 export async function renameLink(

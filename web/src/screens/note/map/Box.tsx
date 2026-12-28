@@ -1,6 +1,6 @@
 import type { KeyboardEvent, PointerEvent } from "react";
 
-import type { Place } from "../../api/client";
+import type { Place } from "../../../api/client";
 import { followPointer } from "./drag";
 import { moved, type MapBox } from "./layout";
 

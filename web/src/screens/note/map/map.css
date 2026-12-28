@@ -46,6 +46,56 @@
   color: var(--color-accent);
 }
 
+.map-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 20px 8px;
+}
+
+.map-add input {
+  flex: 1 1 130px;
+  max-width: 360px;
+}
+
+.map-said,
+.map-choices {
+  flex-basis: 100%;
+}
+
+.map-said {
+  color: var(--color-quiet);
+  font-size: 14px;
+}
+
+.map-said:empty {
+  position: absolute;
+}
+
+.map-choices {
+  max-width: 480px;
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  background: var(--color-panel);
+}
+
+.map-choices li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.map-choices li[aria-selected="true"] {
+  background: var(--color-selected);
+  color: var(--color-accent);
+}
+
 .map-empty {
   padding: 4px 20px;
   color: var(--color-quiet);

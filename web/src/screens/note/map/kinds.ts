@@ -1,5 +1,5 @@
 /** What a link can say, in the words shown for it. */
-import type { LinkKind } from "../../api/client";
+import type { LinkKind } from "../../../api/client";
 
 export const KINDS: Record<LinkKind, string> = {
   relates_to: "relates to",

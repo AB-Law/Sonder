@@ -1,7 +1,7 @@
 /** Where the boxes are: as saved, then as moved on this screen. */
 import { useState } from "react";
 
-import type { BoxPosition, Place } from "../../api/client";
+import type { BoxPosition, Place } from "../../../api/client";
 import type { Move } from "./Box";
 import { placeBox } from "./mapApi";
 import { PositionSaver } from "./positionSaver";

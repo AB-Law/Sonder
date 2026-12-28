@@ -1,8 +1,9 @@
 /** The map once it has been read: as boxes, or as a list. */
 import { useRef, useState } from "react";
 
-import type { OutgoingLink } from "../../api/client";
-import { useMediaQuery } from "../../shared/useMediaQuery";
+import type { OutgoingLink } from "../../../api/client";
+import { useMediaQuery } from "../../../shared/useMediaQuery";
+import { AddLink } from "./AddLink";
 import { Board } from "./Board";
 import { HELP_ID } from "./Box";
 import { boxesFor, NARROW, WIDE } from "./layout";
@@ -20,7 +21,9 @@ interface Props {
 function useMapState({ noteId, data, onLinks }: Props) {
   const [words, say] = useState("");
   const latest = useRef(data.links);
-  const changes = useLinks({
+  const { changes, add } = useLinks({
+    noteId,
+    current: () => latest.current,
     apply: (change) => {
       latest.current = change(latest.current);
       onLinks(latest.current);
@@ -30,7 +33,7 @@ function useMapState({ noteId, data, onLinks }: Props) {
   const { places, move } = usePlaces(noteId, data.positions, say);
   const spread = useMediaQuery("(max-width: 720px)") ? NARROW : WIDE;
   const boxes = boxesFor({ noteId, ...data, places, spread });
-  return { words, changes, boxes, spread, move };
+  return { words, say, changes, add, boxes, spread, move };
 }
 
 /** The link whose name was pressed on the board, shown above it. */
@@ -102,7 +105,8 @@ function Picked({ outgoing, changes, onClose }: PickedProps) {
 
 export function MapView(props: Props) {
   const { links } = props.data;
-  const { words, changes, boxes, spread, move } = useMapState(props);
+  const map = useMapState(props);
+  const { words, changes, boxes, spread, move } = map;
   const [asList, setAsList] = useState(false);
   const listButton = useRef<HTMLButtonElement>(null);
   const { picked, pick, close, drop } = usePicked(links, () => {
@@ -127,6 +131,7 @@ export function MapView(props: Props) {
           List
         </button>
       </div>
+      <AddLink noteId={props.noteId} onAdd={map.add} onFail={map.say} />
       {links.length === 0 && (
         <p className="map-empty">This note links to nothing yet.</p>
       )}

@@ -91,6 +91,11 @@ export function syncLinks(noteId: string, content: Content): Promise<void> {
   return next;
 }
 
+/** Resolves once the links being brought into step have been. */
+export function linksSettled(noteId: string): Promise<void> {
+  return queues.get(noteId) ?? Promise.resolve();
+}
+
 /** On opening a note: reads the current names, and repairs a missed link. */
 export function openLinks(noteId: string, content: Content): void {
   if (mentionsIn(content).size > 0) {

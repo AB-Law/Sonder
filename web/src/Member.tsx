@@ -14,7 +14,7 @@ import {
   type PreferencesState,
 } from "./session/usePreferences";
 import { LibraryScreen } from "./screens/library/LibraryScreen";
-import { MapScreen } from "./screens/map/MapScreen";
+import { MapScreen } from "./screens/note/map/MapScreen";
 import { useLibraryPlace } from "./shared/libraryAddress";
 import { useMapRequested } from "./shared/mapAddress";
 import { useNoteAddress, type NoteAddress } from "./shared/noteAddress";
