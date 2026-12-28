@@ -48,6 +48,7 @@ test("it lists only what exists", () => {
     "Today",
     "Inbox",
     "Library",
+    "Spaces",
     "Search",
     "Settings",
   ]);

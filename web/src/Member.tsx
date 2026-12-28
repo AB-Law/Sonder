@@ -22,7 +22,9 @@ import { useLibraryPlace } from "./shared/libraryAddress";
 import { useNoteAddress } from "./shared/noteAddress";
 import { keepUntilSaved } from "./shared/pendingSaves";
 import { useSearchRequested, useSearchShortcut } from "./shared/searchAddress";
+import { useSpacesRequested } from "./shared/spacesAddress";
 import { SearchScreen } from "./screens/search/SearchScreen";
+import { SpacesScreen } from "./screens/spaces/SpacesScreen";
 import { useDayAddress } from "./shared/todayAddress";
 import { setOwner, unsentOf } from "./shared/unsentStore";
 import { useTheme } from "./theme/useTheme";
@@ -131,6 +133,7 @@ export function Member({ account, onSignedOut }: Props) {
   const library = useLibraryPlace();
   const search = useSearchRequested();
   const inbox = useInboxRequested();
+  const spaces = useSpacesRequested();
   useSearchShortcut();
   const { state } = preferences;
   useTheme(state.kind === "ready" ? state.preferences.theme : "system");
@@ -143,6 +146,9 @@ export function Member({ account, onSignedOut }: Props) {
   }
   if (inbox) {
     return <InboxScreen />;
+  }
+  if (spaces) {
+    return <SpacesScreen />;
   }
   if (day) {
     return <Day asked={day} state={state} />;

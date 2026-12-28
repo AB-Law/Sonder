@@ -7,6 +7,7 @@ import {
   LIBRARY,
   SEARCH,
   SETTINGS,
+  SPACES,
   START_ADDRESS,
   TODAY,
   type PlaceId,
@@ -45,7 +46,7 @@ export function PhoneBar({ current, capture }: Props) {
           type="button"
           aria-expanded={open}
           aria-current={
-            current === LIBRARY.id || current === SETTINGS.id
+            [LIBRARY, SPACES, SETTINGS].some(({ id }) => id === current)
               ? "true"
               : undefined
           }
@@ -57,6 +58,7 @@ export function PhoneBar({ current, capture }: Props) {
         {open && (
           <div className="phone-sheet">
             <PlaceLink place={LIBRARY} current={current} onFollow={close} />
+            <PlaceLink place={SPACES} current={current} onFollow={close} />
             <PlaceLink place={SETTINGS} current={current} onFollow={close} />
             <a
               href={START_ADDRESS}

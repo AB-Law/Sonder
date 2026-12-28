@@ -7,6 +7,7 @@ import {
   LIBRARY,
   SEARCH,
   SETTINGS,
+  SPACES,
   START_ADDRESS,
   TODAY,
   type PlaceId,
@@ -42,7 +43,7 @@ export function SideMenu({ id, shown, current, capture }: Props) {
         <span>Capture</span>
         {capture.letter && <kbd aria-hidden="true">C</kbd>}
       </button>
-      {[TODAY, INBOX, LIBRARY, SEARCH].map((place) => (
+      {[TODAY, INBOX, LIBRARY, SPACES, SEARCH].map((place) => (
         <PlaceLink key={place.id} place={place} current={current} withKeys />
       ))}
       <PlaceLink
