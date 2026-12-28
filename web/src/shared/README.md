@@ -26,6 +26,7 @@ What more than one screen uses.
 | [pendingSaves.ts](pendingSaves.ts)         | Saves still on their way               |
 | [unsentStore.ts](unsentStore.ts)           | Writing not yet sent, kept on disk     |
 | [todayAddress.ts](todayAddress.ts)         | The daily page's address               |
+| [storable.ts](storable.ts)                 | Drops what the database cannot take    |
 
 ## Rules
 

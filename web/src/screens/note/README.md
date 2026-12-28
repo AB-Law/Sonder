@@ -23,7 +23,7 @@ what works today.
   [textMarks.ts](textMarks.ts) is font and size for chosen words.
 - [noteSaver.ts](noteSaver.ts): when to save; [noteApi.ts](noteApi.ts): the calls.
 - [SaveStatus.tsx](SaveStatus.tsx): "Saved". [Offline](offline.md) writing.
-  [History](../history/README.md).
+  [History](../history/README.md). [Long pastes](long-text.md).
 
 ## Rules that must stay true
 

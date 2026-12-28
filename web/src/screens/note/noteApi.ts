@@ -5,6 +5,7 @@ import {
   notesSave,
   type Version,
 } from "../../api/client";
+import { storableContent } from "../../shared/storable";
 import type { SaveRequest } from "../../shared/unsentStore";
 
 export type Content = Version["content"];
@@ -41,7 +42,9 @@ function failure(response: Response | undefined): SaveReply {
 }
 
 export async function sendSave(request: SaveRequest): Promise<SaveReply> {
-  const { noteId, versionId, basedOnId, content } = request;
+  const { noteId, versionId, basedOnId } = request;
+  // Cleaned here, so that text kept from an earlier visit is cleaned too.
+  const content = storableContent(request.content);
   if (basedOnId === null) {
     const { data, response } = await notesCreate({
       body: { note_id: noteId, version_id: versionId, content },
