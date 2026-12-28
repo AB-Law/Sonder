@@ -29,5 +29,14 @@ Part of [Screen designs](README.md).
 - **History:** restoring adds a new version, so nothing is lost.
 - **Two versions:** keep one. The other stays in history. A phone shows one at a
   time.
+- **Who may read a note:** Details shows the level and why, with a Change
+  button. Three choices; picking the usual one for that note means "follow the
+  usual rule". A change is saved only with Save, so arrow keys cannot change it
+  by accident. It replaces the dropdown drawn on the writing and daily pages.
+- **Opening private text to the cloud:** any note a cloud AI cannot read now
+  gets a warning first, one note at a time. "Keep it private" has the focus.
+- **AI settings:** under Settings, as a list of short sections: this computer,
+  keys, company and model, monthly limit, waiting and failed. A saved key shows
+  only its last four characters.
 - **Fonts:** Instrument Serif for visitors, Newsreader for writing, Inter for
   buttons and labels.
