@@ -11,6 +11,7 @@ what works today.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [DayEditor.tsx](DayEditor.tsx): the [daily page](../today/README.md)'s editor.
 - [Labels and type](labels-and-type.md): topics, #labels and the Details panel.
+  [Links](links.md): the @ picker.
 - [extensions.ts](extensions.ts): what a note may hold;
   [blocks.ts](blocks.ts) is check lists and tables, [images.md](images.md) pictures.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
@@ -33,8 +34,7 @@ what works today.
 - A save goes 800 ms after typing stops, and at least every 5 seconds while it
   does not.
 - A new note is stored at its first written character.
-- The editor is downloaded when first needed.
-- The title is the first heading; the API has no title field.
+- The editor is downloaded when first needed. The first heading is the title.
 - Text stays on the page until [offline saving](https://github.com/AB-Law/Sonder/issues/11).
 - Font and size apply to the chosen words, not the whole note, and are stored
   as names, not CSS. Pasted text cannot bring other fonts or sizes.

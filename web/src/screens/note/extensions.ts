@@ -8,6 +8,7 @@ import StarterKit from "@tiptap/starter-kit";
 
 import { BLOCKS } from "./blocks";
 import { NoteImage } from "./noteImage";
+import { NoteLink } from "./noteLink";
 import type { Content } from "./noteApi";
 import { TEXT_MARKS } from "./textMarks";
 
@@ -26,6 +27,7 @@ export const EXTENSIONS = [
   ...TEXT_MARKS,
   ...BLOCKS,
   NoteImage,
+  NoteLink,
   // The backend finds each paragraph by this ID, in `attrs.id`.
   UniqueID.configure({
     types: ["paragraph", "heading"],

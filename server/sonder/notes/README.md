@@ -72,7 +72,7 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 
 ## Decisions
 
-- A note has no separate title field, so its name is read from its text.
+- A note has no title field: its name is read from its text, links included.
 - The owner is stored once, on `object`. Versions and passages are reached
   through it, so they cannot disagree about whose they are.
 - Another account's note ID is refused as not found, or as already used when

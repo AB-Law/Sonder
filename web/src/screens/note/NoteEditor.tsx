@@ -7,6 +7,8 @@ import { keepUntilSaved } from "../../shared/pendingSaves";
 import { EXTENSIONS } from "./extensions";
 import { ImageBanners } from "./ImageBanners";
 import { ImageButton } from "./ImageButton";
+import { LinkPicker } from "./LinkPicker";
+import { openLinks, syncLinks } from "./linkSync";
 import type { Content } from "./noteApi";
 import { NoteDetails } from "./NoteDetails";
 import { NoteLabels } from "./NoteLabels";
@@ -16,6 +18,7 @@ import { SaveBanners, SaveLabel } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
 import { useFoundParagraph } from "./useFoundParagraph";
 import { useImages } from "./useImages";
+import type { PickerKeys } from "./usePickerKeys";
 import { useStored } from "./useStored";
 
 interface Props {
@@ -41,7 +44,8 @@ function useSaver({
       new NoteSaver({
         noteId,
         versionId,
-        onStored: (words) => {
+        onStored: (words, content) => {
+          void syncLinks(noteId, content);
           onStored?.(words);
         },
       }),
@@ -70,6 +74,7 @@ export function useNoteEditor(writing: Writing) {
   const { noteId, content, versionId, label, onEscape, onStored } = writing;
   const { saver, state } = useSaver({ noteId, versionId, onStored });
   const images = useImages({ noteId, saver });
+  const pickerKeys = useRef<PickerKeys>(null);
   const editor: Editor = useEditor({
     extensions: EXTENSIONS,
     content,
@@ -78,6 +83,9 @@ export function useNoteEditor(writing: Writing) {
       attributes: { ...TEXTBOX, "aria-label": label },
       // Tab indents a list, so there has to be another way out of the text.
       handleKeyDown: (_view, event) => {
+        if (pickerKeys.current?.(event)) {
+          return true;
+        }
         if (event.key !== "Escape") {
           return false;
         }
@@ -93,7 +101,16 @@ export function useNoteEditor(writing: Writing) {
       saver.changed(changed.state.doc);
     },
   });
-  return { editor, state, images };
+  // The content is what was stored, unless the note is new.
+  useEffect(() => {
+    if (versionId !== null) {
+      openLinks(noteId, content);
+    }
+  }, [noteId, versionId, content]);
+  const picker = (
+    <LinkPicker editor={editor} noteId={noteId} keys={pickerKeys} />
+  );
+  return { editor, state, images, picker };
 }
 
 /** Read by screen readers only. */
@@ -101,13 +118,14 @@ export function ToolbarHint() {
   return (
     <p id="note-keys" className="sr-only">
       Press Escape to move to the formatting toolbar, and again to come back.
+      Type @ to link a note. Alt and Enter open the link beside the cursor.
     </p>
   );
 }
 
 export function NoteEditor({ noteId, content, versionId }: Props) {
   const toolbar = useRef<HTMLDivElement>(null);
-  const { editor, state, images } = useNoteEditor({
+  const { editor, state, images, picker } = useNoteEditor({
     noteId,
     content,
     versionId,
@@ -143,6 +161,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
       <div className="note-writing">
         {stored && <NoteLabels noteId={noteId} />}
         <EditorContent editor={editor} className="note-column" />
+        {picker}
       </div>
     </main>
   );

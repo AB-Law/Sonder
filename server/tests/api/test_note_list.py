@@ -42,3 +42,20 @@ def test_a_request_that_makes_no_sense_is_refused(
 
 def test_the_list_needs_a_sign_in(client: TestClient) -> None:
     assert client.get("/notes").status_code == 401
+
+
+def test_notes_are_found_by_name(client: TestClient) -> None:
+    client.post("/auth/register", json=ACCOUNT)
+    for words in ("The Salt Road", "Rivers"):
+        note = new_note((uuid4(), words))
+        client.post("/notes", json=note.model_dump(mode="json"))
+
+    found = client.post("/notes/find-by-name", json={"name": "salt"}).json()
+    recent = client.post("/notes/find-by-name", json={}).json()
+
+    assert [note["name"] for note in found["notes"]] == ["The Salt Road"]
+    assert [note["name"] for note in recent["notes"]] == ["Rivers", "The Salt Road"]
+
+
+def test_finding_by_name_needs_a_sign_in(client: TestClient) -> None:
+    assert client.post("/notes/find-by-name", json={}).status_code == 401

@@ -1,0 +1,47 @@
+# Links in the text
+
+Part of the [writing screen](README.md), and of the daily page's editor. Typing
+@ links another note, following the
+[links design](../../../../docs/design/screens/links/links.html).
+
+## The files
+
+- [LinkPicker.tsx](LinkPicker.tsx): the list under the @.
+  [useLinkPicker.ts](useLinkPicker.ts) holds its state,
+  [usePickerKeys.ts](usePickerKeys.ts) its keys,
+  [useTargets.ts](useTargets.ts) and [linkChoices.ts](linkChoices.ts) its rows.
+- [linkQuery.ts](linkQuery.ts): what counts as asking for a link.
+- [noteLink.ts](noteLink.ts) and [NoteLinkView.tsx](NoteLinkView.tsx): the link
+  in the text. [linkNames.ts](linkNames.ts) holds current names.
+- [linkSync.ts](linkSync.ts) with [linkMentions.ts](linkMentions.ts): the stored
+  links. [linkApi.ts](linkApi.ts): finding and creating notes.
+
+## Rules that must stay true
+
+1. A link holds the note's ID. Its name is only what to show until the current
+   one is read, and what search finds.
+2. A stored link is made from text the server already has, never before.
+3. Links with no paragraph were not made in the text, so syncing leaves them.
+4. Only notes the Library lists are offered. A journal or Inbox name must not be
+   copied into a note that may be sent to a cloud AI.
+
+## Decisions
+
+- One stored link for each note the text links to, however often. It is checked
+  against the text after each save and on opening, so undo, cutting and a save
+  made while offline all come right without their own handling.
+- If its paragraph no longer holds the link, it is made again from one that
+  does, keeping what it says.
+- Search and the Library read the name the link was made with. A rename shows in
+  the link at once, and reaches search when the link is made again.
+- Names are found by any part of them, with a POST so they are not logged.
+- A new note from the picker holds only its title.
+- Alt and Enter open the link beside the cursor, as a link inside editable text
+  cannot take the focus.
+
+## Tests
+
+[LinkPicker.test.tsx](LinkPicker.test.tsx) covers the picker and its loading,
+empty and error states, [linkSync.test.ts](linkSync.test.ts) the stored links,
+and [links.spec.ts](../../../e2e/links.spec.ts) that a link made with @ is in the
+target's backlinks.

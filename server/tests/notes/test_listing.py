@@ -180,6 +180,23 @@ def test_filters_show_only_matching_notes(run: Run) -> None:
     run(work)
 
 
+def test_notes_are_found_by_letters_in_their_name(run: Run) -> None:
+    async def work(modules: Modules) -> None:
+        await modules.write("The Salt Road", "rivers")
+        await modules.write("", "  Old   survey map")
+        await modules.write("100% sure")
+
+        assert await modules.names(ListQuery(name="alt ro")) == ["The Salt Road"]
+        assert await modules.names(ListQuery(name="SURVEY")) == ["Old survey map"]
+        assert await modules.names(ListQuery(name="0%")) == ["100% sure"]
+        # Only the name is looked in, and `_` is not a wildcard.
+        assert await modules.names(ListQuery(name="rivers")) == []
+        assert await modules.names(ListQuery(name="_")) == []
+        assert await modules.names(ListQuery(name="salt"), owner=OTHER) == []
+
+    run(work)
+
+
 def test_captured_thoughts_are_not_listed(run: Run) -> None:
     async def work(modules: Modules) -> None:
         await modules.write("A note")

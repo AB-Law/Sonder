@@ -24,6 +24,8 @@ class ListQuery(Frozen):
     untyped: bool = False
     label_id: UUID | None = None
     collection_id: UUID | None = None
+    # Only notes whose name holds these letters, ignoring capitals.
+    name: str | None = None
     # `next` of the page before this one.
     after: str | None = None
     limit: int = Field(default=50, ge=1, le=100)
