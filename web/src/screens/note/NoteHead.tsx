@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function NoteHead(props: Props) {
-  const { noteId, status, stored, view, narrow, onView } = props;
+  const { noteId, state, stored, view, narrow, onView } = props;
   const [details, setDetails] = useDetailsOpen(view === "split");
   return (
     <header className="note-head">
