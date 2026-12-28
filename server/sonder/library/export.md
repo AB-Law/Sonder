@@ -55,6 +55,8 @@ and its preferences are not in an export, so set the time zone again.
 - The record of AI calls (`ai_call`) is left out: it holds no writing.
 - API keys and the chosen cloud model (`ai_key`, `ai_setting`) are left out. A
   key never leaves Sonder.
+- The AI work notes are waiting for (`ai_job`) is left out. After an import,
+  `python -m sonder.cli.queue_ai` queues it again.
 - Everything is read in one snapshot, so a save made during an export cannot
   leave it half in.
 - A picture whose file is missing is said to be missing, and the export goes on.

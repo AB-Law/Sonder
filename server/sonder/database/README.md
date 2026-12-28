@@ -8,7 +8,8 @@ Owns the connection to PostgreSQL. It knows nothing about notes or any other fea
   `is_reachable()` and `close()`. A transaction saves everything on success and
   nothing on an error. A snapshot only reads, and sees one moment throughout.
 - `Job` and `queue_job()` in the same file: queue work for the background worker
-  inside an open transaction, so the job exists only if the change does.
+  inside an open transaction, so the job exists only if the change does. A job
+  can be given a delay and a priority.
 - `Base` in the same file: the parent of every table class.
 - `sqlalchemy_url()` in the same file, used by migrations.
 

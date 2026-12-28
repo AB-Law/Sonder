@@ -64,7 +64,8 @@ PRIV-4 is covered at the gateway.
 KEYS-1 and the [cloud models](cloud-models.md) have tests of their own.
 [test_local_models.py](../../tests/ai_gateway/test_local_models.py) covers PRIV-7
 and [test_ollama.py](../../tests/ai_gateway/test_ollama.py) talks to a pretend
-Ollama. PRIV-5 and COST-1 come with later tasks.
+Ollama. PRIV-5 is tested with the [AI queue](../extraction/README.md). COST-1
+comes with a later task.
 
 ## Where to look next
 
