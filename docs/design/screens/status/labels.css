@@ -1,0 +1,140 @@
+/* Draft, canon and discarded. Each has its own word and mark, not only a colour. */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 92px;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.label::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 1.5px dashed currentColor;
+  border-radius: 50%;
+}
+
+.label[data-status="canon"] {
+  color: var(--accent);
+}
+
+.label[data-status="canon"]::before {
+  border-style: solid;
+  background: currentColor;
+}
+
+.label[data-status="discarded"]::before {
+  height: 1.5px;
+  border-width: 1.5px 0 0;
+  border-style: solid;
+  border-radius: 0;
+}
+
+.rows li[data-status="discarded"] .words a {
+  color: var(--quiet);
+}
+
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.status-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-row select {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--page);
+  font-weight: 600;
+}
+
+.status-row p {
+  margin: 0;
+}
+
+.clash {
+  margin-bottom: 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--control);
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 14px;
+}
+
+.clash h2 {
+  margin: 0;
+  font: 500 22px var(--writing);
+}
+
+.clash figure {
+  margin: 14px 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent);
+}
+
+.clash blockquote {
+  margin: 0;
+  font: 400 18px/1.6 var(--writing);
+}
+
+.clash figcaption {
+  color: var(--quiet);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settled {
+  font-size: 14px;
+}
+
+dialog label.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--ink);
+}
+
+dialog .choice input {
+  flex: none;
+  width: 20px;
+  min-height: 20px;
+  accent-color: var(--accent);
+}
+
+.choice strong {
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .status-row select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  dialog label.choice {
+    min-height: 44px;
+  }
+}
+
+.block {
+  margin: 0 0 8px;
+  font: 500 24px var(--writing);
+}
