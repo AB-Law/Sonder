@@ -31,6 +31,8 @@ Part of [Screen designs](README.md).
   time.
 - **Fonts:** Instrument Serif for visitors, Newsreader for writing, Inter for
   buttons and labels.
+- **Spaces:** proposed, see [screens/spaces](screens/spaces/README.md). Rows, not
+  cards. In the menu after Library; on a phone, under More.
 - **Status:** draft, canon or discarded, each with its own word and mark. Both
   status and timeline are switched on per space, in Space settings. Switching
   off hides them and keeps what was written.

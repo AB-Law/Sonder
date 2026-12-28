@@ -5,6 +5,7 @@ const shapes = {
   today: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   inbox: "M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5",
   library: "M5 4v16M10 4v16M15 5l4 15",
+  spaces: "M12 4l9 5-9 5-9-5zM3 14l9 5 9-5",
   search: "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4",
   settings: "M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4",
   capture: "M12 5v14M5 12h14",
@@ -30,6 +31,7 @@ const places = [
   { id: "today", name: "Today", key: "G T", href: "../today/today.html" },
   { id: "inbox", name: "Inbox", key: "G I", href: "../inbox/inbox.html" },
   { id: "library", name: "Library", key: "G L", href: "../library/library.html" },
+  { id: "spaces", name: "Spaces", key: "G S", href: "../spaces/spaces.html" },
   { id: "search", name: "Search", key: "Ctrl K", href: "../search/search.html" },
 ];
 const settings = { id: "settings", name: "Settings" };
@@ -60,10 +62,11 @@ document.body.insertAdjacentHTML(
     ${link({ ...byId("inbox"), key: "" })}
     <button type="button" class="capture" aria-label="Capture a thought" data-capture>${icon("capture")}</button>
     ${link({ ...byId("search"), key: "" })}
-    <button type="button" data-opens="more" ${current === "library" ? 'aria-current="true"' : ""}>${icon("more")}<span>More</span></button>
+    <button type="button" data-opens="more" ${["library", "spaces"].includes(current) ? 'aria-current="true"' : ""}>${icon("more")}<span>More</span></button>
   </nav>
   <div class="sheet" id="more" hidden>
     ${link({ ...byId("library"), key: "" })}
+    ${link({ ...byId("spaces"), key: "" })}
     ${link(settings)}
   </div>
   <p class="toast" id="toast" role="status" hidden></p>`,

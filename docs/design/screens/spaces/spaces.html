@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder Spaces</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="spaces.css" />
+  </head>
+  <body data-page="spaces/spaces" data-place="spaces" data-states="spaces new-space empty offline loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Spaces</span>
+        <span class="status trouble" role="status" data-when="offline">Showing the copy on this device</span>
+      </header>
+      <p class="banner" data-when="offline">Sonder is offline. New spaces can be made when the connection is back.</p>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <div data-when="spaces new-space empty offline">
+              <div class="titled">
+                <h1>Spaces</h1>
+                <button class="primary" type="button" data-new data-when="spaces new-space">New space</button>
+              </div>
+              <p class="lead">Everything about one thing you are working on.</p>
+              <ul class="rows" data-when="spaces new-space offline">
+                <li>
+                  <div class="words">
+                    <a href="overview.html">The Salt Road</a>
+                    <p>Story · Kept separate</p>
+                  </div>
+                  <p class="meta">14 notes · 2 hours ago</p>
+                </li>
+                <li>
+                  <div class="words">
+                    <a href="overview.html">City research</a>
+                    <p>Research</p>
+                  </div>
+                  <p class="meta">9 notes · yesterday</p>
+                </li>
+                <li>
+                  <div class="words">
+                    <a href="overview.html">Allotment year</a>
+                    <p>Blank</p>
+                  </div>
+                  <p class="meta">3 notes · last month</p>
+                </li>
+              </ul>
+              <div class="nothing" data-when="empty">
+                <h2>No spaces yet</h2>
+                <p>Gather a story, a piece of research or a trip in one place.</p>
+                <button class="primary" type="button" data-new>New space</button>
+              </div>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading the spaces</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>Spaces did not open</h1>
+              <p>Sonder is not answering. Nothing you wrote is lost.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dialog id="new-space" aria-labelledby="new-space-name">
+        <form method="dialog">
+          <h2 id="new-space-name">New space</h2>
+          <fieldset>
+            <legend>Start from</legend>
+            <label class="choice">
+              <input type="radio" name="template" value="story" checked />
+              <span><strong>Story</strong><small>Characters, places, plotlines and themes</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="template" value="research"  />
+              <span><strong>Research</strong><small>Questions, sources and claims</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="template" value="blank"  />
+              <span><strong>Blank</strong><small>Empty. Add what you need</small></span>
+            </label>
+          </fieldset>
+          <label>Name<input id="name" required /></label>
+          <label class="choice">
+            <input type="checkbox" id="separate" role="switch" checked />
+            <span><strong>Keep separate</strong><small>Its names and facts never mix with your other notes.</small></span>
+          </label>
+          <div class="actions">
+            <small id="makes"></small>
+            <button class="tool lined" type="button" data-cancel>Cancel</button>
+            <button class="primary" value="create">Create space</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="spaces.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>
