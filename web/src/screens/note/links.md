@@ -9,7 +9,8 @@ Part of the [writing screen](README.md), and of the daily page's editor. Typing
 - [LinkPicker.tsx](LinkPicker.tsx): the list under the @.
   [useLinkPicker.ts](useLinkPicker.ts) holds its state,
   [usePickerKeys.ts](usePickerKeys.ts) its keys,
-  [useTargets.ts](useTargets.ts) and [linkChoices.ts](linkChoices.ts) its rows.
+  [useTargets.ts](useTargets.ts) and [linkChoices.ts](linkChoices.ts) its rows,
+  [ChoiceLabel.tsx](ChoiceLabel.tsx) what each says.
 - [linkQuery.ts](linkQuery.ts): what counts as asking for a link.
 - [noteLink.ts](noteLink.ts) and [NoteLinkView.tsx](NoteLinkView.tsx): the link
   in the text. [linkNames.ts](linkNames.ts) holds current names.
