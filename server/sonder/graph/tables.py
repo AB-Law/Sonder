@@ -1,4 +1,4 @@
-"""The table of links between notes."""
+"""The tables of links between notes, and of where their boxes sit on a map."""
 
 from datetime import datetime
 from uuid import UUID
@@ -51,3 +51,24 @@ class LinkRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class MapPositionRow(Base):
+    """Where one note's box sits on the map of another, or on its own."""
+
+    __tablename__ = "map_position"
+    __table_args__ = (
+        # The database refuses a place on another account's map.
+        ForeignKeyConstraint(
+            ["owner_id", "map_note_id"],
+            ["object.owner_id", "object.id"],
+            ondelete="CASCADE",
+        ),
+    )
+
+    map_note_id: Mapped[UUID] = mapped_column(primary_key=True)
+    # No foreign key, as for a link's target: the box outlives its note.
+    note_id: Mapped[UUID] = mapped_column(primary_key=True)
+    owner_id: Mapped[AccountId] = mapped_column(Integer, ForeignKey("account.id"))
+    x: Mapped[float]
+    y: Mapped[float]
