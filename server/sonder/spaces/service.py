@@ -24,6 +24,12 @@ from sonder.spaces.schemas import (
     ArchivedSpaceMember,
     Block,
     NewSpace,
+    NoteInAnotherWorldError,
+    NoteStillLinkedError,
+    SeparateSpaceHasNotesError,
+    SharedNote,
+    SharedNotesError,
+    SharedReason,
     Space,
     SpaceError,
     SpaceExistsError,
@@ -33,13 +39,21 @@ from sonder.spaces.schemas import (
     TemplateName,
     UnknownBlockTypeError,
 )
+from sonder.spaces.separation import LinkedOutside, Worlds, require_empty_world
 from sonder.spaces.templates import load_template
 
 __all__ = [
     "ArchivedSpace",
     "ArchivedSpaceMember",
     "Block",
+    "LinkedOutside",
     "NewSpace",
+    "NoteInAnotherWorldError",
+    "NoteStillLinkedError",
+    "SeparateSpaceHasNotesError",
+    "SharedNote",
+    "SharedNotesError",
+    "SharedReason",
     "Space",
     "SpaceError",
     "SpaceExistsError",
@@ -57,10 +71,11 @@ __all__ = [
 
 
 class Spaces:
-    """The owner's spaces. Nothing here changes or removes a note."""
+    """The owner's spaces. Nothing here changes a note's words or removes one."""
 
-    def __init__(self, database: Database) -> None:
+    def __init__(self, database: Database, linked_outside: LinkedOutside) -> None:
         self._database = database
+        self._worlds = Worlds(linked_outside)
         self._notes = NoteReferences(database)
 
     async def all(self, owner: AccountId) -> list[Space]:
@@ -98,17 +113,25 @@ class Spaces:
             await repository.set_switches(session, owner, space_id, switches)
             return await _space(session, owner, space_id)
 
-    async def remove(self, owner: AccountId, space_id: UUID) -> None:
-        """The notes and note types stay."""
+    async def keep_separate(self, owner: AccountId, space_id: UUID) -> Space:
+        """Give the space its own world. Shared notes are listed, and it is refused."""
         async with self._database.transaction() as session:
-            if not await repository.remove_space(session, owner, space_id):
-                raise SpaceNotFoundError(space_id)
+            space = await _locked_space(session, owner, space_id)
+            await self._worlds.separate(session, owner, space)
+            return await _space(session, owner, space_id)
+
+    async def remove(self, owner: AccountId, space_id: UUID) -> None:
+        """The notes and note types stay. A separate space must hold no notes."""
+        async with self._database.transaction() as session:
+            space = await _locked_space(session, owner, space_id)
+            await require_empty_world(session, owner, space)
+            await repository.remove_space(session, owner, space_id)
 
     async def add_note(self, owner: AccountId, space_id: UUID, note_id: UUID) -> None:
         """A note can be in several spaces. Adding it again changes nothing."""
         async with self._database.transaction() as session:
-            await _space(session, owner, space_id)
-            await _require_note(session, owner, note_id)
+            space = await _space(session, owner, space_id)
+            await self._worlds.join(session, owner, space, note_id)
             await repository.add_member_if_new(session, owner, space_id, note_id)
 
     async def remove_note(
@@ -116,7 +139,8 @@ class Spaces:
     ) -> None:
         """The note stays. Removing one that is not in the space changes nothing."""
         async with self._database.transaction() as session:
-            await _space(session, owner, space_id)
+            space = await _space(session, owner, space_id)
+            await self._worlds.leave(session, owner, space, note_id)
             await repository.remove_member(session, owner, space_id, note_id)
 
     async def notes(self, owner: AccountId, space_id: UUID) -> list[SpaceNote]:
@@ -142,6 +166,15 @@ async def _space(session: AsyncSession, owner: AccountId, space_id: UUID) -> Spa
     return space
 
 
+async def _locked_space(
+    session: AsyncSession, owner: AccountId, space_id: UUID
+) -> Space:
+    space = await repository.lock_space(session, owner, space_id)
+    if space is None:
+        raise SpaceNotFoundError(space_id)
+    return space
+
+
 async def _require_note(session: AsyncSession, owner: AccountId, note_id: UUID) -> None:
     if not await lock_note(session, owner, note_id):
         raise NoteNotFoundError(note_id)
@@ -152,7 +185,9 @@ async def _from_template(
 ) -> Space:
     template = load_template(new.template)
     types = await ensure_note_types(session, owner, template.note_types)
+    separate = new.keep_separate
     return Space(
+        kept_separate=template.keep_separate if separate is None else separate,
         id=new.id,
         name=new.name,
         template=new.template,

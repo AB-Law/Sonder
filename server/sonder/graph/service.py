@@ -15,6 +15,7 @@ from sonder.graph.schemas import (
     BoxPosition,
     GraphArchive,
     Link,
+    LinkAcrossWorldsError,
     LinkedNoteNotFoundError,
     LinkError,
     LinkIdReusedError,
@@ -28,6 +29,7 @@ from sonder.graph.schemas import (
     ReviewState,
     UnknownParagraphError,
 )
+from sonder.graph.separation import linked_outside
 from sonder.graph.tables import LinkRow
 from sonder.notes.service import NoteReferences
 
@@ -36,6 +38,7 @@ __all__ = [
     "BoxPosition",
     "GraphArchive",
     "Link",
+    "LinkAcrossWorldsError",
     "LinkError",
     "LinkIdReusedError",
     "LinkKind",
@@ -51,6 +54,7 @@ __all__ = [
     "ReviewState",
     "UnknownParagraphError",
     "forget_note",
+    "linked_outside",
     "read_graph_archive",
     "restore_graph_archive",
 ]
@@ -82,6 +86,7 @@ class Links:
         """Change what a link says the two notes are to each other."""
         async with self._database.transaction() as session:
             row = await _existing(session, owner, link_id)
+            await self._check_worlds(owner, {row.from_id, row.to_id}, kind)
             row.kind = kind
             return _to_link(row)
 
@@ -136,11 +141,22 @@ class Links:
         ends = {new.from_note_id, new.to_note_id}
         if len(await self._notes.names(owner, ends)) != len(ends):
             raise LinkedNoteNotFoundError(new.link_id)
+        await self._check_worlds(owner, ends, new.kind)
         if new.passage_id is None:
             return
         paragraph = (new.from_note_id, new.passage_id)
         if not await self._notes.paragraph_texts(owner, [paragraph]):
             raise UnknownParagraphError(new.passage_id)
+
+    async def _check_worlds(
+        self, owner: AccountId, ends: set[UUID], kind: LinkKind
+    ) -> None:
+        """The database refuses it too. This says why."""
+        if kind is LinkKind.BASED_ON:
+            return
+        worlds = await self._notes.worlds(owner, ends)
+        if len(set(worlds.values())) > 1:
+            raise LinkAcrossWorldsError
 
 
 async def read_graph_archive(session: AsyncSession, owner: AccountId) -> GraphArchive:

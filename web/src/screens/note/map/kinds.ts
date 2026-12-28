@@ -6,6 +6,7 @@ export const KINDS: Record<LinkKind, string> = {
   causes: "causes",
   part_of: "part of",
   contradicts: "contradicts",
+  based_on: "is based on",
 };
 
 export function asKind(value: string): LinkKind | null {
@@ -14,6 +15,7 @@ export function asKind(value: string): LinkKind | null {
     case "causes":
     case "part_of":
     case "contradicts":
+    case "based_on":
       return value;
     default:
       return null;

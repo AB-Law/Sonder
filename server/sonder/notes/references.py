@@ -16,6 +16,7 @@ from sonder.database.service import Database
 from sonder.notes import daily_repository, inbox_repository
 from sonder.notes.last_edit import last_edit
 from sonder.notes.tables import ObjectRow, PassageRow
+from sonder.notes.worlds import worlds_of
 
 NAME_LENGTH = 200
 
@@ -42,6 +43,13 @@ class NoteReferences:
             names = dict.fromkeys(found, "")
             names.update(await first_words(session, owner, note_ids))
         return names
+
+    async def worlds(
+        self, owner: AccountId, note_ids: Collection[UUID]
+    ) -> dict[UUID, UUID]:
+        """The world of each note that exists."""
+        async with self._database.transaction() as session:
+            return await worlds_of(session, owner, note_ids)
 
     async def edit_times(
         self, owner: AccountId, note_ids: Collection[UUID]

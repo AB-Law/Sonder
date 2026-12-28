@@ -28,7 +28,7 @@ from sonder.api.search import search_router
 from sonder.api.session import SessionCookie, require_sign_in
 from sonder.api.spaces import space_refused, spaces_router
 from sonder.database.service import Database
-from sonder.graph.service import LinkError, Links, NoteMaps
+from sonder.graph.service import LinkError, Links, NoteMaps, linked_outside
 from sonder.library.service import Exports, ImageError, Images, NoteDeletion
 from sonder.notes.service import (
     Conflicts,
@@ -94,7 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(links_router(Links(database)))
     app.include_router(maps_router(NoteMaps(database)))
     app.include_router(search_router(Search(database)))
-    app.include_router(spaces_router(Spaces(database)))
+    app.include_router(spaces_router(Spaces(database, linked_outside)))
     app.include_router(images_router(Images(database, settings.files_dir)))
     app.include_router(export_router(Exports(database, settings.files_dir)))
     return app
