@@ -13,3 +13,5 @@ playwright-report/
 test-results/
 # Backups hold your notes. Never commit them.
 /backups/
+# Exports waiting to be loaded. They hold your writing.
+/imports/

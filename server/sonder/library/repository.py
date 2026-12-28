@@ -1,6 +1,6 @@
 """Reads and writes the image table. Every query is limited to one owner."""
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from uuid import UUID
 
 from sqlalchemy import select
@@ -21,6 +21,12 @@ async def add_if_new(session: AsyncSession, row: ImageRow) -> None:
         sha256=row.sha256,
     )
     await session.execute(added.on_conflict_do_nothing())
+
+
+async def add_all(session: AsyncSession, rows: Iterable[ImageRow]) -> None:
+    """Raises at once if any of them does not fit."""
+    session.add_all(rows)
+    await session.flush()
 
 
 async def by_id(

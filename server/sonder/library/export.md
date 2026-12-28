@@ -27,6 +27,21 @@ every version, removed paragraphs, links in every review state, map positions an
 the values of a note's earlier types. Its shape is
 [export_schemas.py](export_schemas.py), with `format_version` 1.
 
+## Load it again
+
+Into a Sonder that has an account and no writing yet. Create the account in the
+web app, put the zip in a folder called `imports`, then run:
+
+```sh
+docker compose run --rm --build -v "${PWD}/imports:/imports:ro" api python -m sonder.cli.import_json /imports/sonder-json-2026-12-28.zip
+```
+
+Without Docker, in `server/`:
+`uv run python -m sonder.cli.import_json <path to the zip>`.
+
+Everything becomes the account's own, with the same IDs and dates. The account
+and its preferences are not in an export, so set the time zone again.
+
 ## Decisions
 
 - Accounts, password hashes, sign-ins and preferences are never exported.
@@ -35,4 +50,10 @@ the values of a note's earlier types. Its shape is
 - A picture whose file is missing is said to be missing, and the export goes on.
 - `decisions` is empty: there is no log of decisions yet.
 - A test fails when a new table is added, until it is exported or listed as left
-  out.
+  out. A table that is exported must be restored too: PORT-1 compares the two.
+- An import is all or nothing: one database transaction, and new image files are
+  removed if it fails.
+- A file is refused if its format version differs, a picture does not match its
+  fingerprint or is left out, or its records do not fit together.
+- The zip is read, never unpacked, so its file names reach no path on disk.
+- Loading is a command, not a web page, so there is no upload size limit.

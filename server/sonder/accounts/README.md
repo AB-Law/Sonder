@@ -13,6 +13,7 @@ Sign-in, preferences and consent. Consent is not built yet.
   sign-in. Only [cli](../cli/README.md) calls it.
 - `signed_in(token)` gives the account, or nothing.
 - `is_registered()` says whether the account exists.
+- `owner_id()` names the account, for a [cli](../cli/README.md) command.
 - `preferences(owner)` and `set_preferences(owner, chosen)` read and replace the
   theme and time zone.
 

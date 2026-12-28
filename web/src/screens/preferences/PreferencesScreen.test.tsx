@@ -43,7 +43,10 @@ test("a failed load can be tried again", async () => {
 
   expect(await zone()).toHaveProperty("value", "Asia/Kolkata");
   expect(screen.getByLabelText("Dark")).toHaveProperty("checked", true);
-  expect(document.documentElement.dataset.theme).toBe("dark");
+  // The theme is applied by an effect, which can run after the form appears.
+  await vi.waitFor(() => {
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
 });
 
 test("with no time zone yet, it saves the computer's", async () => {

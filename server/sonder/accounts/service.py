@@ -59,6 +59,12 @@ class Accounts:
         async with self._database.transaction() as session:
             return await repository.account(session) is not None
 
+    async def owner_id(self) -> AccountId | None:
+        """Whose the writing is, for a command run on this computer."""
+        async with self._database.transaction() as session:
+            row = await repository.account(session)
+        return AccountId(row.id) if row else None
+
     async def register(self, new: NewAccount) -> SignedIn:
         """Create the account and sign in. Only works once per copy."""
         password = new.password.get_secret_value()
