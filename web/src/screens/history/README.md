@@ -11,7 +11,7 @@ restoring it would change, and restore it. It follows the
 - [VersionList.tsx](VersionList.tsx): the list, grouped by
   [sittings.ts](sittings.ts).
 - [Preview.tsx](Preview.tsx): the text, with the changes from
-  [compare.ts](compare.ts). [HistoryPage.tsx](../../HistoryPage.tsx) hands this
+  [compare.ts](../../shared/compare.ts). [HistoryPage.tsx](../../HistoryPage.tsx) hands this
   screen the [editor](../note/README.md)'s way of showing text.
 - [useRestore.ts](useRestore.ts), [historyApi.ts](historyApi.ts): the calls.
 

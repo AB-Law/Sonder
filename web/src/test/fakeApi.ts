@@ -26,7 +26,7 @@ function respond(answer: Answer): Promise<Response> {
   return Promise.resolve(
     status === 204
       ? new Response(null, { status })
-      : Response.json(body ?? {}, { status }),
+      : Response.json(body === undefined ? {} : body, { status }),
   );
 }
 

@@ -26,7 +26,8 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 | `set_values(owner, note_id, ValueChanges)` | Fills in or empties fields |
 
 `NoteGroups` holds [tags and collections](groups.md), `DailyPages` [journal pages](daily_pages.md),
-`Inbox` [captured thoughts](inbox.md) and `NoteList` [all notes](listing.md). [Deletion](deletion.md) is apart.
+`Inbox` [captured thoughts](inbox.md), `NoteList` [all notes](listing.md) and
+`Conflicts` [choosing between two versions](conflicts.md). [Deletion](deletion.md) is apart.
 [Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences` gives other
 modules `names`, `paragraph_texts`, `journal_notes` and `inbox_notes` for note IDs.
 A note's name is its first paragraph with words, cut at 200 characters.
@@ -37,14 +38,14 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 
 ## The files
 
-- [paragraphs.py](paragraphs.py): the rule for finding paragraphs in a document.
-- [repository.py](repository.py): the database queries for text.
+- [paragraphs.py](paragraphs.py) finds paragraphs in a document.
+  [repository.py](repository.py) holds the database queries for text.
 - [references.py](references.py): names and paragraphs, for other modules.
 - [text_search.py](text_search.py): finding notes by words; [last_edit.py](last_edit.py).
-- `type_*.py` and `group_*.py`: the same parts for types and for groups.
+  `type_*.py` and `group_*.py` are the same parts for types and groups.
 - [field_values.py](field_values.py): which values each kind of field accepts.
-- [versions.py](versions.py) stores a version; `archive_*.py` reads for export.
-- [restore_service.py](restore_service.py) puts an export back.
+- [versions.py](versions.py) stores a version. `archive_*.py` reads for export,
+  and [restore_service.py](restore_service.py) puts one back.
 
 ## Tables
 
@@ -63,6 +64,7 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 | `note_type` | A kind of note, such as a book, and its owner |
 | `field_definition` | The fields of a type |
 | `field_value` | What one note holds in one field |
+| `conflict_choice` | Versions already chosen about ([more](conflicts.md)) |
 
 ## Rules that must stay true
 
@@ -91,28 +93,24 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
   see stays as an earlier one and is returned as `unseen`. Nothing is merged.
 - A change sent twice queues no second job.
 - The job carries IDs only, so no writing is copied into the job queue.
-- Saves of one note wait for each other, so version numbers cannot clash.
-- A version ID sent again with a different text is refused, not ignored.
+- Saves of one note wait in turn. A reused version ID with new text is refused.
 - Paragraphs are read from the document itself, so the two cannot disagree. Each
   paragraph, heading and code block needs a UUID in `attrs.id`.
+- A null or half a two-part character anywhere in a document is refused.
 - Values of an earlier type stay stored, and show again if the note returns to
   it. A value is replaced or removed only when that field is set.
 - The database refuses a note whose type belongs to another account.
 - No types are built in. Book and Person are types the owner creates.
-- Types and fields cannot yet be renamed or deleted. A change of type or values
-  adds no version and queues no job.
+- Types and fields cannot yet be renamed or deleted.
+- A change of type or values adds no version and queues no job.
 - A refused value is never repeated in the reply or the error.
 - Everything is in the main world, `MAIN_WORLD_ID`, until spaces exist.
 
 ## Tests
 
 [tests/notes](../../tests/notes/test_service.py) covers creating, saving and
-reading (SAVE-3), [test_jobs.py](../../tests/notes/test_jobs.py) the job (SAVE-6). Beside them are tests of the paragraph rule and
-the tables. [test_owners.py](../../tests/notes/test_owners.py) covers two accounts.
-[test_note_types.py](../../tests/notes/test_note_types.py) covers types on the
-database, and [test_field_values.py](../../tests/notes/test_field_values.py)
-which values are accepted, [test_history.py](../../tests/notes/test_history.py)
-HIST-1. Endpoints: [tests/api](../../tests/api). To come: more of SAVE-1 to 8.
+reading (SAVE-3), jobs (SAVE-6), history (HIST-1), owners, types, field values,
+the paragraph rule and the tables. Endpoints: [tests/api](../../tests/api).
 
 ## Where to look next
 

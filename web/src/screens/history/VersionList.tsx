@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import type { VersionSummary } from "./historyApi";
 import type { Sitting } from "./sittings";
-import { when } from "./when";
+import { when } from "../../shared/when";
 
 interface Choice {
   chosenId: string;

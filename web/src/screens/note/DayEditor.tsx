@@ -43,7 +43,7 @@ function Editable(props: DayEditorProps) {
         </div>,
         props.toolbarSlot,
       )}
-      <SaveBanners state={state} />
+      <SaveBanners noteId={props.noteId} state={state} />
       <ImageBanners {...images.adding} />
       <ToolbarHint />
       <EditorContent editor={editor} />

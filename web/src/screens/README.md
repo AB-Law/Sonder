@@ -18,6 +18,7 @@ One folder per screen, with its parts and tests together. They follow the
 | [search](search/README.md)         | Finding notes by their words, at `#search`        |
 | [inbox](inbox/README.md)           | Sorting captured thoughts, at `#inbox`            |
 | [history](history/README.md)       | A note's earlier versions, and restoring one      |
+| [conflict](conflict/README.md)     | Choosing between two versions of a note           |
 
 ## Rules
 

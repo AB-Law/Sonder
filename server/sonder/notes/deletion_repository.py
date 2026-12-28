@@ -7,6 +7,7 @@ from sqlalchemy import Text, cast, delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
+from sonder.notes.conflict_tables import ConflictChoiceRow
 from sonder.notes.daily_tables import DailyPageRow
 from sonder.notes.deletion_tables import DeletedNoteRow
 from sonder.notes.group_tables import GroupMemberRow
@@ -27,6 +28,7 @@ async def remove_rows(session: AsyncSession, owner: AccountId, note_id: UUID) ->
         delete(GroupMemberRow).where(GroupMemberRow.object_id == note_id),
         delete(DailyPageRow).where(DailyPageRow.note_id == note_id),
         delete(InboxNoteRow).where(InboxNoteRow.note_id == note_id),
+        delete(ConflictChoiceRow).where(ConflictChoiceRow.object_id == note_id),
         delete(PassageRow).where(PassageRow.object_id == note_id),
         delete(ObjectVersionRow).where(ObjectVersionRow.object_id == note_id),
         delete(ObjectRow).where(ObjectRow.id == note_id, ObjectRow.owner_id == owner),

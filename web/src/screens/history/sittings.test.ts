@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { compare } from "./compare";
+import { compare } from "../../shared/compare";
 import type { VersionSummary } from "./historyApi";
 import { sittings } from "./sittings";
 

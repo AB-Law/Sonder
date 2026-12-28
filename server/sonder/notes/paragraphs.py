@@ -5,14 +5,22 @@ paragraph to Sonder, wherever it sits: in a list, a quote or a table. Each
 needs its own ID in `attrs.id`, which the editor keeps when the words change.
 """
 
+import re
 from collections.abc import Iterator
 from uuid import UUID
 
 from pydantic import BaseModel, JsonValue, ValidationError
 
-from sonder.notes.schemas import Content, InvalidContentError, Paragraph
+from sonder.notes.schemas import (
+    Content,
+    InvalidContentError,
+    Paragraph,
+    UnstorableTextError,
+)
 
 PARAGRAPH_TYPES = frozenset({"paragraph", "heading", "codeBlock"})
+# A null, or half of a two-part character. An emoji is one whole character here.
+_UNSTORABLE = re.compile("[\x00\ud800-\udfff]")
 
 
 class Node(BaseModel):
@@ -26,6 +34,7 @@ class Node(BaseModel):
 
 def paragraphs_in(content: Content) -> tuple[Paragraph, ...]:
     """The paragraphs of a document, in reading order."""
+    _check_storable(content)
     try:
         document = Node.model_validate(content)
     except ValidationError as error:
@@ -34,6 +43,20 @@ def paragraphs_in(content: Content) -> tuple[Paragraph, ...]:
     if len({paragraph.id for paragraph in found}) != len(found):
         raise InvalidContentError("Two paragraphs have the same ID.")
     return found
+
+
+def _check_storable(content: Content) -> None:
+    """Looks at every string, as all of the document is stored."""
+    waiting: list[JsonValue] = [content]
+    while waiting:
+        value = waiting.pop()
+        if isinstance(value, dict):
+            waiting.extend(value)
+            waiting.extend(value.values())
+        elif isinstance(value, list):
+            waiting.extend(value)
+        elif isinstance(value, str) and _UNSTORABLE.search(value):
+            raise UnstorableTextError("A character cannot be stored.")
 
 
 def _walk(node: Node) -> Iterator[Paragraph]:

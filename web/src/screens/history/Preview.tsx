@@ -2,8 +2,8 @@
 import type { ReactNode } from "react";
 
 import type { StoredText } from "../../shared/storedText";
-import type { Content } from "./blocks";
-import { compare, type Change, type Run } from "./compare";
+import type { Content } from "../../shared/blocks";
+import { compare, type Change, type Run } from "../../shared/compare";
 
 function Marked({ change, children }: { change: Change; children: ReactNode }) {
   if (change === "back") {

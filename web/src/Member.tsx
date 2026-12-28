@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 
 import type { Account } from "./api/client";
 import { InboxScreen } from "./screens/inbox/InboxScreen";
+import { useConflictAddress } from "./shared/conflictAddress";
 import { useHistoryAddress } from "./shared/historyAddress";
 import { useInboxRequested } from "./shared/inboxAddress";
 // The daily page is styled like a note before the editor has arrived.
@@ -44,6 +45,10 @@ const HistoryPage = lazy(() =>
   import("./HistoryPage").then((page) => ({ default: page.HistoryPage })),
 );
 
+const ConflictPage = lazy(() =>
+  import("./ConflictPage").then((page) => ({ default: page.ConflictPage })),
+);
+
 interface Props {
   account: Account;
   onSignedOut: () => void;
@@ -67,12 +72,25 @@ function Day({ asked, state }: { asked: string; state: PreferencesState }) {
   );
 }
 
-/** A note, its history, or the start screen. */
+/** A note's history or its two versions, if the address asks for one. */
+function NotePast({ email }: { email: string }) {
+  const history = useHistoryAddress();
+  const conflict = useConflictAddress();
+  if (conflict) {
+    return <ConflictPage key={conflict} noteId={conflict} />;
+  }
+  return history ? (
+    <HistoryPage key={history} noteId={history} email={email} />
+  ) : null;
+}
+
+/** A note, what it was before, or the start screen. */
 function Writing({ account, onSignedOut }: Props) {
   const note = useNoteAddress();
   const history = useHistoryAddress();
+  const conflict = useConflictAddress();
 
-  if (!note && !history) {
+  if (!note && !history && !conflict) {
     return <SignedInScreen account={account} onSignedOut={onSignedOut} />;
   }
   return (
@@ -80,9 +98,7 @@ function Writing({ account, onSignedOut }: Props) {
       {note ? (
         <NoteScreen key={note.id} address={note} />
       ) : (
-        history && (
-          <HistoryPage key={history} noteId={history} email={account.email} />
-        )
+        <NotePast email={account.email} />
       )}
     </Suspense>
   );

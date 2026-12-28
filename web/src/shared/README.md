@@ -14,6 +14,11 @@ What more than one screen uses.
 | [noteAddress.ts](noteAddress.ts)           | The address of a note                  |
 | [historyAddress.ts](historyAddress.ts)     | The address of a note's history        |
 | [storedText.ts](storedText.ts)             | Showing a stored text, read only       |
+| [conflictAddress.ts](conflictAddress.ts)   | The address of two versions            |
+| [compare.ts](compare.ts)                   | How two texts differ                   |
+| [blocks.ts](blocks.ts)                     | The blocks of a stored text            |
+| [when.ts](when.ts)                         | "Today, 6:52 pm"                       |
+| [useOnline.ts](useOnline.ts)               | Whether there is a connection          |
 | [viewAddress.ts](viewAddress.ts)           | A note as Write, Split or Map          |
 | [libraryAddress.ts](libraryAddress.ts)     | The addresses in the Library           |
 | [searchAddress.ts](searchAddress.ts)       | Search's address and shortcut          |

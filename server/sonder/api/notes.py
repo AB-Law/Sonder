@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict
 from sonder.api.session import Owner
 from sonder.notes.service import (
     Change,
+    ConflictChangedError,
     Content,
     FieldExistsError,
     GroupExistsError,
@@ -30,6 +31,7 @@ from sonder.notes.service import (
     Saved,
     UnknownBaseError,
     UnknownFieldError,
+    UnstorableTextError,
     Version,
     VersionIdReusedError,
     VersionSummary,
@@ -49,6 +51,15 @@ _REFUSALS: dict[type[NoteError], tuple[int, str]] = {
     UnknownBaseError: (
         status.HTTP_409_CONFLICT,
         "This note does not have the version the change started from.",
+    ),
+    ConflictChangedError: (
+        status.HTTP_409_CONFLICT,
+        "This note has changed since the two versions were opened.",
+    ),
+    # Before InvalidContentError, which it is a kind of.
+    UnstorableTextError: (
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "This text has a hidden character that cannot be saved.",
     ),
     InvalidContentError: (
         status.HTTP_422_UNPROCESSABLE_CONTENT,

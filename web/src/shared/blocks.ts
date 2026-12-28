@@ -1,5 +1,5 @@
 /** The top-level blocks of a stored document: paragraphs, lists and so on. */
-import type { StoredContent } from "../../shared/storedText";
+import type { StoredContent } from "./storedText";
 
 export type Content = StoredContent;
 

@@ -42,6 +42,9 @@ class ArchivedNote(Frozen):
     field_values: tuple[ArchivedValue, ...]
     versions: tuple[ArchivedVersion, ...]
     passages: tuple[ArchivedPassage, ...]
+    # Versions chosen about, so they are not asked about again. Older exports
+    # have none.
+    settled: tuple[UUID, ...] = ()
 
 
 class ArchivedMember(Frozen):
