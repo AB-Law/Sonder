@@ -45,3 +45,18 @@ def test_a_thought_is_captured_and_stays_private(
 def test_capturing_needs_a_sign_in(two_accounts: Settings) -> None:
     for anonymous in signed_in(two_accounts, "no such token"):
         assert anonymous.post("/inbox", json={}).status_code == 401
+
+
+def test_a_thought_is_listed_and_sorted_by_its_owner_only(
+    client: TestClient, stranger: TestClient
+) -> None:
+    new = new_note((uuid4(), "to be sorted")).model_dump(mode="json")
+    client.post("/inbox", json=new)
+    sort = f"/inbox/{new['note_id']}/sort"
+
+    assert stranger.get("/inbox").json() == []
+    assert stranger.post(sort, json={}).status_code == 404
+    listed = client.get("/inbox").json()
+    assert new["note_id"] in [thought["note_id"] for thought in listed]
+    assert client.post(sort, json={}).status_code == 204
+    assert client.post(sort, json={}).status_code == 404

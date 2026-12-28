@@ -6,7 +6,7 @@ import {
 import { openHome } from "../../shared/noteAddress";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { NotesTab } from "./NotesTab";
-import { BUTTON, CHOSEN } from "./styles";
+import { BUTTON, CHOSEN } from "../../shared/controlStyles";
 import { TypesTab } from "./TypesTab";
 
 const TABS = [

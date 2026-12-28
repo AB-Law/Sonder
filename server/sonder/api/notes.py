@@ -25,6 +25,7 @@ from sonder.notes.service import (
     NoteTypeExistsError,
     NoteTypeNotFoundError,
     NoTimeZoneError,
+    NotInInboxError,
     Saved,
     UnknownBaseError,
     UnknownFieldError,
@@ -56,6 +57,10 @@ _REFUSALS: dict[type[NoteError], tuple[int, str]] = {
         "This is not the place a page of this list ended.",
     ),
     NoTimeZoneError: (status.HTTP_409_CONFLICT, "Save a time zone first."),
+    NotInInboxError: (
+        status.HTTP_404_NOT_FOUND,
+        "This is not waiting in the Inbox.",
+    ),
     NoteTypeNotFoundError: (status.HTTP_404_NOT_FOUND, "There is no such type."),
     NoteTypeExistsError: (
         status.HTTP_409_CONFLICT,

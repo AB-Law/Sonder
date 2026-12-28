@@ -43,7 +43,14 @@ test("it lists only what exists", () => {
     .side.getAllByRole("link")
     .map((link) => link.querySelector("span")?.textContent ?? link.textContent);
 
-  expect(names).toEqual(["Sonder", "Today", "Library", "Search", "Settings"]);
+  expect(names).toEqual([
+    "Sonder",
+    "Today",
+    "Inbox",
+    "Library",
+    "Search",
+    "Settings",
+  ]);
 });
 
 test("an item moves there and is marked", () => {
@@ -132,7 +139,20 @@ test("each address belongs to one place", () => {
   expect(placeOf("/", "#library/types")).toBe("library");
   expect(placeOf("/", "#library?order=title")).toBe("library");
   expect(placeOf("/", "#search")).toBe("search");
+  expect(placeOf("/today", "#inbox")).toBe("inbox");
   expect(placeOf("/", "#preferences")).toBe("settings");
   expect(placeOf("/", "")).toBeNull();
   expect(placeOf("/notes/abc", "#paragraph-1")).toBeNull();
+});
+
+test("a phone reaches the Library through More", () => {
+  show();
+  const { bar } = menus();
+  const more = bar.getByRole("button", { name: "More" });
+  fireEvent.click(more);
+
+  fireEvent.click(bar.getByRole("link", { name: "Library" }));
+
+  expect(window.location.hash).toBe("#library");
+  expect(more.getAttribute("aria-current")).toBe("true");
 });

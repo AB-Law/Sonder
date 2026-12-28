@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react";
 
 import type { Account } from "./api/client";
+import { InboxScreen } from "./screens/inbox/InboxScreen";
+import { useInboxRequested } from "./shared/inboxAddress";
 // The daily page is styled like a note before the editor has arrived.
 import "./screens/note/note.css";
 import { OpeningScreen } from "./screens/opening/OpeningScreen";
@@ -80,6 +82,7 @@ export function Member({ account, onSignedOut }: Props) {
   const day = useDayAddress();
   const library = useLibraryPlace();
   const search = useSearchRequested();
+  const inbox = useInboxRequested();
   useSearchShortcut();
   const { state } = preferences;
   useTheme(state.kind === "ready" ? state.preferences.theme : "system");
@@ -89,6 +92,9 @@ export function Member({ account, onSignedOut }: Props) {
   }
   if (search) {
     return <SearchScreen />;
+  }
+  if (inbox) {
+    return <InboxScreen />;
   }
   if (day) {
     return <Day asked={day} state={state} />;

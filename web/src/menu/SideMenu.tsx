@@ -3,6 +3,7 @@ import { MenuIcon } from "./MenuIcon";
 import { follow } from "./navigation";
 import { PlaceLink } from "./PlaceLink";
 import {
+  INBOX,
   LIBRARY,
   SEARCH,
   SETTINGS,
@@ -41,7 +42,7 @@ export function SideMenu({ id, shown, current, capture }: Props) {
         <span>Capture</span>
         {capture.letter && <kbd aria-hidden="true">C</kbd>}
       </button>
-      {[TODAY, LIBRARY, SEARCH].map((place) => (
+      {[TODAY, INBOX, LIBRARY, SEARCH].map((place) => (
         <PlaceLink key={place.id} place={place} current={current} withKeys />
       ))}
       <PlaceLink

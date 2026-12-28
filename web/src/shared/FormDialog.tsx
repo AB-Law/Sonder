@@ -7,8 +7,8 @@ import {
   type SyntheticEvent,
 } from "react";
 
-import { PrimaryButton } from "../../shared/PrimaryButton";
-import { BUTTON } from "./styles";
+import { PrimaryButton } from "./PrimaryButton";
+import { BUTTON } from "./controlStyles";
 
 interface Props {
   title: string;

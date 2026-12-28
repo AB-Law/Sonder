@@ -2,7 +2,7 @@
  * The places the menu lists. Only screens that exist are here; a new one is one
  * more entry. The addresses start at "/", so they work from a note or a day.
  */
-export type PlaceId = "today" | "library" | "search" | "settings";
+export type PlaceId = "today" | "inbox" | "library" | "search" | "settings";
 
 export interface Place {
   id: PlaceId;
@@ -13,6 +13,7 @@ export interface Place {
 }
 
 export const TODAY: Place = { id: "today", name: "Today", address: "/today" };
+export const INBOX: Place = { id: "inbox", name: "Inbox", address: "/#inbox" };
 export const LIBRARY: Place = {
   id: "library",
   name: "Library",
@@ -41,6 +42,9 @@ export function placeOf(path: string, hash: string): PlaceId | null {
   }
   if (hash === "#search") {
     return "search";
+  }
+  if (hash === "#inbox") {
+    return "inbox";
   }
   if (path === "/today" || path.startsWith("/today/")) {
     return "today";

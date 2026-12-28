@@ -1,4 +1,4 @@
-/** Looks shared by the Library's parts. */
+/** The looks of plain buttons and fields. */
 export const BUTTON =
   "min-h-11 cursor-pointer rounded-lg border border-line px-3.5 text-sm font-medium";
 export const CHOSEN =

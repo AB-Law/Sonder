@@ -16,7 +16,7 @@ and [types design](../../../../docs/design/screens/library/types.html).
   puts a time into words.
 - [TypesTab.tsx](TypesTab.tsx): the types, each a
   [TypeSection.tsx](TypeSection.tsx), with [typesApi.ts](typesApi.ts).
-- [FormDialog.tsx](FormDialog.tsx): the pop-up form, used by
+- [FormDialog.tsx](../../shared/FormDialog.tsx): the pop-up form, used by
   [NameDialog.tsx](NameDialog.tsx) and [FieldDialog.tsx](FieldDialog.tsx).
 - [Waiting.tsx](Waiting.tsx): loading and failed.
 

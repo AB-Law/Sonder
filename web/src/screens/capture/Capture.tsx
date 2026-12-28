@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import type { CaptureControl } from "../../menu/captureControl";
+import { announceCaptured } from "../../shared/inboxAddress";
 import { CaptureDialog } from "./CaptureDialog";
 import { CaptureNotice } from "./CaptureNotice";
 import { useCaptureShortcuts } from "./shortcuts";
@@ -33,6 +34,7 @@ export function Capture({ children }: Props) {
   const { letter, chooseLetter } = useCaptureShortcuts(show);
   const thought = useCapture(() => {
     setSaved(true);
+    announceCaptured();
   });
 
   useEffect(() => {

@@ -1,0 +1,27 @@
+# Inbox screen
+
+Captured thoughts waiting to be sorted, at `/#inbox`. Follows the
+[design](../../../../docs/design/screens/inbox/inbox.html).
+
+## What it does
+
+- Lists every thought with all of its words, newest first. A thought captured
+  while the screen is open appears.
+- Sort gives an optional title, type, collection and labels, and moves the note
+  to the Library.
+- On a thought's Sort button, J, K and the arrows move and E sorts.
+
+## Decisions
+
+- A title is added as a heading above the words, in a new version. Notes are
+  named by their first words, so nothing else had to change.
+- The title starts empty, so the words are not written twice by accident.
+- The letter keys work only on the list, so speech input cannot set them off
+  elsewhere (WCAG 2.1.4).
+- From the design, not built yet: delete and undo (notes cannot be deleted),
+  who may read it (there is no AI yet) and offline capture.
+
+## Tests
+
+[InboxScreen.test.tsx](InboxScreen.test.tsx) covers loading, empty, error and
+sorting. [inbox.spec.ts](../../../e2e/inbox.spec.ts) runs it in a browser.

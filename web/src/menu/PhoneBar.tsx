@@ -3,6 +3,7 @@ import { MenuIcon } from "./MenuIcon";
 import { follow } from "./navigation";
 import { PlaceLink } from "./PlaceLink";
 import {
+  INBOX,
   LIBRARY,
   SEARCH,
   SETTINGS,
@@ -24,7 +25,7 @@ export function PhoneBar({ current, capture }: Props) {
   return (
     <nav className="phone-bar" aria-label="Main">
       <PlaceLink place={TODAY} current={current} onFollow={close} />
-      <PlaceLink place={LIBRARY} current={current} onFollow={close} />
+      <PlaceLink place={INBOX} current={current} onFollow={close} />
       <button
         type="button"
         className="phone-bar-capture"
@@ -43,7 +44,11 @@ export function PhoneBar({ current, capture }: Props) {
           ref={button}
           type="button"
           aria-expanded={open}
-          aria-current={current === SETTINGS.id ? "true" : undefined}
+          aria-current={
+            current === LIBRARY.id || current === SETTINGS.id
+              ? "true"
+              : undefined
+          }
           onClick={toggle}
         >
           <MenuIcon shape="more" />
@@ -51,6 +56,7 @@ export function PhoneBar({ current, capture }: Props) {
         </button>
         {open && (
           <div className="phone-sheet">
+            <PlaceLink place={LIBRARY} current={current} onFollow={close} />
             <PlaceLink place={SETTINGS} current={current} onFollow={close} />
             <a
               href={START_ADDRESS}
