@@ -58,7 +58,8 @@ mixed private and public text and two accounts;
 PRIV-4 is covered at the gateway.
 [test_local_models.py](../../tests/ai_gateway/test_local_models.py) covers PRIV-7
 and [test_ollama.py](../../tests/ai_gateway/test_ollama.py) talks to a pretend
-Ollama. PRIV-5, COST-1 and KEYS-1 come with later tasks.
+Ollama. PRIV-5 is tested with the [AI queue](../extraction/README.md). COST-1
+and KEYS-1 come with later tasks.
 
 ## Where to look next
 
