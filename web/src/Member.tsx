@@ -16,6 +16,8 @@ import {
 import { LibraryScreen } from "./screens/library/LibraryScreen";
 import { useLibraryPlace } from "./shared/libraryAddress";
 import { useNoteAddress } from "./shared/noteAddress";
+import { useSearchRequested, useSearchShortcut } from "./shared/searchAddress";
+import { SearchScreen } from "./screens/search/SearchScreen";
 import { useDayAddress } from "./shared/todayAddress";
 import { useTheme } from "./theme/useTheme";
 
@@ -62,11 +64,16 @@ export function Member({ account, onSignedOut }: Props) {
   const note = useNoteAddress();
   const day = useDayAddress();
   const library = useLibraryPlace();
+  const search = useSearchRequested();
+  useSearchShortcut();
   const { state } = preferences;
   useTheme(state.kind === "ready" ? state.preferences.theme : "system");
 
   if (asked) {
     return <PreferencesScreen controls={preferences} />;
+  }
+  if (search) {
+    return <SearchScreen />;
   }
   if (day) {
     return <Day asked={day} state={state} />;

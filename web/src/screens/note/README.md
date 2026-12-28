@@ -7,19 +7,19 @@ what works today.
 ## The files
 
 - [NoteScreen.tsx](NoteScreen.tsx) with [useNote.ts](useNote.ts): reading it.
+  [useFoundParagraph.ts](useFoundParagraph.ts) goes to the paragraph asked for.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [DayEditor.tsx](DayEditor.tsx): the [daily page](../today/README.md)'s editor.
 - [Labels and type](labels-and-type.md): topics, #labels and the Details panel.
-- [extensions.ts](extensions.ts): what a note may hold.
-- [blocks.ts](blocks.ts): check lists and tables. [images.md](images.md): pictures.
+- [extensions.ts](extensions.ts): what a note may hold;
+  [blocks.ts](blocks.ts) is check lists and tables, [images.md](images.md) pictures.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
 - [tools.tsx](tools.tsx): its buttons, [icons.tsx](icons.tsx) their drawings and
   [ToolbarSelect.tsx](ToolbarSelect.tsx) its drop-down lists.
 - [paragraphStyle.ts](paragraphStyle.ts): text, title, headings and quote.
   [textMarks.ts](textMarks.ts) is font and size for chosen words.
-- [noteSaver.ts](noteSaver.ts): when to save, and trying again.
-- [noteApi.ts](noteApi.ts): the note calls, as named outcomes.
-  [SaveStatus.tsx](SaveStatus.tsx) is "Saved", and what went wrong.
+- [noteSaver.ts](noteSaver.ts): when to save; [noteApi.ts](noteApi.ts): the calls.
+- [SaveStatus.tsx](SaveStatus.tsx): "Saved", and what went wrong.
 
 ## Rules that must stay true
 

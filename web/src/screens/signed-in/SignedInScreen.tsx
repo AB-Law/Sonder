@@ -8,8 +8,15 @@ import { LIBRARY_ADDRESS } from "../../shared/libraryAddress";
 import { openNewNote, openNote } from "../../shared/noteAddress";
 import { Notice } from "../../shared/Notice";
 import { PrimaryButton } from "../../shared/PrimaryButton";
+import { SEARCH_ADDRESS } from "../../shared/searchAddress";
 import { openToday } from "../../shared/todayAddress";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
+
+const PLACES = [
+  ["Search", SEARCH_ADDRESS],
+  ["Library", LIBRARY_ADDRESS],
+  ["Preferences", PREFERENCES_ADDRESS],
+] as const;
 
 interface Props {
   account: Account;
@@ -60,18 +67,15 @@ export function SignedInScreen({ account, onSignedOut }: Props) {
       <PrimaryButton busy={leaving} onClick={() => void leave()}>
         {leaving ? "Signing out…" : "Sign out"}
       </PrimaryButton>
-      <a
-        href={LIBRARY_ADDRESS}
-        className="flex min-h-11 items-center text-accent underline"
-      >
-        Library
-      </a>
-      <a
-        href={PREFERENCES_ADDRESS}
-        className="flex min-h-11 items-center text-accent underline"
-      >
-        Preferences
-      </a>
+      {PLACES.map(([name, address]) => (
+        <a
+          key={name}
+          href={address}
+          className="flex min-h-11 items-center text-accent underline"
+        >
+          {name}
+        </a>
+      ))}
     </main>
   );
 }

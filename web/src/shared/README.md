@@ -13,6 +13,7 @@ What more than one screen uses.
 | [useLoad.ts](useLoad.ts)                   | Loading, failed or ready               |
 | [noteAddress.ts](noteAddress.ts)           | The address of a note                  |
 | [libraryAddress.ts](libraryAddress.ts)     | The addresses in the Library           |
+| [searchAddress.ts](searchAddress.ts)       | Search's address and shortcut          |
 | [groupApi.ts](groupApi.ts)                 | Tags and collections calls             |
 | [typeApi.ts](typeApi.ts)                   | Lists the note types                   |
 | [dayEditor.ts](dayEditor.ts)               | What the daily page asks of the editor |
