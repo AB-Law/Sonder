@@ -6,11 +6,13 @@ score says what a model found, missed, got wrong and wrongly merged.
 ```sh
 make eval MODEL=perfect          # a pretend model, to see the report
 make eval ANSWERS=answers.json   # score a file of answers
+make db && make eval MODEL=local # your own model
 ```
 
-No real AI model can be run yet: only the [AI gateway](../sonder/ai_gateway/README.md)
-may call one, and it is not built. A real model then becomes one more `Model` in
-[models.py](models.py). `make check` does not run `make eval`.
+`MODEL=local` saves the sample notes in a database made for the run and dropped
+afterwards, then has [extraction](../sonder/extraction/README.md) read them. It
+needs [the local model](../sonder/ai_gateway/local-model.md), and takes a while.
+Related notes and matching names are not built. `make check` skips `make eval`.
 
 ## Targets
 
@@ -54,5 +56,5 @@ people. Some notes have nothing worth linking (EXTR-5).
 
 ## Tests
 
-[tests/evals](../tests/evals) checks the scorer on fixed answers, and that the
-sample notes agree with themselves.
+[tests/evals](../tests/evals) checks the scorer on fixed answers, that the
+sample notes agree with themselves, and the reading run with a pretend model.
