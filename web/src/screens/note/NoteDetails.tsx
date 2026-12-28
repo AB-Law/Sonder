@@ -1,6 +1,7 @@
-import { useId, useRef } from "react";
+import { useId } from "react";
 
 import { DetailsBody } from "./DetailsBody";
+import { useDetailsPanel } from "./useDetailsPanel";
 import "./details.css";
 
 interface Props {
@@ -12,13 +13,8 @@ interface Props {
 
 /** The "Details" button and the panel it opens beside the text. */
 export function NoteDetails({ noteId, stored, open, onOpen }: Props) {
-  const button = useRef<HTMLButtonElement>(null);
+  const { button, panel, closer, ...keys } = useDetailsPanel(open, onOpen);
   const id = useId();
-
-  function close() {
-    onOpen(false);
-    button.current?.focus();
-  }
 
   return (
     <>
@@ -28,6 +24,9 @@ export function NoteDetails({ noteId, stored, open, onOpen }: Props) {
         className="note-tool"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
+        aria-keyshortcuts="Control+\\ Meta+\\"
+        title="Details (Ctrl or Cmd and \\)"
+        onKeyDown={keys.closeOnEscape}
         onClick={() => {
           onOpen(!open);
         }}
@@ -35,8 +34,20 @@ export function NoteDetails({ noteId, stored, open, onOpen }: Props) {
         Details
       </button>
       {open && (
-        <aside id={id} className="details" aria-label="Details">
-          <button type="button" className="note-tool" onClick={close}>
+        <aside
+          ref={panel}
+          id={id}
+          className="details"
+          aria-label="Details"
+          onKeyDown={keys.closeOnEscape}
+          onBlur={keys.closeOnLeaving}
+        >
+          <button
+            ref={closer}
+            type="button"
+            className="note-tool"
+            onClick={keys.close}
+          >
             Close
           </button>
           <h2>Details</h2>
