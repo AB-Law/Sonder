@@ -1,15 +1,22 @@
 """Builds the job queue and runs the worker."""
 
-from procrastinate import App, PsycopgConnector
+from procrastinate import App, PsycopgConnector, RetryStrategy
 
-from sonder.notes.service import NOTE_SAVED_JOB
+from sonder.library.service import IMAGE_REMOVED_JOB
+from sonder.notes.service import NOTE_DELETED_JOB, NOTE_SAVED_JOB
 from sonder.settings import Settings
-from sonder.worker.jobs import note_saved
+from sonder.worker.jobs import image_remover, note_deleted, note_saved
+
+# A file that could not be removed is tried again, further apart each time.
+REMOVAL_ATTEMPTS = 10
 
 
 def create_worker_app(settings: Settings) -> App:
     app = App(connector=PsycopgConnector(conninfo=str(settings.database_url)))
     app.task(name=NOTE_SAVED_JOB)(note_saved)
+    app.task(name=NOTE_DELETED_JOB)(note_deleted)
+    retry = RetryStrategy(max_attempts=REMOVAL_ATTEMPTS, exponential_wait=2)
+    app.task(name=IMAGE_REMOVED_JOB, retry=retry)(image_remover(settings.files_dir))
     return app
 
 

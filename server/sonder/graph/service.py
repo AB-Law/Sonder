@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph import map_repository, repository
+from sonder.graph.deletion import forget_note
 from sonder.graph.maps import NoteMaps
 from sonder.graph.restore import restore_graph_archive
 from sonder.graph.schemas import (
@@ -49,6 +50,7 @@ __all__ = [
     "Place",
     "ReviewState",
     "UnknownParagraphError",
+    "forget_note",
     "read_graph_archive",
     "restore_graph_archive",
 ]

@@ -15,6 +15,7 @@ and the data and errors in [schemas.py](schemas.py).
 | `backlinks(owner, note_id)` | What links to a note, with the paragraph |
 | `rename(owner, link_id, kind)` | Changes what the link says |
 | `remove(owner, link_id)` | Deletes the link, not the notes |
+| `forget_note(session, owner, note_id)` | For deletion: its links and boxes |
 | `NoteMaps.place(owner, map_note_id, box)` | Remembers where a box is |
 | `NoteMaps.positions(owner, map_note_id)` | The boxes placed on that map |
 
@@ -48,8 +49,9 @@ A link's kind is relates to (the default), causes, part of or contradicts.
 - A link may record the paragraph that holds it. Removing that paragraph does
   not remove the link: whoever removes the mention removes the link.
 - The device chooses the link ID, so a link sent twice is stored once.
-- Deleting a note (not built yet) has to remove the links that start from it.
-  The positions on its own map go with it, by themselves.
+- Deleting a note removes the links from and to it, its map and its box on other
+  maps. Another note's text keeps the link's words, which the screen marks
+  deleted when the API says there is no such note.
 - Each note has its own map, so the same box can sit elsewhere on another.
   The open note's own box can be placed too.
 - A box never placed has no position: the screen lays it out.

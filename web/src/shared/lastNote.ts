@@ -11,3 +11,9 @@ export function rememberNote(id: string): void {
 export function lastNote(): string | null {
   return window.localStorage.getItem(KEY);
 }
+
+export function forgetNote(id: string): void {
+  if (lastNote() === id) {
+    window.localStorage.removeItem(KEY);
+  }
+}

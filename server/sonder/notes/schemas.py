@@ -15,6 +15,8 @@ Content = dict[str, JsonValue]
 
 # The name of the job that carries NoteSaved.
 NOTE_SAVED_JOB = "notes.note_saved"
+# The name of the job that carries NoteDeleted.
+NOTE_DELETED_JOB = "notes.note_deleted"
 
 
 class Frozen(BaseModel):
@@ -86,6 +88,13 @@ class Note(Frozen):
 
     version: Version
     paragraphs: tuple[Paragraph, ...]
+
+
+class NoteDeleted(Frozen):
+    """A note was deleted for good. Nothing of its text goes with this."""
+
+    owner_id: AccountId
+    note_id: UUID
 
 
 class NoteSaved(Frozen):

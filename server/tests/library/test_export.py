@@ -198,7 +198,8 @@ EXPORTED = {
     "image",
 }
 # Who may sign in. Never exported.
-LEFT_OUT = {"account", "sign_in"}
+# Deleted IDs guard against late saves here. A new Sonder has none to guard.
+LEFT_OUT = {"account", "sign_in", "deleted_note"}
 
 
 def test_a_new_table_is_not_left_out_by_mistake() -> None:

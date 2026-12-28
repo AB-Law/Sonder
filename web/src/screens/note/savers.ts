@@ -109,6 +109,17 @@ export async function sendUnsent(): Promise<void> {
   }
 }
 
+/** For a deleted note: drops all it still had to send, here and in other tabs. */
+export function discardNote(noteId: string): void {
+  byNote.get(noteId)?.saver.discard();
+  byNote.delete(noteId);
+  for (const [key, unsent] of unsentOf(currentOwner())) {
+    if (unsent.noteId === noteId) {
+      removeUnsent(key);
+    }
+  }
+}
+
 /** For tests: forgets every saver, and stops its timers. */
 export function forgetSavers(): void {
   byNote.forEach(({ saver }) => {

@@ -12,6 +12,7 @@ and `Imports` classes, and their data and errors, defined in [schemas.py](schema
 | --- | --- |
 | `add(owner, note_id, image_id, data)` | Keeps an image for a note |
 | `read(owner, image_id)` | The image and its kind |
+| `NoteDeletion.delete(owner, note_id)` | Deletes a note and all made from it |
 | `Exports.write(owner, format, target)` | [Everything, as a zip](export.md) |
 | `Imports.load(owner, zip)` | [Loads a JSON export](export.md#load-it-again) into an empty Sonder |
 
@@ -22,6 +23,8 @@ Importing a folder of Markdown is not built yet.
 - [image_kinds.py](image_kinds.py): which files are kept.
 - [files.py](files.py): the image files on disk.
 - [repository.py](repository.py): the database queries.
+- [deletion.py](deletion.py): deleting a note, in one transaction. It is here
+  because it needs `notes`, `graph` and the images.
 - [export_service.py](export_service.py), [markdown_folder.py](markdown_folder.py),
   [markdown.py](markdown.py) and [file_names.py](file_names.py): the export.
 - [import_service.py](import_service.py) and [import_file.py](import_file.py):
@@ -34,7 +37,8 @@ Importing a folder of Markdown is not built yet.
 1. An export keeps everything needed to import it again.
 2. Importing the same folder twice creates no duplicates.
 3. No account can read or add to another's images.
-4. A kept image is never changed or deleted, so old versions of a note keep it.
+4. A kept image is never changed, and is deleted only with its note, so old
+   versions of a note keep it.
 
 ## Decisions
 
@@ -45,12 +49,15 @@ Importing a folder of Markdown is not built yet.
   refused because it can carry scripts.
 - An image belongs to the note it was added to. Its description is part of the
   note's text, so it is saved and restored with it.
+- A picture that another note also holds moves to that note instead of being
+  deleted. Files are removed by a job that is tried again if it fails.
 - The device chooses the image's ID, so an upload sent twice is kept once.
 
 ## Tests
 
 [tests/library](../../tests/library/test_images.py) covers adding and reading,
 two accounts and which files are refused. BACK-1 is in [backup](../../../backup/README.md).
+[test_deletion.py](../../tests/library/test_deletion.py) covers HIST-2.
 [test_export.py](../../tests/library/test_export.py) covers both exports and
 SAVE-8, and [test_markdown.py](../../tests/library/test_markdown.py) the text
 and file names. PORT-2 is checked by hand.

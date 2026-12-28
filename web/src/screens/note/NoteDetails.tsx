@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import { Backlinks } from "./Backlinks";
+import { DeleteNote } from "./DeleteNote";
 import { DetailsBody } from "./DetailsBody";
 import { useDetailsPanel } from "./useDetailsPanel";
 import "./details.css";
@@ -58,6 +59,7 @@ export function NoteDetails({ noteId, stored, open, onOpen }: Props) {
             <p>Write something first, then give the note a type.</p>
           )}
           <Backlinks noteId={noteId} stored={stored} />
+          {stored && <DeleteNote noteId={noteId} />}
         </aside>
       )}
     </>

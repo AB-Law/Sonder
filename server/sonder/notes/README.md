@@ -26,7 +26,7 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 | `set_values(owner, note_id, ValueChanges)` | Fills in or empties fields |
 
 `NoteGroups` holds [tags and collections](groups.md), `DailyPages` [journal pages](daily_pages.md),
-`Inbox` [captured thoughts](inbox.md) and `NoteList` [all notes](listing.md).
+`Inbox` [captured thoughts](inbox.md) and `NoteList` [all notes](listing.md). [Deletion](deletion.md) is apart.
 [Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences` gives other
 modules `names`, `paragraph_texts`, `journal_notes` and `inbox_notes` for note IDs.
 A note's name is its first paragraph with words, cut at 200 characters.

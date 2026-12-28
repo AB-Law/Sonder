@@ -7,6 +7,7 @@ from uuid import UUID
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.library import repository
+from sonder.library.deletion import NoteDeletion
 from sonder.library.export_schemas import FORMAT_VERSION, Export
 from sonder.library.export_service import JSON_NAME, ExportFormat, Exports
 from sonder.library.files import ImageFiles
@@ -21,6 +22,7 @@ from sonder.library.import_schemas import (
 )
 from sonder.library.import_service import Imports
 from sonder.library.schemas import (
+    IMAGE_REMOVED_JOB,
     MAX_IMAGE_BYTES,
     Image,
     ImageError,
@@ -36,6 +38,7 @@ from sonder.notes.service import NoteReferences
 
 __all__ = [
     "FORMAT_VERSION",
+    "IMAGE_REMOVED_JOB",
     "JSON_NAME",
     "MAX_IMAGE_BYTES",
     "DamagedExportError",
@@ -56,7 +59,9 @@ __all__ = [
     "NotAnExportError",
     "NotAnImageError",
     "NotEmptyError",
+    "NoteDeletion",
     "UnknownVersionError",
+    "remove_image_file",
 ]
 
 
@@ -98,6 +103,11 @@ class Images:
         if row is None or data is None:
             raise ImageNotFoundError(image_id)
         return Image(kind=ImageKind(row.content_type), data=data)
+
+
+async def remove_image_file(folder: Path, owner: AccountId, image_id: UUID) -> None:
+    """For the worker, once the image's row is gone. Safe to run twice."""
+    await ImageFiles(folder).remove(owner, image_id)
 
 
 def _differs(stored: ImageRow, sent: ImageRow) -> bool:
