@@ -7,6 +7,14 @@ from uuid import UUID
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.extraction import repository
+from sonder.extraction.findings import (
+    Findings,
+    FoundItem,
+    FoundLink,
+    ItemType,
+    NoteChangedError,
+)
+from sonder.extraction.reader import NoteReader
 from sonder.extraction.running import JobRun
 from sonder.extraction.schemas import (
     AI_JOB,
@@ -87,7 +95,13 @@ __all__ = [
     "AI_JOB",
     "AiQueue",
     "FailedJob",
+    "Findings",
+    "FoundItem",
+    "FoundLink",
+    "ItemType",
     "JobKey",
+    "NoteChangedError",
+    "NoteReader",
     "NoteTask",
     "Status",
     "Store",
