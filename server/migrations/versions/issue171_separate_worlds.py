@@ -4,7 +4,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "issue171"
-down_revision: str | None = "issue170"
+down_revision: str | None = "issue143"
 
 _MAIN_WORLD = "'00000000-0000-0000-0000-000000000000'::uuid"
 
