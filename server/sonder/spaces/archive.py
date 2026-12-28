@@ -7,24 +7,25 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
-from sonder.spaces import repository
+from sonder.spaces import repository, timeline_repository
 from sonder.spaces.schemas import (
-    ArchivedSpace,
     ArchivedSpaceMember,
     UnknownBlockTypeError,
 )
 from sonder.spaces.tables import SpaceMemberRow, SpaceRow
+from sonder.spaces.timeline_order import in_order
+from sonder.spaces.timeline_schemas import ArchivedTimelineSpace, CircularOrderError
 
 
 async def read_spaces_archive(
     session: AsyncSession, owner: AccountId
-) -> tuple[ArchivedSpace, ...]:
+) -> tuple[ArchivedTimelineSpace, ...]:
     """Give it a snapshot session, so the parts agree with each other."""
-    archived: list[ArchivedSpace] = []
+    archived: list[ArchivedTimelineSpace] = []
     for row in await repository.space_rows(session, owner):
         members = await repository.members(session, owner, row.id)
         archived.append(
-            ArchivedSpace(
+            ArchivedTimelineSpace(
                 **dict(repository.to_space(row)),
                 created_at=row.created_at,
                 members=tuple(
@@ -33,6 +34,7 @@ async def read_spaces_archive(
                     )
                     for member in members
                 ),
+                events=tuple(await timeline_repository.events(session, owner, row.id)),
             )
         )
     return tuple(archived)
@@ -48,7 +50,7 @@ async def holds_spaces(session: AsyncSession, owner: AccountId) -> bool:
 async def restore_spaces_archive(
     session: AsyncSession,
     owner: AccountId,
-    spaces: Sequence[ArchivedSpace],
+    spaces: Sequence[ArchivedTimelineSpace],
     own_types: Collection[UUID],
 ) -> None:
     """Call it after the notes and types are back. Every row gets this owner."""
@@ -56,6 +58,9 @@ async def restore_spaces_archive(
     used = {block.note_type_id for space in spaces for block in space.blocks}
     if not used <= set(own_types):
         raise UnknownBlockTypeError
+    # Nor does it stop a circle, whose events would never be listed.
+    if any(len(in_order(space.events)) != len(space.events) for space in spaces):
+        raise CircularOrderError
     for space in spaces:
         row = repository.new_row(owner, space)
         row.created_at = space.created_at
@@ -70,6 +75,12 @@ async def restore_spaces_archive(
         )
         for space in spaces
         for member in space.members
+    )
+    await session.flush()
+    session.add_all(
+        timeline_repository.new_row(owner, space.id, event)
+        for space in spaces
+        for event in space.events
     )
     await session.flush()
 

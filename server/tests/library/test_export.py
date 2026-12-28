@@ -201,6 +201,7 @@ EXPORTED = {
     "image",
     "space",
     "space_member",
+    "timeline_event",
 }
 # Who may sign in. Never exported.
 # Deleted IDs guard against late saves here. A new Sonder has none to guard.

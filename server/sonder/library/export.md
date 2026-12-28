@@ -31,7 +31,8 @@ be imported again, so it also holds:
 - links in every review state
 - map positions
 - who may read each note
-- spaces with their switches, blocks and whether each is kept separate
+- spaces with their switches, blocks and whether each is kept separate, and
+  their timelines, which the Markdown export leaves out
 - the values of a note's earlier types
 
 ## Load it again
