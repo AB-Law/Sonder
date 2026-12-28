@@ -20,6 +20,8 @@ from sonder.notes.archive_schemas import (
 from sonder.notes.archive_service import read_notes_archive
 from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError, WrittenDays
 from sonder.notes.daily_service import DailyPages
+from sonder.notes.deletion import delete_note, lock_for_deletion
+from sonder.notes.deletion_repository import other_notes_holding
 from sonder.notes.group_schemas import (
     Group,
     GroupedNote,
@@ -48,12 +50,14 @@ from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.references import NoteReferences, ParagraphKey
 from sonder.notes.restore_service import holds_writing, restore_notes_archive
 from sonder.notes.schemas import (
+    NOTE_DELETED_JOB,
     NOTE_SAVED_JOB,
     Change,
     Content,
     InvalidContentError,
     NewNote,
     Note,
+    NoteDeleted,
     NoteError,
     NoteExistsError,
     NoteNotFoundError,
@@ -94,6 +98,7 @@ from sonder.notes.versions import (
 )
 
 __all__ = [
+    "NOTE_DELETED_JOB",
     "NOTE_SAVED_JOB",
     "ArchivedDailyPage",
     "ArchivedGroup",
@@ -128,6 +133,7 @@ __all__ = [
     "NoTimeZoneError",
     "NotInInboxError",
     "Note",
+    "NoteDeleted",
     "NoteError",
     "NoteExistsError",
     "NoteGroups",
@@ -161,7 +167,10 @@ __all__ = [
     "VersionSummary",
     "WaitingThought",
     "WrittenDays",
+    "delete_note",
     "holds_writing",
+    "lock_for_deletion",
+    "other_notes_holding",
     "read_notes_archive",
     "restore_notes_archive",
 ]

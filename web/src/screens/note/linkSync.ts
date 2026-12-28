@@ -22,7 +22,7 @@ async function makeLink(
   passage: string,
   kind?: OutgoingLink["link"]["kind"],
 ): Promise<boolean> {
-  const { data } = await linksCreate({
+  const { data, response } = await linksCreate({
     body: {
       link_id: crypto.randomUUID(),
       from_note_id: noteId,
@@ -31,6 +31,11 @@ async function makeLink(
       ...(kind && { kind }),
     },
   });
+  // The note it points at was deleted: the text keeps its words, marked so.
+  if (response?.status === 404) {
+    learnNames([[target, null]]);
+    return true;
+  }
   return data !== undefined;
 }
 

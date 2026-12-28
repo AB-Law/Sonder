@@ -6,13 +6,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Job, queue_job
-from sonder.notes import repository
+from sonder.notes import deletion_repository, repository
 from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.schemas import (
     NOTE_SAVED_JOB,
     Change,
     NewNote,
     NoteExistsError,
+    NoteNotFoundError,
     NoteSaved,
     Version,
     VersionIdReusedError,
@@ -26,6 +27,9 @@ async def create_in(session: AsyncSession, owner: AccountId, new: NewNote) -> Ve
     await repository.add_note_if_new(session, owner, new.note_id)
     if not await repository.lock_note(session, owner, new.note_id):
         raise NoteExistsError(new.note_id)
+    # After the lock, which waits for a deletion that is under way.
+    if await deletion_repository.was_deleted(session, owner, new.note_id):
+        raise NoteNotFoundError(new.note_id)
     stored = await repository.version_by_id(session, owner, new.version_id)
     if stored is not None:
         check_same(stored, new, based_on_id=None)

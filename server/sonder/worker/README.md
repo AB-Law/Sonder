@@ -17,8 +17,10 @@ Runs slow background jobs, such as the AI work on a saved note, so that writing 
 ## Decisions
 
 - Procrastinate keeps the job queue in PostgreSQL, so there is no second server to run.
-- The one job so far is "note saved". It only writes a log line, so finished jobs
-  are not waiting for later features. Those will have to read existing notes.
+- "note saved" and "note deleted" only write a log line, so finished jobs are not
+  waiting for later features. Those will have to read existing notes.
+- "image removed" deletes a deleted picture's file, and is tried 10 times. In
+  Docker the worker shares the `files` volume with the API.
 
 ## Tests
 
