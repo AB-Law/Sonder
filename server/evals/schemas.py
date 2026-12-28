@@ -4,6 +4,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
 
+from sonder.extraction.service import ItemType
 from sonder.graph.service import LinkKind
 
 
@@ -16,12 +17,6 @@ class NoteKind(StrEnum):
     IDEA = "idea"
     STORY = "story"
     BOOK = "book"
-
-
-class ItemType(StrEnum):
-    PERSON = "person"
-    PLACE = "place"
-    IDEA = "idea"
 
 
 class ExpectedItem(Strict):
