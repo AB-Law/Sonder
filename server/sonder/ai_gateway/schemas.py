@@ -1,0 +1,95 @@
+"""What goes into the gateway and comes out of it, and why it refuses."""
+
+from datetime import datetime
+from enum import StrEnum
+from typing import Annotated
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+# A short name for the job, such as "find_people". Its shape keeps note text
+# from being passed in, or recorded, under this name.
+TaskName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z_]{0,49}$")]
+
+
+class Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class AiRequest(Frozen):
+    """What a feature asks for. It names paragraphs and never carries text."""
+
+    task: TaskName
+    # Each is a note ID and the ID of one of its paragraphs.
+    passages: tuple[tuple[UUID, UUID], ...] = Field(min_length=1)
+
+
+class Place(StrEnum):
+    """Where a model runs."""
+
+    LOCAL = "local"
+    CLOUD = "cloud"
+
+
+class CallResult(StrEnum):
+    ANSWERED = "answered"
+    # The model replied, but not in the shape that was asked for.
+    INVALID_ANSWER = "invalid_answer"
+    FAILED = "failed"
+
+
+class Usage(Frozen):
+    """What one call used. The cost is in millionths of a US dollar."""
+
+    input_tokens: int = Field(default=0, ge=0)
+    output_tokens: int = Field(default=0, ge=0)
+    cost_microdollars: int = Field(default=0, ge=0)
+
+
+class AiCall(Frozen):
+    """The record of one call. It holds no text and no note IDs."""
+
+    task: TaskName
+    model: str
+    place: Place
+    result: CallResult
+    usage: Usage
+    created_at: datetime
+
+
+class GatewayError(Exception):
+    """A request the gateway did not answer. No message holds note text."""
+
+
+class UnreadablePassageError(GatewayError):
+    """A paragraph is gone, or is not this account's."""
+
+    def __init__(self) -> None:
+        super().__init__("A paragraph in this request cannot be read.")
+
+
+class NoAiError(GatewayError):
+    """Some of the text is marked "no AI", so no model may receive any of it."""
+
+    def __init__(self) -> None:
+        super().__init__("Some of this text may not be read by AI.")
+
+
+class ModelUnavailableError(GatewayError):
+    """No model that may read this text can be reached now. Try again later.
+
+    A provider raises it when its model is off.
+    """
+
+    def __init__(self) -> None:
+        super().__init__("No model that may read this text is available.")
+
+
+class ModelFailedError(GatewayError):
+    def __init__(self) -> None:
+        super().__init__("The model could not answer.")
+
+
+class InvalidAnswerError(GatewayError):
+    def __init__(self) -> None:
+        super().__init__("The model's answer did not have the expected shape.")

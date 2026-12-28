@@ -3,6 +3,7 @@
 Every query is limited to one owner.
 """
 
+from collections.abc import Collection
 from uuid import UUID
 
 from pydantic import TypeAdapter
@@ -28,6 +29,7 @@ def to_space(row: SpaceRow) -> Space:
         template=TemplateName(row.template),
         switches=Switches(status=row.has_status, timeline=row.has_timeline),
         blocks=_BLOCKS.validate_python(row.blocks),
+        kept_separate=row.kept_separate,
     )
 
 
@@ -40,6 +42,7 @@ def new_row(owner: AccountId, space: Space) -> SpaceRow:
         has_status=space.switches.status,
         has_timeline=space.switches.timeline,
         blocks=[block.model_dump(mode="json") for block in space.blocks],
+        kept_separate=space.kept_separate,
     )
 
 
@@ -56,6 +59,7 @@ async def add_space_if_new(
         has_status=row.has_status,
         has_timeline=row.has_timeline,
         blocks=row.blocks,
+        kept_separate=row.kept_separate,
     )
     statement = added.on_conflict_do_nothing().returning(SpaceRow.id)
     return await session.scalar(statement) is not None
@@ -69,6 +73,43 @@ async def space_by_id(
         _spaces(owner).where(SpaceRow.id == space_id).with_for_update(read=True)
     )
     return None if row is None else to_space(row)
+
+
+async def lock_space(
+    session: AsyncSession, owner: AccountId, space_id: UUID
+) -> Space | None:
+    """Also makes every other use of the space wait until this transaction ends."""
+    row = await session.scalar(
+        _spaces(owner).where(SpaceRow.id == space_id).with_for_update()
+    )
+    return None if row is None else to_space(row)
+
+
+async def set_kept_separate(
+    session: AsyncSession, owner: AccountId, space_id: UUID
+) -> None:
+    await session.execute(
+        update(SpaceRow)
+        .where(SpaceRow.id == space_id, SpaceRow.owner_id == owner)
+        .values(kept_separate=True)
+    )
+
+
+async def in_other_spaces(
+    session: AsyncSession,
+    owner: AccountId,
+    space_id: UUID,
+    note_ids: Collection[UUID],
+) -> set[UUID]:
+    """Which of these notes are also in a space other than this one."""
+    rows = await session.scalars(
+        select(SpaceMemberRow.object_id).where(
+            SpaceMemberRow.owner_id == owner,
+            SpaceMemberRow.space_id != space_id,
+            SpaceMemberRow.object_id.in_(note_ids),
+        )
+    )
+    return set(rows)
 
 
 async def space_rows(session: AsyncSession, owner: AccountId) -> list[SpaceRow]:

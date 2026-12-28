@@ -11,6 +11,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.sql.schema import SchemaItem
 
+from sonder.ai_gateway import tables as ai_tables
 from sonder.database.service import Base, Database, sqlalchemy_url
 from sonder.graph import tables as graph_tables
 from sonder.library import tables as library_tables
@@ -142,6 +143,7 @@ def test_the_migrations_build_what_the_classes_describe(
     # Every table class has to be loaded, or its table looks like an extra one.
     assert graph_tables.LinkRow.__tablename__ in Base.metadata.tables
     assert library_tables.ImageRow.__tablename__ in Base.metadata.tables
+    assert ai_tables.AiCallRow.__tablename__ in Base.metadata.tables
     engine = create_engine(sqlalchemy_url(migrated_database.database_url))
     with engine.connect() as connection:
         context = MigrationContext.configure(

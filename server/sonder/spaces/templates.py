@@ -17,6 +17,7 @@ class Template(Frozen):
     note_types: tuple[Label, ...]
     blocks: tuple[Label, ...]
     switches: Switches
+    keep_separate: bool
 
     @model_validator(mode="after")
     def blocks_list_its_own_types(self) -> Self:

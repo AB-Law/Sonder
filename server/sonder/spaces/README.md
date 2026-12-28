@@ -1,8 +1,8 @@
 # Spaces
 
 Spaces, their templates, status and timelines. A story is one use of a space.
-It is in the knowledge layer. So far it holds spaces, the notes in them and
-their switches.
+It is in the knowledge layer. So far it holds spaces, the notes in them,
+their switches and [separate worlds](separate_worlds.md).
 
 ## Public functions
 
@@ -16,6 +16,7 @@ and errors in [schemas.py](schemas.py).
 | `switch(owner, space_id, Switches)` | Turns status and timeline on or off |
 | `remove(owner, space_id)` | Deletes the space, not its notes or types |
 | `add_note`, `remove_note` | Puts a note in a space, or takes it out |
+| `keep_separate(owner, space_id)` | Gives a space its own world |
 | `notes(owner, space_id)` | The notes in a space, with their names |
 | `of_note(owner, note_id)` | The spaces a note is in |
 
@@ -27,8 +28,10 @@ and `holds_spaces` serve export and import, and `forget_note` serves deletion.
 - [templates.py](templates.py) reads the data files in
   [template_files](template_files/story.json).
 - [tables.py](tables.py): the `space` and `space_member` tables, made by
-  migration [issue170](../../migrations/versions/issue170_spaces.py).
-- [repository.py](repository.py): their queries. [archive.py](archive.py):
+  migrations [issue170](../../migrations/versions/issue170_spaces.py) and
+  [issue171](../../migrations/versions/issue171_separate_worlds.py).
+- [separation.py](separation.py): what goes into a separate world.
+- [repository.py](repository.py): the queries. [archive.py](archive.py):
   export, import and deletion.
 - Endpoints: [api/spaces.py](../api/spaces.py).
 
@@ -46,7 +49,8 @@ and `holds_spaces` serve export and import, and `forget_note` serves deletion.
 2. Nothing is merged across worlds, and the database must refuse it too.
 3. No account can see or change another's spaces, and the database refuses a
    note and a space of different owners in one membership.
-4. Removing a space changes and removes no note.
+4. Removing a space changes and removes no note, so a separate space has to be
+   emptied first.
 
 ## Decisions
 
@@ -57,13 +61,15 @@ and `holds_spaces` serve export and import, and `forget_note` serves deletion.
   They cannot be changed yet.
 - A note can be in several spaces. Two spaces may have the same name.
 - The device chooses the space ID, so a space sent twice is made once.
-- Separate worlds are not built yet: every note is still in the main world.
+- What the graph knows about links is handed to `Spaces`, as the two modules
+  share a layer.
 
 ## Tests
 
 [tests/spaces](../../tests/spaces/test_spaces.py) covers SPCE-3 through the API,
-the templates, removing a space and two accounts. Still to come: SPCE-1, SPCE-2
-and STOR-1 to STOR-7.
+the templates, removing a space and two accounts.
+[test_worlds.py](../../tests/spaces/test_worlds.py) covers SPCE-1, SPCE-2,
+STOR-1 and STOR-2. Still to come: STOR-3 to STOR-7.
 
 ## Where to look next
 

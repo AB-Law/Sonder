@@ -22,7 +22,9 @@ and the data and errors in [schemas.py](schemas.py).
 `read_graph_archive(session, owner)` gives an export every link, in any review
 state, and every map position. `restore_graph_archive` puts them back.
 
-A link's kind is relates to (the default), causes, part of or contradicts.
+A link's kind is relates to (the default), causes, part of, contradicts or based
+on. Only "based on" can join [two worlds](../spaces/separate_worlds.md).
+`linked_outside` tells spaces which notes are linked outside a group.
 
 ## The files
 
@@ -39,6 +41,7 @@ A link's kind is relates to (the default), causes, part of or contradicts.
 2. Your decisions are kept, so a rebuild can replay them.
 3. A link points to note IDs, never to names.
 4. No account can link to, see or change another's notes or links.
+5. Only a "based on" link joins two worlds, and the database refuses others.
 
 ## Decisions
 

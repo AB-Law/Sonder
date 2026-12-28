@@ -27,7 +27,7 @@ class LinkRow(Base):
             ["from_id", "passage_id"], ["passage.object_id", "passage.id"]
         ),
         CheckConstraint(
-            "kind IN ('relates_to', 'causes', 'part_of', 'contradicts')",
+            "kind IN ('relates_to', 'causes', 'part_of', 'contradicts', 'based_on')",
             name="known_kind",
         ),
         CheckConstraint("origin IN ('you', 'ai')", name="known_origin"),

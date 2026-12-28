@@ -22,11 +22,17 @@ link made with @ reads as the name it was made with.
 
 ## JSON
 
-`sonder.json`, plus `images/`. It is meant to be imported again, so it also holds
-every version, removed paragraphs, links in every review state, map positions,
-who may read each note, spaces with their switches and blocks, and the values
-of a note's earlier types. Its shape is
-[export_schemas.py](export_schemas.py), with `format_version` 1.
+`sonder.json`, plus `images/`. Its shape is
+[export_schemas.py](export_schemas.py), with `format_version` 1. It is meant to
+be imported again, so it also holds:
+
+- every version
+- removed paragraphs
+- links in every review state
+- map positions
+- who may read each note
+- spaces with their switches, blocks and whether each is kept separate
+- the values of a note's earlier types
 
 ## Load it again
 
@@ -46,6 +52,7 @@ and its preferences are not in an export, so set the time zone again.
 ## Decisions
 
 - Accounts, password hashes, sign-ins and preferences are never exported.
+- The record of AI calls (`ai_call`) is left out: it holds no writing.
 - Everything is read in one snapshot, so a save made during an export cannot
   leave it half in.
 - A picture whose file is missing is said to be missing, and the export goes on.

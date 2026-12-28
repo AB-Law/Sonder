@@ -5,6 +5,10 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 ## Public functions
 
 - `create_app()` in [app.py](app.py) builds the application.
+- A route is added in its area's file, so that `app.py` rarely changes:
+  [writing](routes_writing.py), [knowledge](routes_knowledge.py),
+  [spaces](routes_spaces.py) or [library](routes_library.py). A new area, such
+  as AI, gets its own file.
 - `python -m sonder.api.openapi` in [openapi.py](openapi.py) prints the OpenAPI
   description. `make client` turns it into the [web client](../../../web/README.md).
 - `GET /health` says the server is running.
