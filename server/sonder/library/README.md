@@ -24,7 +24,7 @@ Importing a folder of Markdown is not built yet.
 - [files.py](files.py): the image files on disk.
 - [repository.py](repository.py): the database queries.
 - [deletion.py](deletion.py): deleting a note, in one transaction. It is here
-  because it needs `notes`, `graph` and the images.
+  because it needs `notes`, `graph`, `spaces` and the images.
 - [export_service.py](export_service.py), [markdown_folder.py](markdown_folder.py),
   [markdown.py](markdown.py) and [file_names.py](file_names.py): the export.
 - [import_service.py](import_service.py) and [import_file.py](import_file.py):

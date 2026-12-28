@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder space notes and status</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="../library/library.css" />
+    <link rel="stylesheet" href="labels.css" />
+  </head>
+  <body data-page="status/status" data-place="spaces" data-states="notes off offline loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Spaces / The Salt Road</span>
+        <span class="status trouble" role="status" data-when="offline">Offline. Changes are kept and sent later</span>
+        <button class="tool lined" type="button" id="open-options" data-when="notes off offline">Space settings</button>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <h1>The Salt Road</h1>
+            <nav class="sub" aria-label="The Salt Road">
+              <a href="../status/status.html" aria-current="page">Overview</a>
+              <a href="../timeline/timeline.html" data-part="timeline">Timeline</a>
+            </nav>
+            <div data-when="notes off offline">
+              <h2 class="block">Notes</h2>
+              <div class="filters" data-part="labels">
+                <label>Status<select class="field" id="filter"><option value="">Any</option><option value="draft">Draft</option><option value="canon">Canon</option><option value="discarded">Discarded</option></select></label>
+              </div>
+              <ul class="rows">
+                <li data-status="canon">
+                  <div class="words">
+                    <a href="note.html">The minister signs</a>
+                    <p>Chapter three. He puts his name to the order that closes the river gate.</p>
+                  </div>
+                  <p class="meta">4 minutes ago</p>
+                  <span class="label" data-part="labels" data-status="canon">Canon</span>
+                </li>
+                <li data-status="canon">
+                  <div class="words">
+                    <a href="note.html">The winter march</a>
+                    <p>“Keep walking,” the minister said, and the column moved.</p>
+                  </div>
+                  <p class="meta">yesterday</p>
+                  <span class="label" data-part="labels" data-status="canon">Canon</span>
+                </li>
+                <li data-status="canon">
+                  <div class="words">
+                    <a href="note.html">Night of the coup</a>
+                    <p>The palace guard changed sides before dawn.</p>
+                  </div>
+                  <p class="meta">last week</p>
+                  <span class="label" data-part="labels" data-status="canon">Canon</span>
+                </li>
+                <li data-status="draft">
+                  <div class="words">
+                    <a href="note.html">Maya at the gate</a>
+                    <p>She counts the carts and writes nothing down.</p>
+                  </div>
+                  <p class="meta">last week</p>
+                  <span class="label" data-part="labels" data-status="draft">Draft</span>
+                </li>
+                <li data-status="discarded">
+                  <div class="words">
+                    <a href="note.html">The minister escapes</a>
+                    <p>A version where he leaves by the salt road.</p>
+                  </div>
+                  <p class="meta">last month</p>
+                  <span class="label" data-part="labels" data-status="discarded">Discarded</span>
+                </li>
+              </ul>
+              <p class="lead" id="none" hidden>No note has this status.</p>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading the space</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>The space did not open</h1>
+              <p>Sonder is not answering. Nothing you wrote is lost.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dialog id="options" aria-labelledby="options-name">
+        <form method="dialog">
+          <h2 id="options-name">Space settings</h2>
+          <label class="choice"><input type="checkbox" role="switch" /> <span><strong>Keep separate</strong> Its people and things never link to the rest of your notes.</span></label>
+          <label class="choice"><input type="checkbox" role="switch" id="use-labels" checked /> <span><strong>Status labels</strong> Mark each note draft, canon or discarded. Switching off hides the labels and keeps them.</span></label>
+          <label class="choice"><input type="checkbox" role="switch" id="use-timeline" checked /> <span><strong>Timeline</strong> Put this space’s events in order.</span></label>
+          <div class="actions"><button class="primary">Done</button></div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="status.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>
