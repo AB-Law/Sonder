@@ -1,0 +1,5 @@
+{
+  "note_types": ["Character", "Place", "Plotline", "Theme"],
+  "blocks": ["Character", "Place", "Plotline", "Theme"],
+  "switches": { "status": false, "timeline": false }
+}

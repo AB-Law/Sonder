@@ -10,6 +10,7 @@ from sonder.graph.service import forget_note
 from sonder.library import repository
 from sonder.library.schemas import IMAGE_REMOVED_JOB
 from sonder.notes.service import delete_note, lock_for_deletion, other_notes_holding
+from sonder.spaces.service import forget_note as leave_spaces
 
 
 class NoteDeletion:
@@ -22,6 +23,7 @@ class NoteDeletion:
             if not await lock_for_deletion(session, owner, note_id):
                 return
             await forget_note(session, owner, note_id)
+            await leave_spaces(session, owner, note_id)
             await _remove_images(session, owner, note_id)
             await delete_note(session, owner, note_id)
 

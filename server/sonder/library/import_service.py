@@ -19,6 +19,7 @@ from sonder.library.import_file import opened, read_export, read_image
 from sonder.library.import_schemas import DamagedExportError, Imported, NotEmptyError
 from sonder.library.tables import ImageRow
 from sonder.notes.service import NoteError, holds_writing, restore_notes_archive
+from sonder.spaces.service import SpaceError, holds_spaces, restore_spaces_archive
 
 
 class Imports:
@@ -44,17 +45,18 @@ class Imports:
         written: list[UUID] = []
         try:
             async with self._database.transaction() as session:
-                if await holds_writing(session, owner):
-                    raise NotEmptyError
+                await _require_empty(session, owner)
                 await restore_notes_archive(session, owner, export.notes)
                 await restore_graph_archive(session, owner, export.graph)
                 await _add_image_rows(session, owner, export.images)
+                types = [kind.id for kind in export.notes.types]
+                await restore_spaces_archive(session, owner, export.spaces, types)
                 await self._write_images(owner, archive, export.images, written)
         except BaseException as error:
             # The database has undone its part. The new files are undone here.
             for image_id in written:
                 await self._files.remove(owner, image_id)
-            if isinstance(error, IntegrityError | DataError | NoteError):
+            if isinstance(error, IntegrityError | DataError | NoteError | SpaceError):
                 raise DamagedExportError from None
             raise
 
@@ -73,6 +75,11 @@ class Imports:
             if await self._files.read(owner, image.id) is None:
                 written.append(image.id)
             await self._files.write(owner, image.id, data)
+
+
+async def _require_empty(session: AsyncSession, owner: AccountId) -> None:
+    if await holds_writing(session, owner) or await holds_spaces(session, owner):
+        raise NotEmptyError
 
 
 async def _add_image_rows(

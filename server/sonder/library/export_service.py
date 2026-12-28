@@ -18,6 +18,7 @@ from sonder.library.markdown_folder import markdown_files
 from sonder.library.schemas import ImageKind
 from sonder.library.tables import ImageRow
 from sonder.notes.service import read_notes_archive
+from sonder.spaces.service import read_spaces_archive
 
 JSON_NAME = "sonder.json"
 
@@ -57,6 +58,7 @@ class Exports:
                 notes = await read_notes_archive(session, owner)
                 graph = await read_graph_archive(session, owner)
                 rows = await repository.all_of(session, owner)
+                spaces = await read_spaces_archive(session, owner)
             images = [await self._add_image(archive, owner, row) for row in rows]
             export = Export(
                 exported_at=datetime.now(UTC),
@@ -64,6 +66,7 @@ class Exports:
                 notes=notes,
                 graph=graph,
                 images=tuple(images),
+                spaces=spaces,
             )
             for name, text in _TEXT_FILES[kind](export).items():
                 await asyncio.to_thread(archive.writestr, name, text)

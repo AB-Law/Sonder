@@ -15,6 +15,7 @@ from sonder.library.export_schemas import Export
 from sonder.library.file_names import Names
 from sonder.library.markdown import escape, to_markdown
 from sonder.notes.service import ArchivedGroup, ArchivedNote
+from sonder.spaces.service import ArchivedSpace
 
 _LINK_WORDS: Mapping[LinkKind, str] = {
     LinkKind.RELATES_TO: "Relates to",
@@ -88,6 +89,7 @@ def _front_matter(export: Export, note: ArchivedNote) -> str:
         *_type_lines(export, note),
         *_group_lines("tags", export.notes.tags, note.id),
         *_group_lines("collections", export.notes.collections, note.id),
+        *_group_lines("spaces", export.spaces, note.id),
         "---",
     ]
     return "\n".join(lines)
@@ -112,7 +114,9 @@ def _type_lines(export: Export, note: ArchivedNote) -> list[str]:
 
 
 def _group_lines(
-    key: str, groups: tuple[ArchivedGroup, ...], note_id: UUID
+    key: str,
+    groups: tuple[ArchivedGroup, ...] | tuple[ArchivedSpace, ...],
+    note_id: UUID,
 ) -> list[str]:
     names = [
         group.name

@@ -1,0 +1,161 @@
+"""The public side of the spaces module."""
+
+from uuid import UUID
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from sonder.accounts.service import AccountId
+from sonder.database.service import Database
+from sonder.notes.service import (
+    NoteNotFoundError,
+    NoteReferences,
+    ensure_note_types,
+    lock_note,
+)
+from sonder.spaces import repository
+from sonder.spaces.archive import (
+    forget_note,
+    holds_spaces,
+    read_spaces_archive,
+    restore_spaces_archive,
+)
+from sonder.spaces.schemas import (
+    ArchivedSpace,
+    ArchivedSpaceMember,
+    Block,
+    NewSpace,
+    Space,
+    SpaceError,
+    SpaceExistsError,
+    SpaceNote,
+    SpaceNotFoundError,
+    Switches,
+    TemplateName,
+    UnknownBlockTypeError,
+)
+from sonder.spaces.templates import load_template
+
+__all__ = [
+    "ArchivedSpace",
+    "ArchivedSpaceMember",
+    "Block",
+    "NewSpace",
+    "Space",
+    "SpaceError",
+    "SpaceExistsError",
+    "SpaceNotFoundError",
+    "SpaceNote",
+    "Spaces",
+    "Switches",
+    "TemplateName",
+    "UnknownBlockTypeError",
+    "forget_note",
+    "holds_spaces",
+    "read_spaces_archive",
+    "restore_spaces_archive",
+]
+
+
+class Spaces:
+    """The owner's spaces. Nothing here changes or removes a note."""
+
+    def __init__(self, database: Database) -> None:
+        self._database = database
+        self._notes = NoteReferences(database)
+
+    async def all(self, owner: AccountId) -> list[Space]:
+        async with self._database.transaction() as session:
+            rows = await repository.space_rows(session, owner)
+            return [repository.to_space(row) for row in rows]
+
+    async def get(self, owner: AccountId, space_id: UUID) -> Space:
+        async with self._database.transaction() as session:
+            return await _space(session, owner, space_id)
+
+    async def create(self, owner: AccountId, new: NewSpace) -> Space:
+        """Make a space from a template. Sending it again changes nothing.
+
+        A note type the template names is made if the owner has none of that name.
+        """
+        async with self._database.transaction() as session:
+            space = await _from_template(session, owner, new)
+            if await repository.add_space_if_new(session, owner, space):
+                return space
+            stored = await repository.space_by_id(session, owner, new.id)
+            if stored is None or (stored.name, stored.template) != (
+                new.name,
+                new.template,
+            ):
+                # Raising also undoes any type made above.
+                raise SpaceExistsError(new.id)
+            return stored
+
+    async def switch(
+        self, owner: AccountId, space_id: UUID, switches: Switches
+    ) -> Space:
+        async with self._database.transaction() as session:
+            await _space(session, owner, space_id)
+            await repository.set_switches(session, owner, space_id, switches)
+            return await _space(session, owner, space_id)
+
+    async def remove(self, owner: AccountId, space_id: UUID) -> None:
+        """The notes and note types stay."""
+        async with self._database.transaction() as session:
+            if not await repository.remove_space(session, owner, space_id):
+                raise SpaceNotFoundError(space_id)
+
+    async def add_note(self, owner: AccountId, space_id: UUID, note_id: UUID) -> None:
+        """A note can be in several spaces. Adding it again changes nothing."""
+        async with self._database.transaction() as session:
+            await _space(session, owner, space_id)
+            await _require_note(session, owner, note_id)
+            await repository.add_member_if_new(session, owner, space_id, note_id)
+
+    async def remove_note(
+        self, owner: AccountId, space_id: UUID, note_id: UUID
+    ) -> None:
+        """The note stays. Removing one that is not in the space changes nothing."""
+        async with self._database.transaction() as session:
+            await _space(session, owner, space_id)
+            await repository.remove_member(session, owner, space_id, note_id)
+
+    async def notes(self, owner: AccountId, space_id: UUID) -> list[SpaceNote]:
+        """In the order they were added."""
+        async with self._database.transaction() as session:
+            await _space(session, owner, space_id)
+            rows = await repository.members(session, owner, space_id)
+        ids = [row.object_id for row in rows]
+        names = await self._notes.names(owner, ids)
+        # A note deleted since the list was read has no name to give.
+        return [SpaceNote(id=key, name=names[key]) for key in ids if key in names]
+
+    async def of_note(self, owner: AccountId, note_id: UUID) -> list[Space]:
+        async with self._database.transaction() as session:
+            await _require_note(session, owner, note_id)
+            return await repository.spaces_of_note(session, owner, note_id)
+
+
+async def _space(session: AsyncSession, owner: AccountId, space_id: UUID) -> Space:
+    space = await repository.space_by_id(session, owner, space_id)
+    if space is None:
+        raise SpaceNotFoundError(space_id)
+    return space
+
+
+async def _require_note(session: AsyncSession, owner: AccountId, note_id: UUID) -> None:
+    if not await lock_note(session, owner, note_id):
+        raise NoteNotFoundError(note_id)
+
+
+async def _from_template(
+    session: AsyncSession, owner: AccountId, new: NewSpace
+) -> Space:
+    template = load_template(new.template)
+    types = await ensure_note_types(session, owner, template.note_types)
+    return Space(
+        id=new.id,
+        name=new.name,
+        template=new.template,
+        switches=template.switches,
+        blocks=tuple(Block(note_type_id=types[name]) for name in template.blocks),
+    )
