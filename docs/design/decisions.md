@@ -29,5 +29,25 @@ Part of [Screen designs](README.md).
 - **History:** restoring adds a new version, so nothing is lost.
 - **Two versions:** keep one. The other stays in history. A phone shows one at a
   time.
+- **Who may read a note:** Details shows the level and why, with a Change
+  button. Three choices; picking the usual one for that note means "follow the
+  usual rule". A change is saved only with Save, so arrow keys cannot change it
+  by accident. It replaces the dropdown drawn on the writing and daily pages.
+- **Opening private text to the cloud:** any note a cloud AI cannot read now
+  gets a warning first, one note at a time. "Keep it private" has the focus.
+- **AI settings:** under Settings, as a list of short sections: this computer,
+  keys, company and model, monthly limit, waiting and failed. A saved key shows
+  only its last four characters.
 - **Fonts:** Instrument Serif for visitors, Newsreader for writing, Inter for
   buttons and labels.
+- **Spaces:** proposed, see [screens/spaces](screens/spaces/README.md). Rows, not
+  cards. In the menu after Library; on a phone, under More.
+- **Status:** draft, canon or discarded, each with its own word and mark. Both
+  status and timeline are switched on per space, in Space settings. Switching
+  off hides them and keeps what was written.
+- **Contradiction:** shown on the note with both quotes, as a possibility. It can
+  be dismissed or the note made a draft, and either can be undone. Only canon
+  notes are compared.
+- **Timeline:** a list, earliest first. An event has a date, or sits before or
+  after another in your own words. No date is made up. Ordering uses a form,
+  never dragging, and a circle is refused. Events placed by another move with it.

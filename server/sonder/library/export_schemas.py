@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict
 from sonder.graph.service import GraphArchive
 from sonder.library.schemas import ImageKind
 from sonder.notes.service import NotesArchive
+from sonder.spaces.service import ArchivedSpace
 
 # Raise it when a change would stop an older reader from loading an export.
 FORMAT_VERSION = 1
@@ -42,3 +43,5 @@ class Export(Frozen):
     # Sonder keeps no log of decisions yet. A link's review state is in `graph`.
     decisions: tuple[()] = ()
     images: tuple[ArchivedImage, ...]
+    # Older exports have none.
+    spaces: tuple[ArchivedSpace, ...] = ()

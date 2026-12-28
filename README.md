@@ -65,6 +65,7 @@ Docker and `make`.
 | `make worker` | Run the background worker |
 | `make backup`, `make restore FILE=<name>` | [Back up and restore](backup/README.md) |
 | `make restore-test` | Back up and restore a test copy in Docker |
+| `make eval MODEL=perfect` | [Score an AI model](server/evals/README.md) on made-up notes |
 | `make format` | Tidy the code |
 
 ## Map
@@ -90,6 +91,7 @@ Docker and `make`.
 | [database](server/sonder/database/README.md) | The PostgreSQL connection |
 | [migrations](server/migrations/README.md) | Every database change, in order |
 | [checks](server/checks/README.md) | Scripts that fail the build |
+| [AI scoring](server/evals/README.md) | Made-up notes that give AI quality a number |
 | [designs](docs/design/README.md) | Clickable designs of the screens |
 | [decisions](docs/decisions/README.md) | Choices that affect several modules |
 

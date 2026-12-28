@@ -50,6 +50,7 @@ from sonder.notes.privacy_schemas import (
 )
 from sonder.notes.privacy_service import NotePrivacy
 from sonder.notes.references import NoteReferences, ParagraphKey
+from sonder.notes.repository import lock_note
 from sonder.notes.restore_service import holds_writing, restore_notes_archive
 from sonder.notes.schemas import (
     NOTE_DELETED_JOB,
@@ -81,6 +82,7 @@ from sonder.notes.type_schemas import (
     FieldKind,
     FieldValue,
     InvalidValueError,
+    Label,
     NewNoteType,
     NoteProperties,
     NoteType,
@@ -90,7 +92,7 @@ from sonder.notes.type_schemas import (
     UnknownFieldError,
     ValueChanges,
 )
-from sonder.notes.type_service import NoteTypes
+from sonder.notes.type_service import NoteTypes, ensure_note_types
 
 __all__ = [
     "NOTE_DELETED_JOB",
@@ -124,6 +126,7 @@ __all__ = [
     "InvalidContentError",
     "InvalidCursorError",
     "InvalidValueError",
+    "Label",
     "ListOrder",
     "ListQuery",
     "ListedNote",
@@ -174,8 +177,10 @@ __all__ = [
     "WaitingThought",
     "WrittenDays",
     "delete_note",
+    "ensure_note_types",
     "holds_writing",
     "lock_for_deletion",
+    "lock_note",
     "other_notes_holding",
     "read_notes_archive",
     "restore_notes_archive",

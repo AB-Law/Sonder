@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder timeline</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="../library/library.css" />
+    <link rel="stylesheet" href="../status/labels.css" />
+    <link rel="stylesheet" href="timeline.css" />
+  </head>
+  <body data-page="timeline/timeline" data-place="spaces" data-states="events empty adding circular offline loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Spaces / The Salt Road</span>
+        <span class="status trouble" role="status" data-when="offline">Offline. The timeline can be read, not changed</span>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <h1>The Salt Road</h1>
+            <nav class="sub" aria-label="The Salt Road">
+              <a href="../status/status.html">Overview</a>
+              <a href="../timeline/timeline.html" aria-current="page" data-part="timeline">Timeline</a>
+            </nav>
+            <div data-when="events adding circular offline">
+              <div class="bar">
+                <p class="lead">Earliest first. Events without a date sit where you put them.</p>
+                <button class="primary" type="button" id="add" data-write>Add event</button>
+              </div>
+              <ol class="events" id="events">
+                <li data-id="salt-tax">
+                  <p class="when">2 March 1911</p>
+                  <div class="what">
+                    <h2>The salt tax riots</h2>
+                    <p class="meta"></p>
+                  </div>
+                  <button class="tool lined" type="button" data-change>Change<span class="unseen"> when The salt tax riots happens</span></button>
+                </li>
+                <li data-id="coup">
+                  <p class="when">14 October 1912</p>
+                  <div class="what">
+                    <h2>The coup</h2>
+                    <p class="meta"><a href="../status/note.html">Night of the coup</a></p>
+                  </div>
+                  <span class="label" data-status="canon">Canon</span>
+                  <button class="tool lined" type="button" data-change>Change<span class="unseen"> when The coup happens</span></button>
+                </li>
+                <li data-id="march">
+                  <p class="when told">“the winter after the coup”</p>
+                  <div class="what">
+                    <h2>The winter march</h2>
+                    <p class="meta">After The coup · no date · <a href="../status/note.html">The winter march</a></p>
+                  </div>
+                  <span class="label" data-status="canon">Canon</span>
+                  <button class="tool lined" type="button" data-change>Change<span class="unseen"> when The winter march happens</span></button>
+                </li>
+                <li data-id="gate">
+                  <p class="when told">“some weeks into the march”</p>
+                  <div class="what">
+                    <h2>Maya reaches the gate</h2>
+                    <p class="meta">After The winter march · no date · <a href="../status/note.html">Maya at the gate</a></p>
+                  </div>
+                  <span class="label" data-status="draft">Draft</span>
+                  <button class="tool lined" type="button" data-change>Change<span class="unseen"> when Maya reaches the gate happens</span></button>
+                </li>
+                <li data-id="treaty">
+                  <p class="when">1920</p>
+                  <div class="what">
+                    <h2>The river treaty</h2>
+                    <p class="meta"></p>
+                  </div>
+                  <button class="tool lined" type="button" data-change>Change<span class="unseen"> when The river treaty happens</span></button>
+                </li>
+              </ol>
+            </div>
+            <div class="nothing" data-when="empty">
+              <h2>No events yet</h2>
+              <p>Give an event a date, or just say what it comes after.</p>
+              <button class="primary" type="button" data-add>Add event</button>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading the timeline</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>The timeline did not open</h1>
+              <p>Sonder is not answering. Nothing you wrote is lost.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dialog id="event" aria-labelledby="event-name">
+        <form method="dialog" id="form">
+          <h2 id="event-name">Add event</h2>
+          <label>Name<input id="name" required /></label>
+          <fieldset>
+            <legend>When</legend>
+            <label class="choice"><input type="radio" name="kind" value="date" /> A date</label>
+            <label class="choice"><input type="radio" name="kind" value="place" checked /> Before or after another event</label>
+          </fieldset>
+          <label data-kind="date">Date<input id="date" placeholder="14 October 1912, or just 1912" /></label>
+          <div class="pair" data-kind="place">
+            <label>Place it<select id="side"><option value="after">After</option><option value="before">Before</option></select></label>
+            <label>Event<select id="anchor"></select></label>
+          </div>
+          <label data-kind="place">How you say it (optional)<input id="words" placeholder="the winter after the coup" /></label>
+          <label>Note (optional)<select id="note"><option value="">None</option><option>Night of the coup</option><option>The winter march</option><option>Maya at the gate</option></select></label>
+          <p class="error" id="error" role="alert" hidden></p>
+          <div class="actions">
+            <button class="tool lined" type="button" id="remove" hidden>Remove event</button>
+            <small></small>
+            <button class="tool lined" type="button" id="cancel">Cancel</button>
+            <button class="primary">Save</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="timeline.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

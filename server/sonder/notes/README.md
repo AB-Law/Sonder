@@ -27,12 +27,12 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 
 `NoteGroups` holds [tags and collections](groups.md), `DailyPages` [journal pages](daily_pages.md),
 `Inbox` [captured thoughts](inbox.md), `NoteList` [all notes](listing.md) and
-`Conflicts` [choosing between two versions](conflicts.md), `NotePrivacy`
-[who may read a note](privacy.md). [Deletion](deletion.md) is apart.
+`Conflicts` [choosing between two versions](conflicts.md), `NotePrivacy` [who may read a note](privacy.md). [Deletion](deletion.md) is apart.
 [Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences` gives other
 modules `names`, `paragraph_texts`, `edit_times`, `journal_notes` and
 `inbox_notes` for note IDs. A note's name is its first paragraph with words, cut
 at 200 characters. Export reads with `read_notes_archive`, import uses `restore_notes_archive`.
+[Spaces](../spaces/README.md) uses `lock_note` and `ensure_note_types`.
 A field is text, a number, a date (`2026-01-31`) or a choice from a list.
 `owner` is the signed-in `AccountId`. A refusal raises `NoteError`, changes nothing.
 Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../worker/README.md).
@@ -40,8 +40,7 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 ## The files
 
 - [paragraphs.py](paragraphs.py) finds paragraphs in a document.
-  [repository.py](repository.py) holds the database queries for text, and
-  [text_service.py](text_service.py) the `Notes` class.
+  [repository.py](repository.py) holds the database queries for text, and [text_service.py](text_service.py) the `Notes` class.
 - [references.py](references.py): names and paragraphs, for other modules.
 - [text_search.py](text_search.py): finding notes by words; [last_edit.py](last_edit.py).
   `type_*.py` and `group_*.py` are the same parts for types and groups.
@@ -102,11 +101,12 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 - Values of an earlier type stay stored, and show again if the note returns to
   it. A value is replaced or removed only when that field is set.
 - The database refuses a note whose type belongs to another account.
-- No types are built in. Book and Person are types the owner creates.
+- No types are built in. Book and Person are types the owner creates. A space
+  template creates its own when a space is made.
 - Types and fields cannot yet be renamed or deleted.
 - A change of type or values adds no version and queues no job.
 - A refused value is never repeated in the reply or the error.
-- Everything is in the main world, `MAIN_WORLD_ID`, until spaces exist.
+- Everything is in the main world, `MAIN_WORLD_ID`, until spaces get their own.
 
 ## Tests
 

@@ -18,6 +18,8 @@ may not use each other. `make layers` enforces this.
 | Accounts | [accounts](sonder/accounts/README.md) |
 | Base | [database](sonder/database/README.md), then [settings.py](sonder/settings.py) |
 
+[evals](evals/README.md) is not a module: it scores AI models on made-up notes.
+
 ## Settings
 
 Settings are environment variables that start with `SONDER_`.

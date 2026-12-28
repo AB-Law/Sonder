@@ -52,7 +52,7 @@ max-statements = 30
 "tests/**" = ["S101", "PLR2004", "S105", "S106"]
 
 [tool.pyright]
-include = ["sonder", "checks", "migrations", "tests"]
+include = ["sonder", "checks", "evals", "migrations", "tests"]
 typeCheckingMode = "strict"
 pythonVersion = "3.13"
 venvPath = "."

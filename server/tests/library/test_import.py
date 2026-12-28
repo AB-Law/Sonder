@@ -83,6 +83,15 @@ def write_everything(client: TestClient, settings: Settings) -> None:
     assert client.put("/preferences", json=preferences).is_success
     assert client.put("/daily-pages/2026-12-01").is_success
     new_note(client, paragraph("Buy milk"), to="/inbox")
+    _fill_spaces(client, settings, note, other)
+
+
+def _fill_spaces(client: TestClient, settings: Settings, note: str, other: str) -> None:
+    space = {"id": str(uuid4()), "name": "Novel", "template": "story"}
+    assert client.post("/spaces", json=space).is_success
+    assert client.put(f"/spaces/{space['id']}/notes/{note}").is_success
+    switches = {"status": True, "timeline": False}
+    assert client.put(f"/spaces/{space['id']}/switches", json=switches).is_success
     _move_to_another_world(settings, other)
 
 
@@ -111,7 +120,7 @@ def _choose_between_two(
 
 
 def _move_to_another_world(settings: Settings, note_id: str) -> None:
-    """Spaces are not built yet, so a second world is made by hand."""
+    """No space has a world of its own yet, so one is made by hand."""
     engine = create_engine(sqlalchemy_url(settings.database_url))
     with engine.begin() as connection:
         connection.execute(
@@ -209,6 +218,7 @@ def test_port_1_everything_matches_after_an_import(
     assert all(dict(export.notes).values())
     assert all(dict(export.graph).values())
     assert export.images
+    assert export.spaces[0].members
 
     assert load(target, tmp_path, exported) == 0
 

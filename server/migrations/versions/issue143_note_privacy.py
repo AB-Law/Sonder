@@ -4,7 +4,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "issue143"
-down_revision: str | None = "issue56"
+down_revision: str | None = "issue170"
 
 
 def upgrade() -> None:
