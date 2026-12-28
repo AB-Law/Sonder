@@ -9,24 +9,39 @@ const LABELS: Record<SaveStatus, string> = {
   refused: "Not saved",
 };
 
-const PROBLEMS: Partial<Record<SaveStatus, string>> = {
+/** What to say when a save did not go through, and the text is kept here. */
+const KEPT: Partial<Record<SaveStatus, string>> = {
   offline:
-    "Sonder is not answering. Keep this page open: it is sent when the connection is back.",
+    "Sonder is offline. Keep writing: this is sent when the connection is back.",
   "signed-out":
-    "You are signed out. Sign in again in another tab, and this note is saved.",
+    "You are signed out. Sign in again in another tab, and this is sent.",
   refused: "Sonder could not save this text. Copy it before you leave.",
 };
 
-export function SaveLabel({ status }: { status: SaveStatus }) {
+/** The same, when the browser would not keep it either. */
+const ONLY_HERE: Partial<Record<SaveStatus, string>> = {
+  offline:
+    "Sonder is offline, and this browser could not keep your text. Keep this page open.",
+  "signed-out":
+    "You are signed out. Sign in again in another tab, and keep this page open.",
+  refused: KEPT.refused ?? "",
+};
+
+function label({ status, kept }: SaveState): string {
+  const waiting = status === "offline" || status === "signed-out";
+  return waiting && kept ? "Saved on this device" : LABELS[status];
+}
+
+export function SaveLabel({ state }: { state: SaveState }) {
   return (
     <span role="status" className="note-status">
-      {LABELS[status]}
+      {label(state)}
     </span>
   );
 }
 
 export function SaveBanners({ state }: { state: SaveState }) {
-  const problem = PROBLEMS[state.status];
+  const problem = (state.kept ? KEPT : ONLY_HERE)[state.status];
   return (
     <>
       {problem && (

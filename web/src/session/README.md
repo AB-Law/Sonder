@@ -13,6 +13,7 @@ Knows who is at the browser and makes the account calls.
 
 ## Decisions
 
+- While the app does not answer, it is asked again every few seconds.
 - The sign-in is a cookie that scripts cannot read, so the app asks the API who
   is signed in each time it opens.
 - What the API says picks the screen. A visitor sees the front page until the

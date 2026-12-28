@@ -68,6 +68,12 @@ if (typeof window !== "undefined") {
   });
 }
 
-afterEach(() => {
+afterEach(async () => {
   matching.clear();
+  if (typeof window !== "undefined") {
+    // Unsent text and the savers holding it must not reach the next test.
+    const { forgetSavers } = await import("../screens/note/savers");
+    forgetSavers();
+    window.localStorage.clear();
+  }
 });

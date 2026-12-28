@@ -5,6 +5,7 @@ import {
   notesSave,
   type Version,
 } from "../../api/client";
+import type { SaveRequest } from "../../shared/unsentStore";
 
 export type Content = Version["content"];
 
@@ -19,15 +20,6 @@ export async function readNote(noteId: string): Promise<Read> {
     return { kind: "found", version: data.version };
   }
   return { kind: response?.status === 404 ? "missing" : "failed" };
-}
-
-/** One save, kept unchanged until it is answered, so a resend is recognised. */
-export interface SaveRequest {
-  noteId: string;
-  versionId: string;
-  /** Null for a note that is not stored yet. */
-  basedOnId: string | null;
-  content: Content;
 }
 
 export type SaveReply =
