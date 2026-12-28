@@ -40,6 +40,12 @@ docker compose run --rm backup
 
 This writes your notes and images to one file in `backups/`. It is not
 encrypted. To restore it, see [backup](backup/README.md).
+## Take your writing out
+
+While signed in, open <http://127.0.0.1:5173/api/export/markdown> to download
+your notes as Markdown files, or
+<http://127.0.0.1:5173/api/export/json> for [everything, as data](server/sonder/library/export.md).
+The files are not encrypted, and they include your journal.
 
 ## Work on it
 

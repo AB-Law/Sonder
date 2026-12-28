@@ -85,6 +85,20 @@ class BoxPosition(Place):
     note_id: UUID
 
 
+class MapPosition(BoxPosition):
+    """Where a box is, and on which note's map."""
+
+    map_note_id: UUID
+
+
+class GraphArchive(Frozen):
+    """Everything the graph keeps for one owner. Its names are part of an export."""
+
+    # Also the links that are only suggested, or were rejected.
+    links: tuple[Link, ...]
+    map_positions: tuple[MapPosition, ...]
+
+
 class LinkError(Exception):
     """The graph module refused the request. Nothing was changed."""
 
