@@ -1,6 +1,7 @@
 """Note types, their fields and the values notes hold in them."""
 
-from uuid import UUID
+from collections.abc import Sequence
+from uuid import UUID, uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -83,6 +84,16 @@ class NoteTypes:
             await _lock_note(session, owner, note_id)
             await _change_values(session, owner, note_id, changes)
             return await _properties(session, owner, note_id)
+
+
+async def ensure_note_types(
+    session: AsyncSession, owner: AccountId, names: Sequence[str]
+) -> dict[str, UUID]:
+    """The owner's type of each name, made with no fields if there is none."""
+    for name in names:
+        await type_repository.add_type_if_new(session, owner, uuid4(), name)
+    types = await type_repository.all_types(session, owner)
+    return {found.name: found.id for found in types if found.name in names}
 
 
 async def _lock_note(session: AsyncSession, owner: AccountId, note_id: UUID) -> None:

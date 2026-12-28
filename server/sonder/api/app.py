@@ -26,6 +26,7 @@ from sonder.api.notes import note_refused, notes_router
 from sonder.api.preferences import preferences_router
 from sonder.api.search import search_router
 from sonder.api.session import SessionCookie, require_sign_in
+from sonder.api.spaces import space_refused, spaces_router
 from sonder.database.service import Database
 from sonder.graph.service import LinkError, Links, NoteMaps
 from sonder.library.service import Exports, ImageError, Images, NoteDeletion
@@ -42,11 +43,21 @@ from sonder.notes.service import (
 )
 from sonder.search.service import Search
 from sonder.settings import Settings
+from sonder.spaces.service import SpaceError, Spaces
 
 
 def operation_id(route: APIRoute) -> str:
     """Names the client's function for a route: the tag, then the handler."""
     return "_".join([*(str(tag) for tag in route.tags[:1]), route.name])
+
+
+def _add_refusals(app: FastAPI) -> None:
+    """The reply to each kind of refusal."""
+    app.add_exception_handler(RequestValidationError, invalid_request)
+    app.add_exception_handler(NoteError, note_refused)
+    app.add_exception_handler(LinkError, link_refused)
+    app.add_exception_handler(ImageError, image_refused)
+    app.add_exception_handler(SpaceError, space_refused)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -65,10 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         generate_unique_id_function=operation_id,
         dependencies=[Depends(require_sign_in(accounts))],
     )
-    app.add_exception_handler(RequestValidationError, invalid_request)
-    app.add_exception_handler(NoteError, note_refused)
-    app.add_exception_handler(LinkError, link_refused)
-    app.add_exception_handler(ImageError, image_refused)
+    _add_refusals(app)
     app.include_router(health_router(database))
     cookie = SessionCookie(secure=settings.secure_cookie)
     app.include_router(accounts_router(accounts, cookie))
@@ -86,6 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(links_router(Links(database)))
     app.include_router(maps_router(NoteMaps(database)))
     app.include_router(search_router(Search(database)))
+    app.include_router(spaces_router(Spaces(database)))
     app.include_router(images_router(Images(database, settings.files_dir)))
     app.include_router(export_router(Exports(database, settings.files_dir)))
     return app
