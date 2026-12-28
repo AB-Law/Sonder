@@ -47,22 +47,42 @@ from sonder.spaces.schemas import (
 )
 from sonder.spaces.separation import LinkedOutside, Worlds, require_empty_world
 from sonder.spaces.templates import load_template
+from sonder.spaces.timeline_schemas import (
+    ArchivedTimelineSpace,
+    CircularOrderError,
+    EventDetails,
+    EventNotFoundError,
+    EventPlacesOthersError,
+    NoteNotInSpaceError,
+    Placement,
+    Side,
+    TimelineEvent,
+)
+from sonder.spaces.timeline_service import Timeline
 
 __all__ = [
     "ArchivedSpace",
     "ArchivedSpaceMember",
+    "ArchivedTimelineSpace",
     "Arrangement",
     "Block",
     "BlockNote",
+    "CircularOrderError",
+    "EventDetails",
+    "EventNotFoundError",
+    "EventPlacesOthersError",
     "LinkedOutside",
     "NewSpace",
     "NoteInAnotherWorldError",
+    "NoteNotInSpaceError",
     "NoteStillLinkedError",
     "OverviewBlock",
+    "Placement",
     "SeparateSpaceHasNotesError",
     "SharedNote",
     "SharedNotesError",
     "SharedReason",
+    "Side",
     "Space",
     "SpaceError",
     "SpaceExistsError",
@@ -71,6 +91,8 @@ __all__ = [
     "Spaces",
     "Switches",
     "TemplateName",
+    "Timeline",
+    "TimelineEvent",
     "UnknownBlockTypeError",
     "forget_note",
     "holds_spaces",

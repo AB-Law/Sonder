@@ -2,12 +2,14 @@
 
 Spaces, their templates, status and timelines. A story is one use of a space.
 It is in the knowledge layer. So far it holds spaces, the notes in them,
-their switches and [separate worlds](separate_worlds.md).
+their switches, [separate worlds](separate_worlds.md) and their
+[timelines](timeline.md).
 
 ## Public functions
 
-Other modules use only [service.py](service.py): the `Spaces` class and the data
-and errors in [schemas.py](schemas.py).
+Other modules use only [service.py](service.py): the `Spaces` and `Timeline`
+classes, and the data and errors in [schemas.py](schemas.py) and
+[timeline_schemas.py](timeline_schemas.py).
 
 | Method | Does |
 | --- | --- |
@@ -76,7 +78,9 @@ and `holds_spaces` serve export and import, and `forget_note` serves deletion.
 the templates, removing a space and two accounts.
 [test_overview.py](../../tests/spaces/test_overview.py) covers the blocks.
 [test_worlds.py](../../tests/spaces/test_worlds.py) covers SPCE-1, SPCE-2,
-STOR-1 and STOR-2. Still to come: STOR-3 to STOR-7.
+STOR-1 and STOR-2. [test_timeline.py](../../tests/spaces/test_timeline.py)
+and [test_timeline_order.py](../../tests/spaces/test_timeline_order.py) cover the
+timeline and STOR-7. Still to come: STOR-3 to STOR-6.
 
 ## Where to look next
 

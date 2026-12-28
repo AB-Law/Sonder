@@ -9,8 +9,12 @@ from pydantic import BaseModel
 from sonder.api.session import Owner
 from sonder.spaces.service import (
     Arrangement,
+    CircularOrderError,
+    EventNotFoundError,
+    EventPlacesOthersError,
     NewSpace,
     NoteInAnotherWorldError,
+    NoteNotInSpaceError,
     NoteStillLinkedError,
     OverviewBlock,
     SeparateSpaceHasNotesError,
@@ -44,6 +48,13 @@ _REFUSALS: dict[type[SpaceError], tuple[int, str]] = {
         CONFLICT,
         "Take the notes out of this separate space before removing it.",
     ),
+    EventNotFoundError: (NOT_FOUND, "There is no such event."),
+    CircularOrderError: (
+        CONFLICT,
+        "That makes a circle: the other event is already placed by way of this one.",
+    ),
+    EventPlacesOthersError: (CONFLICT, "Move the events placed by this one first."),
+    NoteNotInSpaceError: (CONFLICT, "Put the note in the space first."),
 }
 
 
