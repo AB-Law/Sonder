@@ -1,7 +1,7 @@
 # Screen designs
 
 Clickable designs for the front page, register, sign in, the daily page, the
-writing screen, the Inbox, search, the Library, links, history and conflicts. They are pictures you can press, not app code: nothing is saved
+writing screen, the Inbox, search, the Library, links, history, conflicts, note status and the timeline. They are pictures you can press, not app code: nothing is saved
 or sent. The web app follows them but does not import them.
 
 ## Open them
@@ -24,6 +24,9 @@ fonts come from Google here; the app should ship its own copies.
 | [Links](screens/links/links.html) | [Ink](screens/links/pictures/ink.png), [@ picker](screens/links/pictures/picker.png) | [Paper](screens/links/pictures/paper.png) | [Phone](screens/links/pictures/phone.png), [@ picker](screens/links/pictures/picker-phone.png) |
 | [Version history](screens/history/history.html) | [Ink](screens/history/pictures/ink.png) | [Paper](screens/history/pictures/paper.png) | [Phone](screens/history/pictures/phone.png) |
 | [Two versions](screens/conflict/conflict.html) | [Ink](screens/conflict/pictures/ink.png) | [Paper](screens/conflict/pictures/paper.png) | [Phone](screens/conflict/pictures/phone.png) |
+| [Space notes](screens/status/status.html) | [Ink](screens/status/pictures/ink.png) | [Paper](screens/status/pictures/paper.png) | [Phone](screens/status/pictures/phone.png) |
+| [Note status](screens/status/note.html) | [Ink](screens/status/pictures/note-ink.png) | [Paper](screens/status/pictures/note-paper.png) | [Phone](screens/status/pictures/note-phone.png) |
+| [Timeline](screens/timeline/timeline.html) | [Ink](screens/timeline/pictures/ink.png), [circle refused](screens/timeline/pictures/circular.png) | [Paper](screens/timeline/pictures/paper.png) | [Phone](screens/timeline/pictures/phone.png) |
 
 ## Folders
 
