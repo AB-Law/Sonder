@@ -4,6 +4,24 @@ x-server: &server
   environment:
     SONDER_DATABASE_URL: postgresql://sonder:sonder@db:5432/sonder
 
+# Backup and restore. They run only when asked for, with the database's own
+# tools. See backup/README.md.
+x-tools: &tools
+  image: pgvector/pgvector:pg18
+  profiles: ["tools"]
+  environment:
+    PGHOST: db
+    PGUSER: sonder
+    PGPASSWORD: sonder
+    PGDATABASE: sonder
+  volumes:
+    - ./backup:/backup:ro
+    - ${SONDER_BACKUP_DIR:-./backups}:/backups
+    - files:/data/files
+  depends_on:
+    db:
+      condition: service_healthy
+
 services:
   db:
     image: pgvector/pgvector:pg18
@@ -43,6 +61,14 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+  backup:
+    <<: *tools
+    entrypoint: ["bash", "/backup/backup.sh"]
+
+  restore:
+    <<: *tools
+    entrypoint: ["bash", "/backup/restore.sh"]
 
 volumes:
   database:

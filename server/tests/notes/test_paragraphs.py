@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 import pytest
+from pydantic import JsonValue
 
 from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.schemas import Content, InvalidContentError
@@ -59,3 +60,20 @@ def test_finds_nested_paragraphs_in_reading_order() -> None:
 def test_refuses_a_document_without_distinct_paragraph_ids(content: Content) -> None:
     with pytest.raises(InvalidContentError):
         paragraphs_in(content)
+
+
+def test_a_link_reads_as_the_name_it_was_made_with() -> None:
+    attrs: dict[str, JsonValue] = {"noteId": str(uuid4()), "name": "Old map"}
+    words: list[JsonValue] = [
+        {"type": "text", "text": "The "},
+        {"type": "noteLink", "attrs": attrs},
+        {"type": "text", "text": "."},
+    ]
+    paragraph: JsonValue = {
+        "type": "paragraph",
+        "attrs": {"id": str(uuid4())},
+        "content": words,
+    }
+    document: Content = {"type": "doc", "content": [paragraph]}
+
+    assert [p.text for p in paragraphs_in(document)] == ["The Old map."]

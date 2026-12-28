@@ -24,10 +24,12 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 | `set_type(owner, note_id, type_id)` | Gives a note a type, or none |
 | `set_values(owner, note_id, ValueChanges)` | Fills in or empties fields |
 
-`NoteGroups` holds [tags and collections](groups.md), and `DailyPages` holds
-[journal pages](daily_pages.md). `NoteList` pages through [all notes](listing.md). [Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences`
-gives other modules `names`, `paragraph_texts` and `journal_notes` for note IDs.
+`NoteGroups` holds [tags and collections](groups.md), `DailyPages` [journal pages](daily_pages.md),
+`Inbox` [captured thoughts](inbox.md) and `NoteList` [all notes](listing.md).
+[Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences` gives other
+modules `names`, `paragraph_texts`, `journal_notes` and `inbox_notes` for note IDs.
 A note's name is its first paragraph with words, cut at 200 characters.
+`read_notes_archive` gives an export every row of one owner.
 A field is text, a number, a date (`2026-01-31`) or a choice from a list.
 `owner` is the `AccountId` of the person signed in. A refused request raises a
 `NoteError` and changes nothing.
@@ -41,7 +43,7 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 - [text_search.py](text_search.py): finding notes by their words.
 - `type_*.py` and `group_*.py`: the same parts for types and for groups.
 - [field_values.py](field_values.py): which values each kind of field accepts.
-- [versions.py](versions.py): storing a version, shared with daily pages.
+- [versions.py](versions.py) stores a version; `archive_*.py` reads for export.
 
 ## Tables
 
@@ -71,7 +73,7 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 
 ## Decisions
 
-- A note has no separate title field, so its name is read from its text.
+- A note has no title field: its name is read from its text, links included.
 - The owner is stored once, on `object`. Versions and passages are reached
   through it, so they cannot disagree about whose they are.
 - Another account's note ID is refused as not found, or as already used when
@@ -104,13 +106,12 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 ## Tests
 
 [tests/notes](../../tests/notes/test_service.py) covers creating, saving and
-reading, including SAVE-3. [test_jobs.py](../../tests/notes/test_jobs.py) covers
-the queued job, including SAVE-6. Beside them are tests of the paragraph rule and
+reading (SAVE-3), [test_jobs.py](../../tests/notes/test_jobs.py) the job (SAVE-6). Beside them are tests of the paragraph rule and
 the tables. [test_owners.py](../../tests/notes/test_owners.py) covers two accounts.
 [test_note_types.py](../../tests/notes/test_note_types.py) covers types on the
 database, and [test_field_values.py](../../tests/notes/test_field_values.py)
 which values are accepted. The endpoints are in
-[tests/api](../../tests/api/test_note_types.py). Still to come are INBX-1,
+[tests/api](../../tests/api/test_note_types.py). Still to come are
 HIST-1 and the rest of SAVE-1 to SAVE-8.
 
 ## Where to look next

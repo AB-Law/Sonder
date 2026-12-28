@@ -26,6 +26,8 @@ Answers web requests. It checks the input, calls a module and returns a typed re
   `GET /notes/{note_id}/backlinks`.
 - Map positions ([maps.py](maps.py)): `GET /notes/{note_id}/map` and
   `PUT /notes/{note_id}/map/{box_note_id}`.
+- Export ([export.py](export.py)): `GET /export/markdown` and `GET /export/json`
+  download everything as a zip.
 - Search ([search.py](search.py)): `POST /search`. It is a POST so that the
   words are not written into access logs.
 - A route takes `owner: Owner` from [session.py](session.py) to learn who is

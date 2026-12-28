@@ -30,8 +30,8 @@ export interface SavedNote {
   noteId: string;
   /** Null for a note that is not stored yet. */
   versionId: string | null;
-  /** `words` says whether the stored text has any. */
-  onStored: (words: boolean) => void;
+  /** `words` says whether the stored text, `content`, has any. */
+  onStored: (words: boolean, content: SaveRequest["content"]) => void;
 }
 
 export class NoteSaver {
@@ -170,7 +170,7 @@ export class NoteSaver {
     if (conflict) {
       this.state = { ...this.state, conflict };
     }
-    this.note.onStored(this.words);
+    this.note.onStored(this.words, request.content);
     if (this.unsent === null) {
       window.removeEventListener("beforeunload", warnBeforeLeaving);
       this.show("saved");

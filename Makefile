@@ -2,7 +2,7 @@
 RUN = uv run --frozen
 
 .PHONY: client check setup lint types layers lengths docs test format test-integration db migrate migrations migration-reorder api worker up \
-	web e2e browser-tests
+	web e2e browser-tests backup restore restore-test
 
 check: lint types layers lengths docs migrations test web
 
@@ -39,7 +39,7 @@ migration-reorder:
 		$(RUN) python -m checks.reorder_migration
 
 test:
-	cd server && $(RUN) pytest -m "not integration"
+	cd server && $(RUN) pytest -m "not integration and not restore"
 
 # The web app's API client, made from the server and not saved in git. The npm
 # scripts that need it make it themselves; see web/package.json.
@@ -81,3 +81,15 @@ worker:
 
 up:
 	docker compose up --build
+
+# See backup/README.md.
+backup:
+	docker compose run --rm backup
+
+restore:
+	docker compose stop api worker
+	docker compose run --rm restore $(FILE) $(if $(filter yes,$(REPLACE)),--replace)
+
+# A real backup and restore, in containers and data of its own.
+restore-test:
+	cd server && $(RUN) pytest -m restore

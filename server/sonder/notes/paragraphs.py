@@ -57,4 +57,12 @@ def _id_of(node: Node) -> UUID:
 def _text_of(node: Node) -> str:
     if node.type == "hardBreak":
         return "\n"
+    if node.type == "noteLink":
+        return _linked_name(node)
     return (node.text or "") + "".join(_text_of(child) for child in node.content)
+
+
+def _linked_name(node: Node) -> str:
+    """A link reads as the name it was made with, so search can find it."""
+    name = (node.attrs or {}).get("name")
+    return name if isinstance(name, str) else ""

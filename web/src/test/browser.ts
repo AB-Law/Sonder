@@ -44,6 +44,13 @@ function close(this: HTMLDialogElement): void {
 
 // Some tests run without a page, in Node alone.
 if (typeof window !== "undefined") {
+  // jsdom lays nothing out. The editor asks where text is before scrolling to it.
+  const nowhere = () => [new DOMRect()];
+  Object.assign(Range.prototype, {
+    getClientRects: nowhere,
+    getBoundingClientRect: () => new DOMRect(),
+  });
+  Object.assign(Text.prototype, { getClientRects: nowhere });
   Object.defineProperty(window, "IntersectionObserver", {
     configurable: true,
     writable: true,

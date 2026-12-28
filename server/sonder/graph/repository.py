@@ -35,6 +35,16 @@ async def by_id(
     )
 
 
+async def all_of(session: AsyncSession, owner: AccountId) -> Sequence[LinkRow]:
+    """Every link in any review state, oldest first."""
+    rows = await session.scalars(
+        select(LinkRow)
+        .where(LinkRow.owner_id == owner)
+        .order_by(LinkRow.created_at, LinkRow.id)
+    )
+    return rows.all()
+
+
 async def accepted_from(
     session: AsyncSession, owner: AccountId, note_id: UUID
 ) -> Sequence[LinkRow]:

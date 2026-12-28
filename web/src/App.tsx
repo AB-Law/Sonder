@@ -1,5 +1,6 @@
 import type { Account } from "./api/client";
 import { Member } from "./Member";
+import { Capture } from "./screens/capture/Capture";
 import { FrontPageScreen } from "./screens/front-page/FrontPageScreen";
 import { OpeningScreen } from "./screens/opening/OpeningScreen";
 import { RegisterScreen } from "./screens/register/RegisterScreen";
@@ -54,6 +55,11 @@ export function App() {
         />
       );
     case "signed-in":
-      return <Member account={session.account} onSignedOut={showSignIn} />;
+      return (
+        <>
+          <Member account={session.account} onSignedOut={showSignIn} />
+          <Capture />
+        </>
+      );
   }
 }

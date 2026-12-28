@@ -4,6 +4,7 @@ The order and the filters are worked out over all of the owner's notes, and the
 words shown are read for one page only.
 """
 
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -28,6 +29,7 @@ from sonder.accounts.service import AccountId
 from sonder.notes.daily_tables import DailyPageRow
 from sonder.notes.group_schemas import GroupKind
 from sonder.notes.group_tables import GroupMemberRow, GroupRow
+from sonder.notes.inbox_tables import InboxNoteRow
 from sonder.notes.list_schemas import (
     Cursor,
     InvalidCursorError,
@@ -71,8 +73,8 @@ def _last_edit() -> LateralFromClause:
     )
 
 
-def _title() -> LateralFromClause:
-    """What a title is ordered by: the note's name, ignoring capitals."""
+def _first_name() -> Select[str]:
+    """A note's name in lower case: what it is ordered and found by."""
     name = func.left(func.ltrim(PassageRow.text, _BLANKS), NAME_LENGTH)
     key = func.lower(func.normalize(name, literal_column("NFC")), type_=String())
     return (
@@ -84,8 +86,18 @@ def _title() -> LateralFromClause:
         )
         .order_by(PassageRow.position)
         .limit(1)
-        .lateral("title")
     )
+
+
+def _title() -> LateralFromClause:
+    return _first_name().lateral("title")
+
+
+def _named(words: str) -> ColumnElement[bool]:
+    """Notes whose name holds these letters, ignoring capitals."""
+    needle = unicodedata.normalize("NFC", " ".join(words.split())).lower()
+    name = _first_name().correlate(ObjectRow).scalar_subquery()
+    return name.contains(needle, autoescape=True)
 
 
 def _in_group(owner: AccountId, kind: GroupKind, group_id: UUID) -> ColumnElement[bool]:
@@ -107,7 +119,14 @@ def _filters(owner: AccountId, query: ListQuery) -> list[ColumnElement[bool]]:
             DailyPageRow.owner_id == owner, DailyPageRow.note_id == ObjectRow.id
         )
     )
-    filters = [ObjectRow.owner_id == owner, ~journal]
+    unsorted = exists(
+        select(InboxNoteRow.note_id).where(
+            InboxNoteRow.owner_id == owner, InboxNoteRow.note_id == ObjectRow.id
+        )
+    )
+    filters = [ObjectRow.owner_id == owner, ~journal, ~unsorted]
+    if query.name:
+        filters.append(_named(query.name))
     if query.untyped:
         filters.append(ObjectRow.type_id.is_(None))
     if query.type_id is not None:

@@ -44,3 +44,12 @@ async def on_map(
         .order_by(MapPositionRow.note_id)
     )
     return rows.all()
+
+
+async def all_of(session: AsyncSession, owner: AccountId) -> Sequence[MapPositionRow]:
+    rows = await session.scalars(
+        select(MapPositionRow)
+        .where(MapPositionRow.owner_id == owner)
+        .order_by(MapPositionRow.map_note_id, MapPositionRow.note_id)
+    )
+    return rows.all()

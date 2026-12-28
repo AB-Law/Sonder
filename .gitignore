@@ -11,3 +11,5 @@ dist/
 server/data/
 playwright-report/
 test-results/
+# Backups hold your notes. Never commit them.
+/backups/
