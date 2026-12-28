@@ -22,8 +22,9 @@ import { useLibraryPlace } from "./shared/libraryAddress";
 import { useNoteAddress } from "./shared/noteAddress";
 import { keepUntilSaved } from "./shared/pendingSaves";
 import { useSearchRequested, useSearchShortcut } from "./shared/searchAddress";
-import { useSpacesRequested } from "./shared/spacesAddress";
+import { useSpaceRequested, useSpacesRequested } from "./shared/spacesAddress";
 import { SearchScreen } from "./screens/search/SearchScreen";
+import { SpaceScreen } from "./screens/spaces/overview/SpaceScreen";
 import { SpacesScreen } from "./screens/spaces/SpacesScreen";
 import { useDayAddress } from "./shared/todayAddress";
 import { setOwner, unsentOf } from "./shared/unsentStore";
@@ -124,6 +125,16 @@ function useUnsent(email: string) {
   }, [email]);
 }
 
+/** One space, the list of them, or null anywhere else. */
+function useSpacesPlace() {
+  const all = useSpacesRequested();
+  const one = useSpaceRequested();
+  if (one) {
+    return <SpaceScreen key={one} id={one} />;
+  }
+  return all ? <SpacesScreen /> : null;
+}
+
 /** Someone signed in: their theme, and the screen they ask for. */
 export function Member({ account, onSignedOut }: Props) {
   useUnsent(account.email);
@@ -133,7 +144,7 @@ export function Member({ account, onSignedOut }: Props) {
   const library = useLibraryPlace();
   const search = useSearchRequested();
   const inbox = useInboxRequested();
-  const spaces = useSpacesRequested();
+  const spaces = useSpacesPlace();
   useSearchShortcut();
   const { state } = preferences;
   useTheme(state.kind === "ready" ? state.preferences.theme : "system");
@@ -148,7 +159,7 @@ export function Member({ account, onSignedOut }: Props) {
     return <InboxScreen />;
   }
   if (spaces) {
-    return <SpacesScreen />;
+    return spaces;
   }
   if (day) {
     return <Day asked={day} state={state} />;
