@@ -10,11 +10,9 @@ from zipfile import ZipFile
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import JsonValue
-from sqlalchemy import create_engine, text
 
 from sonder.api.app import create_app
 from sonder.cli import import_json
-from sonder.database.service import sqlalchemy_url
 from sonder.library.service import Export
 from sonder.settings import Settings
 from tests.conftest import empty_database, migrate
@@ -83,16 +81,31 @@ def write_everything(client: TestClient, settings: Settings) -> None:
     assert client.put("/preferences", json=preferences).is_success
     assert client.put("/daily-pages/2026-12-01").is_success
     new_note(client, paragraph("Buy milk"), to="/inbox")
-    _fill_spaces(client, settings, note, other)
+    _fill_spaces(client, note)
 
 
-def _fill_spaces(client: TestClient, settings: Settings, note: str, other: str) -> None:
-    space = {"id": str(uuid4()), "name": "Novel", "template": "story"}
+def _fill_spaces(client: TestClient, note: str) -> None:
+    space = {"id": str(uuid4()), "name": "Reading", "template": "research"}
     assert client.post("/spaces", json=space).is_success
     assert client.put(f"/spaces/{space['id']}/notes/{note}").is_success
     switches = {"status": True, "timeline": False}
     assert client.put(f"/spaces/{space['id']}/switches", json=switches).is_success
-    _move_to_another_world(settings, other)
+    _fill_separate_space(client, note)
+
+
+def _fill_separate_space(client: TestClient, real: str) -> None:
+    """A story, with its own world and a character based on a real note."""
+    story = {"id": str(uuid4()), "name": "Novel", "template": "story"}
+    assert client.post("/spaces", json=story).is_success
+    character = new_note(client, paragraph("Maya"))
+    assert client.put(f"/spaces/{story['id']}/notes/{character}").is_success
+    link = {
+        "link_id": str(uuid4()),
+        "from_note_id": character,
+        "to_note_id": real,
+        "kind": "based_on",
+    }
+    assert client.post("/links", json=link).is_success
 
 
 def _link_and_close(client: TestClient, note: str, other: str) -> None:
@@ -117,17 +130,6 @@ def _choose_between_two(
         "version_id": str(uuid4()),
     }
     assert client.post(f"/notes/{note}/conflict", json=choice).is_success
-
-
-def _move_to_another_world(settings: Settings, note_id: str) -> None:
-    """No space has a world of its own yet, so one is made by hand."""
-    engine = create_engine(sqlalchemy_url(settings.database_url))
-    with engine.begin() as connection:
-        connection.execute(
-            text("UPDATE object SET world_id = :world WHERE id = :id"),
-            {"world": uuid4(), "id": note_id},
-        )
-    engine.dispose()
 
 
 def download(client: TestClient) -> bytes:
@@ -218,7 +220,8 @@ def test_port_1_everything_matches_after_an_import(
     assert all(dict(export.notes).values())
     assert all(dict(export.graph).values())
     assert export.images
-    assert export.spaces[0].members
+    assert all(space.members for space in export.spaces)
+    assert [space.kept_separate for space in export.spaces] == [False, True]
 
     assert load(target, tmp_path, exported) == 0
 

@@ -10,6 +10,7 @@ from sonder.api.session import Owner
 from sonder.graph.service import (
     Backlink,
     Link,
+    LinkAcrossWorldsError,
     LinkedNoteNotFoundError,
     LinkError,
     LinkIdReusedError,
@@ -25,6 +26,10 @@ from sonder.graph.service import (
 _REFUSALS: dict[type[LinkError], tuple[int, str]] = {
     LinkNotFoundError: (status.HTTP_404_NOT_FOUND, "There is no such link."),
     LinkedNoteNotFoundError: (status.HTTP_404_NOT_FOUND, "There is no such note."),
+    LinkAcrossWorldsError: (
+        status.HTTP_409_CONFLICT,
+        'These notes are in different worlds. Only a "based on" link joins them.',
+    ),
     LinkIdReusedError: (
         status.HTTP_409_CONFLICT,
         "A different link already has this ID.",
@@ -66,7 +71,10 @@ def _add_write_routes(router: APIRouter, links: Links) -> None:
     async def create(new: NewLink, owner: Owner) -> Link:
         return await links.create(owner, new)
 
-    @router.patch("/links/{link_id}", responses={status.HTTP_404_NOT_FOUND: {}})
+    @router.patch(
+        "/links/{link_id}",
+        responses={status.HTTP_404_NOT_FOUND: {}, status.HTTP_409_CONFLICT: {}},
+    )
     async def rename(link_id: UUID, naming: Naming, owner: Owner) -> Link:
         return await links.rename(owner, link_id, naming.kind)
 

@@ -1,0 +1,40 @@
+# Separate worlds
+
+A space that is kept separate has a world of its own, whose ID is the space's.
+Everything else is real life. A story starts separate; other templates do not.
+
+## Rules that must stay true
+
+1. A note in a separate space is in that world, and in no other space.
+2. Only a "based on" link joins two worlds.
+3. The database refuses anything else, even written to it directly, and even
+   when two changes are made at the same moment. The checks are in migration
+   [issue171](../../migrations/versions/issue171_separate_worlds.py).
+
+## What the app does
+
+| You | It |
+| --- | --- |
+| Turn on keep separate | Moves the space's notes to its world, or lists those shared |
+| Add a note to a separate space | Moves it to that world, or says why it is shared |
+| Take a note out of one | Returns it to real life, if nothing in the world links to it |
+| Remove one | Refuses while it holds notes |
+
+A note is shared if it is also in another space, is a journal page, or is linked
+to a note that would stay behind. Splitting is up to you: take it out of the
+other space, or remove the link. Nothing is copied or removed for you.
+
+## Decisions
+
+- Keep separate cannot be turned off.
+- A rejected suggestion is not a link, so it may span worlds and is kept.
+- A link to a deleted note shares nothing.
+- There are no merges yet. The task that adds them has to refuse one across
+  worlds in the database too.
+- Story spaces that already held notes were left as they were.
+
+## Endpoints
+
+`PUT /spaces/{id}/separate` turns it on. A refusal for shared notes is a 409
+with `shared`: each note's ID, name and `reasons` (`other_space`, `journal`,
+`linked`). Adding a note answers the same way.

@@ -13,6 +13,7 @@ from sonder.notes.archive_schemas import (
 from sonder.notes.archive_service import read_notes_archive
 from sonder.notes.conflict_schemas import Choice, Conflict, ConflictChangedError
 from sonder.notes.conflict_service import Conflicts
+from sonder.notes.daily_repository import journal_notes as journal_notes_in
 from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError, WrittenDays
 from sonder.notes.daily_service import DailyPages
 from sonder.notes.deletion import delete_note, lock_for_deletion
@@ -49,7 +50,7 @@ from sonder.notes.privacy_schemas import (
     PrivacyState,
 )
 from sonder.notes.privacy_service import NotePrivacy
-from sonder.notes.references import NoteReferences, ParagraphKey
+from sonder.notes.references import NoteReferences, ParagraphKey, first_words
 from sonder.notes.repository import lock_note
 from sonder.notes.restore_service import holds_writing, restore_notes_archive
 from sonder.notes.schemas import (
@@ -74,6 +75,7 @@ from sonder.notes.schemas import (
     VersionIdReusedError,
     VersionSummary,
 )
+from sonder.notes.tables import MAIN_WORLD_ID
 from sonder.notes.text_search import NoteTextSearch, TextMatch, TextQuery
 from sonder.notes.text_service import Notes
 from sonder.notes.type_schemas import (
@@ -93,8 +95,10 @@ from sonder.notes.type_schemas import (
     ValueChanges,
 )
 from sonder.notes.type_service import NoteTypes, ensure_note_types
+from sonder.notes.worlds import move_to_world, worlds_of
 
 __all__ = [
+    "MAIN_WORLD_ID",
     "NOTE_DELETED_JOB",
     "NOTE_SAVED_JOB",
     "PRIVACY_CHANGED_JOB",
@@ -178,10 +182,14 @@ __all__ = [
     "WrittenDays",
     "delete_note",
     "ensure_note_types",
+    "first_words",
     "holds_writing",
+    "journal_notes_in",
     "lock_for_deletion",
     "lock_note",
+    "move_to_world",
     "other_notes_holding",
     "read_notes_archive",
     "restore_notes_archive",
+    "worlds_of",
 ]

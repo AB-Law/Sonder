@@ -17,6 +17,9 @@ class LinkKind(StrEnum):
     CAUSES = "causes"
     PART_OF = "part_of"
     CONTRADICTS = "contradicts"
+    # The one kind that can join two worlds, such as a character and the real
+    # person it is drawn from.
+    BASED_ON = "based_on"
 
 
 class Origin(StrEnum):
@@ -115,6 +118,10 @@ class LinkedNoteNotFoundError(LinkError):
 
 class UnknownParagraphError(LinkError):
     """The first note has no such paragraph."""
+
+
+class LinkAcrossWorldsError(LinkError):
+    """The notes are in different worlds, and the kind is not "based on"."""
 
 
 class LinkIdReusedError(LinkError):

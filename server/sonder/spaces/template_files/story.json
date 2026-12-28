@@ -1,5 +1,6 @@
 {
   "note_types": ["Character", "Place", "Plotline", "Theme"],
   "blocks": ["Character", "Place", "Plotline", "Theme"],
+  "keep_separate": true,
   "switches": { "status": false, "timeline": false }
 }
