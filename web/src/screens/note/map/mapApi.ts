@@ -11,11 +11,11 @@ import {
   type Link,
   type LinkKind,
   type OutgoingLink,
-  type Paragraph,
   type Place,
 } from "../../../api/client";
 import { savesDone } from "../../../shared/pendingSaves";
 import { linksSettled } from "../linkSync";
+import { nameOf } from "../noteName";
 
 export interface MapData {
   name: string;
@@ -25,12 +25,6 @@ export interface MapData {
 
 /** "missing" is a note with nothing stored yet. */
 export type Read = MapData | "missing";
-
-/** A note's name is its first line with words, as the backend has it. */
-function nameOf(paragraphs: Paragraph[]): string {
-  const first = paragraphs.find((paragraph) => paragraph.text.trim() !== "");
-  return first?.text.trim().replace(/\s+/g, " ") ?? "";
-}
 
 export async function readMap(noteId: string): Promise<Read | null> {
   // What was just written, and its links, may still be on their way.

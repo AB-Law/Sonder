@@ -37,4 +37,13 @@ test("a note linked with @ by keyboard lists the link back", async ({
   await text.getByRole("link", { name }).click();
   await expect(page).toHaveURL(new RegExp(target));
   await expect(text).toContainText(name);
+
+  // The target lists the note back, and the keyboard opens it.
+  const source = page
+    .getByRole("complementary", { name: "Details" })
+    .getByRole("link", { name: "Rivers" })
+    .first();
+  await expect(page.getByText(`“See ${name}”`)).toBeVisible();
+  await source.press("Enter");
+  await expect(text).toContainText(`See ${name}`);
 });
