@@ -14,6 +14,7 @@ import { NoteSaver } from "./noteSaver";
 import { pictureHandlers } from "./pictureInput";
 import { SaveBanners, SaveLabel } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
+import { useFoundParagraph } from "./useFoundParagraph";
 import { useImages } from "./useImages";
 import { useStored } from "./useStored";
 
@@ -117,6 +118,8 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
     onEscape: () => toolbar.current?.querySelector("select")?.focus(),
   });
   const stored = useStored(versionId, state.status);
+
+  useFoundParagraph(editor);
 
   return (
     <main className="note">

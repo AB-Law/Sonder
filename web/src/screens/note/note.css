@@ -309,3 +309,9 @@
     padding: 14px 20px 40px;
   }
 }
+
+/* The paragraph a search result led to. */
+.tiptap .note-found {
+  border-radius: 4px;
+  background: var(--color-highlight);
+}

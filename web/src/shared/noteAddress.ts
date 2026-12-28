@@ -6,6 +6,7 @@ import { useMemo, useSyncExternalStore } from "react";
 
 const NOTE_PATH = /^\/notes\/([0-9a-f-]{36})$/;
 const CHANGED = "sonder:address";
+const PARAGRAPH = "#paragraph-";
 
 export interface NoteAddress {
   id: string;
@@ -22,8 +23,19 @@ export function openNewNote(): void {
   goTo(`/notes/${crypto.randomUUID()}`, "fresh");
 }
 
-export function openNote(id: string): void {
-  goTo(`/notes/${id}`, null);
+/** Where a note is, or one paragraph of it. */
+export function notePath(id: string, paragraph?: string): string {
+  return paragraph ? `/notes/${id}${PARAGRAPH}${paragraph}` : `/notes/${id}`;
+}
+
+export function openNote(id: string, paragraph?: string): void {
+  goTo(notePath(id, paragraph), null);
+}
+
+/** The paragraph the address points at, if it points at one. */
+export function askedParagraph(): string | null {
+  const { hash } = window.location;
+  return hash.startsWith(PARAGRAPH) ? hash.slice(PARAGRAPH.length) : null;
 }
 
 export function openHome(): void {
