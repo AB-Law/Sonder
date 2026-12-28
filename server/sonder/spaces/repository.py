@@ -6,7 +6,7 @@ Every query is limited to one owner.
 from collections.abc import Collection
 from uuid import UUID
 
-from pydantic import TypeAdapter
+from pydantic import JsonValue, TypeAdapter
 from sqlalchemy import Select, delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -33,6 +33,10 @@ def to_space(row: SpaceRow) -> Space:
     )
 
 
+def _stored(blocks: tuple[Block, ...]) -> list[JsonValue]:
+    return [block.model_dump(mode="json") for block in blocks]
+
+
 def new_row(owner: AccountId, space: Space) -> SpaceRow:
     return SpaceRow(
         id=space.id,
@@ -41,7 +45,7 @@ def new_row(owner: AccountId, space: Space) -> SpaceRow:
         template=space.template.value,
         has_status=space.switches.status,
         has_timeline=space.switches.timeline,
-        blocks=[block.model_dump(mode="json") for block in space.blocks],
+        blocks=_stored(space.blocks),
         kept_separate=space.kept_separate,
     )
 
@@ -139,6 +143,20 @@ async def set_switches(
         update(SpaceRow)
         .where(SpaceRow.id == space_id, SpaceRow.owner_id == owner)
         .values(has_status=switches.status, has_timeline=switches.timeline)
+    )
+
+
+async def set_blocks(
+    session: AsyncSession,
+    owner: AccountId,
+    space_id: UUID,
+    blocks: tuple[Block, ...],
+) -> None:
+    """The caller must know every type named is the owner's."""
+    await session.execute(
+        update(SpaceRow)
+        .where(SpaceRow.id == space_id, SpaceRow.owner_id == owner)
+        .values(blocks=_stored(blocks))
     )
 
 

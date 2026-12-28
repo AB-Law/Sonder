@@ -2,9 +2,10 @@
 
 from datetime import datetime
 from enum import StrEnum
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict
 
 from sonder.notes.service import Label
 
@@ -34,6 +35,18 @@ class Block(Frozen):
     note_type_id: UUID
 
 
+def _each_type_once(blocks: tuple[Block, ...]) -> tuple[Block, ...]:
+    if len({block.note_type_id for block in blocks}) != len(blocks):
+        raise ValueError("Each note type can have one block.")
+    return blocks
+
+
+class Arrangement(Frozen):
+    """The overview blocks of a space, all of them, in the order they show."""
+
+    blocks: Annotated[tuple[Block, ...], AfterValidator(_each_type_once)]
+
+
 class NewSpace(Frozen):
     id: UUID
     name: Label
@@ -57,6 +70,22 @@ class SpaceNote(Frozen):
 
     id: UUID
     name: str
+
+
+class BlockNote(Frozen):
+    """A note as an overview block lists it."""
+
+    id: UUID
+    name: str
+    preview: str
+
+
+class OverviewBlock(Frozen):
+    """A block with what is in it now."""
+
+    note_type_id: UUID
+    type_name: str
+    notes: tuple[BlockNote, ...]
 
 
 class SharedReason(StrEnum):
