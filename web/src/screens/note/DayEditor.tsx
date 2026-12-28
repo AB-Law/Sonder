@@ -30,7 +30,7 @@ function Editable(props: DayEditorProps) {
 
   return (
     <>
-      {createPortal(<SaveLabel status={state.status} />, props.statusSlot)}
+      {createPortal(<SaveLabel state={state} />, props.statusSlot)}
       {createPortal(
         <div className="contents" hidden={!toolbarOpen}>
           <Toolbar editor={editor} ref={toolbar}>

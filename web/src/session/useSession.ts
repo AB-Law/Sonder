@@ -4,6 +4,9 @@ import type { Account } from "../api/client";
 import { clearAddress, goToSignIn } from "./address";
 import { openSession, type Opening } from "./accountApi";
 
+/** How often the app is asked again while it does not answer. */
+const ASK_AGAIN_MS = 3000;
+
 export type Session = Opening | { kind: "loading" };
 
 export interface SessionControls {
@@ -22,6 +25,16 @@ export function useSession(): SessionControls {
     void openSession().then(setSession);
   }, []);
   useEffect(load, [load]);
+  // What was written offline is sent once the app answers, without a click.
+  useEffect(() => {
+    if (session.kind !== "unreachable") {
+      return undefined;
+    }
+    const timer = window.setTimeout(load, ASK_AGAIN_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [session, load]);
 
   return {
     session,

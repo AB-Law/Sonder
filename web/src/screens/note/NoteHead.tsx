@@ -2,14 +2,14 @@
 import { openHome } from "../../shared/noteAddress";
 import type { View } from "../../shared/viewAddress";
 import { NoteDetails } from "./NoteDetails";
-import type { SaveStatus } from "./noteSaver";
+import type { SaveState } from "./noteSaver";
 import { SaveLabel } from "./SaveStatus";
 import { useDetailsOpen } from "./useDetailsPanel";
 import { ViewSwitch } from "./ViewSwitch";
 
 interface Props {
   noteId: string;
-  status: SaveStatus;
+  state: SaveState;
   stored: boolean;
   view: View;
   narrow: boolean;
@@ -24,7 +24,7 @@ export function NoteHead(props: Props) {
       <button type="button" className="note-tool" onClick={openHome}>
         ← Home
       </button>
-      <SaveLabel status={status} />
+      <SaveLabel state={state} />
       <ViewSwitch
         view={view}
         narrow={narrow}
