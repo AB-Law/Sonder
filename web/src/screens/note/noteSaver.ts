@@ -1,8 +1,11 @@
 /**
  * Saves a note shortly after typing stops. One save is sent at a time, and a
  * save with no answer is sent again exactly as it was before anything newer.
+ * Each change is kept on this device first, until the server has it.
  */
-import { sendSave, type SaveRequest } from "./noteApi";
+import type { Content, SaveRequest, Unsent } from "../../shared/unsentStore";
+import { keepSafe, warnBeforeLeaving, type Keeper } from "./keeping";
+import { sendSave } from "./noteApi";
 
 export const PAUSE_MS = 800;
 /** Typing without a pause is still saved this often. */
@@ -18,6 +21,8 @@ const NOT_SENT = new Set<SaveStatus>(["offline", "signed-out", "refused"]);
 export interface SaveState {
   status: SaveStatus;
   conflict: boolean;
+  /** Whether everything not yet sent is also kept on this device. */
+  kept: boolean;
 }
 
 /** The editor's document. It never changes, so it can be turned to JSON later. */
@@ -31,22 +36,50 @@ export interface SavedNote {
   /** Null for a note that is not stored yet. */
   versionId: string | null;
   /** `words` says whether the stored text, `content`, has any. */
-  onStored: (words: boolean, content: SaveRequest["content"]) => void;
+  onStored: OnStored;
+  /** Where unsent text is kept. Without one it is only in the page. */
+  keeper?: Keeper;
+  /** What an earlier visit left unsent. */
+  kept?: Unsent | undefined;
+  maySend?: () => boolean;
 }
 
+export type OnStored = (words: boolean, content: Content) => void;
+
 export class NoteSaver {
-  private state: SaveState = { status: "untouched", conflict: false };
+  private state: SaveState = {
+    status: "untouched",
+    conflict: false,
+    kept: true,
+  };
   private readonly listeners = new Set<() => void>();
   private baseId: string | null;
-  private unsent: Doc | null = null;
+  private unsent: Content | null = null;
   private request: SaveRequest | null = null;
+  /** Refused text, kept until the next change. */
+  private held: Content | null = null;
   private inFlight: Promise<void> | null = null;
   private words = false;
+  private stopped = false;
   private timer: number | undefined;
   private deadline: number | null = null;
+  /** The editor on screen, if one is. */
+  private watcher: OnStored | null = null;
 
   constructor(private readonly note: SavedNote) {
     this.baseId = note.versionId;
+    const { kept } = note;
+    if (kept) {
+      this.baseId = kept.baseId;
+      this.request = kept.request;
+      this.unsent = kept.content;
+      this.words = kept.words;
+      this.state = {
+        status: this.waiting() ? "saving" : "untouched",
+        conflict: kept.conflict,
+        kept: true,
+      };
+    }
   }
 
   readonly subscribe = (listener: () => void): (() => void) => {
@@ -56,17 +89,43 @@ export class NoteSaver {
 
   readonly snapshot = (): SaveState => this.state;
 
+  get versionId(): string | null {
+    return this.baseId;
+  }
+
+  /** The newest text the server does not have, or null. */
+  pendingContent(): Content | null {
+    return this.unsent ?? this.request?.content ?? this.held;
+  }
+
+  /** Has text to send, or something the writer has not been told. */
+  busy(): boolean {
+    const untold = this.state.conflict && this.watcher === null;
+    return this.pendingContent() !== null || untold;
+  }
+
+  /** Tells the editor on screen about each save, until it calls the result. */
+  watch(watcher: OnStored): () => void {
+    this.watcher = watcher;
+    this.keep();
+    return () => {
+      this.watcher = null;
+    };
+  }
+
   changed(doc: Doc): void {
     // Opening a new note and writing nothing stores nothing.
     const stored = this.baseId !== null || this.request !== null;
     if (!stored && doc.textContent === "") {
       return;
     }
-    this.unsent = doc;
+    this.unsent = contentOf(doc);
+    this.held = null;
     this.words = doc.textContent.trim() !== "";
-    window.addEventListener("beforeunload", warnBeforeLeaving);
+    this.keep();
     if (this.request !== null && this.inFlight === null) {
-      return; // Waiting to send the earlier one again.
+      this.show(this.state.status); // Waiting to send the earlier one again.
+      return;
     }
     this.show("saving");
     this.deadline ??= Date.now() + LONGEST_WAIT_MS;
@@ -89,7 +148,7 @@ export class NoteSaver {
         }
       });
       if (this.request === null) {
-        this.unsent = doc;
+        this.unsent = contentOf(doc);
         this.show("saving");
       }
       this.flush();
@@ -101,8 +160,31 @@ export class NoteSaver {
     void this.send();
   };
 
+  stop(): void {
+    this.stopped = true;
+    window.clearTimeout(this.timer);
+    window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }
+
+  private keep(): void {
+    const unsent = {
+      noteId: this.note.noteId,
+      baseId: this.baseId,
+      request: this.request,
+      content: this.unsent ?? this.held,
+      words: this.words,
+      conflict: this.state.conflict,
+    };
+    const untold = this.state.conflict && this.watcher === null;
+    const kept = keepSafe(this.note.keeper, unsent, untold);
+    this.state = { ...this.state, kept };
+  }
+
   private wait(ms: number): void {
     window.clearTimeout(this.timer);
+    if (this.stopped) {
+      return;
+    }
     this.timer = window.setTimeout(
       () => {
         this.timer = undefined;
@@ -118,10 +200,12 @@ export class NoteSaver {
         noteId: this.note.noteId,
         versionId: crypto.randomUUID(),
         basedOnId: this.baseId,
-        content: contentOf(this.unsent),
+        content: this.unsent,
       };
       this.unsent = null;
       this.deadline = null;
+      // Before it is sent, so that a resend after closing has the same ID.
+      this.keep();
     }
     return this.request;
   }
@@ -143,6 +227,11 @@ export class NoteSaver {
     }
     window.clearTimeout(this.timer);
     this.timer = undefined;
+    if (this.note.maySend?.() === false) {
+      this.show("signed-out");
+      this.wait(RETRY_MS);
+      return Promise.resolve();
+    }
     const request = this.nextRequest();
     if (request === null) {
       return Promise.resolve();
@@ -171,8 +260,9 @@ export class NoteSaver {
       this.state = { ...this.state, conflict };
     }
     this.note.onStored(this.words, request.content);
+    this.watcher?.(this.words, request.content);
+    this.keep();
     if (this.unsent === null) {
-      window.removeEventListener("beforeunload", warnBeforeLeaving);
       this.show("saved");
       return;
     }
@@ -185,7 +275,9 @@ export class NoteSaver {
 
   /** Keeps the text, and tries it as a new save at the next change. */
   private refused(): void {
+    this.held = this.unsent === null ? (this.request?.content ?? null) : null;
     this.request = null;
+    this.keep();
     this.show("refused");
   }
 
@@ -197,11 +289,7 @@ export class NoteSaver {
   }
 }
 
-function warnBeforeLeaving(event: BeforeUnloadEvent): void {
-  event.preventDefault();
-}
-
-function contentOf(doc: Doc): SaveRequest["content"] {
+function contentOf(doc: Doc): Content {
   const json = doc.toJSON();
   return typeof json === "object" && json !== null ? { ...json } : {};
 }

@@ -19,6 +19,7 @@ interface BodyProps {
   state: Loaded<History | "missing">;
   onRetry: () => void;
   Text: StoredText;
+  hasUnsent: () => boolean;
   onRead: (history: History | "missing") => void;
   onRestoredContent: (noteId: string, content: StoredContent) => void;
 }
@@ -46,6 +47,7 @@ function Failed({ onRetry }: { onRetry: () => void }) {
 
 function Body(props: BodyProps) {
   const { noteId, state, onRetry, Text, onRead, onRestoredContent } = props;
+  const { hasUnsent } = props;
   if (state.kind === "loading") {
     return (
       <Message>
@@ -69,6 +71,7 @@ function Body(props: BodyProps) {
       noteId={noteId}
       history={state.value}
       Text={Text}
+      hasUnsent={hasUnsent}
       onRestored={(content) => {
         onRestoredContent(noteId, content);
         // Read again without the loading state, so the message stays.
@@ -82,9 +85,13 @@ function Body(props: BodyProps) {
   );
 }
 
-type Props = Pick<BodyProps, "noteId" | "Text" | "onRestoredContent">;
+type Props = Pick<
+  BodyProps,
+  "noteId" | "Text" | "hasUnsent" | "onRestoredContent"
+>;
 
-export function HistoryScreen({ noteId, Text, onRestoredContent }: Props) {
+export function HistoryScreen(props: Props) {
+  const { noteId, Text, hasUnsent, onRestoredContent } = props;
   useDocumentTitle("History · Sonder");
   const load = useCallback(() => readHistory(noteId), [noteId]);
   const { state, retry, replace } = useLoad(load);
@@ -108,6 +115,7 @@ export function HistoryScreen({ noteId, Text, onRestoredContent }: Props) {
         state={state}
         onRetry={retry}
         Text={Text}
+        hasUnsent={hasUnsent}
         onRead={replace}
         onRestoredContent={onRestoredContent}
       />

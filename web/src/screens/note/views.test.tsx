@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
+import { matching } from "../../test/browser";
 import { fakeApi } from "../../test/fakeApi";
 import { NoteScreen } from "./NoteScreen";
 
@@ -111,6 +112,24 @@ test("split shows the text and its map, and closes Details", async () => {
   expect(screen.queryByRole("complementary", { name: "Details" })).toBeNull();
   expect(screen.getByRole("textbox", { name: "Note text" })).toBeDefined();
   expect(await screen.findByText(/links to nothing yet/)).toBeDefined();
+});
+
+test("a wide screen opens a note with Details showing", async () => {
+  matching.add("(min-width: 1001px)");
+  api();
+  await open();
+
+  expect(screen.getByRole("complementary", { name: "Details" })).toBeDefined();
+});
+
+test("a note opened in Split starts with Details closed", async () => {
+  matching.add("(min-width: 1001px)");
+  api();
+  window.history.pushState(null, "", `${PATH}#split`);
+  render(<NoteScreen address={{ id: NOTE, fresh: false }} />);
+  await screen.findByRole("textbox", { name: "Note text" });
+
+  expect(screen.queryByRole("complementary", { name: "Details" })).toBeNull();
 });
 
 test("the map says it is loading", async () => {

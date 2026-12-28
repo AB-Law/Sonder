@@ -7,13 +7,14 @@ import { EXTENSIONS } from "./extensions";
 import { ImageBanners } from "./ImageBanners";
 import { ImageButton } from "./ImageButton";
 import { LinkPicker } from "./LinkPicker";
-import { openLinks, syncLinks } from "./linkSync";
+import { openLinks } from "./linkSync";
 import type { Content } from "./noteApi";
 import { NoteHead } from "./NoteHead";
 import { NoteLabels } from "./NoteLabels";
 import { NoteMap } from "./map/NoteMap";
-import { NoteSaver } from "./noteSaver";
+import type { OnStored } from "./noteSaver";
 import { pictureHandlers } from "./pictureInput";
+import { saverFor } from "./savers";
 import { SaveBanners } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
 import { useFoundParagraph } from "./useFoundParagraph";
@@ -40,17 +41,15 @@ function useSaver({
   versionId,
   onStored,
 }: Pick<Writing, "noteId" | "versionId" | "onStored">) {
-  const [saver] = useState(
-    () =>
-      new NoteSaver({
-        noteId,
-        versionId,
-        onStored: (words, content) => {
-          void syncLinks(noteId, content);
-          onStored?.(words);
-        },
-      }),
-  );
+  const [saver] = useState(() => saverFor(noteId, versionId));
+  const [first] = useState<OnStored>(() => (words: boolean) => {
+    // Once stored, a new note is like any other when its page is loaded again.
+    if (window.history.state === "fresh") {
+      window.history.replaceState(null, "");
+    }
+    onStored?.(words);
+  });
+  useEffect(() => saver.watch(first), [saver, first]);
   useEffect(() => {
     document.addEventListener("visibilitychange", saver.flush);
     return () => {
@@ -74,11 +73,13 @@ interface Writing extends Props {
 export function useNoteEditor(writing: Writing) {
   const { noteId, content, versionId, label, onEscape, onStored } = writing;
   const { saver, state } = useSaver({ noteId, versionId, onStored });
+  // What an earlier visit left unsent is newer than what was read.
+  const [waiting] = useState(() => saver.pendingContent());
   const images = useImages({ noteId, saver });
   const pickerKeys = useRef<PickerKeys>(null);
   const editor: Editor = useEditor({
     extensions: EXTENSIONS,
-    content,
+    content: waiting ?? content,
     autofocus: versionId === null ? "start" : false,
     editorProps: {
       attributes: { ...TEXTBOX, "aria-label": label },
@@ -102,12 +103,12 @@ export function useNoteEditor(writing: Writing) {
       saver.changed(changed.state.doc);
     },
   });
-  // The content is what was stored, unless the note is new.
+  // The content is what was stored, unless the note is new or still waiting.
   useEffect(() => {
-    if (versionId !== null) {
+    if (versionId !== null && waiting === null) {
       openLinks(noteId, content);
     }
-  }, [noteId, versionId, content]);
+  }, [noteId, versionId, content, waiting]);
   const picker = (
     <LinkPicker editor={editor} noteId={noteId} keys={pickerKeys} />
   );
@@ -148,7 +149,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
     <main className="note" data-view={view}>
       <NoteHead
         noteId={noteId}
-        status={state.status}
+        state={state}
         stored={stored}
         view={view}
         narrow={narrow}

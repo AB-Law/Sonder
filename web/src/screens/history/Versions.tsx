@@ -7,6 +7,7 @@ import type { Content } from "./blocks";
 import { readVersion, type History, type VersionSummary } from "./historyApi";
 import { Preview } from "./Preview";
 import { sittings } from "./sittings";
+import { useOnline } from "./useOnline";
 import { useRestore, type Outcome } from "./useRestore";
 import { VersionList } from "./VersionList";
 import { when } from "./when";
@@ -56,6 +57,7 @@ interface BarProps {
 
 /** Says which text is shown, with what can be done with it. */
 function Bar(props: BarProps) {
+  const online = useOnline();
   if (props.current) {
     return (
       <div className="history-bar">
@@ -80,11 +82,12 @@ function Bar(props: BarProps) {
       <button
         type="button"
         className="history-restore"
-        disabled={props.waiting}
+        disabled={props.waiting || !online}
         onClick={props.onRestore}
       >
         Restore this version
       </button>
+      {!online && <span>Sonder is offline. Restore once it is back.</span>}
     </div>
   );
 }
@@ -133,16 +136,21 @@ interface Props {
   noteId: string;
   history: History;
   Text: StoredText;
+  hasUnsent: () => boolean;
   /** The restored text is stored: read the history again. */
   onRestored: (content: Content) => void;
 }
 
-export function Versions({ noteId, history, Text, onRestored }: Props) {
+export function Versions(props: Props) {
+  const { noteId, history, Text, hasUnsent, onRestored } = props;
   const [picked, setPicked] = useState<string | null>(null);
-  const { outcome, busy, restore } = useRestore(noteId, (content) => {
-    setPicked(null);
-    onRestored(content);
-  });
+  const { outcome, busy, restore } = useRestore(
+    { noteId, hasUnsent },
+    (content) => {
+      setPicked(null);
+      onRestored(content);
+    },
+  );
   const { restored } = outcome;
   // The one before the current is what people most often come back for.
   const start = restored ? history.versions[0] : history.versions[1];

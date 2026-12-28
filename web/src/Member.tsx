@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import type { Account } from "./api/client";
 import { InboxScreen } from "./screens/inbox/InboxScreen";
@@ -19,9 +19,11 @@ import {
 import { LibraryScreen } from "./screens/library/LibraryScreen";
 import { useLibraryPlace } from "./shared/libraryAddress";
 import { useNoteAddress } from "./shared/noteAddress";
+import { keepUntilSaved } from "./shared/pendingSaves";
 import { useSearchRequested, useSearchShortcut } from "./shared/searchAddress";
 import { SearchScreen } from "./screens/search/SearchScreen";
 import { useDayAddress } from "./shared/todayAddress";
+import { setOwner, unsentOf } from "./shared/unsentStore";
 import { useTheme } from "./theme/useTheme";
 
 const DayEditor = lazy(() =>
@@ -78,14 +80,35 @@ function Writing({ account, onSignedOut }: Props) {
       {note ? (
         <NoteScreen key={note.id} address={note} />
       ) : (
-        history && <HistoryPage key={history} noteId={history} />
+        history && (
+          <HistoryPage key={history} noteId={history} email={account.email} />
+        )
       )}
     </Suspense>
   );
 }
 
+/** Sends what this account wrote and the server has not had yet. */
+function useUnsent(email: string) {
+  // While rendering, so that no screen reads a note before this has begun.
+  useState(() => {
+    setOwner(email);
+    if (unsentOf(email).length > 0) {
+      const savers = import("./screens/note/savers");
+      keepUntilSaved(savers.then(({ sendUnsent }) => sendUnsent()));
+    }
+  });
+  useEffect(() => {
+    setOwner(email);
+    return () => {
+      setOwner(null);
+    };
+  }, [email]);
+}
+
 /** Someone signed in: their theme, and the screen they ask for. */
 export function Member({ account, onSignedOut }: Props) {
+  useUnsent(account.email);
   const preferences = usePreferences();
   const asked = usePreferencesRequested();
   const day = useDayAddress();

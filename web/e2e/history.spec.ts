@@ -19,7 +19,7 @@ test("an earlier version is restored by keyboard, and nothing is lost", async ({
   await write(page, "Buried rivers");
   await page.keyboard.press("Enter");
   await write(page, "Cities hide their water.");
-  await page.goto(`${page.url()}/history`);
+  await page.getByRole("button", { name: "History" }).press("Enter");
 
   await page.getByRole("button", { name: /earlier save/ }).press("Enter");
   await page.getByRole("button", { name: /First version/ }).press("Enter");

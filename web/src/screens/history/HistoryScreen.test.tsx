@@ -30,10 +30,15 @@ function Text({ content }: { content: object }) {
   return <p>{JSON.stringify(content)}</p>;
 }
 
-function show() {
+function show(unsent = false) {
   const restored = vi.fn();
   render(
-    <HistoryScreen noteId={NOTE} Text={Text} onRestoredContent={restored} />,
+    <HistoryScreen
+      noteId={NOTE}
+      Text={Text}
+      hasUnsent={() => unsent}
+      onRestoredContent={restored}
+    />,
   );
   return restored;
 }
@@ -122,4 +127,24 @@ test("a restore with no answer is sent again with the same ID", async () => {
 
   const [first, again] = sent.filter(({ method }) => method === "POST");
   expect(again?.body).toBe(first?.body);
+});
+
+test("nothing is restored while writing has not been sent", async () => {
+  const sent = fakeApi({
+    [LIST]: TWO,
+    [`${LIST}/${NOW}`]: version(NOW, "new"),
+    [`${LIST}/${OLD}`]: version(OLD, "old"),
+  });
+  show(true);
+  const button = await screen.findByRole("button", {
+    name: "Restore this version",
+  });
+  await vi.waitFor(() => {
+    expect(button.hasAttribute("disabled")).toBe(false);
+  });
+
+  fireEvent.click(button);
+
+  expect(await screen.findByText(/has not reached Sonder/)).toBeTruthy();
+  expect(sent.filter(({ method }) => method === "POST")).toEqual([]);
 });

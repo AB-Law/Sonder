@@ -21,6 +21,8 @@ restoring it would change, and restore it. It follows the
 2. A restore with no answer is sent again with the same ID.
 3. A restore says which version was current on screen. If a newer one arrived,
    the writer is told, and it stays in the list.
+4. Nothing is restored offline, or while this browser holds unsent writing for
+   the note.
 
 ## Decisions
 

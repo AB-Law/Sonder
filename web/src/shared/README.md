@@ -24,6 +24,7 @@ What more than one screen uses.
 | [typeApi.ts](typeApi.ts)                   | Lists the note types                   |
 | [dayEditor.ts](dayEditor.ts)               | What the daily page asks of the editor |
 | [pendingSaves.ts](pendingSaves.ts)         | Saves still on their way               |
+| [unsentStore.ts](unsentStore.ts)           | Writing not yet sent, kept on disk     |
 | [todayAddress.ts](todayAddress.ts)         | The daily page's address               |
 
 ## Rules
