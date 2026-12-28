@@ -8,6 +8,7 @@ from uuid import UUID
 
 from pydantic import JsonValue
 
+from sonder.notes.privacy_schemas import PrivacySetting
 from sonder.notes.schemas import Content, Frozen
 from sonder.notes.type_schemas import NoteType
 
@@ -45,6 +46,8 @@ class ArchivedNote(Frozen):
     # Versions chosen about, so they are not asked about again. Older exports
     # have none.
     settled: tuple[UUID, ...] = ()
+    # Older exports have none, which is the default.
+    privacy: PrivacySetting = PrivacySetting.DEFAULT
 
 
 class ArchivedMember(Frozen):

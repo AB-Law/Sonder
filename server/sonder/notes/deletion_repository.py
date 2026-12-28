@@ -12,6 +12,7 @@ from sonder.notes.daily_tables import DailyPageRow
 from sonder.notes.deletion_tables import DeletedNoteRow
 from sonder.notes.group_tables import GroupMemberRow
 from sonder.notes.inbox_tables import InboxNoteRow
+from sonder.notes.privacy_tables import NotePrivacyRow
 from sonder.notes.tables import ObjectRow, ObjectVersionRow, PassageRow
 from sonder.notes.type_tables import FieldValueRow
 
@@ -28,6 +29,7 @@ async def remove_rows(session: AsyncSession, owner: AccountId, note_id: UUID) ->
         delete(GroupMemberRow).where(GroupMemberRow.object_id == note_id),
         delete(DailyPageRow).where(DailyPageRow.note_id == note_id),
         delete(InboxNoteRow).where(InboxNoteRow.note_id == note_id),
+        delete(NotePrivacyRow).where(NotePrivacyRow.note_id == note_id),
         delete(ConflictChoiceRow).where(ConflictChoiceRow.object_id == note_id),
         delete(PassageRow).where(PassageRow.object_id == note_id),
         delete(ObjectVersionRow).where(ObjectVersionRow.object_id == note_id),

@@ -9,12 +9,14 @@ from sonder.database.service import Database
 from sonder.notes import (
     group_repository,
     inbox_repository,
+    privacy_levels,
     repository,
     type_repository,
 )
 from sonder.notes.group_schemas import GroupKind, GroupNotFoundError
 from sonder.notes.inbox_schemas import NotInInboxError, Sorting, WaitingThought
 from sonder.notes.inbox_title import add_title
+from sonder.notes.privacy_service import announce_privacy
 from sonder.notes.schemas import NewNote, NoteExistsError, Version
 from sonder.notes.type_schemas import NoteTypeNotFoundError
 from sonder.notes.versions import create_in
@@ -76,7 +78,15 @@ class Inbox:
                 )
             for label_id in sorting.label_ids:
                 await _join(session, owner, note_id, GroupKind.TAG, label_id)
-            await inbox_repository.remove(session, owner, note_id)
+            await _leave(session, owner, note_id)
+
+
+async def _leave(session: AsyncSession, owner: AccountId, note_id: UUID) -> None:
+    """Out of the Inbox it is an ordinary note, which may change who reads it."""
+    before = await privacy_levels.states(session, owner, [note_id])
+    await inbox_repository.remove(session, owner, note_id)
+    if await privacy_levels.states(session, owner, [note_id]) != before:
+        await announce_privacy(session, owner, note_id)
 
 
 async def _is_waiting(session: AsyncSession, owner: AccountId, note_id: UUID) -> bool:
