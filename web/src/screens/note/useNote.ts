@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
 import type { NoteAddress } from "../../shared/noteAddress";
+import { savesDone } from "../../shared/pendingSaves";
 import { canShow, NEW_NOTE } from "./extensions";
 import { readNote, type Content } from "./noteApi";
+import { sendUnsent, waitingText } from "./savers";
 
 export type NoteState =
   | { kind: "loading" }
@@ -12,8 +14,16 @@ export type NoteState =
   | { kind: "failed" };
 
 async function open({ id, fresh }: NoteAddress): Promise<NoteState> {
+  await savesDone();
+  await sendUnsent();
+  // Text still waiting is newer than the server's, and needs no connection.
+  const waiting = waitingText(id);
+  if (waiting && canShow(waiting.content)) {
+    return { kind: "ready", ...waiting };
+  }
   const read = await readNote(id);
-  if (read.kind === "missing" && fresh) {
+  // Nothing can be stored under a fresh ID, so writing need not wait.
+  if (read.kind !== "found" && fresh) {
     return { kind: "ready", content: NEW_NOTE, versionId: null };
   }
   if (read.kind !== "found") {

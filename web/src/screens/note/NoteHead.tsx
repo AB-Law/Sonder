@@ -4,13 +4,13 @@ import { useState } from "react";
 import { openHome } from "../../shared/noteAddress";
 import type { View } from "../../shared/viewAddress";
 import { NoteDetails } from "./NoteDetails";
-import type { SaveStatus } from "./noteSaver";
+import type { SaveState } from "./noteSaver";
 import { SaveLabel } from "./SaveStatus";
 import { ViewSwitch } from "./ViewSwitch";
 
 interface Props {
   noteId: string;
-  status: SaveStatus;
+  state: SaveState;
   stored: boolean;
   view: View;
   narrow: boolean;
@@ -18,14 +18,14 @@ interface Props {
 }
 
 export function NoteHead(props: Props) {
-  const { noteId, status, stored, view, narrow, onView } = props;
+  const { noteId, state, stored, view, narrow, onView } = props;
   const [details, setDetails] = useState(false);
   return (
     <header className="note-head">
       <button type="button" className="note-tool" onClick={openHome}>
         ← Home
       </button>
-      <SaveLabel status={status} />
+      <SaveLabel state={state} />
       <ViewSwitch
         view={view}
         narrow={narrow}

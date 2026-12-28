@@ -22,6 +22,7 @@ what works today.
 - [paragraphStyle.ts](paragraphStyle.ts): text, title, headings and quote.
   [textMarks.ts](textMarks.ts) is font and size for chosen words.
 - [noteSaver.ts](noteSaver.ts): when to save; [noteApi.ts](noteApi.ts): the calls.
+- [Writing with no connection](offline.md).
 - [SaveStatus.tsx](SaveStatus.tsx): "Saved", and what went wrong.
 
 ## Rules that must stay true
@@ -37,7 +38,6 @@ what works today.
   does not.
 - A new note is stored at its first written character.
 - The editor is downloaded when first needed. The first heading is the title.
-- Text stays on the page until [offline saving](https://github.com/AB-Law/Sonder/issues/11).
 - Font and size apply to the chosen words, not the whole note, and are stored
   as names, not CSS. Pasted text cannot bring other fonts or sizes.
 - A choice made by keyboard in a toolbar list keeps the focus there, so the
