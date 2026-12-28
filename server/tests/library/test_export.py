@@ -205,7 +205,7 @@ EXPORTED = {
 # Who may sign in. Never exported.
 # Deleted IDs guard against late saves here. A new Sonder has none to guard.
 # The record of AI calls is spending on this copy, and holds none of the writing.
-LEFT_OUT = {"account", "sign_in", "deleted_note", "ai_call"}
+LEFT_OUT = {"account", "sign_in", "deleted_note", "ai_call", "ai_setting", "ai_key"}
 
 
 def test_a_new_table_is_not_left_out_by_mistake() -> None:

@@ -57,6 +57,7 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - files:/data/files
+      - secrets:/data/secret
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -67,6 +68,7 @@ services:
     # It removes the files of deleted images.
     volumes:
       - files:/data/files
+      - secrets:/data/secret
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -82,3 +84,5 @@ services:
 volumes:
   database:
   files:
+  # Unlocks the saved API keys. The backup never sees it.
+  secrets:

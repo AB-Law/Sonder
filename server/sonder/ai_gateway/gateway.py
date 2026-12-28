@@ -13,6 +13,7 @@ from sonder.ai_gateway.schemas import (
     AiRequest,
     CallResult,
     InvalidAnswerError,
+    KeyRejectedError,
     ModelFailedError,
     ModelUnavailableError,
     Place,
@@ -65,6 +66,9 @@ class AiGateway:
         try:
             reply = await provider.complete(prompt)
         except ModelUnavailableError:
+            raise
+        except KeyRejectedError:
+            await self._record(owner, place, prompt, CallResult.FAILED)
             raise
         except Exception:
             await self._record(owner, place, prompt, CallResult.FAILED)

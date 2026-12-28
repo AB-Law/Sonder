@@ -15,6 +15,7 @@ from sonder.api.accounts import accounts_router
 from sonder.api.errors import invalid_request
 from sonder.api.health import health_router
 from sonder.api.preferences import preferences_router
+from sonder.api.routes_ai import add_ai_routes
 from sonder.api.routes_knowledge import add_knowledge_routes
 from sonder.api.routes_library import add_library_routes
 from sonder.api.routes_spaces import add_space_routes
@@ -54,4 +55,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     add_knowledge_routes(app, database)
     add_space_routes(app, database)
     add_library_routes(app, database, settings)
+    add_ai_routes(app, database, settings)
     return app

@@ -29,6 +29,7 @@ Settings are environment variables that start with `SONDER_`.
 | `SONDER_DATABASE_URL` | `postgresql://sonder:sonder@localhost:5432/sonder` |
 | `SONDER_SECURE_COOKIE` | `false`. Set `true` only when served over https |
 | `SONDER_FILES_DIR` | `data/files`, the images in notes. `/data/files` in Docker |
+| `SONDER_SECRET_FILE` | `data/secret/ai-keys.key`, which unlocks saved [API keys](sonder/ai_gateway/cloud-models.md) |
 | `SONDER_OLLAMA_URL` | `http://localhost:11434`. `http://host.docker.internal:11434` in Docker |
 | `SONDER_OLLAMA_MODEL` | Empty, which means `gemma4:12b`. [Choices](sonder/ai_gateway/local-model.md) |
 

@@ -14,6 +14,9 @@ Sonder can stay running. The file appears in `backups/` as
 `sonder-<date>-<time>.tar`, with the time in UTC. Set `SONDER_BACKUP_DIR` to
 write it to another folder or drive.
 
+Saved API keys are in it only in locked form. The secret that unlocks them is
+not, so on a new computer, enter the keys again.
+
 **The file is not encrypted.** Anyone who has it can read your journal. Keep a
 copy on another drive, somewhere only you can open.
 

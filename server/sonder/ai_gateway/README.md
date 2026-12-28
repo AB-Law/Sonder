@@ -11,10 +11,13 @@ Other modules use only [service.py](service.py).
 | --- | --- |
 | `AiGateway.ask(owner, AiRequest, shape)` | Checks, calls one model, returns its answer as `shape` |
 | `AiGateway.calls(owner)` | The record of the owner's calls |
+| `CloudSettings` | Saves, tests and removes [keys](cloud-models.md), and chooses the model |
+| `CloudSettings.cloud_model(owner)` | The chosen cloud model, or nothing without its key |
 
 An `AiRequest` is a task name and passage IDs. Every refusal is a `GatewayError`.
 A `Provider` is one model: `local_model(settings)` gives the one run by
-[Ollama](local-model.md), and `StandInProvider` is the pretend one for tests.
+[Ollama](local-model.md), `cloud_model` one of a [company](cloud-models.md), and
+`StandInProvider` is the pretend one for tests.
 
 ## The files
 
@@ -23,6 +26,8 @@ A `Provider` is one model: `local_model(settings)` gives the one run by
 - [providers.py](providers.py) and [stand_in.py](stand_in.py): models.
 - [ollama.py](ollama.py), [ollama_messages.py](ollama_messages.py) and
   [local_models.py](local_models.py): the [local model](local-model.md).
+- `cloud*.py`, `setting_*.py` and [key_vault.py](key_vault.py): the
+  [cloud models](cloud-models.md).
 - [schemas.py](schemas.py): the data and the refusals.
 - [repository.py](repository.py), [tables.py](tables.py): the `ai_call` table,
   made by migration [issue144](../../migrations/versions/issue144_ai_calls.py).
@@ -47,8 +52,8 @@ A `Provider` is one model: `local_model(settings)` gives the one run by
 - A provider's own error is dropped, because it may quote the text sent.
 - `ai_call` names no note, so deleting a note does not lower the recorded spend.
   It is left out of the export.
-- The cloud models are not built yet, and no feature or endpoint uses the
-  gateway. A job waiting for the local model comes with the AI job queue.
+- No feature asks the gateway anything yet. The [endpoints](../api/ai.py) only
+  manage keys and the choice of model. A job waiting for the local model comes with the AI job queue.
 
 ## Tests
 
@@ -56,9 +61,10 @@ A `Provider` is one model: `local_model(settings)` gives the one run by
 mixed private and public text and two accounts;
 [test_routing.py](../../tests/ai_gateway/test_routing.py) the routing rules.
 PRIV-4 is covered at the gateway.
+KEYS-1 and the [cloud models](cloud-models.md) have tests of their own.
 [test_local_models.py](../../tests/ai_gateway/test_local_models.py) covers PRIV-7
 and [test_ollama.py](../../tests/ai_gateway/test_ollama.py) talks to a pretend
-Ollama. PRIV-5, COST-1 and KEYS-1 come with later tasks.
+Ollama. PRIV-5 and COST-1 come with later tasks.
 
 ## Where to look next
 
