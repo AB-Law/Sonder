@@ -206,6 +206,9 @@ def _wrap(words: str, before: str, after: str) -> str:
 def _run(run: Node) -> str:
     if run.type == "hardBreak":
         return "\\\n"
+    if run.type == "noteLink":
+        # The words stay. The file's list of links says where they lead.
+        return escape(str(run.attr("name") or ""))
     if _has(run, "code"):
         fence = _fence(run.text, at_least=1)
         pad = " " if run.text.startswith("`") or run.text.endswith("`") else ""

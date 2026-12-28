@@ -17,7 +17,8 @@ For reading in other apps.
 
 A file starts with the note's ID, dates, type, fields, tags and collections, and
 ends with its accepted links as links to the other files. It holds the newest
-text only. Font, size and alignment have no Markdown, so they are left out.
+text only. Font, size and alignment have no Markdown, so they are left out. A
+link made with @ reads as the name it was made with.
 
 ## JSON
 

@@ -83,6 +83,12 @@ def test_tables_pictures_and_dividers() -> None:
     )
 
 
+def test_a_link_to_a_note_keeps_its_name() -> None:
+    link = block("noteLink", noteId="7", name="Old *map*")
+
+    assert written(paragraph(words("See "), link)) == "See Old \\*map\\*"
+
+
 def test_words_inside_an_unknown_block_are_not_dropped() -> None:
     assert written(block("callout", paragraph(words("kept")))) == "kept"
 
