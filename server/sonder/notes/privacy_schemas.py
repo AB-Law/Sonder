@@ -34,6 +34,22 @@ class PrivacyState(Frozen):
     level: PrivacyLevel
 
 
+class NoteHome(StrEnum):
+    """Where a note lives, which decides its default level."""
+
+    NOTE = "note"
+    JOURNAL = "journal"
+    INBOX = "inbox"
+
+
+class PrivacyDetail(PrivacyState):
+    """What a writer is told about one note."""
+
+    place: NoteHome
+    # Paragraphs more private than the note, for what they link to, in order.
+    held_back: tuple[UUID, ...]
+
+
 class PrivacyChanged(Frozen):
     """A note may now be read by different models. Nothing of its text goes."""
 

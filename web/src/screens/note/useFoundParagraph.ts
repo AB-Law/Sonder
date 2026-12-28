@@ -1,10 +1,11 @@
-/** Goes to the paragraph the address points at, such as a search result. */
+/** Goes to a paragraph: the one in the address, or one asked for on screen. */
 import type { Editor } from "@tiptap/react";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { useEffect } from "react";
 
 import { askedParagraph } from "../../shared/noteAddress";
+import { SHOW_PARAGRAPH } from "./showParagraph";
 
 interface Found {
   from: number;
@@ -42,26 +43,41 @@ function marker(key: PluginKey, { from, to }: Found): Plugin<DecorationSet> {
   });
 }
 
+/** Marks and scrolls to a paragraph. Answers how to take the mark away. */
+function goToParagraph(editor: Editor, paragraph: string | null) {
+  const found = paragraph === null ? null : find(editor, paragraph);
+  if (found === null) {
+    return undefined;
+  }
+  const key = new PluginKey("found");
+  editor.registerPlugin(marker(key, found));
+  // The editor is put on the page after this runs.
+  const frame = requestAnimationFrame(() => {
+    editor.commands.focus(found.from + 1, { scrollIntoView: false });
+    const element = editor.view.nodeDOM(found.from);
+    if (element instanceof HTMLElement) {
+      element.scrollIntoView({ block: "center" });
+    }
+  });
+  return () => {
+    cancelAnimationFrame(frame);
+    editor.unregisterPlugin(key);
+  };
+}
+
 export function useFoundParagraph(editor: Editor): void {
   useEffect(() => {
-    const paragraph = askedParagraph();
-    const found = paragraph === null ? null : find(editor, paragraph);
-    if (found === null) {
-      return;
-    }
-    const key = new PluginKey("found");
-    editor.registerPlugin(marker(key, found));
-    // The editor is put on the page after this runs.
-    const frame = requestAnimationFrame(() => {
-      editor.commands.focus(found.from + 1, { scrollIntoView: false });
-      const element = editor.view.nodeDOM(found.from);
-      if (element instanceof HTMLElement) {
-        element.scrollIntoView({ block: "center" });
+    let clear = goToParagraph(editor, askedParagraph());
+    function asked(event: Event) {
+      if (event instanceof CustomEvent && typeof event.detail === "string") {
+        clear?.();
+        clear = goToParagraph(editor, event.detail);
       }
-    });
+    }
+    window.addEventListener(SHOW_PARAGRAPH, asked);
     return () => {
-      cancelAnimationFrame(frame);
-      editor.unregisterPlugin(key);
+      window.removeEventListener(SHOW_PARAGRAPH, asked);
+      clear?.();
     };
   }, [editor]);
 }

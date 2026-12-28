@@ -18,6 +18,10 @@ interface Props {
   /** Answers what is wrong, or "" when it was stored. */
   onSave: () => Promise<string>;
   onClose: () => void;
+  /** What the button that changes nothing says. */
+  cancel?: string;
+  /** A warning, which is read out as soon as it opens. */
+  warning?: boolean;
 }
 
 /** A small form over the page. It opens as soon as it is rendered. */
@@ -49,6 +53,7 @@ export function FormDialog(props: Props) {
   return (
     <dialog
       ref={dialog}
+      role={props.warning ? "alertdialog" : undefined}
       aria-labelledby={id}
       onClose={onClose}
       className="m-auto w-[min(26rem,calc(100%-2rem))] rounded-xl border border-line bg-page p-5 text-ink backdrop:bg-black/50"
@@ -70,7 +75,7 @@ export function FormDialog(props: Props) {
             className={BUTTON}
             onClick={() => dialog.current?.close()}
           >
-            Cancel
+            {props.cancel ?? "Cancel"}
           </button>
           <PrimaryButton busy={busy}>{action}</PrimaryButton>
         </div>
