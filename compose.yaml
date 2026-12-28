@@ -58,6 +58,9 @@ services:
   worker:
     <<: *server
     command: ["python", "-m", "sonder.worker"]
+    # It removes the files of deleted images.
+    volumes:
+      - files:/data/files
     depends_on:
       migrate:
         condition: service_completed_successfully

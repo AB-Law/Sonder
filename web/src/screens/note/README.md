@@ -21,9 +21,9 @@ what works today.
   [ToolbarSelect.tsx](ToolbarSelect.tsx) its drop-down lists.
 - [paragraphStyle.ts](paragraphStyle.ts): text, title, headings and quote.
   [textMarks.ts](textMarks.ts) is font and size for chosen words.
-- [noteSaver.ts](noteSaver.ts): when to save; [noteApi.ts](noteApi.ts): the calls.
-- [SaveStatus.tsx](SaveStatus.tsx): "Saved". [Offline](offline.md) writing.
-  [History](../history/README.md). [Long pastes](long-text.md).
+- [noteSaver.ts](noteSaver.ts): when to save ([doc.ts](doc.ts)); [noteApi.ts](noteApi.ts).
+- [SaveStatus.tsx](SaveStatus.tsx): "Saved". [Deleting](deleting.md) a note. [Offline](offline.md) writing.
+  [History](../history/README.md).
 
 ## Rules that must stay true
 

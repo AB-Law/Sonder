@@ -4,6 +4,7 @@
  * Each change is kept on this device first, until the server has it.
  */
 import type { Content, SaveRequest, Unsent } from "../../shared/unsentStore";
+import { contentOf, type Doc } from "./doc";
 import { keepSafe, warnBeforeLeaving, type Keeper } from "./keeping";
 import { sendSave } from "./noteApi";
 
@@ -23,12 +24,6 @@ export interface SaveState {
   conflict: boolean;
   /** Whether everything not yet sent is also kept on this device. */
   kept: boolean;
-}
-
-/** The editor's document. It never changes, so it can be turned to JSON later. */
-export interface Doc {
-  textContent: string;
-  toJSON: () => unknown;
 }
 
 export interface SavedNote {
@@ -116,7 +111,7 @@ export class NoteSaver {
   changed(doc: Doc): void {
     // Opening a new note and writing nothing stores nothing.
     const stored = this.baseId !== null || this.request !== null;
-    if (!stored && doc.textContent === "") {
+    if (this.stopped || (!stored && doc.textContent === "")) {
       return;
     }
     this.unsent = contentOf(doc);
@@ -164,6 +159,16 @@ export class NoteSaver {
     this.stopped = true;
     window.clearTimeout(this.timer);
     window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }
+
+  /** For a deleted note: nothing more is sent, and nothing stays on the device. */
+  discard(): void {
+    this.stop();
+    this.unsent = null;
+    this.request = null;
+    this.held = null;
+    this.state = { ...this.state, conflict: false };
+    this.note.keeper?.clear();
   }
 
   private keep(): void {
@@ -287,9 +292,4 @@ export class NoteSaver {
       listener();
     });
   }
-}
-
-function contentOf(doc: Doc): Content {
-  const json = doc.toJSON();
-  return typeof json === "object" && json !== null ? { ...json } : {};
 }

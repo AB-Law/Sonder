@@ -10,6 +10,7 @@ from fastapi.routing import APIRoute
 from sonder.accounts.service import Accounts
 from sonder.api.accounts import accounts_router
 from sonder.api.daily_pages import daily_pages_router
+from sonder.api.deletion import deletion_router
 from sonder.api.errors import invalid_request
 from sonder.api.export import export_router
 from sonder.api.groups import groups_router
@@ -26,7 +27,7 @@ from sonder.api.search import search_router
 from sonder.api.session import SessionCookie, require_sign_in
 from sonder.database.service import Database
 from sonder.graph.service import LinkError, Links, NoteMaps
-from sonder.library.service import Exports, ImageError, Images
+from sonder.library.service import Exports, ImageError, Images, NoteDeletion
 from sonder.notes.service import (
     DailyPages,
     GroupKind,
@@ -71,6 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(accounts_router(accounts, cookie))
     app.include_router(preferences_router(accounts))
     app.include_router(notes_router(Notes(database)))
+    app.include_router(deletion_router(NoteDeletion(database)))
     app.include_router(note_list_router(NoteList(database)))
     app.include_router(note_types_router(NoteTypes(database)))
     app.include_router(daily_pages_router(DailyPages(database)))

@@ -44,3 +44,12 @@ async def all_of(session: AsyncSession, owner: AccountId) -> Sequence[ImageRow]:
         .order_by(ImageRow.created_at, ImageRow.id)
     )
     return rows.all()
+
+
+async def of_note(
+    session: AsyncSession, owner: AccountId, note_id: UUID
+) -> Sequence[ImageRow]:
+    rows = await session.scalars(
+        select(ImageRow).where(ImageRow.owner_id == owner, ImageRow.note_id == note_id)
+    )
+    return rows.all()

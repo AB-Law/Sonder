@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+# The job that removes the file of an image that was deleted.
+IMAGE_REMOVED_JOB = "library.image_removed"
 
 
 class ImageKind(StrEnum):
