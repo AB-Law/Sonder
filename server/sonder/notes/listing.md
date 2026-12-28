@@ -12,8 +12,7 @@ of preview, its type, its labels and when it was last edited.
 ## Rules that must stay true
 
 1. The list holds only the owner's notes.
-2. Journal pages are never listed. When the Inbox exists, its items must be left
-   out here too.
+2. Journal pages and unsorted [Inbox](inbox.md) thoughts are never listed.
 
 ## Decisions
 
@@ -32,5 +31,5 @@ of preview, its type, its labels and when it was last edited.
 ## Tests
 
 [test_listing.py](../../tests/notes/test_listing.py) covers the orders, pages,
-filters, journal pages and two accounts. The endpoint is in
+filters, journal pages, the Inbox and two accounts. The endpoint is in
 [tests/api](../../tests/api/test_note_list.py).

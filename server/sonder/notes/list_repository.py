@@ -28,6 +28,7 @@ from sonder.accounts.service import AccountId
 from sonder.notes.daily_tables import DailyPageRow
 from sonder.notes.group_schemas import GroupKind
 from sonder.notes.group_tables import GroupMemberRow, GroupRow
+from sonder.notes.inbox_tables import InboxNoteRow
 from sonder.notes.list_schemas import (
     Cursor,
     InvalidCursorError,
@@ -107,7 +108,12 @@ def _filters(owner: AccountId, query: ListQuery) -> list[ColumnElement[bool]]:
             DailyPageRow.owner_id == owner, DailyPageRow.note_id == ObjectRow.id
         )
     )
-    filters = [ObjectRow.owner_id == owner, ~journal]
+    unsorted = exists(
+        select(InboxNoteRow.note_id).where(
+            InboxNoteRow.owner_id == owner, InboxNoteRow.note_id == ObjectRow.id
+        )
+    )
+    filters = [ObjectRow.owner_id == owner, ~journal, ~unsorted]
     if query.untyped:
         filters.append(ObjectRow.type_id.is_(None))
     if query.type_id is not None:

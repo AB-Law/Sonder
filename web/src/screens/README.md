@@ -14,6 +14,7 @@ One folder per screen, with its parts and tests together. They follow the
 | [today](today/README.md)           | The daily page, and moving between days           |
 | [preferences](preferences)         | Time zone and light or dark, at `#preferences`    |
 | [library](library/README.md)       | Collections, labels and types, at `#library`      |
+| [capture](capture/README.md)       | Saves a thought to the Inbox from any screen      |
 | [search](search/README.md)         | Finding notes by their words, at `#search`        |
 
 ## Rules
