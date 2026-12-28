@@ -1,0 +1,147 @@
+/* The map of a note, after docs/design/screens/writing. */
+.map-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.map-bar,
+.map-picked,
+.map-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.map-bar {
+  padding: 8px 20px;
+}
+
+.map-bar p {
+  color: var(--color-quiet);
+  font-size: 14px;
+}
+
+.map-bar .map-tool {
+  margin-left: auto;
+}
+
+.map-bar .map-tool:first-child {
+  margin-left: 0;
+}
+
+.map-tool,
+.map-field {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+  background: var(--color-page);
+  font-size: 14px;
+}
+
+.map-tool[aria-pressed="true"] {
+  background: var(--color-selected);
+  color: var(--color-accent);
+}
+
+.map-empty {
+  padding: 4px 20px;
+  color: var(--color-quiet);
+}
+
+.map-picked {
+  margin: 0 20px 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  background: var(--color-panel);
+}
+
+.map-scroll {
+  flex: 1;
+  min-height: 320px;
+  overflow: auto;
+}
+
+.map-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.map-lines {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.map-lines line {
+  stroke: var(--color-control);
+  stroke-width: 1.5;
+}
+
+.map-box,
+.map-kind {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.map-kind {
+  min-height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--color-page);
+  color: var(--color-quiet);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.map-box {
+  overflow: hidden;
+  width: max-content;
+  min-height: 44px;
+  max-width: 180px;
+  max-height: 64px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  background: light-dark(var(--color-panel), var(--color-selected));
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: grab;
+  /* A finger on a box moves it, not the page. */
+  touch-action: none;
+}
+
+.map-center {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.map-list {
+  overflow: auto;
+  padding: 0 20px;
+}
+
+.map-list li {
+  padding: 12px 0;
+  border-top: 1px solid var(--color-line);
+}
+
+@media (max-width: 720px) {
+  .map-field {
+    font-size: 16px;
+  }
+
+  .map-box {
+    max-width: 130px;
+    padding: 6px 10px;
+  }
+}
