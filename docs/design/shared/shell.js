@@ -34,7 +34,7 @@ const places = [
   { id: "spaces", name: "Spaces", key: "G S", href: "../spaces/spaces.html" },
   { id: "search", name: "Search", key: "Ctrl K", href: "../search/search.html" },
 ];
-const settings = { id: "settings", name: "Settings" };
+const settings = { id: "settings", name: "Settings", href: "../ai/settings.html" };
 const current = document.body.dataset.place;
 
 function link({ id, name, key, href }, extra = "") {
@@ -62,7 +62,7 @@ document.body.insertAdjacentHTML(
     ${link({ ...byId("inbox"), key: "" })}
     <button type="button" class="capture" aria-label="Capture a thought" data-capture>${icon("capture")}</button>
     ${link({ ...byId("search"), key: "" })}
-    <button type="button" data-opens="more" ${["library", "spaces"].includes(current) ? 'aria-current="true"' : ""}>${icon("more")}<span>More</span></button>
+    <button type="button" data-opens="more" ${["library", "settings"].includes(current) ? 'aria-current="true"' : ""}>${icon("more")}<span>More</span></button>
   </nav>
   <div class="sheet" id="more" hidden>
     ${link({ ...byId("library"), key: "" })}
