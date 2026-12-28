@@ -65,7 +65,7 @@ export function FilterBar({ filters, onChange }: Props) {
     <div className="flex flex-wrap gap-2">
       <TypeFilter filters={filters} onChange={onChange} />
       <label className={LABEL}>
-        Created
+        Edited
         <select
           className={FIELD}
           value={filters.when}

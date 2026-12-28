@@ -13,7 +13,7 @@ class SearchQuery(BaseModel):
     # The database cannot take a null character.
     words: str = Field(min_length=1, max_length=200, pattern=r"^[^\x00]*$")
     type_id: UUID | None = None
-    # When the note was created. The start counts and the end does not.
-    created_from: AwareDatetime | None = None
-    created_before: AwareDatetime | None = None
+    # When the note was last edited. The start counts and the end does not.
+    edited_from: AwareDatetime | None = None
+    edited_before: AwareDatetime | None = None
     limit: int = Field(default=20, ge=1, le=50)

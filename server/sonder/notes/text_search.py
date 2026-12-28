@@ -26,14 +26,17 @@ from sqlalchemy import (
     not_,
     or_,
     select,
+    true,
 )
 from sqlalchemy.dialects.postgresql import distinct_on
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
+from sonder.notes.last_edit import last_edit
 from sonder.notes.query_terms import Terms, terms_of
 from sonder.notes.references import first_words
 from sonder.notes.tables import SEARCHED_CHARACTERS, ObjectRow, PassageRow
+from sonder.notes.type_tables import NoteTypeRow
 
 _SIMPLE = literal_column("'simple'::regconfig", type_=String())
 # The snippet is plain text, with no marks around the words found.
@@ -46,8 +49,8 @@ class TextQuery(BaseModel):
     # Read by query_terms.py.
     words: str
     type_id: UUID | None
-    created_from: datetime | None
-    created_before: datetime | None
+    edited_from: datetime | None
+    edited_before: datetime | None
     limit: int
 
 
@@ -58,7 +61,9 @@ class TextMatch(BaseModel):
     name: str
     paragraph_id: UUID
     snippet: str
-    created_at: datetime
+    # Empty for a note without a type.
+    type_name: str | None
+    edited_at: datetime
 
 
 class NoteTextSearch:
@@ -83,9 +88,10 @@ class NoteTextSearch:
                 name=names.get(note_id, ""),
                 paragraph_id=paragraph_id,
                 snippet=snippet,
-                created_at=created_at,
+                type_name=type_name,
+                edited_at=edited_at,
             )
-            for note_id, paragraph_id, created_at, snippet in rows
+            for note_id, paragraph_id, type_name, edited_at, snippet in rows
         )
 
 
@@ -93,10 +99,6 @@ def _filters(owner: AccountId, query: TextQuery) -> list[ColumnElement[bool]]:
     filters = [ObjectRow.owner_id == owner, PassageRow.position.is_not(None)]
     if query.type_id is not None:
         filters.append(ObjectRow.type_id == query.type_id)
-    if query.created_from is not None:
-        filters.append(ObjectRow.created_at >= query.created_from)
-    if query.created_before is not None:
-        filters.append(ObjectRow.created_at < query.created_before)
     return filters
 
 
@@ -138,11 +140,11 @@ def _count(matched: Iterable[ColumnElement[bool]]) -> ColumnElement[int]:
 
 def _statement(
     owner: AccountId, query: TextQuery, choices: tuple[Terms, ...]
-) -> Select[UUID, UUID, datetime, str]:
+) -> Select[UUID, UUID, str, datetime, str]:
     wanted = tuple(dict.fromkeys(t for choice in choices for t in choice.wanted))
     unwanted = tuple(t for choice in choices for t in choice.unwanted)
     top = _top_notes(owner, query, choices, tuple(dict.fromkeys(wanted + unwanted)))
-    return _with_snippets(top, wanted)
+    return _with_snippets(owner, top, wanted)
 
 
 def _top_notes(
@@ -159,7 +161,6 @@ def _top_notes(
     hits = (
         select(
             PassageRow.object_id,
-            ObjectRow.created_at,
             func.ts_rank(PassageRow.search_words, _any_of(wanted)).label("rank"),
             *(_has(term).label(names[term]) for term in terms),
         )
@@ -175,15 +176,33 @@ def _top_notes(
     found = (
         select(
             hits.c.object_id,
-            hits.c.created_at,
             func.max(_count(has[term] for term in wanted)).label("words"),
             func.max(hits.c.rank).label("rank"),
         )
-        .group_by(hits.c.object_id, hits.c.created_at)
+        .group_by(hits.c.object_id)
         .having(or_(*(_satisfies(choice, has) for choice in choices)))
         .subquery()
     )
-    return select(found).order_by(*_note_order(found)).limit(query.limit).cte("top")
+    dated = _dated(found, query)
+    return select(dated).order_by(*_note_order(dated)).limit(query.limit).cte("top")
+
+
+def _dated(found: Subquery, query: TextQuery) -> Subquery:
+    """Adds when each found note was edited, and keeps those in the dates asked.
+
+    Worked out once for each note that has the words, not for each paragraph.
+    """
+    edit = last_edit(ObjectRow.id)
+    statement = (
+        select(found, ObjectRow.type_id, edit.c.edited_at)
+        .join(ObjectRow, ObjectRow.id == found.c.object_id)
+        .join(edit, true())
+    )
+    if query.edited_from is not None:
+        statement = statement.where(edit.c.edited_at >= query.edited_from)
+    if query.edited_before is not None:
+        statement = statement.where(edit.c.edited_at < query.edited_before)
+    return statement.subquery()
 
 
 def _note_order(notes: Subquery | CTE) -> tuple[UnaryExpression[object], ...]:
@@ -191,14 +210,14 @@ def _note_order(notes: Subquery | CTE) -> tuple[UnaryExpression[object], ...]:
     return (
         columns.words.desc(),
         columns.rank.desc(),
-        columns.created_at.desc(),
+        columns.edited_at.desc(),
         columns.object_id.asc(),
     )
 
 
 def _with_snippets(
-    top: CTE, terms: tuple[str, ...]
-) -> Select[UUID, UUID, datetime, str]:
+    owner: AccountId, top: CTE, terms: tuple[str, ...]
+) -> Select[UUID, UUID, str, datetime, str]:
     """Picks each note's paragraph. Only the returned notes are read for this."""
     wanted = _any_of(terms)
     best_first = (
@@ -224,7 +243,17 @@ def _with_snippets(
         type_=PassageRow.text.type,
     )
     return (
-        select(top.c.object_id, best.c.id, top.c.created_at, snippet.label("snippet"))
+        select(
+            top.c.object_id,
+            best.c.id,
+            NoteTypeRow.name,
+            top.c.edited_at,
+            snippet.label("snippet"),
+        )
         .join(best, best.c.object_id == top.c.object_id)
+        .outerjoin(
+            NoteTypeRow,
+            (NoteTypeRow.id == top.c.type_id) & (NoteTypeRow.owner_id == owner),
+        )
         .order_by(*_note_order(top))
     )

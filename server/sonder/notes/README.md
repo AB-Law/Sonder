@@ -41,7 +41,7 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 - [paragraphs.py](paragraphs.py): the rule for finding paragraphs in a document.
 - [repository.py](repository.py): the database queries for text.
 - [references.py](references.py): names and paragraphs, for other modules.
-- [text_search.py](text_search.py): finding notes by their words.
+- [text_search.py](text_search.py): finding notes by words; [last_edit.py](last_edit.py).
 - `type_*.py` and `group_*.py`: the same parts for types and for groups.
 - [field_values.py](field_values.py): which values each kind of field accepts.
 - [versions.py](versions.py) stores a version; `archive_*.py` reads for export.

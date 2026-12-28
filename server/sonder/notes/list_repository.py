@@ -30,6 +30,7 @@ from sonder.notes.daily_tables import DailyPageRow
 from sonder.notes.group_schemas import GroupKind
 from sonder.notes.group_tables import GroupMemberRow, GroupRow
 from sonder.notes.inbox_tables import InboxNoteRow
+from sonder.notes.last_edit import last_edit
 from sonder.notes.list_schemas import (
     Cursor,
     InvalidCursorError,
@@ -37,7 +38,7 @@ from sonder.notes.list_schemas import (
     ListQuery,
 )
 from sonder.notes.references import NAME_LENGTH
-from sonder.notes.tables import ObjectRow, ObjectVersionRow, PassageRow
+from sonder.notes.tables import ObjectRow, PassageRow
 from sonder.notes.type_tables import NoteTypeRow
 
 # The most of one paragraph that is read to show a line of it.
@@ -61,16 +62,6 @@ class ListRow:
 
 def _has_words() -> ColumnElement[bool]:
     return func.btrim(PassageRow.text, _BLANKS) != ""
-
-
-def _last_edit() -> LateralFromClause:
-    return (
-        select(ObjectVersionRow.created_at.label("edited_at"))
-        .where(ObjectVersionRow.object_id == ObjectRow.id)
-        .order_by(ObjectVersionRow.number.desc())
-        .limit(1)
-        .lateral("last_edit")
-    )
 
 
 def _first_name() -> Select[str]:
@@ -159,7 +150,7 @@ def _notes(
 
 
 def _recent(owner: AccountId, query: ListQuery, after: Cursor | None) -> _Notes:
-    edit = _last_edit()
+    edit = last_edit(ObjectRow.id)
     statement = _notes(owner, query, edit, literal("", String()))
     if after is not None:
         if after.edited_at is None:
@@ -174,7 +165,8 @@ def _by_title(owner: AccountId, query: ListQuery, after: Cursor | None) -> _Note
     key = func.coalesce(title.c.key, "", type_=String())
     # Notes with no words have no title to order by, so they come last.
     untitled = key == ""
-    statement = _notes(owner, query, _last_edit(), key).outerjoin(title, true())
+    edit = last_edit(ObjectRow.id)
+    statement = _notes(owner, query, edit, key).outerjoin(title, true())
     if after is not None:
         if after.title is None:
             raise InvalidCursorError

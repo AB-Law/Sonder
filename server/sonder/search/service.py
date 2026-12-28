@@ -22,8 +22,8 @@ class Search:
             TextQuery(
                 words=query.words,
                 type_id=query.type_id,
-                created_from=query.created_from,
-                created_before=query.created_before,
+                edited_from=query.edited_from,
+                edited_before=query.edited_before,
                 limit=query.limit,
             ),
         )
