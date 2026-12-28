@@ -4,7 +4,7 @@ import type { TextMatch } from "../../api/client";
 import { notePath, openNote } from "../../shared/noteAddress";
 import { Marked } from "./Marked";
 
-function createdDay(when: string): string {
+function shortDay(when: string): string {
   const day = new Date(when);
   const thisYear = day.getFullYear() === new Date().getFullYear();
   return day.toLocaleDateString("en-GB", {
@@ -21,6 +21,11 @@ function open(event: MouseEvent, match: TextMatch): void {
   }
   event.preventDefault();
   openNote(match.note_id, match.paragraph_id);
+}
+
+/** Such as "Book · 24 December", or only the day for a note without a type. */
+function aboutLine({ type_name, edited_at }: TextMatch): string {
+  return [type_name, shortDay(edited_at)].filter(Boolean).join(" · ");
 }
 
 function Result({ match, query }: { match: TextMatch; query: string }) {
@@ -40,9 +45,7 @@ function Result({ match, query }: { match: TextMatch; query: string }) {
           <Marked text={match.snippet} query={query} />
         </p>
       </div>
-      <p className="text-[13px] text-quiet">
-        Created {createdDay(match.created_at)}
-      </p>
+      <p className="text-[13px] text-quiet">{aboutLine(match)}</p>
     </li>
   );
 }

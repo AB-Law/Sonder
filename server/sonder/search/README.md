@@ -11,7 +11,8 @@ Other modules use only [service.py](service.py).
 | `by_words(owner, SearchQuery)` | The owner's notes that have the words, best first |
 
 [schemas.py](schemas.py) says what a query holds: the words, and optionally a note
-type and the dates the note was created between.
+type and the dates the note was last edited between. Each result has the note's
+type name, if it has a type, and when it was last edited.
 
 The query of the text itself is in
 [notes/text_search.py](../notes/text_search.py), because only the notes module
@@ -28,7 +29,10 @@ reads its tables.
   language, with no stemming. "walk" does not find "walking".
 - The words can be anywhere in a note. A quoted phrase has to be in one
   paragraph. A note is listed once, with the paragraph that has most of the words.
-- Notes with more of the words in one paragraph come first.
+- Notes with more of the words in one paragraph come first, then the better
+  match, then the last edited.
+- A note was last edited when its newest version was stored. No column holds it,
+  so it is read once for each note that has the words.
 - The database works out the search words when a paragraph is stored, so a save
   is searchable at once and older notes were filled in. No job does it.
 - Words can be written as in a web search: `"a phrase"`, `-word` and `or`.

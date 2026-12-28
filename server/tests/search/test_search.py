@@ -1,6 +1,7 @@
 """Keyword search through the web API, on a real database."""
 
 from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
@@ -21,6 +22,8 @@ class Hit(BaseModel):
     name: str
     paragraph_id: UUID
     snippet: str
+    type_name: str | None
+    edited_at: datetime
 
 
 HITS = TypeAdapter(list[Hit])
@@ -177,6 +180,31 @@ def test_either_side_of_or_can_match(client: TestClient) -> None:
     assert found(client, "goa pune or 🌱") == []
 
 
+def backdate(settings: Settings, note_id: UUID, when: datetime) -> None:
+    """As if the note, and each version it has so far, had been written then."""
+    engine = create_engine(sqlalchemy_url(settings.database_url))
+    with engine.begin() as connection:
+        values = {"id": note_id, "when": when}
+        connection.execute(
+            text("UPDATE object SET created_at = :when WHERE id = :id"), values
+        )
+        connection.execute(
+            text("UPDATE object_version SET created_at = :when WHERE object_id = :id"),
+            values,
+        )
+    engine.dispose()
+
+
+def edit(client: TestClient, note_id: UUID, words: str) -> None:
+    version = client.get(f"/notes/{note_id}").json()["version"]
+    body = {
+        "version_id": str(uuid4()),
+        "based_on_id": version["id"],
+        "content": document((uuid4(), words)),
+    }
+    assert client.post(f"/notes/{note_id}/versions", json=body).status_code == 200
+
+
 def test_a_note_is_listed_once_with_the_most_matches_first(client: TestClient) -> None:
     less = write(client, "otter", "another otter")
     more = write(client, "otter otter otter")
@@ -189,18 +217,40 @@ def test_results_can_be_filtered_by_type(client: TestClient) -> None:
     type_id = str(uuid4())
     client.post("/note-types", json={"type_id": type_id, "name": "Book"})
     book = write(client, "dune")
-    write(client, "dune walk")
+    plain = write(client, "dune walk")
     client.put(f"/notes/{book}/type", json={"type_id": type_id})
 
     assert found(client, "dune", type_id=type_id) == [book]
+    types = {hit.note_id: hit.type_name for hit in search(client, "dune")}
+    assert types == {book: "Book", plain: None}
 
 
 def test_results_can_be_filtered_by_date(client: TestClient) -> None:
     note_id = write(client, "monsoon")
 
-    assert found(client, "monsoon", created_from="2000-01-01T00:00:00Z") == [note_id]
-    assert found(client, "monsoon", created_from="2999-01-01T00:00:00Z") == []
-    assert found(client, "monsoon", created_before="2000-01-01T00:00:00Z") == []
+    assert found(client, "monsoon", edited_from="2000-01-01T00:00:00Z") == [note_id]
+    assert found(client, "monsoon", edited_from="2999-01-01T00:00:00Z") == []
+    assert found(client, "monsoon", edited_before="2000-01-01T00:00:00Z") == []
+
+
+def test_the_date_is_of_the_last_edit_not_of_writing(
+    client: TestClient, two_accounts: Settings
+) -> None:
+    now = datetime.now(UTC)
+    last_month, week_ago = now - timedelta(days=40), now - timedelta(days=7)
+    edited_today = write(client, "monsoon")
+    left_alone = write(client, "monsoon")
+    for note_id in (edited_today, left_alone):
+        backdate(two_accounts, note_id, last_month)
+    edit(client, edited_today, "monsoon again")
+
+    since = week_ago.isoformat()
+    assert found(client, "monsoon", edited_from=since) == [edited_today]
+    assert found(client, "monsoon", edited_before=since) == [left_alone]
+    first, second = search(client, "monsoon")
+    assert (first.note_id, second.note_id) == (edited_today, left_alone)
+    assert first.edited_at > week_ago
+    assert second.edited_at == last_month
 
 
 def test_another_account_finds_nothing(
@@ -225,7 +275,7 @@ def test_a_very_long_paragraph_is_still_saved(client: TestClient) -> None:
         {"words": "a" * 201},
         {"words": "a\u0000b"},
         {"words": "a", "limit": 500},
-        {"words": "a", "created_from": "2026-01-01T00:00:00"},
+        {"words": "a", "edited_from": "2026-01-01T00:00:00"},
     ],
 )
 def test_a_bad_search_is_refused(client: TestClient, body: dict[str, object]) -> None:

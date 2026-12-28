@@ -34,12 +34,11 @@ function picked(value: string, shift: number): string | null {
   return Number.isNaN(day.getTime()) ? null : startOfDay(day, shift);
 }
 
-/** When the notes must have been created. The end does not count. */
-export function createdBetween({ when, from, to }: Filters, now: Date) {
+/** When the notes must have been last edited. The end does not count. */
+export function editedBetween({ when, from, to }: Filters, now: Date) {
   if (when === "range") {
-    return { created_from: picked(from, 0), created_before: picked(to, 1) };
+    return { edited_from: picked(from, 0), edited_before: picked(to, 1) };
   }
-  const created_from =
-    when === "" ? null : startOfDay(now, 1 - DAYS_BACK[when]);
-  return { created_from, created_before: null };
+  const edited_from = when === "" ? null : startOfDay(now, 1 - DAYS_BACK[when]);
+  return { edited_from, edited_before: null };
 }

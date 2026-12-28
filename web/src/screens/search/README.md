@@ -26,9 +26,8 @@ The shortcut and the address are in
 
 ## Decisions
 
-- The date filter is by when a note was created, which is what the API offers.
-  The design says "Edited", and needs a backend change first.
-- A result shows its date but not its type, which the API does not send.
+- The date filter, and the date a result shows, are of the note's last edit.
+- A result of a note without a type shows the date alone.
 - The API sends plain snippets, so the words are found again to mark them.
 - At most 50 results. There are no further pages yet.
 

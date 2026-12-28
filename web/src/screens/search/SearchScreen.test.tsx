@@ -17,7 +17,8 @@ const MATCH = {
   name: "Hidden rivers",
   paragraph_id: PARAGRAPH,
   snippet: "Founded because of water.",
-  created_at: "2026-12-24T10:00:00Z",
+  type_name: "Book",
+  edited_at: "2020-12-24T10:00:00Z",
 };
 
 afterEach(() => {
@@ -97,6 +98,20 @@ test("opening a result goes to the matching paragraph", async () => {
 
   expect(window.location.pathname).toBe(`/notes/${NOTE}`);
   expect(window.location.hash).toBe(`#paragraph-${PARAGRAPH}`);
+});
+
+test("a result says its type and when it was edited", async () => {
+  open(ok([MATCH]));
+  type("Words to find", "water");
+
+  expect(await screen.findByText("Book · 24 December 2020")).toBeDefined();
+});
+
+test("a result without a type says only when it was edited", async () => {
+  open(ok([{ ...MATCH, type_name: null }]));
+  type("Words to find", "water");
+
+  expect(await screen.findByText("24 December 2020")).toBeDefined();
 });
 
 test("the words are kept for coming back, and not put in the address", async () => {
