@@ -27,6 +27,7 @@ What more than one screen uses.
 | [unsentStore.ts](unsentStore.ts)           | Writing not yet sent, kept on disk     |
 | [todayAddress.ts](todayAddress.ts)         | The daily page's address               |
 | [editedWhen.ts](editedWhen.ts)             | A time as "3 weeks ago"                |
+| [storable.ts](storable.ts)                 | Drops what the database cannot take    |
 
 ## Rules
 
