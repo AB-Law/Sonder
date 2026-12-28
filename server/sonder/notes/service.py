@@ -41,6 +41,7 @@ from sonder.notes.list_schemas import (
     NotePage,
 )
 from sonder.notes.list_service import NoteList
+from sonder.notes.paragraph_reading import ReadableParagraph, readable_paragraphs
 from sonder.notes.privacy_schemas import (
     PRIVACY_CHANGED_JOB,
     PrivacyChanged,
@@ -160,6 +161,7 @@ __all__ = [
     "PrivacyLevel",
     "PrivacySetting",
     "PrivacyState",
+    "ReadableParagraph",
     "Restore",
     "Saved",
     "Sorting",
@@ -183,5 +185,6 @@ __all__ = [
     "lock_note",
     "other_notes_holding",
     "read_notes_archive",
+    "readable_paragraphs",
     "restore_notes_archive",
 ]
