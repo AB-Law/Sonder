@@ -2,67 +2,84 @@ from pathlib import Path
 
 import pytest
 
-from checks.migrations import problems_in, read_migration
-from checks.reorder_migration import reorder
-
-ON_MAIN = frozenset({"0001_first.py", "issue7_second.py"})
+from checks.migrations import VERSIONS, problems_in, read_migration
 
 
-def write(versions: Path, name: str, revision: str, down: str | None) -> Path:
-    path = versions / name
-    after = "None" if down is None else f'"{down}"'
+def write(
+    versions: Path, revision: str, down: object, body: str = "", name: str = ""
+) -> Path:
+    path = versions / (name or f"{revision}_change.py")
     path.write_text(
-        f'revision: str = "{revision}"\ndown_revision: str | None = {after}\n',
+        f"revision: str = {revision!r}\n"
+        f"down_revision: str | None = {down!r}\n"
+        f"def upgrade() -> None:\n    {body or 'pass'}\n",
         encoding="utf-8",
     )
     return path
 
 
+def adds_to(table: str) -> str:
+    return f"op.add_column({table!r}, sa.Column('x', sa.String()))"
+
+
 @pytest.fixture
 def versions(tmp_path: Path) -> Path:
-    write(tmp_path, "0001_first.py", "0001", None)
-    write(tmp_path, "issue7_second.py", "issue7", "0001")
+    write(tmp_path, "0001", None, "op.create_table('object')")
+    write(tmp_path, "issue7", "0001", "op.create_table('note')")
     return tmp_path
 
 
-def test_accepts_one_line_of_migrations(versions: Path) -> None:
+def test_accepts_side_by_side_migrations_of_different_tables(versions: Path) -> None:
+    write(versions, "issue8", "issue7", adds_to("object"))
+    write(versions, "issue9", "issue7", adds_to("note"))
+    write(versions, "issue10", ("issue8", "issue9"), adds_to("note"))
+
     assert problems_in(versions) == []
 
 
-def test_reports_two_heads_and_how_to_fix_them(versions: Path) -> None:
-    write(versions, "issue9_third.py", "issue9", "0001")
+@pytest.mark.parametrize(
+    "change",
+    [
+        adds_to("note"),
+        "op.create_index('ix', 'note', ['x'])",
+        "op.drop_index('ix', table_name='note')",
+        "op.execute('UPDATE note SET x = 1')",
+    ],
+)
+def test_reports_two_unordered_changes_to_one_table(
+    versions: Path, change: str
+) -> None:
+    write(versions, "issue8", "issue7", adds_to("note"))
+    write(versions, "issue9", "issue7", change)
 
     [problem] = problems_in(versions)
 
-    assert "2 heads: issue7_second.py, issue9_third.py" in problem
-    assert "make migration-reorder" in problem
+    assert "issue8_change.py and issue9_change.py both change note" in problem
 
 
 def test_reports_a_new_numbered_migration(versions: Path) -> None:
-    write(versions, "0007_third.py", "0007", "issue7")
+    write(versions, "0007", "issue7")
 
     assert problems_in(versions) == [
-        "0007_third.py: name the revision after its issue, like issue71"
+        "0007_change.py: name the revision after its issue, like issue71"
     ]
 
 
 def test_reports_a_repeated_revision(versions: Path) -> None:
-    write(versions, "issue7_again.py", "issue7", "issue7")
+    write(versions, "issue7", "0001", name="issue7_again.py")
 
     assert "2 migrations use the revision issue7" in problems_in(versions)
 
 
-def test_moves_the_new_migration_after_the_newest_on_main(versions: Path) -> None:
-    first = write(versions, "issue9_third.py", "issue9", "0001")
-    second = write(versions, "issue9b_more.py", "issue9b", "issue9")
+def test_reports_a_migration_that_follows_nothing_known(versions: Path) -> None:
+    write(versions, "issue8", "issue6")
 
-    reorder(versions, ON_MAIN)
-
-    assert read_migration(first).down_revision == "issue7"
-    assert read_migration(second).down_revision == "issue9"
-    assert problems_in(versions) == []
+    assert problems_in(versions) == [
+        "issue8_change.py follows issue6, which does not exist"
+    ]
 
 
-def test_refuses_before_main_is_merged_in(versions: Path) -> None:
-    with pytest.raises(ValueError, match="Merge origin/main"):
-        reorder(versions, ON_MAIN | {"issue8_missing.py"})
+def test_reads_the_tables_a_real_migration_changes() -> None:
+    found = read_migration(VERSIONS / "issue171_separate_worlds.py").tables
+
+    assert {"space", "link"} <= found

@@ -29,7 +29,7 @@ def main() -> None:
 
     url = server_url.set(drivername="postgresql", database=DATABASE)
     os.environ["SONDER_DATABASE_URL"] = url.render_as_string(hide_password=False)
-    command.upgrade(Config(SERVER / "alembic.ini"), "head")
+    command.upgrade(Config(SERVER / "alembic.ini"), "heads")
     with TemporaryDirectory() as files:
         os.environ["SONDER_FILES_DIR"] = files
         uvicorn.run("sonder.api.app:create_app", factory=True, port=PORT)

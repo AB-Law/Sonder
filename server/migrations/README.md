@@ -29,17 +29,19 @@ Every change to the database, applied in order by Alembic. Run `make migrate`.
 Name it after its issue, so that two branches never pick the same name. From the
 `server` folder, for issue 71:
 
-`uv run alembic revision --rev-id issue71 -m "what changes"`
+`uv run alembic merge heads --rev-id issue71 -m "what changes"`
 
-A second migration for the same issue is `issue71b`. The numbered files keep
-their names. Do not add new files to the list above: each file says what it does
-in its first line, and a shared list would conflict between branches.
+It follows everything on your branch. A second migration for the same issue is
+`issue71b`. The numbered files keep their names. Do not add new files to the
+list above: each file says what it does in its first line.
 
-## When another migration merged first
+## Side by side
 
-`make check` fails when there are two heads. Merge `origin/main` into your
-branch, then run `make migration-reorder`.
+Two branches may each add a migration. Neither is changed after the other
+merges: `alembic upgrade heads` runs both, in either order, and the next new
+migration follows both.
 
-A database that already ran your migration in its old place would skip the one
-now before it. Never run an unmerged migration on data you care about, and after
-reordering, start again with an empty database.
+That is safe only while they change different tables. `make check` fails if two
+with no set order change the same one. The fix is to set the newer one's
+`down_revision` to the other's revision. The check reads `op` calls and SQL that
+changes rows or tables. It does not see other SQL, such as a new trigger.
