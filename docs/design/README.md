@@ -1,7 +1,8 @@
 # Screen designs
 
 Clickable designs for the front page, register, sign in, the daily page, the
-writing screen, the Inbox, search, the Library, links, history, conflicts and spaces. They are pictures you can press, not app code: nothing is saved
+writing screen, the Inbox, search, the Library, links, history, conflicts, spaces,
+note status and the timeline. They are pictures you can press, not app code: nothing is saved
 or sent. The web app follows them but does not import them.
 
 ## Open them

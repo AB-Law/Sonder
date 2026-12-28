@@ -32,5 +32,6 @@ screen is built until then.
 - **Suggested space:** offered beside the space choice. Nothing moves until you
   accept, and "not sure" is said plainly.
 
-Status labels and the timeline are switched on here and designed separately.
+Status labels and the timeline are switched on here. Their screens are in
+[status](../status/status.html) and [timeline](../timeline/timeline.html).
 Turning Keep separate off is not designed.
