@@ -3,33 +3,11 @@
  * text as the editor does, and keeping links in step. It is put together here
  * because one screen does not import another.
  */
-import { EditorContent, useEditor } from "@tiptap/react";
-
 import { HistoryScreen } from "./screens/history/HistoryScreen";
-import { canShow, EXTENSIONS } from "./screens/note/extensions";
 import { syncLinks } from "./screens/note/linkSync";
 import type { StoredContent } from "./shared/storedText";
 import { unsentOf } from "./shared/unsentStore";
-
-function Shown({ content }: { content: StoredContent }) {
-  const editor = useEditor({
-    extensions: EXTENSIONS,
-    content,
-    editable: false,
-  });
-  return <EditorContent editor={editor} />;
-}
-
-function Text({ content }: { content: StoredContent }) {
-  return canShow(content) ? (
-    <Shown content={content} />
-  ) : (
-    <p role="alert">
-      This version has formatting this copy of Sonder does not know. It can
-      still be restored, and showing it here changes nothing.
-    </p>
-  );
-}
+import { StoredNoteText } from "./StoredNoteText";
 
 function keepLinks(noteId: string, content: StoredContent): void {
   void syncLinks(noteId, content);
@@ -43,7 +21,7 @@ export function HistoryPage(props: { noteId: string; email: string }) {
   return (
     <HistoryScreen
       noteId={noteId}
-      Text={Text}
+      Text={StoredNoteText}
       hasUnsent={waiting}
       onRestoredContent={keepLinks}
     />

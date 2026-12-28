@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.notes.archive_schemas import ArchivedGroup, ArchivedNote, NotesArchive
+from sonder.notes.conflict_tables import ConflictChoiceRow
 from sonder.notes.daily_tables import DailyPageRow
 from sonder.notes.group_schemas import GroupKind
 from sonder.notes.group_tables import GroupMemberRow, GroupRow
@@ -119,6 +120,10 @@ async def _add_text(session: AsyncSession, note: ArchivedNote) -> None:
             changed_in_id=passage.changed_in_id,
         )
         for passage in note.passages
+    )
+    session.add_all(
+        ConflictChoiceRow(object_id=note.id, version_id=version_id)
+        for version_id in note.settled
     )
     session.add_all(
         FieldValueRow(object_id=note.id, field_id=value.field_id, value=value.value)

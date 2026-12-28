@@ -63,6 +63,7 @@ def write_everything(client: TestClient, settings: Settings) -> None:
         "content": document(paragraph(WORDS), picture),
     }
     assert client.post(f"/notes/{note}/versions", json=change).is_success
+    _choose_between_two(client, note, first, document(paragraph(WORDS), picture))
     other = new_note(client, paragraph("Other note"))
     link = {"link_id": str(uuid4()), "from_note_id": note, "to_note_id": other}
     assert client.post("/links", json=link).is_success
@@ -86,6 +87,20 @@ def write_everything(client: TestClient, settings: Settings) -> None:
     assert client.put("/daily-pages/2026-12-01").is_success
     new_note(client, paragraph("Buy milk"), to="/inbox")
     _move_to_another_world(settings, other)
+
+
+def _choose_between_two(
+    client: TestClient, note: str, stale: str, content: JsonValue
+) -> None:
+    second = {"version_id": str(uuid4()), "based_on_id": stale, "content": content}
+    saved = client.post(f"/notes/{note}/versions", json=second).json()
+    choice = {
+        "latest_id": saved["version"]["id"],
+        "other_id": saved["unseen"]["id"],
+        "keep_id": saved["version"]["id"],
+        "version_id": str(uuid4()),
+    }
+    assert client.post(f"/notes/{note}/conflict", json=choice).is_success
 
 
 def _move_to_another_world(settings: Settings, note_id: str) -> None:

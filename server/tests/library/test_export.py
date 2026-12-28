@@ -186,6 +186,7 @@ EXPORTED = {
     "object",
     "object_version",
     "passage",
+    "conflict_choice",
     "note_type",
     "field_definition",
     "field_value",

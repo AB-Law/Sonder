@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 
 import { savesDone } from "../../shared/pendingSaves";
 
-import type { Content } from "./blocks";
+import type { Content } from "../../shared/blocks";
 import { sendRestore, type RestoreRequest } from "./historyApi";
 
 export interface Outcome {

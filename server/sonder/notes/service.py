@@ -18,6 +18,8 @@ from sonder.notes.archive_schemas import (
     NotesArchive,
 )
 from sonder.notes.archive_service import read_notes_archive
+from sonder.notes.conflict_schemas import Choice, Conflict, ConflictChangedError
+from sonder.notes.conflict_service import Conflicts
 from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError, WrittenDays
 from sonder.notes.daily_service import DailyPages
 from sonder.notes.deletion import delete_note, lock_for_deletion
@@ -66,6 +68,7 @@ from sonder.notes.schemas import (
     Restore,
     Saved,
     UnknownBaseError,
+    UnstorableTextError,
     Version,
     VersionIdReusedError,
     VersionSummary,
@@ -108,6 +111,10 @@ __all__ = [
     "ArchivedValue",
     "ArchivedVersion",
     "Change",
+    "Choice",
+    "Conflict",
+    "ConflictChangedError",
+    "Conflicts",
     "Content",
     "DailyPage",
     "DailyPages",
@@ -161,6 +168,7 @@ __all__ = [
     "TypeChoice",
     "UnknownBaseError",
     "UnknownFieldError",
+    "UnstorableTextError",
     "ValueChanges",
     "Version",
     "VersionIdReusedError",

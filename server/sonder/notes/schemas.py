@@ -127,3 +127,7 @@ class UnknownBaseError(NoteError):
 
 class InvalidContentError(NoteError):
     """The document is not one whose paragraphs can be told apart."""
+
+
+class UnstorableTextError(InvalidContentError):
+    """The document holds a character the database cannot store."""

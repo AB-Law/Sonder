@@ -1,5 +1,6 @@
 """Creating, saving and reading notes through the web API."""
 
+import json
 from collections.abc import Iterator
 from uuid import uuid4
 
@@ -151,3 +152,54 @@ def test_versions_are_listed_and_one_is_restored(client: TestClient) -> None:
     ]
     assert "content" not in listed[0]
     assert client.get(f"/notes/{uuid4()}/versions").status_code == 404
+
+
+def test_two_versions_are_offered_and_one_is_kept(
+    client: TestClient, stranger: TestClient
+) -> None:
+    sent = new_note("first")
+    path = f"/notes/{sent['note_id']}"
+    client.post("/notes", json=sent)
+    client.post(f"{path}/versions", json=edit(sent["version_id"], "laptop"))
+    client.post(f"{path}/versions", json=edit(sent["version_id"], "phone"))
+    found = client.get(f"{path}/conflict").json()
+    choice = {
+        "latest_id": found["latest"]["id"],
+        "other_id": found["other"]["id"],
+        "keep_id": found["other"]["id"],
+        "version_id": str(uuid4()),
+    }
+
+    assert stranger.get(f"{path}/conflict").status_code == 404
+    assert stranger.post(f"{path}/conflict", json=choice).status_code == 404
+    kept = client.post(f"{path}/conflict", json=choice)
+    other = client.post(f"{path}/conflict", json=choice | {"keep_id": str(uuid4())})
+
+    assert kept.json()["content"] == found["other"]["content"]
+    assert other.status_code == 409
+    assert client.get(f"{path}/conflict").json() is None
+
+
+@pytest.mark.parametrize("words", ["a\x00b", "half \ud83d"])
+def test_a_character_that_cannot_be_stored_is_refused_clearly(
+    client: TestClient, words: str
+) -> None:
+    sent = new_note("first")
+    path = f"/notes/{sent['note_id']}/versions"
+    client.post("/notes", json=sent)
+    bad = new_note(words)
+    # Written as escapes, as a browser would send half a character.
+    headers = {"content-type": "application/json"}
+
+    replies = [
+        client.post("/notes", content=json.dumps(bad), headers=headers),
+        client.post(
+            path,
+            content=json.dumps(edit(sent["version_id"], words)),
+            headers=headers,
+        ),
+        client.post("/inbox", content=json.dumps(bad), headers=headers),
+    ]
+
+    assert [reply.status_code for reply in replies] == [422, 422, 422]
+    assert all("hidden character" in reply.text for reply in replies)

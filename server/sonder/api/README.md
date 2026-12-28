@@ -16,6 +16,8 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 - Under `/notes` ([notes.py](notes.py)): `POST /notes` creates, `GET /{note_id}`
   reads the newest text, `POST /{note_id}/versions` saves and
   `GET /{note_id}/versions/{version_id}` reads an earlier text.
+- Two versions ([conflicts.py](conflicts.py)): `GET /notes/{note_id}/conflict`
+  gives the pair to choose between, or nothing, and `POST` records the choice.
 - Inbox ([inbox.py](inbox.py)): `POST /inbox` captures a thought, `GET /inbox`
   lists those waiting and `POST /inbox/{note_id}/sort` moves one to the Library.
 - Note types ([note_types.py](note_types.py)): `GET` and `POST /note-types`,

@@ -109,6 +109,14 @@ export async function sendUnsent(): Promise<void> {
   }
 }
 
+/**
+ * For a note that must be read afresh, such as after choosing between two of its
+ * versions. Call it only when nothing is waiting to be sent.
+ */
+export function forgetNote(noteId: string): void {
+  discardNote(noteId);
+}
+
 /** For a deleted note: drops all it still had to send, here and in other tabs. */
 export function discardNote(noteId: string): void {
   byNote.get(noteId)?.saver.discard();

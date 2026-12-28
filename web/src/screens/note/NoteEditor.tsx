@@ -155,7 +155,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
         narrow={narrow}
         onView={show}
       />
-      <SaveBanners state={state} />
+      <SaveBanners noteId={stored ? noteId : null} state={state} />
       <ImageBanners {...images.adding} />
       <Toolbar editor={editor} ref={toolbar}>
         <ImageButton

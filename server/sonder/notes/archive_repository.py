@@ -19,6 +19,7 @@ from sonder.notes.archive_schemas import (
     ArchivedValue,
     ArchivedVersion,
 )
+from sonder.notes.conflict_tables import ConflictChoiceRow
 from sonder.notes.daily_tables import DailyPageRow
 from sonder.notes.group_schemas import GroupKind
 from sonder.notes.group_tables import GroupMemberRow, GroupRow
@@ -37,6 +38,7 @@ async def notes(session: AsyncSession, owner: AccountId) -> list[ArchivedNote]:
     versions = await _versions(session, owner)
     passages = await _passages(session, owner)
     values = await _values(session, owner)
+    settled = await _settled(session, owner)
     return [
         ArchivedNote(
             id=row.id,
@@ -46,6 +48,7 @@ async def notes(session: AsyncSession, owner: AccountId) -> list[ArchivedNote]:
             field_values=tuple(values[row.id]),
             versions=tuple(versions[row.id]),
             passages=tuple(passages[row.id]),
+            settled=tuple(settled[row.id]),
         )
         for row in rows
     ]
@@ -93,6 +96,21 @@ async def _passages(
                 changed_in_id=row.changed_in_id,
             )
         )
+    return found
+
+
+async def _settled(
+    session: AsyncSession, owner: AccountId
+) -> defaultdict[UUID, list[UUID]]:
+    rows = await session.scalars(
+        select(ConflictChoiceRow)
+        .join(ObjectRow, ObjectRow.id == ConflictChoiceRow.object_id)
+        .where(ObjectRow.owner_id == owner)
+        .order_by(ConflictChoiceRow.version_id)
+    )
+    found: defaultdict[UUID, list[UUID]] = defaultdict(list)
+    for row in rows:
+        found[row.object_id].append(row.version_id)
     return found
 
 

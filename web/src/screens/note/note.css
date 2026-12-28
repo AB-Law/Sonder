@@ -377,3 +377,12 @@
   border-radius: 4px;
   background: var(--color-highlight);
 }
+
+.note-banner-action {
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

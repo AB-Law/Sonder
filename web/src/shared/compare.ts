@@ -1,4 +1,4 @@
-/** What restoring would change, paragraph by paragraph. */
+/** How two texts differ, paragraph by paragraph. */
 import { blocksOf, type Content } from "./blocks";
 
 export type Change = "same" | "back" | "gone";
@@ -60,7 +60,7 @@ function step({ old, now, table }: Texts, i: number, j: number): Change {
   return at(table, i + 1, j) >= at(table, i, j + 1) ? "back" : "gone";
 }
 
-/** "back" is only in the old version, and "gone" only in the current one. */
+/** "back" is only in the first text, and "gone" only in the second. */
 export function compare(old: Content, now: Content): Run[] {
   const before = blocksOf(old);
   const after = blocksOf(now);

@@ -25,6 +25,8 @@ sent when it answers again, even after the browser was closed in between.
 - One entry for each tab and note, so two tabs cannot overwrite each other. A
   browser lock stops a tab taking over another open tab's entry.
 - A conflict found while the note was closed is told when it is next opened.
+- While two versions wait, the note links to
+  [choosing between them](../conflict/README.md).
 - Loading the app needs its web server. Without the API it shows "not
   answering", asks again by itself, then sends what was waiting.
 - Pictures, links to new notes, labels and capture still need a connection.

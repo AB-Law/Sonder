@@ -1,4 +1,6 @@
+import { openConflict } from "../../shared/conflictAddress";
 import type { SaveState, SaveStatus } from "./noteSaver";
+import { useConflict } from "./useConflict";
 
 const LABELS: Record<SaveStatus, string> = {
   untouched: "",
@@ -40,7 +42,43 @@ export function SaveLabel({ state }: { state: SaveState }) {
   );
 }
 
-export function SaveBanners({ state }: { state: SaveState }) {
+/** Another text of this note: waiting for a choice, or only known to exist. */
+function ConflictBanner({ noteId, told }: { noteId: string; told: boolean }) {
+  const conflict = useConflict(noteId, told);
+  if (conflict === "waiting") {
+    return (
+      <div role="alert" className="note-banner">
+        <p>
+          This note was changed on two devices. Both versions are safe.{" "}
+          <button
+            type="button"
+            className="note-banner-action"
+            onClick={() => {
+              openConflict(noteId);
+            }}
+          >
+            Choose which to keep
+          </button>
+        </p>
+      </div>
+    );
+  }
+  return conflict === "unknown" && told ? (
+    <p role="alert" className="note-banner">
+      This note was also changed somewhere else. What you see is saved as the
+      newest, and the other text is kept in its history.
+    </p>
+  ) : null;
+}
+
+interface BannersProps {
+  /** Null for a note that is not stored yet, which has nothing to ask about. */
+  noteId: string | null;
+  state: SaveState;
+}
+
+export function SaveBanners(props: BannersProps) {
+  const { noteId, state } = props;
   const problem = (state.kept ? KEPT : ONLY_HERE)[state.status];
   return (
     <>
@@ -49,12 +87,7 @@ export function SaveBanners({ state }: { state: SaveState }) {
           {problem}
         </p>
       )}
-      {state.conflict && (
-        <p role="alert" className="note-banner">
-          This note was also changed somewhere else. What you see is saved as
-          the newest, and the other text is kept in its history.
-        </p>
-      )}
+      {noteId && <ConflictBanner noteId={noteId} told={state.conflict} />}
     </>
   );
 }

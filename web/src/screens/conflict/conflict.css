@@ -1,0 +1,145 @@
+/* Two versions side by side: docs/design/screens/conflict. */
+.conflict {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+.conflict h1 {
+  margin-bottom: 8px;
+  font: 400 2.25rem/1.2 var(--font-writing);
+}
+
+.conflict-said {
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.conflict-meta {
+  margin-bottom: 14px;
+  color: var(--color-quiet);
+  font-size: 13px;
+}
+
+.conflict-switch {
+  display: none;
+}
+
+.conflict-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  margin: 20px 0 12px;
+}
+
+.conflict-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.conflict-side + .conflict-side {
+  padding-left: 32px;
+  border-left: 1px solid var(--color-line);
+}
+
+.conflict-side h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.conflict-text {
+  flex: 1;
+  width: 100%;
+  font: 400 18px/1.7 var(--font-writing);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.conflict-text .tiptap > * {
+  margin: 0 0 0.9em;
+}
+
+.conflict-text mark {
+  display: block;
+  border-radius: 6px;
+  background: var(--color-highlight);
+  color: inherit;
+}
+
+/* A picture's description box is for writing, not for comparing. */
+.conflict-text .note-image input {
+  display: none;
+}
+
+.conflict-keep {
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.conflict-keep:disabled {
+  opacity: 0.6;
+}
+
+.conflict-onward {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.conflict-history {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .conflict-switch {
+    display: inline-flex;
+    gap: 4px;
+    margin-top: 16px;
+  }
+
+  .conflict-switch button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--color-control);
+    border-radius: 8px;
+  }
+
+  .conflict-switch button[aria-pressed="true"] {
+    background: var(--color-selected);
+    color: var(--color-accent);
+  }
+
+  .conflict-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .conflict-sides[data-showing="latest"] [data-side="other"],
+  .conflict-sides[data-showing="other"] [data-side="latest"] {
+    display: none;
+  }
+
+  .conflict-side + .conflict-side {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* The editor adds an empty line after a heading, which would read as a gap. */
+.conflict-text
+  .tiptap
+  > p:last-child:has(> br.ProseMirror-trailingBreak:only-child) {
+  display: none;
+}

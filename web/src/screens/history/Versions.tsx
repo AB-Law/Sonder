@@ -3,14 +3,14 @@ import { useCallback, useState } from "react";
 
 import type { StoredText } from "../../shared/storedText";
 import { useLoad } from "../../shared/useLoad";
-import type { Content } from "./blocks";
+import type { Content } from "../../shared/blocks";
 import { readVersion, type History, type VersionSummary } from "./historyApi";
 import { Preview } from "./Preview";
 import { sittings } from "./sittings";
-import { useOnline } from "./useOnline";
+import { useOnline } from "../../shared/useOnline";
 import { useRestore, type Outcome } from "./useRestore";
 import { VersionList } from "./VersionList";
-import { when } from "./when";
+import { when } from "../../shared/when";
 
 function noteOf(
   version: VersionSummary,
