@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pydantic import PostgresDsn
+from pydantic import HttpUrl, PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,3 +21,7 @@ class Settings(BaseSettings):
     # Where the images in notes are kept. A relative path starts at the folder
     # the program runs in.
     files_dir: Path = Path("data/files")
+    # Ollama, which runs the local model. Only your own computer or network.
+    ollama_url: HttpUrl = HttpUrl("http://localhost:11434")
+    # Empty means the default local model.
+    ollama_model: str = ""
