@@ -24,6 +24,7 @@ from sonder.api.note_list import note_list_router
 from sonder.api.note_types import note_types_router
 from sonder.api.notes import note_refused, notes_router
 from sonder.api.preferences import preferences_router
+from sonder.api.privacy import privacy_router
 from sonder.api.search import search_router
 from sonder.api.session import SessionCookie, require_sign_in
 from sonder.api.spaces import space_refused, spaces_router
@@ -38,6 +39,7 @@ from sonder.notes.service import (
     NoteError,
     NoteGroups,
     NoteList,
+    NotePrivacy,
     Notes,
     NoteTypes,
 )
@@ -81,16 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     cookie = SessionCookie(secure=settings.secure_cookie)
     app.include_router(accounts_router(accounts, cookie))
     app.include_router(preferences_router(accounts))
-    app.include_router(notes_router(Notes(database)))
-    app.include_router(conflicts_router(Conflicts(database)))
-    app.include_router(deletion_router(NoteDeletion(database)))
-    app.include_router(note_list_router(NoteList(database)))
-    app.include_router(note_types_router(NoteTypes(database)))
-    app.include_router(daily_pages_router(DailyPages(database)))
-    app.include_router(groups_router(NoteGroups(database, GroupKind.TAG), "tags"))
-    collections = NoteGroups(database, GroupKind.COLLECTION)
-    app.include_router(groups_router(collections, "collections"))
-    app.include_router(inbox_router(Inbox(database)))
+    _add_note_routes(app, database)
     app.include_router(links_router(Links(database)))
     app.include_router(maps_router(NoteMaps(database)))
     app.include_router(search_router(Search(database)))
@@ -98,3 +91,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(images_router(Images(database, settings.files_dir)))
     app.include_router(export_router(Exports(database, settings.files_dir)))
     return app
+
+
+def _add_note_routes(app: FastAPI, database: Database) -> None:
+    """The routes that the notes module answers, and deleting a note."""
+    app.include_router(notes_router(Notes(database)))
+    app.include_router(conflicts_router(Conflicts(database)))
+    app.include_router(deletion_router(NoteDeletion(database)))
+    app.include_router(privacy_router(NotePrivacy(database)))
+    app.include_router(note_list_router(NoteList(database)))
+    app.include_router(note_types_router(NoteTypes(database)))
+    app.include_router(daily_pages_router(DailyPages(database)))
+    app.include_router(groups_router(NoteGroups(database, GroupKind.TAG), "tags"))
+    collections = NoteGroups(database, GroupKind.COLLECTION)
+    app.include_router(groups_router(collections, "collections"))
+    app.include_router(inbox_router(Inbox(database)))

@@ -7,7 +7,7 @@ from uuid import UUID
 
 from sonder.accounts.service import AccountId
 from sonder.library.service import remove_image_file
-from sonder.notes.service import NoteDeleted, NoteSaved
+from sonder.notes.service import NoteDeleted, NoteSaved, PrivacyChanged
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +26,12 @@ async def note_deleted(owner_id: str, note_id: str) -> None:
     """Its data went with it. Nothing else is made from a note yet."""
     deleted = NoteDeleted(owner_id=AccountId(int(owner_id)), note_id=UUID(note_id))
     logger.info("Note %s was deleted", deleted.note_id)
+
+
+async def privacy_changed(owner_id: str, note_id: str) -> None:
+    """No AI reads notes yet, so nothing has to be undone or redone."""
+    changed = PrivacyChanged(owner_id=AccountId(int(owner_id)), note_id=UUID(note_id))
+    logger.info("Note %s has a new privacy setting or level", changed.note_id)
 
 
 def image_remover(files: Path) -> Callable[[str, str], Awaitable[None]]:

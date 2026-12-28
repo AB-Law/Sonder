@@ -2,8 +2,7 @@
 
 Clickable designs for the front page, register, sign in, the daily page, the
 writing screen, the Inbox, search, the Library, links, history, conflicts, spaces,
-note status and the timeline. They are pictures you can press, not app code: nothing is saved
-or sent. The web app follows them but does not import them.
+note status, timeline and what AI finds. They are pictures you can press, not app code: nothing is saved
 
 ## Open them
 
@@ -28,6 +27,8 @@ fonts come from Google here; the app should ship its own copies.
 | [Two versions](screens/conflict/conflict.html) | [Ink](screens/conflict/pictures/ink.png) | [Paper](screens/conflict/pictures/paper.png) | [Phone](screens/conflict/pictures/phone.png) |
 | [AI settings](screens/ai/settings.html) | [Ink](screens/ai/pictures/settings-ink.png), [limit reached](screens/ai/pictures/settings-cap.png), [local AI off](screens/ai/pictures/settings-local-off.png), [no key](screens/ai/pictures/settings-no-key.png) | [Paper](screens/ai/pictures/settings-paper.png) | [Phone](screens/ai/pictures/settings-phone.png) |
 | [Who may read a note](screens/ai/privacy.html) | [Ink](screens/ai/pictures/privacy-ink.png), [choices](screens/ai/pictures/privacy-choices.png), [warning](screens/ai/pictures/privacy-warning.png), [private link](screens/ai/pictures/privacy-link.png), [waiting](screens/ai/pictures/privacy-waiting.png) | [Paper](screens/ai/pictures/privacy-paper.png) | [Phone](screens/ai/pictures/privacy-phone.png), [warning](screens/ai/pictures/privacy-warning-phone.png) |
+| [What AI found](screens/ai/found.html) | [Ink](screens/ai/pictures/found-ink.png), [whole panel](screens/ai/pictures/found-panel.png), [map](screens/ai/pictures/found-map.png), [waiting](screens/ai/pictures/found-waiting.png) | [Paper](screens/ai/pictures/found-paper.png) | [Phone](screens/ai/pictures/found-phone.png) |
+| [Search by meaning](screens/ai/meaning.html) | [Ink](screens/ai/pictures/meaning-ink.png), [local AI off](screens/ai/pictures/meaning-local-off.png) | [Paper](screens/ai/pictures/meaning-paper.png) | [Phone](screens/ai/pictures/meaning-phone.png) |
 | [Space notes](screens/status/status.html) | [Ink](screens/status/pictures/ink.png) | [Paper](screens/status/pictures/paper.png) | [Phone](screens/status/pictures/phone.png) |
 | [Note status](screens/status/note.html) | [Ink](screens/status/pictures/note-ink.png) | [Paper](screens/status/pictures/note-paper.png) | [Phone](screens/status/pictures/note-phone.png) |
 | [Timeline](screens/timeline/timeline.html) | [Ink](screens/timeline/pictures/ink.png), [circle refused](screens/timeline/pictures/circular.png) | [Paper](screens/timeline/pictures/paper.png) | [Phone](screens/timeline/pictures/phone.png) |
