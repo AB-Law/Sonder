@@ -194,6 +194,7 @@ EXPORTED = {
     "note_group_member",
     "daily_page",
     "inbox_note",
+    "note_privacy",
     "link",
     "map_position",
     "image",

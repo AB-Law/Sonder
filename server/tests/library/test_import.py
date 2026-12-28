@@ -63,10 +63,7 @@ def write_everything(client: TestClient, settings: Settings) -> None:
     assert client.post(f"/notes/{note}/versions", json=change).is_success
     _choose_between_two(client, note, first, document(paragraph(WORDS), picture))
     other = new_note(client, paragraph("Other note"))
-    link = {"link_id": str(uuid4()), "from_note_id": note, "to_note_id": other}
-    assert client.post("/links", json=link).is_success
-    place = {"x": 1.5, "y": -2}
-    assert client.put(f"/notes/{note}/map/{other}", json=place).is_success
+    _link_and_close(client, note, other)
     stars = str(uuid4())
     field = {"id": stars, "name": "Stars", "kind": "choice", "choices": ["5"]}
     kind = {"type_id": str(uuid4()), "name": "Book", "fields": [field]}
@@ -109,6 +106,16 @@ def _fill_separate_space(client: TestClient, real: str) -> None:
         "kind": "based_on",
     }
     assert client.post("/links", json=link).is_success
+
+
+def _link_and_close(client: TestClient, note: str, other: str) -> None:
+    """A link, a place on the map and a privacy setting."""
+    link = {"link_id": str(uuid4()), "from_note_id": note, "to_note_id": other}
+    assert client.post("/links", json=link).is_success
+    place = {"x": 1.5, "y": -2}
+    assert client.put(f"/notes/{note}/map/{other}", json=place).is_success
+    closed = {"setting": "no_ai"}
+    assert client.put(f"/notes/{note}/privacy", json=closed).is_success
 
 
 def _choose_between_two(

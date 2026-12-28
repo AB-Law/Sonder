@@ -13,15 +13,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
-from sonder.notes import daily_repository, inbox_repository
+from sonder.notes import daily_repository, inbox_repository, privacy_levels
 from sonder.notes.last_edit import last_edit
+from sonder.notes.privacy_levels import ParagraphKey
+from sonder.notes.privacy_schemas import PrivacyLevel
 from sonder.notes.tables import ObjectRow, PassageRow
 from sonder.notes.worlds import worlds_of
 
 NAME_LENGTH = 200
-
-# A note ID and the ID of one of its paragraphs.
-ParagraphKey = tuple[UUID, UUID]
 
 
 class NoteReferences:
@@ -82,6 +81,21 @@ class NoteReferences:
             return await inbox_repository.inbox_notes(
                 session, owner, frozenset(note_ids)
             )
+
+    async def privacy(
+        self, owner: AccountId, note_ids: Collection[UUID]
+    ) -> dict[UUID, PrivacyLevel]:
+        """Who may read each note. A note left out must not be read at all."""
+        async with self._database.transaction() as session:
+            found = await privacy_levels.states(session, owner, note_ids)
+        return {note_id: state.level for note_id, state in found.items()}
+
+    async def paragraph_privacy(
+        self, owner: AccountId, keys: Collection[ParagraphKey]
+    ) -> dict[ParagraphKey, PrivacyLevel]:
+        """Who may read each paragraph, counting what it links to."""
+        async with self._database.transaction() as session:
+            return await privacy_levels.paragraph_levels(session, owner, keys)
 
     async def paragraph_texts(
         self, owner: AccountId, keys: Collection[ParagraphKey]
