@@ -1,0 +1,61 @@
+/* Reading everything again: start, progress and the comparison. */
+.promises {
+  padding-left: 20px;
+}
+
+.listing .cost,
+.listing .kept {
+  margin: 12px 0 20px;
+}
+
+.listing table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.listing :is(th, td) {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.listing th:first-child {
+  font-weight: 400;
+  text-align: left;
+}
+
+details {
+  margin-bottom: 20px;
+}
+
+summary {
+  min-height: 36px;
+  font: 500 20px var(--writing);
+  cursor: pointer;
+}
+
+a.tool {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.decide {
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.text {
+  padding: 8px 10px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 720px) {
+  .choices .tool,
+  summary,
+  .text {
+    min-height: 44px;
+  }
+}

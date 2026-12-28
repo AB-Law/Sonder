@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder: read everything again</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="../library/library.css" />
+    <link rel="stylesheet" href="settings.css" />
+    <link rel="stylesheet" href="found.css" />
+    <link rel="stylesheet" href="rebuild.css" />
+  </head>
+  <body data-page="ai/rebuild" data-place="settings" data-states="start running paused compare accepted cancelled failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Settings / AI / Read everything again</span>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <nav class="sub" aria-label="Settings">
+              <a href="#later">General</a>
+              <a href="settings.html" aria-current="page">AI</a>
+            </nav>
+
+            <div data-when="start cancelled">
+              <p class="banner" data-when="cancelled" role="status">Stopped. Nothing changed: you still have the results you had before.</p>
+              <h1>Read everything again</h1>
+              <p class="lead">Useful after choosing a better model. AI reads all your notes into a second set of results. You compare the two, then keep one.</p>
+              <ul class="promises">
+                <li>Your notes are never changed.</li>
+                <li>Your approvals, rejections and merges are applied to the new set.</li>
+                <li>You keep using Sonder, with today's results, until you choose.</li>
+              </ul>
+              <div class="filters">
+                <label>Read with<select id="model">
+                  <option value="local">AI on this computer</option>
+                  <option value="cloud">Claude Haiku 5.5, private notes on this computer</option>
+                </select></label>
+              </div>
+              <p class="cost" data-cost="local"><strong>No cost.</strong> 312 notes, about 2 hours. Your computer may be slower meanwhile.</p>
+              <p class="cost" data-cost="cloud" hidden><strong>About $0.90.</strong> $3.16 is left of this month's $5.00. 214 notes go to Anthropic; 98 private notes stay on this computer.</p>
+              <button class="primary" type="button" data-say="Started.">Start reading</button>
+            </div>
+
+            <div data-when="running paused">
+              <h1>Reading your notes</h1>
+              <p class="lead" data-when="running">About 1 hour left. You can close this page.</p>
+              <p class="banner" data-when="paused" role="status">Paused: the monthly limit was reached. What is read so far is kept. It goes on when you raise the limit, or on 1 January.</p>
+              <p><strong>128 of 312</strong> notes read</p>
+              <progress max="312" value="128" aria-label="Notes read"></progress>
+              <p class="meta">You still see today's results. If your computer restarts, reading goes on from here.</p>
+              <div class="choices">
+                <a class="tool lined" data-when="paused" href="settings.html">Change the limit</a>
+                <button class="tool lined" type="button" data-cancel>Cancel</button>
+              </div>
+            </div>
+
+            <div data-when="compare">
+              <h1>What would change</h1>
+              <p class="lead">Nothing has changed yet. Compare, then keep one set.</p>
+              <table>
+                <thead><tr><th scope="col"></th><th scope="col">Today</th><th scope="col">New</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">People, places and ideas</th><td>86</td><td>94</td></tr>
+                  <tr><th scope="row">Links AI made</th><td>142</td><td>151</td></tr>
+                  <tr><th scope="row">Questions waiting for you</th><td>3</td><td>5</td></tr>
+                </tbody>
+              </table>
+              <p class="kept"><strong>All 14 of your answers are kept.</strong> Links you made yourself are not touched.</p>
+              <details open>
+                <summary>Added (21)</summary>
+                <ul class="rows">
+                  <li><div class="words"><strong>Person: Ada's grandmother</strong><p class="meta">“her grandmother still calls the market road ‘the river’” · Why cities forget their rivers</p></div></li>
+                  <li><div class="words"><strong>Link: Tide tables to The lighthouse keeper</strong><p class="meta">“Nobody crosses to the Point once the water turns” · Tide tables</p></div></li>
+                </ul>
+                <button class="text" type="button" data-say="The app lists all 21 here.">Show all 21</button>
+              </details>
+              <details open>
+                <summary>Gone (4)</summary>
+                <ul class="rows">
+                  <li><div class="words"><strong>Idea: Parking is progress</strong><p class="meta">“streams where there are now parking lots” · Why cities forget their rivers</p></div></li>
+                </ul>
+                <button class="text" type="button" data-say="The app lists all 4 here.">Show all 4</button>
+              </details>
+              <div class="choices decide">
+                <button class="primary" type="button" data-accept>Use the new results</button>
+                <button class="tool lined" type="button" data-discard>Keep today's results</button>
+              </div>
+            </div>
+
+            <div data-when="accepted">
+              <h1>You are using the new results</h1>
+              <p class="lead">Your 14 answers came with them. 5 questions are waiting for you.</p>
+              <a class="primary" href="review.html">Open Review</a>
+            </div>
+
+            <div data-when="failed" role="alert">
+              <h1>Reading stopped</h1>
+              <p>AI on this computer stopped answering after 128 of 312 notes. Today's results are unchanged.</p>
+              <div class="choices">
+                <button class="primary" type="button" data-say="Going on from note 129.">Go on from here</button>
+                <button class="tool lined" type="button" data-cancel>Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dialog id="sure" aria-labelledby="sure-name">
+        <form method="dialog">
+          <h2 id="sure-name"></h2>
+          <p id="sure-words"></p>
+          <div class="actions">
+            <button class="tool lined" value="" autofocus>Go back</button>
+            <button class="primary" value="yes" id="sure-yes"></button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="rebuild.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>
