@@ -1,11 +1,10 @@
 /** The bar above a note: the way home, "Saved", the views and Details. */
-import { useState } from "react";
-
 import { openHome } from "../../shared/noteAddress";
 import type { View } from "../../shared/viewAddress";
 import { NoteDetails } from "./NoteDetails";
 import type { SaveStatus } from "./noteSaver";
 import { SaveLabel } from "./SaveStatus";
+import { useDetailsOpen } from "./useDetailsPanel";
 import { ViewSwitch } from "./ViewSwitch";
 
 interface Props {
@@ -19,7 +18,7 @@ interface Props {
 
 export function NoteHead(props: Props) {
   const { noteId, status, stored, view, narrow, onView } = props;
-  const [details, setDetails] = useState(false);
+  const [details, setDetails] = useDetailsOpen(view === "split");
   return (
     <header className="note-head">
       <button type="button" className="note-tool" onClick={openHome}>

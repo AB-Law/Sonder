@@ -38,7 +38,7 @@ test("a book with fields is tagged and found in a collection", async ({
     page.getByRole("button", { name: "Remove label water" }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Details" }).press("Enter");
+  // A wide screen opens the note with Details already showing.
   const details = page.getByRole("complementary", { name: "Details" });
   await details.getByLabel("Type").selectOption("Book");
   const author = details.getByLabel("Author");
@@ -47,7 +47,6 @@ test("a book with fields is tagged and found in a collection", async ({
   await expect(details).toContainText("Saved");
 
   await page.reload();
-  await page.getByRole("button", { name: "Details" }).press("Enter");
   await expect(author).toHaveValue("A writer");
 
   await page.getByRole("link", { name: "City research" }).press("Enter");

@@ -6,7 +6,8 @@ Part of the [writing screen](README.md).
 
 - [NoteLabels.tsx](NoteLabels.tsx): topics and #labels above the title, with
   [useNoteGroups.ts](useNoteGroups.ts).
-- [NoteDetails.tsx](NoteDetails.tsx): the Details panel.
+- [NoteDetails.tsx](NoteDetails.tsx): the Details panel, with
+  [useDetailsPanel.ts](useDetailsPanel.ts) for when it is open.
   [DetailsBody.tsx](DetailsBody.tsx) picks the type and
   [FieldInput.tsx](FieldInput.tsx) fills a field, with
   [useNoteDetails.ts](useNoteDetails.ts) and [detailsApi.ts](detailsApi.ts).
@@ -18,6 +19,11 @@ Part of the [writing screen](README.md).
   button, which the design lacks, or there would be no way to take one off.
 - Both appear once the note is stored, as the API needs its ID.
 - A text, number or date field is saved on leaving it or on Enter.
+- Wider than 1000px the Details panel sits beside the text, and each note opens
+  with it, except in Split. Narrower, it covers the text, so it starts closed,
+  takes the focus when opened and closes when the focus leaves it.
+- Ctrl or Cmd and `\` opens and closes it. Escape closes it only from inside it
+  or from its button, because Escape in the text goes to the toolbar.
 
 ## Tests
 
