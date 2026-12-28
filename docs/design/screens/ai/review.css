@@ -1,0 +1,132 @@
+/* The review queue: one card, its two sources side by side, and four answers. */
+.sub button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sub [aria-pressed="true"] {
+  background: light-dark(var(--panel), var(--selected));
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.sub .by-hand {
+  margin-left: auto;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.listing section .about {
+  margin: 0 0 4px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.listing section .card h2 {
+  margin: 0 0 4px;
+  font: 500 28px/1.3 var(--writing);
+}
+
+.listing section .why {
+  margin: 0 0 16px;
+  color: var(--quiet);
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sides > div {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.sides h3 {
+  margin: 0;
+  font: 500 20px var(--writing);
+}
+
+.sides blockquote {
+  margin: 10px 0;
+  font: 400 18px/1.6 var(--writing);
+}
+
+.sides a {
+  font-size: 13px;
+}
+
+.listing section .effect {
+  margin: 14px 0;
+  font-size: 14px;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.answers button,
+.last button {
+  min-height: 44px;
+  gap: 10px;
+}
+
+.answers .primary {
+  min-height: 44px;
+}
+
+.answers kbd,
+.last kbd {
+  margin: 0 0 0 8px;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.listing section .last {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+}
+
+@media (max-width: 720px) {
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .listing section .card h2 {
+    font-size: 23px;
+  }
+
+  /* Stays in reach of the thumb while the two sources scroll. */
+  .answers {
+    position: sticky;
+    bottom: -40px;
+    padding: 8px 0;
+    background: var(--page);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .answers kbd,
+  .last kbd {
+    display: none;
+  }
+
+  .sub button {
+    min-height: 44px;
+  }
+}

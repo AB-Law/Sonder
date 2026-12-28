@@ -36,6 +36,7 @@ Answers web requests. It checks the input, calls a module and returns a typed re
   `PUT /notes/{note_id}/map/{box_note_id}`.
 - Spaces ([spaces.py](spaces.py)): `GET` and `POST /spaces`, `GET` and `DELETE
   /spaces/{space_id}`, `PUT /spaces/{space_id}/switches`,
+  `GET /spaces/{space_id}/overview`, `PUT /spaces/{space_id}/blocks`,
   `GET /spaces/{space_id}/notes`, `PUT` and `DELETE
   /spaces/{space_id}/notes/{note_id}`, and `GET /notes/{note_id}/spaces`.
 - Export ([export.py](export.py)): `GET /export/markdown` and `GET /export/json`

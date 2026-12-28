@@ -7,7 +7,7 @@ from datetime import date
 from uuid import UUID, uuid4
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, HttpUrl
 from sqlalchemy import create_engine, text
 
 from sonder.ai_gateway.service import (
@@ -18,6 +18,7 @@ from sonder.ai_gateway.service import (
     ModelFailedError,
     ModelUnavailableError,
     NoAiError,
+    OllamaProvider,
     Place,
     Prompt,
     Provider,
@@ -130,6 +131,22 @@ def test_priv_1_a_journal_entry_never_reaches_the_cloud(run: Run) -> None:
 
         assert setup.cloud.received == []
         assert [p.texts for p in setup.local.received] == [("A hard day with Asha",)]
+
+    run(work)
+
+
+def test_priv_4_with_the_local_model_off_a_journal_entry_waits(run: Run) -> None:
+    async def work(setup: Setup) -> None:
+        passage = await journal_entry(setup.database, "A hard day")
+        # Nothing listens on port 1, as when Ollama is closed.
+        off = OllamaProvider(HttpUrl("http://127.0.0.1:1"), "gemma4:12b")
+        gateway = setup.gateway({Place.LOCAL: off, Place.CLOUD: setup.cloud})
+
+        with pytest.raises(ModelUnavailableError):
+            await setup.ask(passage, gateway=gateway)
+
+        assert setup.cloud.received == []
+        assert await gateway.calls(OWNER) == ()
 
     run(work)
 

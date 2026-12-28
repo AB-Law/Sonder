@@ -7,8 +7,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.notes.service import (
+    NoteList,
     NoteNotFoundError,
     NoteReferences,
+    NoteTypes,
     ensure_note_types,
     lock_note,
 )
@@ -19,13 +21,17 @@ from sonder.spaces.archive import (
     read_spaces_archive,
     restore_spaces_archive,
 )
+from sonder.spaces.overview import fill_blocks
 from sonder.spaces.schemas import (
     ArchivedSpace,
     ArchivedSpaceMember,
+    Arrangement,
     Block,
+    BlockNote,
     NewSpace,
     NoteInAnotherWorldError,
     NoteStillLinkedError,
+    OverviewBlock,
     SeparateSpaceHasNotesError,
     SharedNote,
     SharedNotesError,
@@ -45,11 +51,14 @@ from sonder.spaces.templates import load_template
 __all__ = [
     "ArchivedSpace",
     "ArchivedSpaceMember",
+    "Arrangement",
     "Block",
+    "BlockNote",
     "LinkedOutside",
     "NewSpace",
     "NoteInAnotherWorldError",
     "NoteStillLinkedError",
+    "OverviewBlock",
     "SeparateSpaceHasNotesError",
     "SharedNote",
     "SharedNotesError",
@@ -77,6 +86,8 @@ class Spaces:
         self._database = database
         self._worlds = Worlds(linked_outside)
         self._notes = NoteReferences(database)
+        self._note_list = NoteList(database)
+        self._note_types = NoteTypes(database)
 
     async def all(self, owner: AccountId) -> list[Space]:
         async with self._database.transaction() as session:
@@ -112,6 +123,29 @@ class Spaces:
             await _space(session, owner, space_id)
             await repository.set_switches(session, owner, space_id, switches)
             return await _space(session, owner, space_id)
+
+    async def arrange(
+        self, owner: AccountId, space_id: UUID, arrangement: Arrangement
+    ) -> Space:
+        """Replace the overview blocks: how one is added, removed or moved."""
+        # Types are never deleted, so this answer stays true.
+        own = {note_type.id for note_type in await self._note_types.all(owner)}
+        async with self._database.transaction() as session:
+            await _locked_space(session, owner, space_id)
+            if not {block.note_type_id for block in arrangement.blocks} <= own:
+                raise UnknownBlockTypeError
+            await repository.set_blocks(session, owner, space_id, arrangement.blocks)
+            return await _space(session, owner, space_id)
+
+    async def overview(self, owner: AccountId, space_id: UUID) -> list[OverviewBlock]:
+        """The blocks in order, each with this space's notes of its type."""
+        async with self._database.transaction() as session:
+            space = await _space(session, owner, space_id)
+            rows = await repository.members(session, owner, space_id)
+        ids = [row.object_id for row in rows]
+        notes = await self._note_list.summaries(owner, ids)
+        types = await self._note_types.all(owner)
+        return fill_blocks(space.blocks, types, ids, notes)
 
     async def keep_separate(self, owner: AccountId, space_id: UUID) -> Space:
         """Give the space its own world. Shared notes are listed, and it is refused."""

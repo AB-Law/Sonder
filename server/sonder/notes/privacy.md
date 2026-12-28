@@ -7,7 +7,7 @@ The AI gateway asks here, and no feature decides for itself.
 
 | Function | Does |
 | --- | --- |
-| `NotePrivacy.get(owner, note_id)` | The setting and the level it gives |
+| `NotePrivacy.get(owner, note_id)` | The setting, its level, where the note lives and the paragraphs held back |
 | `NotePrivacy.choose(owner, note_id, setting)` | Changes the setting |
 | `NoteReferences.privacy(owner, note_ids)` | The level of each note |
 | `NoteReferences.paragraph_privacy(owner, keys)` | The level of each paragraph |

@@ -1,0 +1,45 @@
+/* The "Keep separate" switch, after docs/design/screens/spaces/spaces.css. */
+.space-switch {
+  position: relative;
+  flex: none;
+  appearance: none;
+  width: 36px;
+  height: 20px;
+  margin-top: 2px;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.space-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-quiet);
+  transition: left 0.15s;
+}
+
+.space-switch:checked {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.space-switch:checked::after {
+  left: 18px;
+  background: var(--color-on-accent);
+}
+
+/* The system's own colours, when it forces them. */
+@media (forced-colors: active) {
+  .space-switch {
+    appearance: auto;
+  }
+
+  .space-switch::after {
+    display: none;
+  }
+}

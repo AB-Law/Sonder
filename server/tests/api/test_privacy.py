@@ -39,10 +39,14 @@ def test_the_owner_alone_sees_and_chooses(
     assert client.get(address).json() == {
         "setting": "default",
         "level": "cloud_allowed",
+        "place": "note",
+        "held_back": [],
     }
     assert client.put(address, json={"setting": "no_ai"}).json() == {
         "setting": "no_ai",
         "level": "no_ai",
+        "place": "note",
+        "held_back": [],
     }
     assert stranger.get(address).status_code == 404
     assert stranger.put(address, json={"setting": "default"}).status_code == 404

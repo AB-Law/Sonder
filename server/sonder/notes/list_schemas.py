@@ -41,6 +41,15 @@ class ListedNote(Frozen):
     edited_at: datetime
 
 
+class NoteSummary(Frozen):
+    """How one note shows in a list kept by another module."""
+
+    type_id: UUID | None
+    # The first paragraph with words, and the one after it. Empty if there is none.
+    name: str
+    preview: str
+
+
 class NotePage(Frozen):
     notes: tuple[ListedNote, ...]
     # Ask for the notes after these with this. Empty on the last page.

@@ -13,13 +13,16 @@ Other modules use only [service.py](service.py).
 | `AiGateway.calls(owner)` | The record of the owner's calls |
 
 An `AiRequest` is a task name and passage IDs. Every refusal is a `GatewayError`.
-A `Provider` is one model; `StandInProvider` is the pretend one for tests.
+A `Provider` is one model: `local_model(settings)` gives the one run by
+[Ollama](local-model.md), and `StandInProvider` is the pretend one for tests.
 
 ## The files
 
 - [routing.py](routing.py): where a request may go, with no database.
 - [gateway.py](gateway.py): reading, calling and recording.
 - [providers.py](providers.py) and [stand_in.py](stand_in.py): models.
+- [ollama.py](ollama.py), [ollama_messages.py](ollama_messages.py) and
+  [local_models.py](local_models.py): the [local model](local-model.md).
 - [schemas.py](schemas.py): the data and the refusals.
 - [repository.py](repository.py), [tables.py](tables.py): the `ai_call` table,
   made by migration [issue144](../../migrations/versions/issue144_ai_calls.py).
@@ -32,6 +35,7 @@ A `Provider` is one model; `StandInProvider` is the pretend one for tests.
 4. Text marked "no AI" goes to no model.
 5. Callers pass passage IDs, and the gateway looks up privacy itself.
 6. No text is recorded, logged or put in an error message.
+7. Only an [approved model](local-model.md), at an address of your own, is local.
 
 ## Decisions
 
@@ -43,15 +47,19 @@ A `Provider` is one model; `StandInProvider` is the pretend one for tests.
 - A provider's own error is dropped, because it may quote the text sent.
 - `ai_call` names no note, so deleting a note does not lower the recorded spend.
   It is left out of the export.
-- No real provider yet, and no feature or endpoint uses the gateway.
+- The cloud models are not built yet, and no feature or endpoint uses the
+  gateway. A job waiting for the local model comes with the AI job queue.
 
 ## Tests
 
 [tests/ai_gateway](../../tests/ai_gateway/test_gateway.py) covers PRIV-1, PRIV-8,
 mixed private and public text and two accounts;
 [test_routing.py](../../tests/ai_gateway/test_routing.py) the routing rules.
-PRIV-5 is tested with the [AI queue](../extraction/README.md). PRIV-4, PRIV-7,
-COST-1 and KEYS-1 come with later tasks.
+PRIV-4 is covered at the gateway.
+[test_local_models.py](../../tests/ai_gateway/test_local_models.py) covers PRIV-7
+and [test_ollama.py](../../tests/ai_gateway/test_ollama.py) talks to a pretend
+Ollama. PRIV-5 is tested with the [AI queue](../extraction/README.md). COST-1
+and KEYS-1 come with later tasks.
 
 ## Where to look next
 

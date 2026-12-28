@@ -3,6 +3,12 @@ x-server: &server
   build: ./server
   environment:
     SONDER_DATABASE_URL: postgresql://sonder:sonder@db:5432/sonder
+    # Ollama runs on the computer itself, outside Docker.
+    SONDER_OLLAMA_URL: ${SONDER_OLLAMA_URL:-http://host.docker.internal:11434}
+    SONDER_OLLAMA_MODEL: ${SONDER_OLLAMA_MODEL:-}
+  # Docker Desktop knows this name already. Docker on Linux needs this line.
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
 
 # Backup and restore. They run only when asked for, with the database's own
 # tools. See backup/README.md.

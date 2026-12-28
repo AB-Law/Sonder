@@ -221,6 +221,18 @@ async def first_lines(
     return lines
 
 
+async def types_of(
+    session: AsyncSession, owner: AccountId, note_ids: Sequence[UUID]
+) -> dict[UUID, UUID | None]:
+    """The type of each of these notes that exists."""
+    rows = await session.execute(
+        select(ObjectRow.id, ObjectRow.type_id).where(
+            ObjectRow.owner_id == owner, ObjectRow.id.in_(note_ids)
+        )
+    )
+    return {note_id: type_id for note_id, type_id in rows}
+
+
 async def labels_of(
     session: AsyncSession, owner: AccountId, note_ids: Sequence[UUID]
 ) -> dict[UUID, list[str]]:

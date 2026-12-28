@@ -94,3 +94,46 @@
     font-size: 16px;
   }
 }
+
+.reader h3 {
+  color: var(--color-quiet);
+}
+
+.reader strong {
+  display: block;
+  font-size: 16px;
+}
+
+.reader-notice {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+}
+
+.reader-show {
+  color: var(--color-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.reader-choices label {
+  display: flex;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-line);
+  font-weight: 400;
+}
+
+.reader-choices input {
+  flex: none;
+  width: 20px;
+  min-height: 20px;
+  accent-color: var(--color-accent);
+}
+
+.reader-choices small {
+  display: block;
+  color: var(--color-quiet);
+}
