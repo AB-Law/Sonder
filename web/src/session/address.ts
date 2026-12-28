@@ -4,6 +4,8 @@
  */
 import { useSyncExternalStore } from "react";
 
+import { onAddressChange } from "../shared/noteAddress";
+
 export const REGISTER_ADDRESS = "#register";
 export const SIGN_IN_ADDRESS = "#sign-in";
 export const FORGOTTEN_PASSWORD_ADDRESS = "#forgotten-password";
@@ -38,7 +40,8 @@ function asksForPreferences(): boolean {
 
 /** True when someone signed in asked for their preferences. */
 export function usePreferencesRequested(): boolean {
-  return useSyncExternalStore(subscribe, asksForPreferences);
+  // The menu changes the address without a "hashchange".
+  return useSyncExternalStore(onAddressChange, asksForPreferences);
 }
 
 function asksForPasswordHelp(): boolean {

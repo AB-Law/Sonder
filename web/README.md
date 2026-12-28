@@ -35,10 +35,10 @@ change while `npm run dev` is running, run `npm run client`.
 | ----------------------- | -------------------------------- |
 | A screen                | [screens](src/screens/README.md) |
 | Parts screens share     | [shared](src/shared/README.md)   |
+| The menu around screens | [menu](src/menu/README.md)       |
 | Who is signed in        | [session](src/session/README.md) |
 | Colours, light and dark | [theme.css](src/theme/theme.css) |
 | Which screen shows      | [App.tsx](src/App.tsx)           |
-| Calling the API         | [client.ts](src/api/client.ts)   |
 | How the app starts      | [main.tsx](src/main.tsx)         |
 
 ## Decisions
