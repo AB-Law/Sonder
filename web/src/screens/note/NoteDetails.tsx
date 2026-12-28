@@ -1,5 +1,6 @@
 import { useId } from "react";
 
+import { openHistory } from "../../shared/historyAddress";
 import { Backlinks } from "./Backlinks";
 import { DeleteNote } from "./DeleteNote";
 import { DetailsBody } from "./DetailsBody";
@@ -10,12 +11,44 @@ import "./details.css";
 interface Props {
   noteId: string;
   stored: boolean;
+  /** A journal page has no type, and is not deleted from here. */
+  journal?: boolean;
   open: boolean;
   onOpen: (open: boolean) => void;
 }
 
+/** What the panel holds. */
+function Parts({ noteId, stored, journal = false }: Props) {
+  return (
+    <>
+      {stored && <Reader noteId={noteId} />}
+      {!journal &&
+        (stored ? (
+          <DetailsBody noteId={noteId} />
+        ) : (
+          <p>Write something first, then give the note a type.</p>
+        ))}
+      <Backlinks noteId={noteId} stored={stored} />
+      {/* A note's screen has its History button in the bar instead. */}
+      {journal && (
+        <button
+          type="button"
+          className="note-tool"
+          onClick={() => {
+            openHistory(noteId);
+          }}
+        >
+          History
+        </button>
+      )}
+      {!journal && stored && <DeleteNote noteId={noteId} />}
+    </>
+  );
+}
+
 /** The "Details" button and the panel it opens beside the text. */
-export function NoteDetails({ noteId, stored, open, onOpen }: Props) {
+export function NoteDetails(props: Props) {
+  const { open, onOpen } = props;
   const { button, panel, closer, ...keys } = useDetailsPanel(open, onOpen);
   const id = useId();
 
@@ -54,14 +87,7 @@ export function NoteDetails({ noteId, stored, open, onOpen }: Props) {
             Close
           </button>
           <h2>Details</h2>
-          {stored && <Reader noteId={noteId} />}
-          {stored ? (
-            <DetailsBody noteId={noteId} />
-          ) : (
-            <p>Write something first, then give the note a type.</p>
-          )}
-          <Backlinks noteId={noteId} stored={stored} />
-          {stored && <DeleteNote noteId={noteId} />}
+          <Parts {...props} />
         </aside>
       )}
     </>

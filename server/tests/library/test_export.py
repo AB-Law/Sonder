@@ -13,6 +13,7 @@ from sqlalchemy import create_engine, text
 from sonder.accounts.tokens import token_hash
 from sonder.ai_gateway import tables as ai_tables
 from sonder.database.service import Base, sqlalchemy_url
+from sonder.extraction import tables as job_tables
 from sonder.library.service import Export
 from sonder.settings import Settings
 from tests.two_accounts import MINE, THEIRS, signed_in, two_signed_in_accounts
@@ -204,14 +205,17 @@ EXPORTED = {
     "image",
     "space",
     "space_member",
+    "timeline_event",
 }
 # Who may sign in. Never exported.
 # Deleted IDs guard against late saves here. A new Sonder has none to guard.
 # The record of AI calls is spending on this copy, and holds none of the writing.
-LEFT_OUT = {"account", "sign_in", "deleted_note", "ai_call"}
+# AI jobs are queued again after an import, with `cli.queue_ai`.
+LEFT_OUT = {"account", "sign_in", "deleted_note", "ai_call", "ai_job"}
 
 
 def test_a_new_table_is_not_left_out_by_mistake() -> None:
     """Add a new table to the export, or say here why it is left out."""
     assert ai_tables.AiCallRow.__tablename__ in LEFT_OUT
+    assert job_tables.AiJobRow.__tablename__ in LEFT_OUT
     assert set(Base.metadata.tables) == EXPORTED | LEFT_OUT

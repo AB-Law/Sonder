@@ -1,7 +1,7 @@
 # Run `make check` before every commit. All targets work from this folder.
 RUN = uv run --frozen
 
-.PHONY: eval client check setup lint types layers lengths docs test format test-integration db migrate migrations migration-reorder api worker up \
+.PHONY: eval client check setup lint types layers lengths docs test format test-integration db migrate migrations api worker up \
 	web e2e browser-tests backup restore restore-test
 
 check: lint types layers lengths docs migrations test web
@@ -33,15 +33,9 @@ eval:
 	cd server && $(RUN) python -m evals $(if $(MODEL),--model $(MODEL)) \
 		$(if $(ANSWERS),--answers $(abspath $(ANSWERS)))
 
-# One line of migrations, named after their issues.
+# Migrations are named after their issues, and unordered ones must not clash.
 migrations:
 	cd server && $(RUN) python -m checks.migrations
-
-# Run after merging main, to put your new migration after main's newest one.
-migration-reorder:
-	git fetch origin main
-	cd server && git ls-tree --name-only origin/main migrations/versions/ | \
-		$(RUN) python -m checks.reorder_migration
 
 test:
 	cd server && $(RUN) pytest -m "not integration and not restore"
@@ -76,7 +70,7 @@ db:
 	docker compose up -d --wait db
 
 migrate:
-	cd server && $(RUN) alembic upgrade head
+	cd server && $(RUN) alembic upgrade heads
 
 api:
 	cd server && $(RUN) uvicorn --factory sonder.api.app:create_app --reload

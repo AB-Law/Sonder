@@ -34,7 +34,8 @@ be imported again, so it also holds:
 - what you rejected, in `decisions`
 - map positions
 - who may read each note
-- spaces with their switches, blocks and whether each is kept separate
+- spaces with their switches, blocks and whether each is kept separate, and
+  their timelines, which the Markdown export leaves out
 - the values of a note's earlier types
 
 ## Load it again
@@ -56,6 +57,8 @@ and its preferences are not in an export, so set the time zone again.
 
 - Accounts, password hashes, sign-ins and preferences are never exported.
 - The record of AI calls (`ai_call`) is left out: it holds no writing.
+- The AI work notes are waiting for (`ai_job`) is left out. After an import,
+  `python -m sonder.cli.queue_ai` queues it again.
 - Everything is read in one snapshot, so a save made during an export cannot
   leave it half in.
 - A picture whose file is missing is said to be missing, and the export goes on.

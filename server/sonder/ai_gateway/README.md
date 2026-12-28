@@ -47,8 +47,8 @@ A `Provider` is one model: `local_model(settings)` gives the one run by
 - A provider's own error is dropped, because it may quote the text sent.
 - `ai_call` names no note, so deleting a note does not lower the recorded spend.
   It is left out of the export.
-- The cloud models are not built yet, and no feature or endpoint uses the
-  gateway. A job waiting for the local model comes with the AI job queue.
+- The cloud models are not built yet. [Extraction](../extraction/README.md)
+  asks the gateway, but no endpoint does yet. A job waiting for the local model comes with the AI job queue.
 
 ## Tests
 
@@ -58,7 +58,8 @@ mixed private and public text and two accounts;
 PRIV-4 is covered at the gateway.
 [test_local_models.py](../../tests/ai_gateway/test_local_models.py) covers PRIV-7
 and [test_ollama.py](../../tests/ai_gateway/test_ollama.py) talks to a pretend
-Ollama. PRIV-5, COST-1 and KEYS-1 come with later tasks.
+Ollama. PRIV-5 is tested with the [AI queue](../extraction/README.md). COST-1
+and KEYS-1 come with later tasks.
 
 ## Where to look next
 

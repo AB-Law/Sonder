@@ -33,7 +33,9 @@ what works today. Its addresses are `/today` and `/today/2026-12-20`.
 - The header stays in place while the page changes, so keyboard focus stays on
   the button pressed.
 - Formatting stays closed until asked for, or Escape is pressed in the text.
-- Still to come from the design: the side menu and the Details panel.
+- The Details panel and the line saying who may read the page come from the
+  writing screen, through the same hand-in as the editor.
+- Still to come from the design: the side menu.
 
 ## Tests
 

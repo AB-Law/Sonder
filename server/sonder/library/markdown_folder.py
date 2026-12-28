@@ -15,7 +15,7 @@ from sonder.library.export_schemas import Export
 from sonder.library.file_names import Names
 from sonder.library.markdown import escape, to_markdown
 from sonder.notes.service import ArchivedGroup, ArchivedNote
-from sonder.spaces.service import ArchivedSpace
+from sonder.spaces.service import ArchivedTimelineSpace
 
 _LINK_WORDS: Mapping[LinkKind, str] = {
     LinkKind.RELATES_TO: "Relates to",
@@ -115,7 +115,7 @@ def _type_lines(export: Export, note: ArchivedNote) -> list[str]:
 
 def _group_lines(
     key: str,
-    groups: tuple[ArchivedGroup, ...] | tuple[ArchivedSpace, ...],
+    groups: tuple[ArchivedGroup, ...] | tuple[ArchivedTimelineSpace, ...],
     note_id: UUID,
 ) -> list[str]:
     names = [

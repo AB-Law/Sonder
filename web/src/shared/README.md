@@ -23,7 +23,7 @@ What more than one screen uses.
 | [libraryAddress.ts](libraryAddress.ts)     | The addresses in the Library           |
 | [searchAddress.ts](searchAddress.ts)       | Search's address and shortcut          |
 | [inboxAddress.ts](inboxAddress.ts)         | The Inbox's address and new captures   |
-| [spacesAddress.ts](spacesAddress.ts)       | The address of the list of spaces      |
+| [spacesAddress.ts](spacesAddress.ts)       | The addresses of Spaces                |
 | [FormDialog.tsx](FormDialog.tsx)           | A small form over the page             |
 | [controlStyles.ts](controlStyles.ts)       | Looks of plain buttons and fields      |
 | [groupApi.ts](groupApi.ts)                 | Tags and collections calls             |

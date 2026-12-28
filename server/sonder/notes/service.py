@@ -13,6 +13,7 @@ from sonder.notes.archive_schemas import (
 from sonder.notes.archive_service import read_notes_archive
 from sonder.notes.conflict_schemas import Choice, Conflict, ConflictChangedError
 from sonder.notes.conflict_service import Conflicts
+from sonder.notes.current_state import CurrentNote, current_note, every_note_id
 from sonder.notes.daily_repository import journal_notes as journal_notes_in
 from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError, WrittenDays
 from sonder.notes.daily_service import DailyPages
@@ -120,6 +121,7 @@ __all__ = [
     "ConflictChangedError",
     "Conflicts",
     "Content",
+    "CurrentNote",
     "DailyPage",
     "DailyPages",
     "FieldDefinition",
@@ -189,8 +191,10 @@ __all__ = [
     "VersionSummary",
     "WaitingThought",
     "WrittenDays",
+    "current_note",
     "delete_note",
     "ensure_note_types",
+    "every_note_id",
     "first_words",
     "holds_writing",
     "journal_notes_in",

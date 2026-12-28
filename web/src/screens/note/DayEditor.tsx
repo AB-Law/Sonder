@@ -1,20 +1,25 @@
 /** The editor for a daily page, with its toolbar and "Saved" placed outside. */
 import { EditorContent } from "@tiptap/react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 
 import type { DayEditorProps } from "../../shared/dayEditor";
+import { DayAbout } from "./DayAbout";
 import { canShow } from "./extensions";
 import { ImageBanners } from "./ImageBanners";
 import { ImageButton } from "./ImageButton";
+import { NoteDetails } from "./NoteDetails";
 import { ToolbarHint, useNoteEditor } from "./NoteEditor";
 import { SaveBanners, SaveLabel } from "./SaveStatus";
 import { Toolbar } from "./Toolbar";
+import { useFoundParagraph } from "./useFoundParagraph";
 import "./note.css";
 
 function Editable(props: DayEditorProps) {
   const { toolbarOpen, onOpenToolbar } = props;
   const toolbar = useRef<HTMLDivElement>(null);
+  // Closed until asked for, on every day.
+  const [details, setDetails] = useState(false);
   const { editor, state, images, picker } = useNoteEditor({
     noteId: props.noteId,
     content: props.content,
@@ -28,8 +33,21 @@ function Editable(props: DayEditorProps) {
     },
   });
 
+  useFoundParagraph(editor);
+
   return (
     <>
+      {createPortal(<DayAbout noteId={props.noteId} />, props.aboutSlot)}
+      {createPortal(
+        <NoteDetails
+          journal
+          noteId={props.noteId}
+          stored
+          open={details}
+          onOpen={setDetails}
+        />,
+        props.detailsSlot,
+      )}
       {createPortal(<SaveLabel state={state} />, props.statusSlot)}
       {createPortal(
         <div className="contents" hidden={!toolbarOpen}>

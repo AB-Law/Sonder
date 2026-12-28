@@ -6,32 +6,17 @@ from pathlib import Path
 from uuid import UUID
 
 from sonder.accounts.service import AccountId
+from sonder.extraction.service import AiQueue, JobKey
 from sonder.library.service import remove_image_file
 from sonder.notes.service import NoteDeleted, NoteSaved, PrivacyChanged
 
 logger = logging.getLogger(__name__)
 
 
-async def note_saved(owner_id: str, note_id: str, version_id: str) -> None:
-    """Nothing reads new text yet, so this only records that it arrived."""
-    saved = NoteSaved(
-        owner_id=AccountId(int(owner_id)),
-        note_id=UUID(note_id),
-        version_id=UUID(version_id),
-    )
-    logger.info("Note %s has a new version %s", saved.note_id, saved.version_id)
-
-
 async def note_deleted(owner_id: str, note_id: str) -> None:
     """Its data went with it. Nothing else is made from a note yet."""
     deleted = NoteDeleted(owner_id=AccountId(int(owner_id)), note_id=UUID(note_id))
     logger.info("Note %s was deleted", deleted.note_id)
-
-
-async def privacy_changed(owner_id: str, note_id: str) -> None:
-    """No AI reads notes yet, so nothing has to be undone or redone."""
-    changed = PrivacyChanged(owner_id=AccountId(int(owner_id)), note_id=UUID(note_id))
-    logger.info("Note %s has a new privacy setting or level", changed.note_id)
 
 
 def image_remover(files: Path) -> Callable[[str, str], Awaitable[None]]:
@@ -41,3 +26,40 @@ def image_remover(files: Path) -> Callable[[str, str], Awaitable[None]]:
         await remove_image_file(files, AccountId(int(owner_id)), UUID(image_id))
 
     return image_removed
+
+
+def note_saved(queue: AiQueue) -> Callable[[str, str, str], Awaitable[None]]:
+    """The job that lines up AI work for a note with a new text."""
+
+    async def saved_note(owner_id: str, note_id: str, version_id: str) -> None:
+        saved = NoteSaved(
+            owner_id=AccountId(int(owner_id)),
+            note_id=UUID(note_id),
+            version_id=UUID(version_id),
+        )
+        # The queue reads the newest version, which may be later than this one.
+        await queue.note_saved(saved.owner_id, saved.note_id)
+
+    return saved_note
+
+
+def privacy_changed(queue: AiQueue) -> Callable[[str, str], Awaitable[None]]:
+    """The job that follows a change to who may read a note."""
+
+    async def changed_privacy(owner_id: str, note_id: str) -> None:
+        changed = PrivacyChanged(
+            owner_id=AccountId(int(owner_id)), note_id=UUID(note_id)
+        )
+        await queue.privacy_changed(changed.owner_id, changed.note_id)
+
+    return changed_privacy
+
+
+def ai_job(queue: AiQueue) -> Callable[[str, str, str, str], Awaitable[None]]:
+    """The job that runs one AI task on one note."""
+
+    async def run_ai_job(owner: str, note_id: str, task: str, ticket: str) -> None:
+        key = {"owner": owner, "note_id": note_id, "task": task, "ticket": ticket}
+        await queue.run(JobKey.model_validate(key))
+
+    return run_ai_job

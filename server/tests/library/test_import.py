@@ -93,7 +93,18 @@ def _fill_spaces(client: TestClient, note: str) -> None:
     assert client.put(f"/spaces/{space['id']}/notes/{note}").is_success
     switches = {"status": True, "timeline": False}
     assert client.put(f"/spaces/{space['id']}/switches", json=switches).is_success
+    _fill_timeline(client, space["id"], note)
     _fill_separate_space(client, note)
+
+
+def _fill_timeline(client: TestClient, space: str, note: str) -> None:
+    coup, march = str(uuid4()), str(uuid4())
+    path = f"/spaces/{space}/timeline"
+    first = {"name": "Coup", "date": "1912", "note_id": note}
+    assert client.put(f"{path}/{coup}", json=first).is_success
+    place = {"side": "after", "anchor_id": coup, "words": "that winter"}
+    second = {"name": "March", "placement": place}
+    assert client.put(f"{path}/{march}", json=second).is_success
 
 
 def _fill_separate_space(client: TestClient, real: str) -> None:
@@ -225,6 +236,7 @@ def test_port_1_everything_matches_after_an_import(
     assert export.images
     assert export.decisions
     assert all(space.members for space in export.spaces)
+    assert [len(space.events) for space in export.spaces] == [2, 0]
     assert [space.kept_separate for space in export.spaces] == [False, True]
 
     assert load(target, tmp_path, exported) == 0
