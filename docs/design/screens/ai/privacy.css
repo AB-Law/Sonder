@@ -1,0 +1,95 @@
+/* The "Who may read it" row in Details, its choices and its warning. */
+.column {
+  max-width: 660px;
+  margin: 0 auto;
+  font: 400 19px/1.7 var(--writing);
+}
+
+.writing {
+  flex: 1;
+  overflow: auto;
+  padding: 32px 48px;
+}
+
+.column h1 {
+  font: 500 40px/1.2 var(--writing);
+}
+
+.column p.marked {
+  margin-left: -16px;
+  padding-left: 13px;
+  border-left: 3px solid var(--accent);
+}
+
+.reader h3 {
+  margin: 0 0 4px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.reader strong {
+  display: block;
+  font-size: 16px;
+}
+
+.details .reader p {
+  margin: 2px 0 10px;
+}
+
+.details .reader .notice {
+  padding: 10px 12px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  color: var(--ink);
+}
+
+.text {
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+dialog fieldset label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+dialog fieldset input {
+  flex: none;
+  width: 20px;
+  min-height: 20px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+}
+
+fieldset small {
+  display: block;
+  color: var(--quiet);
+}
+
+@media (max-width: 720px) {
+  .writing {
+    padding: 14px 20px 40px;
+  }
+
+  .column h1 {
+    font-size: 30px;
+  }
+
+  .reader .tool {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder: who may read a note</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="privacy.css" />
+  </head>
+  <body data-page="ai/privacy" data-place="library" data-states="note journal inbox journal-allowed no-ai private-link local-off cap-reached no-key failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path" id="path"></span>
+        <span class="status" role="status">Saved</span>
+        <button class="tool" type="button" data-opens="details" data-icon="details" aria-label="Details"></button>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="column">
+            <article>
+              <h1 id="title"></h1>
+              <p id="first"></p>
+              <p id="linked" data-when="private-link">I keep thinking about <a href="#later">what I wrote down at 2 am</a> when I walk the canal.</p>
+              <p id="last"></p>
+            </article>
+          </div>
+        </div>
+        <aside class="details" id="details" aria-label="Details" data-open="wide">
+          <button class="tool lined close" type="button" data-opens="details">Close</button>
+          <h2>Details</h2>
+          <section class="reader" aria-labelledby="reader-name">
+            <h3 id="reader-name">Who may read it</h3>
+            <div data-when="note journal inbox journal-allowed no-ai private-link local-off cap-reached no-key">
+              <strong id="level"></strong>
+              <p id="why"></p>
+              <p class="notice" data-when="private-link">1 paragraph stays on this computer, because it links to a private note. <button type="button" class="text" id="show">Show it</button></p>
+              <p class="notice" data-when="local-off" role="status">Waiting. AI will read this when AI on this computer is running.</p>
+              <p class="notice" data-when="cap-reached" role="status">Waiting. This month's limit for cloud AI is reached.</p>
+              <p class="notice" data-when="no-key">No cloud AI is set up yet, so only AI on this computer reads it. <a href="settings.html">AI settings</a></p>
+              <button class="tool lined" type="button" id="change">Change</button>
+            </div>
+            <div data-when="failed" role="alert">
+              <p>This did not load. No AI reads the note until it does.</p>
+              <button class="tool lined" type="button">Try again</button>
+            </div>
+          </section>
+          <h2>History</h2>
+          <p>4 versions, the last 4 minutes ago</p>
+        </aside>
+      </div>
+      <dialog id="choose" aria-labelledby="choose-name">
+        <form method="dialog">
+          <h2 id="choose-name">Who may read it</h2>
+          <fieldset>
+            <legend class="unseen">Who may read it</legend>
+            <label><input type="radio" name="level" value="cloud" /><span><strong>Cloud AI allowed</strong><small>May be sent to the company you chose. AI on this computer reads it too.</small></span></label>
+            <label><input type="radio" name="level" value="local" /><span><strong>Local AI only</strong><small>Only AI on this computer. Nothing leaves it.</small></span></label>
+            <label><input type="radio" name="level" value="none" /><span><strong>No AI</strong><small>No AI reads it, so it gets no suggestions.</small></span></label>
+          </fieldset>
+          <div class="actions">
+            <button class="tool lined" type="button" data-cancel>Cancel</button>
+            <button class="primary" value="save">Save</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="warn" role="alertdialog" aria-labelledby="warn-name" aria-describedby="warn-words">
+        <form method="dialog">
+          <h2 id="warn-name">Let a cloud AI read this?</h2>
+          <div id="warn-words">
+            <p>The words of <strong id="warn-note"></strong> may be sent over the internet to Anthropic.</p>
+            <p>This is for this one only. You can change it back, but what was already sent cannot be taken back.</p>
+          </div>
+          <div class="actions">
+            <button class="tool lined" type="button" data-cancel autofocus>Keep it private</button>
+            <button class="primary" value="allow">Allow cloud AI</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="privacy.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>
