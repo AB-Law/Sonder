@@ -52,6 +52,24 @@ class Version(Frozen):
     created_at: datetime
 
 
+class VersionSummary(Frozen):
+    """When one version was saved, without its text."""
+
+    id: UUID
+    number: int
+    based_on_id: UUID | None
+    created_at: datetime
+
+
+class Restore(Frozen):
+    """Bring back the text of `from_id`, as a new version after `based_on_id`."""
+
+    note_id: UUID
+    from_id: UUID
+    version_id: UUID
+    based_on_id: UUID
+
+
 class Saved(Frozen):
     """What a save stored.
 

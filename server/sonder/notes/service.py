@@ -58,10 +58,12 @@ from sonder.notes.schemas import (
     NoteNotFoundError,
     NoteSaved,
     Paragraph,
+    Restore,
     Saved,
     UnknownBaseError,
     Version,
     VersionIdReusedError,
+    VersionSummary,
 )
 from sonder.notes.tables import ObjectVersionRow
 from sonder.notes.text_search import NoteTextSearch, TextMatch, TextQuery
@@ -143,6 +145,7 @@ __all__ = [
     "NotesArchive",
     "Paragraph",
     "ParagraphKey",
+    "Restore",
     "Saved",
     "Sorting",
     "TextMatch",
@@ -154,6 +157,7 @@ __all__ = [
     "ValueChanges",
     "Version",
     "VersionIdReusedError",
+    "VersionSummary",
     "WaitingThought",
     "WrittenDays",
     "read_notes_archive",
@@ -196,6 +200,28 @@ class Notes:
                 raise NoteNotFoundError(note_id)
             version = to_version(row)
         return Note(version=version, paragraphs=paragraphs_in(version.content))
+
+    async def history(
+        self, owner: AccountId, note_id: UUID
+    ) -> tuple[VersionSummary, ...]:
+        """Every version of a note, newest first."""
+        async with self._database.transaction() as session:
+            found = await repository.version_summaries(session, owner, note_id)
+        # A stored note always has a version.
+        if not found:
+            raise NoteNotFoundError(note_id)
+        return found
+
+    async def restore(self, owner: AccountId, restore: Restore) -> Saved:
+        """Save an earlier text again. Every version stays as it was."""
+        old = await self.version(owner, restore.note_id, restore.from_id)
+        change = Change(
+            note_id=restore.note_id,
+            version_id=restore.version_id,
+            based_on_id=restore.based_on_id,
+            content=old.content,
+        )
+        return await self.save(owner, change)
 
     async def version(
         self, owner: AccountId, note_id: UUID, version_id: UUID

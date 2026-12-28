@@ -26,11 +26,13 @@ from sonder.notes.service import (
     NoteTypeNotFoundError,
     NoTimeZoneError,
     NotInInboxError,
+    Restore,
     Saved,
     UnknownBaseError,
     UnknownFieldError,
     Version,
     VersionIdReusedError,
+    VersionSummary,
 )
 
 # The status and words for each refusal. None repeats what was sent.
@@ -99,6 +101,15 @@ class Edit(BaseModel):
     content: Content
 
 
+class Restoring(BaseModel):
+    """The ID of the new version, and the version that is the latest now."""
+
+    model_config = ConfigDict(frozen=True)
+
+    version_id: UUID
+    based_on_id: UUID
+
+
 async def note_refused(_request: Request, error: Exception) -> JSONResponse:
     """Turns what the notes module raises into a reply."""
     for refusal, (code, words) in _REFUSALS.items():
@@ -111,6 +122,7 @@ def notes_router(notes: Notes) -> APIRouter:
     router = APIRouter(prefix="/notes", tags=["notes"])
     _add_write_routes(router, notes)
     _add_read_routes(router, notes)
+    _add_history_routes(router, notes)
     return router
 
 
@@ -148,3 +160,24 @@ def _add_read_routes(router: APIRouter, notes: Notes) -> None:
     )
     async def read_version(note_id: UUID, version_id: UUID, owner: Owner) -> Version:
         return await notes.version(owner, note_id, version_id)
+
+
+def _add_history_routes(router: APIRouter, notes: Notes) -> None:
+    @router.get("/{note_id}/versions", responses={status.HTTP_404_NOT_FOUND: {}})
+    async def history(note_id: UUID, owner: Owner) -> tuple[VersionSummary, ...]:
+        return await notes.history(owner, note_id)
+
+    @router.post(
+        "/{note_id}/versions/{version_id}/restore",
+        responses={status.HTTP_404_NOT_FOUND: {}, status.HTTP_409_CONFLICT: {}},
+    )
+    async def restore(
+        note_id: UUID, version_id: UUID, restoring: Restoring, owner: Owner
+    ) -> Saved:
+        wanted = Restore(
+            note_id=note_id,
+            from_id=version_id,
+            version_id=restoring.version_id,
+            based_on_id=restoring.based_on_id,
+        )
+        return await notes.restore(owner, wanted)
