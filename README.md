@@ -32,6 +32,13 @@ docker compose run --rm api python -m sonder.cli.reset_password
 It asks for the new password twice without showing it, then signs out every
 browser. Your notes are not touched. There is no reset by email or web page.
 
+## Take your writing out
+
+While signed in, open <http://127.0.0.1:5173/api/export/markdown> to download
+your notes as Markdown files, or
+<http://127.0.0.1:5173/api/export/json> for [everything, as data](server/sonder/library/export.md).
+The files are not encrypted, and they include your journal.
+
 ## Work on it
 
 You need [uv](https://docs.astral.sh/uv/), [Node](https://nodejs.org/) 24,
