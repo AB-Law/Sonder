@@ -11,18 +11,21 @@ checks input, calls a module and reports back.
   `docker compose run --rm api python -m sonder.cli.reset_password`.
   Without it, in `server/`:
   `uv run python -m sonder.cli.reset_password`.
+- `python -m sonder.cli.import_json <file.zip>` in
+  [import_json.py](import_json.py) loads a JSON export into an empty Sonder. See
+  [how to run it](../library/export.md#load-it-again).
 
 ## Rules that must stay true
 
 1. A password is typed at a hidden prompt. It is never an argument, never shown
    and never logged. If the terminal cannot hide typing, nothing happens.
-2. The command takes no arguments and does not repeat one back.
+2. `reset_password` takes no arguments and does not repeat one back.
 3. Whatever it refuses, the old password still works.
 
 ## Tests
 
-[tests/cli](../../tests/cli/test_reset_password.py). Test case IDs start with
-`ACCT`.
+[tests/cli](../../tests/cli/test_reset_password.py), with `ACCT` test case IDs.
+The import is tested in [tests/library](../../tests/library/test_import.py).
 
 ## Where to look next
 

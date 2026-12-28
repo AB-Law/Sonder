@@ -19,7 +19,7 @@ and the data and errors in [schemas.py](schemas.py).
 | `NoteMaps.positions(owner, map_note_id)` | The boxes placed on that map |
 
 `read_graph_archive(session, owner)` gives an export every link, in any review
-state, and every map position.
+state, and every map position. `restore_graph_archive` puts them back.
 
 A link's kind is relates to (the default), causes, part of or contradicts.
 

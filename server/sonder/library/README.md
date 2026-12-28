@@ -5,16 +5,17 @@ Imports, files and export. It is in the features layer.
 ## Public functions
 
 Other modules use only [service.py](service.py): the `Images` and `Exports`
-classes, and their data and errors, defined in [schemas.py](schemas.py) and
-[export_schemas.py](export_schemas.py).
+and `Imports` classes, and their data and errors, defined in [schemas.py](schemas.py),
+[export_schemas.py](export_schemas.py) and [import_schemas.py](import_schemas.py).
 
 | Method | Does |
 | --- | --- |
 | `add(owner, note_id, image_id, data)` | Keeps an image for a note |
 | `read(owner, image_id)` | The image and its kind |
 | `Exports.write(owner, format, target)` | [Everything, as a zip](export.md) |
+| `Imports.load(owner, zip)` | [Loads a JSON export](export.md#load-it-again) into an empty Sonder |
 
-Imports are not built yet.
+Importing a folder of Markdown is not built yet.
 
 ## The files
 
@@ -23,6 +24,8 @@ Imports are not built yet.
 - [repository.py](repository.py): the database queries.
 - [export_service.py](export_service.py), [markdown_folder.py](markdown_folder.py),
   [markdown.py](markdown.py) and [file_names.py](file_names.py): the export.
+- [import_service.py](import_service.py) and [import_file.py](import_file.py):
+  the import.
 - [tables.py](tables.py): the `image` table, made by migration
   [issue51](../../migrations/versions/issue51_images_in_notes.py).
 
@@ -47,13 +50,12 @@ Imports are not built yet.
 ## Tests
 
 [tests/library](../../tests/library/test_images.py) covers adding and reading,
-two accounts and which files are refused. The planned test cases PORT-1 to
-PORT-4 are still to come. BACK-1 is in [backup](../../../backup/README.md).
-two accounts and which files are refused.
+two accounts and which files are refused. BACK-1 is in [backup](../../../backup/README.md).
 [test_export.py](../../tests/library/test_export.py) covers both exports and
 SAVE-8, and [test_markdown.py](../../tests/library/test_markdown.py) the text
-and file names. PORT-2 is checked by hand. PORT-1, PORT-3, PORT-4 and BACK-1
-are still to come.
+and file names. PORT-2 is checked by hand.
+[test_import.py](../../tests/library/test_import.py) covers PORT-1 and PORT-5 to
+PORT-11. PORT-3, PORT-4 and BACK-1 are still to come.
 
 ## Where to look next
 

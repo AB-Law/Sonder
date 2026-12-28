@@ -8,6 +8,7 @@ from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph import map_repository, repository
 from sonder.graph.maps import NoteMaps
+from sonder.graph.restore import restore_graph_archive
 from sonder.graph.schemas import (
     Backlink,
     BoxPosition,
@@ -49,6 +50,7 @@ __all__ = [
     "ReviewState",
     "UnknownParagraphError",
     "read_graph_archive",
+    "restore_graph_archive",
 ]
 
 

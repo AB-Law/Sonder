@@ -11,6 +11,15 @@ from sonder.library.export_schemas import FORMAT_VERSION, Export
 from sonder.library.export_service import JSON_NAME, ExportFormat, Exports
 from sonder.library.files import ImageFiles
 from sonder.library.image_kinds import kind_of
+from sonder.library.import_schemas import (
+    DamagedExportError,
+    Imported,
+    ImportRefusedError,
+    NotAnExportError,
+    NotEmptyError,
+    UnknownVersionError,
+)
+from sonder.library.import_service import Imports
 from sonder.library.schemas import (
     MAX_IMAGE_BYTES,
     Image,
@@ -29,6 +38,7 @@ __all__ = [
     "FORMAT_VERSION",
     "JSON_NAME",
     "MAX_IMAGE_BYTES",
+    "DamagedExportError",
     "Export",
     "ExportFormat",
     "Exports",
@@ -40,7 +50,13 @@ __all__ = [
     "ImageNoteNotFoundError",
     "ImageTooLargeError",
     "Images",
+    "ImportRefusedError",
+    "Imported",
+    "Imports",
+    "NotAnExportError",
     "NotAnImageError",
+    "NotEmptyError",
+    "UnknownVersionError",
 ]
 
 

@@ -46,6 +46,7 @@ from sonder.notes.list_schemas import (
 from sonder.notes.list_service import NoteList
 from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.references import NoteReferences, ParagraphKey
+from sonder.notes.restore_service import holds_writing, restore_notes_archive
 from sonder.notes.schemas import (
     NOTE_SAVED_JOB,
     Change,
@@ -160,7 +161,9 @@ __all__ = [
     "VersionSummary",
     "WaitingThought",
     "WrittenDays",
+    "holds_writing",
     "read_notes_archive",
+    "restore_notes_archive",
 ]
 
 

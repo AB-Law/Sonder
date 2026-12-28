@@ -30,10 +30,9 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 [Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences` gives other
 modules `names`, `paragraph_texts`, `journal_notes` and `inbox_notes` for note IDs.
 A note's name is its first paragraph with words, cut at 200 characters.
-`read_notes_archive` gives an export every row of one owner.
+Export reads with `read_notes_archive`; import uses `restore_notes_archive`.
 A field is text, a number, a date (`2026-01-31`) or a choice from a list.
-`owner` is the `AccountId` of the person signed in. A refused request raises a
-`NoteError` and changes nothing.
+`owner` is the signed-in `AccountId`. A refusal raises `NoteError`, changes nothing.
 Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../worker/README.md).
 
 ## The files
@@ -45,6 +44,7 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 - `type_*.py` and `group_*.py`: the same parts for types and for groups.
 - [field_values.py](field_values.py): which values each kind of field accepts.
 - [versions.py](versions.py) stores a version; `archive_*.py` reads for export.
+- [restore_service.py](restore_service.py) puts an export back.
 
 ## Tables
 
@@ -112,7 +112,7 @@ the tables. [test_owners.py](../../tests/notes/test_owners.py) covers two accoun
 [test_note_types.py](../../tests/notes/test_note_types.py) covers types on the
 database, and [test_field_values.py](../../tests/notes/test_field_values.py)
 which values are accepted, [test_history.py](../../tests/notes/test_history.py)
-HIST-1. Endpoints: [tests/api](../../tests/api). To come: the rest of SAVE-1 to 8.
+HIST-1. Endpoints: [tests/api](../../tests/api). To come: more of SAVE-1 to 8.
 
 ## Where to look next
 

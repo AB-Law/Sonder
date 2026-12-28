@@ -1,0 +1,92 @@
+"""Loads a JSON export into an empty Sonder: all of it, or nothing."""
+
+import asyncio
+from collections.abc import Sequence
+from pathlib import Path
+from uuid import UUID
+from zipfile import ZipFile
+
+from sqlalchemy.exc import DataError, IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from sonder.accounts.service import AccountId
+from sonder.database.service import Database
+from sonder.graph.service import restore_graph_archive
+from sonder.library import repository
+from sonder.library.export_schemas import ArchivedImage, Export
+from sonder.library.files import ImageFiles
+from sonder.library.import_file import opened, read_export, read_image
+from sonder.library.import_schemas import DamagedExportError, Imported, NotEmptyError
+from sonder.library.tables import ImageRow
+from sonder.notes.service import NoteError, holds_writing, restore_notes_archive
+
+
+class Imports:
+    """Brings an export back as the given owner's own."""
+
+    def __init__(self, database: Database, folder: Path) -> None:
+        self._database = database
+        self._files = ImageFiles(folder)
+
+    async def load(self, owner: AccountId, source: Path) -> Imported:
+        """Raises ImportRefusedError, or OSError for a file that cannot be read."""
+        with opened(source) as archive:
+            export = await asyncio.to_thread(read_export, archive)
+            await self._store(owner, archive, export)
+        missing = sum(image.file is None for image in export.images)
+        return Imported(
+            notes=len(export.notes.notes),
+            images=len(export.images) - missing,
+            missing_images=missing,
+        )
+
+    async def _store(self, owner: AccountId, archive: ZipFile, export: Export) -> None:
+        written: list[UUID] = []
+        try:
+            async with self._database.transaction() as session:
+                if await holds_writing(session, owner):
+                    raise NotEmptyError
+                await restore_notes_archive(session, owner, export.notes)
+                await restore_graph_archive(session, owner, export.graph)
+                await _add_image_rows(session, owner, export.images)
+                await self._write_images(owner, archive, export.images, written)
+        except BaseException as error:
+            # The database has undone its part. The new files are undone here.
+            for image_id in written:
+                await self._files.remove(owner, image_id)
+            if isinstance(error, IntegrityError | DataError | NoteError):
+                raise DamagedExportError from None
+            raise
+
+    async def _write_images(
+        self,
+        owner: AccountId,
+        archive: ZipFile,
+        images: Sequence[ArchivedImage],
+        written: list[UUID],
+    ) -> None:
+        """Adds to `written` each file that was not there before."""
+        for image in images:
+            if image.file is None:
+                continue
+            data = await asyncio.to_thread(read_image, archive, image, image.file)
+            if await self._files.read(owner, image.id) is None:
+                written.append(image.id)
+            await self._files.write(owner, image.id, data)
+
+
+async def _add_image_rows(
+    session: AsyncSession, owner: AccountId, images: Sequence[ArchivedImage]
+) -> None:
+    rows = (
+        ImageRow(
+            id=image.id,
+            owner_id=owner,
+            note_id=image.note_id,
+            content_type=image.content_type,
+            sha256=image.sha256,
+            created_at=image.created_at,
+        )
+        for image in images
+    )
+    await repository.add_all(session, rows)

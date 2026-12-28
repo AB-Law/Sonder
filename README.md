@@ -47,6 +47,8 @@ your notes as Markdown files, or
 <http://127.0.0.1:5173/api/export/json> for [everything, as data](server/sonder/library/export.md).
 The files are not encrypted, and they include your journal.
 
+A JSON export can be [loaded into an empty Sonder](server/sonder/library/export.md#load-it-again).
+
 ## Work on it
 
 You need [uv](https://docs.astral.sh/uv/), [Node](https://nodejs.org/) 24,

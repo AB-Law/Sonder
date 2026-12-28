@@ -20,6 +20,11 @@ class ImageFiles:
     async def read(self, owner: AccountId, image_id: UUID) -> bytes | None:
         return await asyncio.to_thread(_read, self._path(owner, image_id))
 
+    async def remove(self, owner: AccountId, image_id: UUID) -> None:
+        """Only for a file whose row was never saved."""
+        path = self._path(owner, image_id)
+        await asyncio.to_thread(path.unlink, missing_ok=True)
+
     def _path(self, owner: AccountId, image_id: UUID) -> Path:
         return self._root / str(int(owner)) / str(image_id)
 
