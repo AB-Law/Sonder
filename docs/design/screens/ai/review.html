@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder review queue</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="../library/library.css" />
+    <link rel="stylesheet" href="settings.css" />
+    <link rel="stylesheet" href="found.css" />
+    <link rel="stylesheet" href="review.css" />
+  </head>
+  <body data-page="ai/review" data-place="review" data-states="waiting match other-world empty decided loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Review</span>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <div data-when="waiting match other-world empty decided">
+              <h1>Review</h1>
+              <p class="lead">AI asks here before it joins two things. Nothing changes until you answer.</p>
+              <nav class="sub" aria-label="Review">
+                <button type="button" data-view="queue" aria-pressed="true">To decide (<span id="left">3</span>)</button>
+                <button type="button" data-view="decided" aria-pressed="false">Decided</button>
+                <button type="button" class="by-hand" data-merge>Merge two yourself</button>
+              </nav>
+
+              <section id="queue" aria-live="polite">
+                <article class="card" data-card="people">
+                  <p class="about"><span class="ai">AI</span> Person · Real life · Compared on this computer only</p>
+                  <h2>Are these the same person?</h2>
+                  <p class="why">Both are tied to the market road and a grandmother who calls it “the river”.</p>
+                  <div class="sides">
+                    <div>
+                      <h3>Ada Okafor</h3>
+                      <p class="meta">In 3 notes</p>
+                      <blockquote>“Ada Okafor says her grandmother still calls the market road ‘the river’.”</blockquote>
+                      <a href="#later">Why cities forget their rivers</a>
+                    </div>
+                    <div>
+                      <h3>Ada</h3>
+                      <p class="meta">In 1 note</p>
+                      <blockquote>“Ada walked me down the market road and told me about her gran.”</blockquote>
+                      <a href="#later">Monday, 21 December</a>
+                    </div>
+                  </div>
+                  <p class="effect">Approve: one person, “Ada Okafor”, with all 4 mentions. Your words are not changed, and you can split them again.</p>
+                </article>
+
+                <article class="card" data-card="match" hidden>
+                  <p class="about"><span class="ai">AI</span> Unsure match · Real life</p>
+                  <h2>Is “the minister” your note <i>The minister</i>?</h2>
+                  <p class="why">The words match, but your note does not mention water or roads.</p>
+                  <div class="sides">
+                    <div>
+                      <h3>In this sentence</h3>
+                      <blockquote>“The minister signed the order that put the water under the road.”</blockquote>
+                      <a href="#later">Why cities forget their rivers</a>
+                    </div>
+                    <div>
+                      <h3>Your note</h3>
+                      <blockquote>“The minister never answers a question he can postpone.”</blockquote>
+                      <a href="#later">The minister</a>
+                    </div>
+                  </div>
+                  <p class="effect">Approve: the sentence is linked to your note. You can remove the link later.</p>
+                </article>
+
+                <article class="card" data-card="place" hidden>
+                  <p class="about"><span class="ai">AI</span> Place · The Salt Coast only</p>
+                  <h2>Are these the same place?</h2>
+                  <p class="why">Both have the only lighthouse and are reached at low tide.</p>
+                  <div class="sides">
+                    <div>
+                      <h3>Gull Point</h3>
+                      <p class="meta">In 2 notes</p>
+                      <blockquote>“At low tide you can walk to the lamp on Gull Point.”</blockquote>
+                      <a href="#later">The lighthouse keeper</a>
+                    </div>
+                    <div>
+                      <h3>The Point</h3>
+                      <p class="meta">In 1 note</p>
+                      <blockquote>“Nobody crosses to the Point once the water turns.”</blockquote>
+                      <a href="#later">Tide tables</a>
+                    </div>
+                  </div>
+                  <p class="effect">Approve: one place, “Gull Point”, with all 3 mentions. You can split them again.</p>
+                </article>
+
+                <div class="answers" id="answers">
+                  <button class="primary" type="button" data-act="approve">Approve <kbd>A</kbd></button>
+                  <button class="tool lined" type="button" data-act="reject">Reject <kbd>R</kbd></button>
+                  <button class="tool lined" type="button" data-act="edit">Edit <kbd>E</kbd></button>
+                  <button class="tool lined" type="button" data-act="skip">Skip for now</button>
+                </div>
+                <p class="last" id="last" role="status" hidden>
+                  <span id="said"></span>
+                  <button type="button" class="tool lined" data-act="undo">Undo <kbd>U</kbd></button>
+                </p>
+                <div class="nothing" id="nothing" hidden>
+                  <h2>Nothing to decide</h2>
+                  <p>New questions appear here after AI reads your notes. Links it is sure about are added without asking, and marked <span class="ai">AI</span>.</p>
+                </div>
+              </section>
+
+              <section id="decided" hidden>
+                <ul class="rows">
+                  <li>
+                    <div class="words"><strong>“R. Lane” and “Rosa Lane” are one person</strong><p class="meta">You approved this on 27 December</p></div>
+                    <button class="tool lined" type="button" data-say="Split. Every mention is back with its own name.">Split apart</button>
+                  </li>
+                  <li>
+                    <div class="words"><strong>“The canal” is not your note “Canal Street”</strong><p class="meta">You rejected this on 27 December. AI will not ask again.</p></div>
+                    <button class="tool lined" type="button" data-say="Taken back. The question is in To decide again.">Take back</button>
+                  </li>
+                </ul>
+              </section>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading what to review</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>Review did not open</h1>
+              <p>Sonder is not answering. Your notes and answers are unchanged.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <dialog id="edit-people" aria-labelledby="edit-people-name">
+        <form method="dialog">
+          <h2 id="edit-people-name">Which name should stay?</h2>
+          <label>Name<input list="names" value="Ada Okafor" /></label>
+          <datalist id="names"><option value="Ada Okafor"></option><option value="Ada"></option></datalist>
+          <div class="actions">
+            <button class="tool lined" value="">Cancel</button>
+            <button class="primary" value="save">Approve with this name</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="edit-match" aria-labelledby="edit-match-name">
+        <form method="dialog">
+          <h2 id="edit-match-name">Which note is it?</h2>
+          <label>Note<select><option>The minister for water</option><option>The minister</option></select></label>
+          <div class="actions">
+            <small>Only notes from Real life are listed.</small>
+            <button class="tool lined" value="">Cancel</button>
+            <button class="primary" value="save">Link this one</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="merge-form" aria-labelledby="merge-name">
+        <form method="dialog">
+          <h2 id="merge-name">Merge two yourself</h2>
+          <label>Keep<select><option>Rosa Lane · person · Real life</option></select></label>
+          <label>And add to it<select><option>Rosie · person · Real life</option></select></label>
+          <div class="actions">
+            <small>Only things from the same world are listed. Real life and a story are never merged.</small>
+            <button class="tool lined" value="">Cancel</button>
+            <button class="primary" value="save">Merge</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="review.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

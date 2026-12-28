@@ -48,6 +48,15 @@ Part of [Screen designs](README.md).
   removes the pair for good.
 - **Search by meaning:** notes with your words come first, then "Close in
   meaning". With local AI off, search says so and shows words only.
+- **Review:** in the menu after Spaces; on a phone, under More. One question at
+  a time with both sources. A approves, R rejects, E edits, U undoes; the letters
+  do nothing while you type. Skip puts a question at the end.
+- **Merging:** AI always asks first. "Decided" lists your answers, to split apart
+  or take back. You can also merge two yourself. Only things from the same world
+  are offered. Contradictions stay on the note.
+- **Read everything again:** under AI settings. Cost is shown first. Today's
+  results stay in use until you choose; cancel changes nothing. Using the new
+  results asks first and cannot be undone. Your answers carry over.
 - **Fonts:** Instrument Serif for visitors, Newsreader for writing, Inter for
   buttons and labels.
 - **Spaces:** proposed, see [screens/spaces](screens/spaces/README.md). Rows, not
