@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder space overview</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="spaces.css" />
+  </head>
+  <body data-page="spaces/overview" data-place="spaces" data-states="story research blank arrange add-block settings keep-separate offline loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path"><a href="spaces.html">Spaces</a> / <span id="crumb"></span></span>
+        <span class="status trouble" role="status" data-when="offline">Showing the copy on this device</span>
+        <span class="ends">
+          <button class="tool lined" type="button" id="arrange" aria-pressed="false">Arrange</button>
+          <button class="tool lined" type="button" id="open-settings" aria-label="Space settings"><span class="long">Space&nbsp;</span>settings</button>
+        </span>
+      </header>
+      <p class="banner" data-when="offline">Sonder is offline. The space can be changed when the connection is back.</p>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <div id="content" data-when="story research blank arrange add-block settings keep-separate offline">
+              <h1 id="space-name"></h1>
+              <p class="lead" id="about"></p>
+              <nav class="sub" id="tabs" aria-label="This space" hidden>
+                <a href="overview.html" aria-current="page">Overview</a>
+                <a href="#later">Timeline</a>
+              </nav>
+              <p class="undo" id="undo-line" hidden><span id="removed"></span> <button class="tool lined" type="button" id="undo">Undo</button></p>
+              <div id="blocks"></div>
+              <div class="nothing" id="bare" hidden>
+                <h2>Nothing here yet</h2>
+                <p>A block is a live list of one kind of note, such as people or open questions.</p>
+              </div>
+              <button class="tool lined" type="button" id="add-block">+ Add block</button>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading the space</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>This space did not open</h1>
+              <p>Sonder is not answering. Nothing you wrote is lost.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dialog id="picker" aria-labelledby="picker-name">
+        <form method="dialog">
+          <h2 id="picker-name">Add a block</h2>
+          <p class="lead">It lists this space's notes of one kind.</p>
+          <div class="picks" id="picks"></div>
+          <div class="actions"><button class="tool lined" type="button" data-cancel>Cancel</button></div>
+        </form>
+      </dialog>
+      <dialog id="settings" aria-labelledby="settings-name">
+        <form method="dialog">
+          <h2 id="settings-name">Space settings</h2>
+          <label>Name<input id="rename" /></label>
+          <label class="choice">
+            <input type="checkbox" id="separate" role="switch" />
+            <span><strong>Keep separate</strong><small>Its names and facts never mix with your other notes.</small></span>
+          </label>
+          <label class="choice">
+            <input type="checkbox" id="status" role="switch" />
+            <span><strong>Status labels</strong><small>Mark each note draft, canon or discarded.</small></span>
+          </label>
+          <label class="choice">
+            <input type="checkbox" id="timeline" role="switch" />
+            <span><strong>Timeline</strong><small>Put events in order, with real or invented dates.</small></span>
+          </label>
+          <div class="actions">
+            <button class="tool danger" type="button" id="remove-space">Remove space</button>
+            <small></small>
+            <button class="primary" value="done">Done</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="split" aria-labelledby="split-name">
+        <form method="dialog">
+          <h2 id="split-name">Split 3 notes first</h2>
+          <p class="lead">City research shares these with your other notes. Choose what happens to each, then it can be kept separate.</p>
+          <ul class="shared">
+            <li><label><span><strong>Jane Jacobs</strong><small>Also mentioned in your journal</small></span><select><option>Copy into this space</option><option>Take out of this space</option></select></label></li>
+            <li><label><span><strong>The Hidden Thames</strong><small>Also in the collection “To read”</small></span><select><option>Copy into this space</option><option>Take out of this space</option></select></label></li>
+            <li><label><span><strong>A walk by the canal</strong><small>Also in Allotment year</small></span><select><option>Take out of this space</option><option>Copy into this space</option></select></label></li>
+          </ul>
+          <p class="fine">A copy is a new note that belongs only to City research. The original stays where it is.</p>
+          <div class="actions">
+            <button class="tool lined" type="button" data-cancel>Cancel</button>
+            <button class="primary" value="split">Split and keep separate</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="removing" aria-labelledby="removing-name">
+        <form method="dialog">
+          <h2 id="removing-name">Remove this space?</h2>
+          <p>Only the space goes. Its notes stay in your Library.</p>
+          <div class="actions">
+            <button class="tool lined" type="button" data-cancel>Cancel</button>
+            <button class="primary" value="remove">Remove space</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="overview.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

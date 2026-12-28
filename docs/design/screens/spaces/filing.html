@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder note in a space</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="spaces.css" />
+  </head>
+  <body data-page="spaces/filing" data-place="library" data-states="in-a-space suggested not-sure kept-separate move">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Library / Ideas</span>
+        <span class="status" role="status">Saved</span>
+        <button class="tool" type="button" data-opens="details" data-icon="details" aria-label="Details"></button>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="column">
+            <h1 id="title">Why cities forget their rivers</h1>
+            <div class="doc" id="text">
+              <p>Most cities were founded because of water, and then spent a century hiding it. Rivers get covered, renamed or turned into drains.</p>
+              <p>The old survey map marks streams where there are now parking lots.</p>
+            </div>
+          </div>
+        </div>
+        <aside class="details" id="details" aria-label="Details" data-open="wide">
+          <button class="tool lined close" type="button" data-opens="details">Close</button>
+          <h2>Space</h2>
+          <ul class="chips" id="chips" aria-label="Spaces this note is in"></ul>
+          <p id="none">Not in a space.</p>
+          <div class="suggestion" data-when="suggested">
+            <p>Suggested: <strong>City research</strong></p>
+            <button class="primary" type="button" id="accept">Add</button>
+            <button class="tool lined" type="button" id="dismiss">Not this</button>
+          </div>
+          <p data-when="not-sure">Not sure which space this belongs to.</p>
+          <p id="only" hidden>This space is kept separate, so the note belongs only here. Remove it to add it to another.</p>
+          <div id="adder"><label>Add to a space<select id="add-to"><option value="">Choose…</option><option>City research</option><option>Allotment year</option><option value="separate">The Salt Road (kept separate)</option></select></label></div>
+          <h2>Details</h2>
+          <label>Type<select><option>Idea</option></select></label>
+          <label>Who may read it<select><option>Cloud AI allowed</option></select></label>
+        </aside>
+      </div>
+      <dialog id="moving" aria-labelledby="moving-name">
+        <form method="dialog">
+          <h2 id="moving-name">Move to The Salt Road?</h2>
+          <p>The Salt Road is kept separate. This note will leave City research and belong only there.</p>
+          <div class="actions">
+            <button class="tool lined" type="button" data-cancel>Cancel</button>
+            <button class="primary" value="move">Move note</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="filing.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

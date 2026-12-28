@@ -1,8 +1,7 @@
 # Screen designs
 
 Clickable designs for the front page, register, sign in, the daily page, the
-writing screen, the Inbox, search, the Library, links, history, conflicts, AI
-settings and who may read a note. They are pictures you can press, not app code: nothing is saved
+writing screen, the Inbox, search, the Library, links, history, conflicts and spaces. They are pictures you can press, not app code: nothing is saved
 or sent. The web app follows them but does not import them.
 
 ## Open them
@@ -23,10 +22,14 @@ fonts come from Google here; the app should ship its own copies.
 | [Library](screens/library/library.html) | [Ink](screens/library/pictures/ink.png) | [Paper](screens/library/pictures/paper.png) | [Phone](screens/library/pictures/phone.png) |
 | [Note types](screens/library/types.html) | [Ink](screens/library/pictures/types-ink.png) | [Paper](screens/library/pictures/types-paper.png) | [Phone](screens/library/pictures/types-phone.png) |
 | [Links](screens/links/links.html) | [Ink](screens/links/pictures/ink.png), [@ picker](screens/links/pictures/picker.png) | [Paper](screens/links/pictures/paper.png) | [Phone](screens/links/pictures/phone.png), [@ picker](screens/links/pictures/picker-phone.png) |
+| [Spaces](screens/spaces/README.md) (waiting for approval) | [Ink](screens/spaces/pictures/overview-ink.png) | [Paper](screens/spaces/pictures/overview-paper.png) | [Phone](screens/spaces/pictures/overview-phone-ink.png) |
 | [Version history](screens/history/history.html) | [Ink](screens/history/pictures/ink.png) | [Paper](screens/history/pictures/paper.png) | [Phone](screens/history/pictures/phone.png) |
 | [Two versions](screens/conflict/conflict.html) | [Ink](screens/conflict/pictures/ink.png) | [Paper](screens/conflict/pictures/paper.png) | [Phone](screens/conflict/pictures/phone.png) |
 | [AI settings](screens/ai/settings.html) | [Ink](screens/ai/pictures/settings-ink.png), [limit reached](screens/ai/pictures/settings-cap.png), [local AI off](screens/ai/pictures/settings-local-off.png), [no key](screens/ai/pictures/settings-no-key.png) | [Paper](screens/ai/pictures/settings-paper.png) | [Phone](screens/ai/pictures/settings-phone.png) |
 | [Who may read a note](screens/ai/privacy.html) | [Ink](screens/ai/pictures/privacy-ink.png), [choices](screens/ai/pictures/privacy-choices.png), [warning](screens/ai/pictures/privacy-warning.png), [private link](screens/ai/pictures/privacy-link.png), [waiting](screens/ai/pictures/privacy-waiting.png) | [Paper](screens/ai/pictures/privacy-paper.png) | [Phone](screens/ai/pictures/privacy-phone.png), [warning](screens/ai/pictures/privacy-warning-phone.png) |
+| [Space notes](screens/status/status.html) | [Ink](screens/status/pictures/ink.png) | [Paper](screens/status/pictures/paper.png) | [Phone](screens/status/pictures/phone.png) |
+| [Note status](screens/status/note.html) | [Ink](screens/status/pictures/note-ink.png) | [Paper](screens/status/pictures/note-paper.png) | [Phone](screens/status/pictures/note-phone.png) |
+| [Timeline](screens/timeline/timeline.html) | [Ink](screens/timeline/pictures/ink.png), [circle refused](screens/timeline/pictures/circular.png) | [Paper](screens/timeline/pictures/paper.png) | [Phone](screens/timeline/pictures/phone.png) |
 
 ## Folders
 
