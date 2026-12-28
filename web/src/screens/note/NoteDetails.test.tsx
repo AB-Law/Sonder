@@ -168,3 +168,13 @@ test("beside the text it takes no focus and stays open", () => {
 
   expect(panel()).not.toBeNull();
 });
+
+test("a journal page offers no type and no delete", () => {
+  fakeApi({});
+  render(<NoteDetails journal noteId="n1" stored open onOpen={() => null} />);
+
+  expect(screen.getByText("Who may read it")).toBeDefined();
+  expect(screen.getByRole("button", { name: "History" })).toBeDefined();
+  expect(screen.queryByRole("button", { name: "Delete note" })).toBeNull();
+  expect(screen.queryByText("Loading details…")).toBeNull();
+});
