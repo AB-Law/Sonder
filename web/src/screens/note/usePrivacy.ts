@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import type { PrivacyDetail, PrivacyLevel } from "../../api/client";
 import { useLoad } from "../../shared/useLoad";
 import { choosePrivacy, readPrivacy } from "./privacyApi";
+import { tellPrivacy } from "./privacyChanges";
 import { settingFor } from "./privacyWords";
 
 export function usePrivacy(noteId: string) {
@@ -20,6 +21,7 @@ export function usePrivacy(noteId: string) {
       return "That was not saved. Try again.";
     }
     replace(stored);
+    tellPrivacy(noteId, stored);
     setSaved("Saved");
     return "";
   }

@@ -11,6 +11,7 @@ interface Props {
   today: string;
   changed: ReadonlyMap<string, boolean>;
   onStatusSlot: (element: HTMLDivElement | null) => void;
+  onDetailsSlot: (element: HTMLDivElement | null) => void;
   toolbarOpen: boolean;
   onToggleToolbar: () => void;
 }
@@ -28,7 +29,7 @@ function useSteps(day: string, today: string) {
 }
 
 export function DayHeader(props: Props) {
-  const { day, today, onStatusSlot } = props;
+  const { day, today, onStatusSlot, onDetailsSlot } = props;
   const { previous, next } = useSteps(day, today);
 
   return (
@@ -72,6 +73,7 @@ export function DayHeader(props: Props) {
       >
         Aa
       </button>
+      <div ref={onDetailsSlot} className="contents" />
     </header>
   );
 }

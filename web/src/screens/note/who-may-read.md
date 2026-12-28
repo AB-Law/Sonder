@@ -10,6 +10,8 @@ are on the [server](../../../../server/sonder/notes/privacy.md).
   "Change", with [usePrivacy.ts](usePrivacy.ts) and
   [privacyApi.ts](privacyApi.ts).
 - [PrivacyDialogs.tsx](PrivacyDialogs.tsx): the three choices and the warning.
+- [DayAbout.tsx](DayAbout.tsx): the line under a daily page's date, told of a
+  change by [privacyChanges.ts](privacyChanges.ts).
 - [privacyWords.ts](privacyWords.ts): the words, and what a choice sends.
 - [showParagraph.ts](showParagraph.ts): "Show it" asks the editor for a paragraph.
 
@@ -30,5 +32,6 @@ are on the [server](../../../../server/sonder/notes/privacy.md).
 ## Tests
 
 [Reader.test.tsx](Reader.test.tsx) covers the choices, the warning and failures,
-and [privacy.spec.ts](../../../e2e/privacy.spec.ts) allows and withdraws the
-cloud by keyboard.
+and [DayAbout.test.tsx](DayAbout.test.tsx) the daily page's line, and
+[privacy.spec.ts](../../../e2e/privacy.spec.ts) allows and withdraws the
+cloud by keyboard, on a note and on a day.
