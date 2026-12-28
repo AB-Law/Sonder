@@ -1,5 +1,6 @@
 """Reads and writes the image table. Every query is limited to one owner."""
 
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import select
@@ -28,3 +29,12 @@ async def by_id(
     return await session.scalar(
         select(ImageRow).where(ImageRow.id == image_id, ImageRow.owner_id == owner)
     )
+
+
+async def all_of(session: AsyncSession, owner: AccountId) -> Sequence[ImageRow]:
+    rows = await session.scalars(
+        select(ImageRow)
+        .where(ImageRow.owner_id == owner)
+        .order_by(ImageRow.created_at, ImageRow.id)
+    )
+    return rows.all()

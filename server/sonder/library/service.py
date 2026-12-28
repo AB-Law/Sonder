@@ -7,6 +7,8 @@ from uuid import UUID
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.library import repository
+from sonder.library.export_schemas import FORMAT_VERSION, Export
+from sonder.library.export_service import JSON_NAME, ExportFormat, Exports
 from sonder.library.files import ImageFiles
 from sonder.library.image_kinds import kind_of
 from sonder.library.schemas import (
@@ -24,7 +26,12 @@ from sonder.library.tables import ImageRow
 from sonder.notes.service import NoteReferences
 
 __all__ = [
+    "FORMAT_VERSION",
+    "JSON_NAME",
     "MAX_IMAGE_BYTES",
+    "Export",
+    "ExportFormat",
+    "Exports",
     "Image",
     "ImageError",
     "ImageIdReusedError",

@@ -7,6 +7,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.notes import repository
+from sonder.notes.archive_schemas import (
+    ArchivedDailyPage,
+    ArchivedGroup,
+    ArchivedMember,
+    ArchivedNote,
+    ArchivedPassage,
+    ArchivedValue,
+    ArchivedVersion,
+    NotesArchive,
+)
+from sonder.notes.archive_service import read_notes_archive
 from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError, WrittenDays
 from sonder.notes.daily_service import DailyPages
 from sonder.notes.group_schemas import (
@@ -75,6 +86,13 @@ from sonder.notes.versions import (
 
 __all__ = [
     "NOTE_SAVED_JOB",
+    "ArchivedDailyPage",
+    "ArchivedGroup",
+    "ArchivedMember",
+    "ArchivedNote",
+    "ArchivedPassage",
+    "ArchivedValue",
+    "ArchivedVersion",
     "Change",
     "Content",
     "DailyPage",
@@ -115,6 +133,7 @@ __all__ = [
     "NoteTypeNotFoundError",
     "NoteTypes",
     "Notes",
+    "NotesArchive",
     "Paragraph",
     "ParagraphKey",
     "Saved",
@@ -127,6 +146,7 @@ __all__ = [
     "Version",
     "VersionIdReusedError",
     "WrittenDays",
+    "read_notes_archive",
 ]
 
 
