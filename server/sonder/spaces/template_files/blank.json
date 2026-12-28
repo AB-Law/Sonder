@@ -1,5 +1,6 @@
 {
   "note_types": [],
   "blocks": [],
+  "keep_separate": false,
   "switches": { "status": false, "timeline": false }
 }

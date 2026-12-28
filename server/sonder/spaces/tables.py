@@ -12,6 +12,7 @@ from sqlalchemy import (
     Index,
     Integer,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -27,6 +28,10 @@ class SpaceRow(Base):
         CheckConstraint(
             "template IN ('story', 'research', 'blank')", name="known_template"
         ),
+        CheckConstraint(
+            "NOT kept_separate OR id <> '00000000-0000-0000-0000-000000000000'",
+            name="world_is_not_main",
+        ),
         # Lets a membership point at a space of its own owner only.
         UniqueConstraint("owner_id", "id"),
     )
@@ -37,6 +42,8 @@ class SpaceRow(Base):
     template: Mapped[str]
     has_status: Mapped[bool]
     has_timeline: Mapped[bool]
+    # Whether it has a world of its own, whose ID is the space's.
+    kept_separate: Mapped[bool] = mapped_column(server_default=false())
     # The overview blocks, in the order they show.
     blocks: Mapped[list[JsonValue]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(

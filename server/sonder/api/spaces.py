@@ -4,10 +4,16 @@ from uuid import UUID
 
 from fastapi import APIRouter, Request, status
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 from sonder.api.session import Owner
 from sonder.spaces.service import (
     NewSpace,
+    NoteInAnotherWorldError,
+    NoteStillLinkedError,
+    SeparateSpaceHasNotesError,
+    SharedNote,
+    SharedNotesError,
     Space,
     SpaceError,
     SpaceExistsError,
@@ -25,10 +31,29 @@ NO_CONTENT = status.HTTP_204_NO_CONTENT
 _REFUSALS: dict[type[SpaceError], tuple[int, str]] = {
     SpaceNotFoundError: (NOT_FOUND, "There is no such space."),
     SpaceExistsError: (CONFLICT, "A different space already has this ID."),
+    NoteInAnotherWorldError: (CONFLICT, "This note belongs to another world."),
+    NoteStillLinkedError: (
+        CONFLICT,
+        "This note is linked to others in this world. Remove those links first.",
+    ),
+    SeparateSpaceHasNotesError: (
+        CONFLICT,
+        "Take the notes out of this separate space before removing it.",
+    ),
 }
 
 
+class SharedNotes(BaseModel):
+    """Why a space cannot be kept separate yet, or a note cannot go into one."""
+
+    detail: str
+    shared: tuple[SharedNote, ...]
+
+
 async def space_refused(_request: Request, error: Exception) -> JSONResponse:
+    if isinstance(error, SharedNotesError):
+        body = SharedNotes(detail="Split these notes first.", shared=error.notes)
+        return JSONResponse(body.model_dump(mode="json"), status_code=CONFLICT)
     for kind, (code, words) in _REFUSALS.items():
         if isinstance(error, kind):
             return JSONResponse({"detail": words}, status_code=code)
@@ -66,8 +91,17 @@ def _add_space_routes(router: APIRouter, spaces: Spaces) -> None:
     async def switch(space_id: UUID, switches: Switches, owner: Owner) -> Space:
         return await spaces.switch(owner, space_id, switches)
 
+    @router.put(
+        "/spaces/{space_id}/separate",
+        responses={NOT_FOUND: {}, CONFLICT: {"model": SharedNotes}},
+    )
+    async def keep_separate(space_id: UUID, owner: Owner) -> Space:
+        return await spaces.keep_separate(owner, space_id)
+
     @router.delete(
-        "/spaces/{space_id}", status_code=NO_CONTENT, responses={NOT_FOUND: {}}
+        "/spaces/{space_id}",
+        status_code=NO_CONTENT,
+        responses={NOT_FOUND: {}, CONFLICT: {}},
     )
     async def remove(space_id: UUID, owner: Owner) -> None:
         await spaces.remove(owner, space_id)
@@ -79,13 +113,17 @@ def _add_member_routes(router: APIRouter, spaces: Spaces, path: str) -> None:
         return await spaces.notes(owner, space_id)
 
     @router.put(
-        f"{path}/{{note_id}}", status_code=NO_CONTENT, responses={NOT_FOUND: {}}
+        f"{path}/{{note_id}}",
+        status_code=NO_CONTENT,
+        responses={NOT_FOUND: {}, CONFLICT: {"model": SharedNotes}},
     )
     async def add_note(space_id: UUID, note_id: UUID, owner: Owner) -> None:
         await spaces.add_note(owner, space_id, note_id)
 
     @router.delete(
-        f"{path}/{{note_id}}", status_code=NO_CONTENT, responses={NOT_FOUND: {}}
+        f"{path}/{{note_id}}",
+        status_code=NO_CONTENT,
+        responses={NOT_FOUND: {}, CONFLICT: {}},
     )
     async def remove_note(space_id: UUID, note_id: UUID, owner: Owner) -> None:
         await spaces.remove_note(owner, space_id, note_id)

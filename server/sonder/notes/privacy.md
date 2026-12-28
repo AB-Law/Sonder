@@ -11,6 +11,7 @@ The AI gateway asks here, and no feature decides for itself.
 | `NotePrivacy.choose(owner, note_id, setting)` | Changes the setting |
 | `NoteReferences.privacy(owner, note_ids)` | The level of each note |
 | `NoteReferences.paragraph_privacy(owner, keys)` | The level of each paragraph |
+| `readable_paragraphs(database, owner, keys)` | Each paragraph's words and level |
 
 The settings are `default`, `local_only`, `cloud_allowed` and `no_ai`. The
 levels are `cloud_allowed`, `local_only` and `no_ai`, from most open to most
@@ -20,6 +21,8 @@ private. The endpoints are `GET` and `PUT /notes/{note_id}/privacy`.
 
 - [privacy_rules.py](privacy_rules.py): the rules, with no database.
 - [privacy_levels.py](privacy_levels.py): the level of notes and paragraphs.
+- [paragraph_reading.py](paragraph_reading.py): words and level from one moment,
+  for the [AI gateway](../ai_gateway/README.md).
 - [privacy_service.py](privacy_service.py): choosing, and `PrivacyChanged`.
 - [privacy_repository.py](privacy_repository.py),
   [privacy_tables.py](privacy_tables.py) and

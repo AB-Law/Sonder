@@ -96,7 +96,7 @@ Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../wo
 - Types and fields cannot yet be renamed or deleted.
 - A change of type or values adds no version and queues no job.
 - A refused value is never repeated in the reply or the error.
-- Everything is in the main world, `MAIN_WORLD_ID`, until spaces get their own.
+- A note is in `MAIN_WORLD_ID` unless in a [separate space](../spaces/separate_worlds.md).
 
 ## Tests
 

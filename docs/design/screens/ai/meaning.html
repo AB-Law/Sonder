@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder: search by meaning</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="../search/search.css" />
+    <link rel="stylesheet" href="found.css" />
+    <link rel="stylesheet" href="meaning.css" />
+  </head>
+  <body data-page="ai/meaning" data-place="search" data-states="results meaning-only preparing local-off none">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Search</span>
+      </header>
+      <p class="banner" data-when="local-off">
+        AI on this computer is not running, so this shows matching words only.
+      </p>
+      <p class="banner" data-when="preparing" role="status">
+        Still preparing older notes: 312 of 480. Some matches by meaning may be missing.
+      </p>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <h1 class="unseen">Search</h1>
+            <input class="field query" type="search" aria-label="What to find" placeholder="Words, or what it was about" value="wanting power" />
+            <div class="filters">
+              <label>Type<select class="field"><option>Any</option><option>Journal</option><option>Idea</option><option>Person</option></select></label>
+              <label>Edited<select class="field"><option>Any time</option><option>Past week</option><option>Past month</option></select></label>
+            </div>
+            <section data-when="results preparing local-off" aria-labelledby="words-name">
+              <h2 class="group" id="words-name">Has your words <small>1</small></h2>
+              <ul class="rows">
+                <li>
+                  <div class="words"><a href="#later">The minister</a><p>He never admitted to <mark>wanting power</mark>. He only kept signing things.</p></div>
+                  <p class="meta">Person · 18 November</p>
+                </li>
+              </ul>
+            </section>
+            <section class="none-exact" data-when="meaning-only">
+              <p>No note has the words “wanting power”.</p>
+            </section>
+            <section data-when="results meaning-only preparing" aria-labelledby="meaning-name">
+              <h2 class="group" id="meaning-name"><span class="ai">AI</span> Close in meaning <small>2</small></h2>
+              <ul class="rows">
+                <li>
+                  <div class="words"><a href="#later">On ambition</a><p>“Ambition is a room that gets smaller the longer you stay in it.”</p></div>
+                  <p class="meta">Idea · 3 December</p>
+                </li>
+                <li>
+                  <div class="words"><a href="#later">Thursday, 24 December</a><p>“I want the job more than I want to be good at it.”</p></div>
+                  <p class="meta">Journal · 24 December</p>
+                </li>
+              </ul>
+            </section>
+            <div class="nothing" data-when="none">
+              <h2>Nothing matches</h2>
+              <p>No note has these words, and none is close in meaning. Try saying it another way, or clear the filters.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

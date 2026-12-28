@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder: what AI found in a note</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="privacy.css" />
+    <link rel="stylesheet" href="found.css" />
+  </head>
+  <body data-page="ai/found" data-place="library" data-states="found reading waiting nothing no-ai failed map">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Library / Ideas</span>
+        <span class="status" role="status">Saved</span>
+        <button class="tool" type="button" data-opens="details" data-icon="details" aria-label="Details"></button>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="column" data-when="found reading waiting nothing no-ai failed">
+            <article>
+              <h1>Why cities forget their rivers</h1>
+              <p id="source-map">The old survey map marks streams where there are now parking lots.</p>
+              <p id="source-minister">The minister signed the order that put the water under the road.</p>
+              <p id="source-ada">Ada Okafor says her grandmother still calls the market road “the river”.</p>
+              <p id="source-idea">A city hides its water, and then forgets that it chose to.</p>
+            </article>
+          </div>
+          <div class="column map-view" data-when="map">
+            <h1 class="unseen">Map of this note</h1>
+            <div class="graph">
+              <svg viewBox="0 0 600 360" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="300" y1="180" x2="120" y2="70" />
+                <line class="by-ai" x1="300" y1="180" x2="480" y2="80" />
+                <line class="by-ai" x1="300" y1="180" x2="380" y2="300" />
+              </svg>
+              <span class="box centre" style="left: 50%; top: 50%">Why cities forget their rivers</span>
+              <span class="box" style="left: 20%; top: 19%">A walk by the canal</span>
+              <span class="box" style="left: 80%; top: 22%">Old survey map</span>
+              <span class="box" style="left: 63%; top: 83%">Rivers under roads</span>
+              <span class="label" style="left: 35%; top: 34%">came from</span>
+              <span class="label by-ai" style="left: 65%; top: 36%"><span class="ai">AI</span> relates to</span>
+              <span class="label by-ai" style="left: 57%; top: 67%"><span class="ai">AI</span> relates to</span>
+            </div>
+            <p class="key">Solid line: a link you made. Dashed line marked <span class="ai">AI</span>: a link AI found. Select it to remove it.</p>
+          </div>
+        </div>
+        <aside class="details" id="details" aria-label="Details" data-open="wide">
+          <button class="tool lined close" type="button" data-opens="details">Close</button>
+          <h2>Details</h2>
+          <section class="reader" aria-labelledby="reader-name">
+            <h3 id="reader-name">Who may read it</h3>
+            <strong data-when="found reading waiting nothing failed map">Cloud AI allowed</strong>
+            <strong data-when="no-ai">No AI</strong>
+            <button class="tool lined" type="button" data-later>Change</button>
+          </section>
+
+          <h2>Found in this note</h2>
+          <p data-when="reading" role="status">AI is reading this note. You can keep writing.</p>
+          <p data-when="waiting" role="status" class="notice">Waiting. AI will read this when AI on this computer is running.</p>
+          <p data-when="nothing">Nothing to link in this note.</p>
+          <p data-when="no-ai">No AI reads this note, so nothing is found.</p>
+          <div data-when="failed" role="alert">
+            <p>AI could not read this note. Your words are safe.</p>
+            <button class="tool lined" type="button">Try again</button>
+          </div>
+          <ul class="found" data-when="found map">
+            <li class="by-ai">
+              <p class="what"><span class="ai">AI</span> Linked to <a href="#later">Old survey map</a></p>
+              <button type="button" class="quote" data-source="source-map">“The old survey map marks streams where there are now parking lots.”</button>
+              <div class="choices"><button type="button" class="tool lined" data-answer="Link removed.">Remove link</button></div>
+            </li>
+            <li class="by-ai">
+              <p class="what"><span class="ai">AI</span> Is this your note <a href="#later">The minister</a>?</p>
+              <button type="button" class="quote" data-source="source-minister">“The minister signed the order that put the water under the road.”</button>
+              <div class="choices">
+                <button type="button" class="tool lined" data-answer="Linked to The minister.">Yes, link it</button>
+                <button type="button" class="tool lined" data-answer="Not linked.">No</button>
+              </div>
+            </li>
+            <li class="by-ai">
+              <p class="what"><span class="ai">AI</span> Person: <strong>Ada Okafor</strong></p>
+              <button type="button" class="quote" data-source="source-ada">“Ada Okafor says her grandmother still calls the market road ‘the river’.”</button>
+              <div class="choices">
+                <button type="button" class="tool lined" data-answer="Note made for Ada Okafor, and linked.">Make a note</button>
+                <button type="button" class="tool lined" data-answer="Removed.">Reject</button>
+              </div>
+            </li>
+            <li class="by-ai">
+              <p class="what"><span class="ai">AI</span> Idea: <strong>Forgetting is a choice</strong></p>
+              <button type="button" class="quote" data-source="source-idea">“A city hides its water, and then forgets that it chose to.”</button>
+              <div class="choices">
+                <button type="button" class="tool lined" data-answer="Note made, and linked.">Make a note</button>
+                <button type="button" class="tool lined" data-answer="Removed.">Reject</button>
+              </div>
+            </li>
+          </ul>
+
+          <h2 data-when="found map">Related notes</h2>
+          <ul class="related" data-when="found map">
+            <li class="by-ai">
+              <p class="what"><span class="ai">AI</span> <a href="#later">Sunday, 27 December</a> <small>Journal</small></p>
+              <p class="why">Both are about covering something up until nobody asks about it.</p>
+              <dl>
+                <dt>Here</dt><dd>“then forgets that it chose to.”</dd>
+                <dt>There</dt><dd>“I stopped mentioning it, and soon it was as if it never happened.”</dd>
+              </dl>
+              <p class="private">Compared on this computer, because one note is private.</p>
+              <div class="choices"><button type="button" class="tool lined" data-answer="Removed.">Not related</button></div>
+            </li>
+            <li class="by-ai">
+              <p class="what"><span class="ai">AI</span> <a href="#later">The Hidden Thames</a> <small>Book</small></p>
+              <p class="why">Both describe rivers buried to make room for roads.</p>
+              <dl>
+                <dt>Here</dt><dd>“put the water under the road.”</dd>
+                <dt>There</dt><dd>“The Fleet was bricked over, one stretch at a time.”</dd>
+              </dl>
+              <div class="choices"><button type="button" class="tool lined" data-answer="Removed.">Not related</button></div>
+            </li>
+          </ul>
+
+          <h2>Linked here</h2>
+          <ul>
+            <li>
+              <a href="#later">A walk by the canal</a>
+              <span>“This is what <mark>cities forget</mark>.” 3 weeks ago</span>
+            </li>
+            <li class="by-ai" data-when="found map">
+              <p class="what"><span class="ai">AI</span> <a href="#later">Rivers under roads</a></p>
+              <span>“The same happens in <mark>every city that forgets its rivers</mark>.” 2 days ago</span>
+              <div class="choices"><button type="button" class="tool lined" data-answer="Link removed.">Remove link</button></div>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="found.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

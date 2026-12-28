@@ -38,6 +38,8 @@ class NewSpace(Frozen):
     id: UUID
     name: Label
     template: TemplateName
+    # Left out, the template decides.
+    keep_separate: bool | None = None
 
 
 class Space(Frozen):
@@ -46,6 +48,8 @@ class Space(Frozen):
     template: TemplateName
     switches: Switches
     blocks: tuple[Block, ...]
+    # It has a world of its own. Older exports have no such spaces.
+    kept_separate: bool = False
 
 
 class SpaceNote(Frozen):
@@ -53,6 +57,20 @@ class SpaceNote(Frozen):
 
     id: UUID
     name: str
+
+
+class SharedReason(StrEnum):
+    """Why a note cannot go into a separate world yet."""
+
+    OTHER_SPACE = "other_space"
+    JOURNAL = "journal"
+    LINKED = "linked"
+
+
+class SharedNote(Frozen):
+    id: UUID
+    name: str
+    reasons: tuple[SharedReason, ...]
 
 
 class ArchivedSpaceMember(Frozen):
@@ -80,6 +98,26 @@ class SpaceNotFoundError(SpaceError):
 
 class SpaceExistsError(SpaceError):
     """A different space already has this ID."""
+
+
+class SharedNotesError(SpaceError):
+    """These notes are shared with real life or another space. Split them first."""
+
+    def __init__(self, notes: tuple[SharedNote, ...]) -> None:
+        super().__init__(notes)
+        self.notes = notes
+
+
+class NoteInAnotherWorldError(SpaceError):
+    """The note belongs to the world of another space."""
+
+
+class NoteStillLinkedError(SpaceError):
+    """The note is linked to others in this separate world."""
+
+
+class SeparateSpaceHasNotesError(SpaceError):
+    """A separate space with notes in it cannot be removed."""
 
 
 class UnknownBlockTypeError(SpaceError):
