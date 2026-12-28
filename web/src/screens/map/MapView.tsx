@@ -60,6 +60,16 @@ function usePicked(links: OutgoingLink[], fallback: () => void) {
   };
 }
 
+function droppingOnRemove(changes: LinkChanges, drop: () => void) {
+  return {
+    rename: changes.rename,
+    remove: (linkId: string) => {
+      drop();
+      changes.remove(linkId);
+    },
+  };
+}
+
 interface PickedProps {
   outgoing: OutgoingLink;
   changes: LinkChanges;
@@ -98,13 +108,7 @@ export function MapView(props: Props) {
   const { picked, pick, close, drop } = usePicked(links, () => {
     listButton.current?.focus();
   });
-  const rows: LinkChanges = {
-    rename: changes.rename,
-    remove: (linkId) => {
-      drop();
-      changes.remove(linkId);
-    },
-  };
+  const rows = droppingOnRemove(changes, drop);
 
   return (
     <>
