@@ -38,6 +38,16 @@ Part of [Screen designs](README.md).
 - **AI settings:** under Settings, as a list of short sections: this computer,
   keys, company and model, monthly limit, waiting and failed. A saved key shows
   only its last four characters.
+- **AI mark:** anything AI made carries the word "AI", a diamond and a dashed
+  edge or line, so colour is never the only sign. What you made has none.
+- **Found in this note:** in Details, each item with its sentence; pressing the
+  sentence marks it in the note. Links appear at once and can be removed. A
+  person or idea becomes a note only on "Make a note". An unsure match asks
+  first. Each answer can be undone, and a rejected item does not come back.
+- **Related notes:** a reason and one sentence from each note. "Not related"
+  removes the pair for good.
+- **Search by meaning:** notes with your words come first, then "Close in
+  meaning". With local AI off, search says so and shows words only.
 - **Fonts:** Instrument Serif for visitors, Newsreader for writing, Inter for
   buttons and labels.
 - **Spaces:** proposed, see [screens/spaces](screens/spaces/README.md). Rows, not

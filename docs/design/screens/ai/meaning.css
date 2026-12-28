@@ -1,0 +1,15 @@
+/* The two groups of search results: your words, then close in meaning. */
+.group {
+  margin: 24px 0 6px;
+  font: 600 14px var(--ui);
+}
+
+.group small {
+  margin-left: 6px;
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.none-exact {
+  color: var(--quiet);
+}
