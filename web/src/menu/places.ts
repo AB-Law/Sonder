@@ -52,7 +52,7 @@ export function placeOf(path: string, hash: string): PlaceId | null {
   if (hash === "#inbox") {
     return "inbox";
   }
-  if (hash === "#spaces") {
+  if (/^#spaces($|\/)/.test(hash)) {
     return "spaces";
   }
   if (path === "/today" || path.startsWith("/today/")) {
