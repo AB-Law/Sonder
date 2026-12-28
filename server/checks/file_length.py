@@ -7,7 +7,7 @@ from pathlib import Path
 MAX_LINES = 300
 SERVER = Path(__file__).resolve().parents[1]
 # Tests and migrations are exempt, so they are not listed here.
-CHECKED_FOLDERS = ("sonder", "checks")
+CHECKED_FOLDERS = ("sonder", "checks", "evals")
 
 
 def too_long(server: Path) -> Iterator[str]:

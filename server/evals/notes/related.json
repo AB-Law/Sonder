@@ -1,0 +1,20 @@
+[
+  ["journal-01", "book-02"],
+  ["journal-01", "idea-01"],
+  ["journal-02", "idea-04"],
+  ["journal-02", "idea-02"],
+  ["journal-08", "idea-03"],
+  ["journal-08", "idea-06"],
+  ["journal-09", "idea-07"],
+  ["journal-11", "book-01"],
+  ["journal-03", "journal-13"],
+  ["journal-06", "idea-05"],
+  ["journal-14", "book-05"],
+  ["journal-14", "story-06"],
+  ["idea-02", "book-04"],
+  ["idea-03", "story-03"],
+  ["story-01", "story-05"],
+  ["story-06", "story-07"],
+  ["story-02", "story-08"],
+  ["story-01", "book-05"]
+]

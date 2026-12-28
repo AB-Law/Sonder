@@ -1,0 +1,411 @@
+[
+  {
+    "id": "journal-01",
+    "kind": "journal",
+    "text": "Slept badly again. I had coffee at nine last night while talking with Priya Nair about the allotment, and I was still awake at two.",
+    "items": [
+      {
+        "who": "person.priya",
+        "type": "person",
+        "name": "Priya Nair",
+        "also": [
+          "Priya"
+        ]
+      },
+      {
+        "who": "place.allotment",
+        "type": "place",
+        "name": "allotment",
+        "also": [
+          "the allotment"
+        ]
+      },
+      {
+        "who": "idea.late-coffee",
+        "type": "idea",
+        "name": "coffee",
+        "also": [
+          "late coffee"
+        ]
+      },
+      {
+        "who": "idea.poor-sleep",
+        "type": "idea",
+        "name": "Slept badly",
+        "also": [
+          "poor sleep",
+          "bad sleep"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "coffee",
+        "kind": "causes",
+        "target": "Slept badly"
+      }
+    ]
+  },
+  {
+    "id": "journal-02",
+    "kind": "journal",
+    "text": "Dug the second bed at the allotment with Priya. She says the soil there is mostly clay, which is why water sits on it after rain.",
+    "items": [
+      {
+        "who": "person.priya",
+        "type": "person",
+        "name": "Priya",
+        "also": [
+          "Priya Nair"
+        ]
+      },
+      {
+        "who": "place.allotment",
+        "type": "place",
+        "name": "allotment",
+        "also": [
+          "the allotment"
+        ]
+      },
+      {
+        "who": "idea.clay-soil",
+        "type": "idea",
+        "name": "clay",
+        "also": [
+          "clay soil"
+        ]
+      },
+      {
+        "who": "idea.waterlogging",
+        "type": "idea",
+        "name": "water sits",
+        "also": [
+          "waterlogging",
+          "standing water"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "clay",
+        "kind": "causes",
+        "target": "water sits"
+      }
+    ]
+  },
+  {
+    "id": "journal-03",
+    "kind": "journal",
+    "text": "Sam rang from Leeds. He has started at the bakery on Kirkgate and already hates the four o'clock starts. I miss having my brother down the road.",
+    "items": [
+      {
+        "who": "person.sam-brother",
+        "type": "person",
+        "name": "Sam"
+      },
+      {
+        "who": "place.leeds",
+        "type": "place",
+        "name": "Leeds"
+      },
+      {
+        "who": "place.kirkgate-bakery",
+        "type": "place",
+        "name": "bakery on Kirkgate",
+        "also": [
+          "the bakery",
+          "Kirkgate bakery"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "bakery on Kirkgate",
+        "kind": "part_of",
+        "target": "Leeds"
+      },
+      {
+        "source": "Sam",
+        "kind": "relates_to",
+        "target": "bakery on Kirkgate"
+      }
+    ]
+  },
+  {
+    "id": "journal-04",
+    "kind": "journal",
+    "text": "Planning meeting ran over. Sam from accounts wants every receipt scanned by Friday. I went for a walk along the canal afterwards to calm down.",
+    "items": [
+      {
+        "who": "person.sam-accounts",
+        "type": "person",
+        "name": "Sam",
+        "also": [
+          "Sam from accounts"
+        ]
+      },
+      {
+        "who": "place.canal",
+        "type": "place",
+        "name": "canal",
+        "also": [
+          "the canal"
+        ]
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "journal-05",
+    "kind": "journal",
+    "text": "Nothing much today. Did the washing, answered two emails, went to bed early.",
+    "items": [],
+    "links": []
+  },
+  {
+    "id": "journal-06",
+    "kind": "journal",
+    "text": "Grandma Rose's birthday. We ate at her flat in Whitby and she told the story about the storm of 1953 again. Rose is ninety and still remembers the colour of the sea.",
+    "items": [
+      {
+        "who": "person.grandma-rose",
+        "type": "person",
+        "name": "Grandma Rose",
+        "also": [
+          "Rose"
+        ]
+      },
+      {
+        "who": "place.whitby",
+        "type": "place",
+        "name": "Whitby"
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "journal-07",
+    "kind": "journal",
+    "text": "First evening class with Mara. Her yoga studio is above the chemist on Field Lane. My back felt better for about an hour.",
+    "items": [
+      {
+        "who": "person.mara-teacher",
+        "type": "person",
+        "name": "Mara"
+      },
+      {
+        "who": "place.mara-studio",
+        "type": "place",
+        "name": "yoga studio",
+        "also": [
+          "Mara's studio"
+        ]
+      },
+      {
+        "who": "place.field-lane",
+        "type": "place",
+        "name": "Field Lane"
+      }
+    ],
+    "links": [
+      {
+        "source": "yoga studio",
+        "kind": "part_of",
+        "target": "Field Lane"
+      },
+      {
+        "source": "Mara",
+        "kind": "relates_to",
+        "target": "yoga studio"
+      }
+    ]
+  },
+  {
+    "id": "journal-08",
+    "kind": "journal",
+    "text": "I keep saying yes to extra work because I want to be the one people cannot do without. It is wearing me out and I resent everyone by Thursday.",
+    "items": [
+      {
+        "who": "idea.saying-yes",
+        "type": "idea",
+        "name": "saying yes to extra work",
+        "also": [
+          "saying yes",
+          "extra work"
+        ]
+      },
+      {
+        "who": "idea.resentment",
+        "type": "idea",
+        "name": "resent",
+        "also": [
+          "resentment",
+          "resenting everyone"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "saying yes to extra work",
+        "kind": "causes",
+        "target": "resent"
+      }
+    ]
+  },
+  {
+    "id": "journal-09",
+    "kind": "journal",
+    "text": "Walked the canal before work three days running. I am sleeping through the night, which I put down to the walks.",
+    "items": [
+      {
+        "who": "place.canal",
+        "type": "place",
+        "name": "canal",
+        "also": [
+          "the canal"
+        ]
+      },
+      {
+        "who": "idea.walking",
+        "type": "idea",
+        "name": "walks",
+        "also": [
+          "walking",
+          "morning walks"
+        ]
+      },
+      {
+        "who": "idea.good-sleep",
+        "type": "idea",
+        "name": "sleeping through the night",
+        "also": [
+          "better sleep",
+          "good sleep"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "walks",
+        "kind": "causes",
+        "target": "sleeping through the night"
+      }
+    ]
+  },
+  {
+    "id": "journal-10",
+    "kind": "journal",
+    "text": "Tom came about the boiler. He says the flat will be warm by Monday. Tom has said that about two Mondays already.",
+    "items": [
+      {
+        "who": "person.tom-landlord",
+        "type": "person",
+        "name": "Tom"
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "journal-11",
+    "kind": "journal",
+    "text": "Priya lent me The Salt Path and said Raynor Winn writes about walking as if it were the only honest thing left.",
+    "items": [
+      {
+        "who": "person.priya",
+        "type": "person",
+        "name": "Priya",
+        "also": [
+          "Priya Nair"
+        ]
+      },
+      {
+        "who": "idea.the-salt-path",
+        "type": "idea",
+        "name": "The Salt Path"
+      },
+      {
+        "who": "person.raynor-winn",
+        "type": "person",
+        "name": "Raynor Winn"
+      },
+      {
+        "who": "idea.walking",
+        "type": "idea",
+        "name": "walking",
+        "also": [
+          "walks"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "The Salt Path",
+        "kind": "relates_to",
+        "target": "walking"
+      }
+    ]
+  },
+  {
+    "id": "journal-12",
+    "kind": "journal",
+    "text": "Dentist at ten. No fillings. Bought oat milk on the way home.",
+    "items": [],
+    "links": []
+  },
+  {
+    "id": "journal-13",
+    "kind": "journal",
+    "text": "Mum thinks I should move to Leeds to be near Sam. Part of me wants to, but I would be giving up the allotment just as it starts to look like something.",
+    "items": [
+      {
+        "who": "person.mum",
+        "type": "person",
+        "name": "Mum"
+      },
+      {
+        "who": "place.leeds",
+        "type": "place",
+        "name": "Leeds"
+      },
+      {
+        "who": "person.sam-brother",
+        "type": "person",
+        "name": "Sam"
+      },
+      {
+        "who": "place.allotment",
+        "type": "place",
+        "name": "allotment",
+        "also": [
+          "the allotment"
+        ]
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "journal-14",
+    "kind": "journal",
+    "text": "Read the lighthouse chapter aloud to Grandma Rose on the phone. She said a keeper would never leave the lamp, not even for a drowning man.",
+    "items": [
+      {
+        "who": "person.grandma-rose",
+        "type": "person",
+        "name": "Grandma Rose",
+        "also": [
+          "Rose"
+        ]
+      },
+      {
+        "who": "idea.keepers-duty",
+        "type": "idea",
+        "name": "never leave the lamp",
+        "also": [
+          "duty",
+          "a keeper's duty"
+        ]
+      }
+    ],
+    "links": []
+  }
+]
