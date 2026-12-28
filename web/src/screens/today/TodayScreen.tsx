@@ -44,6 +44,8 @@ interface PageProps {
   Editor: ComponentType<DayEditorProps>;
   statusSlot: HTMLElement | null;
   toolbarSlot: HTMLElement | null;
+  detailsSlot: HTMLElement | null;
+  aboutSlot: HTMLElement | null;
   toolbarOpen: boolean;
   onOpenToolbar: () => void;
   onStored: (day: string, words: boolean) => void;
@@ -52,6 +54,7 @@ interface PageProps {
 /** The editor, once the page and the places around it are there. */
 function Page(props: PageProps) {
   const { state, Editor, statusSlot, toolbarSlot } = props;
+  const { detailsSlot, aboutSlot } = props;
   const loading = (
     <DayBody state={{ kind: "loading" }} onRetry={props.onRetry} />
   );
@@ -59,7 +62,7 @@ function Page(props: PageProps) {
   if (state.kind !== "ready") {
     return <DayBody state={state} onRetry={props.onRetry} />;
   }
-  if (!statusSlot || !toolbarSlot) {
+  if (!statusSlot || !toolbarSlot || !detailsSlot || !aboutSlot) {
     return loading;
   }
   const { day, note } = state.page;
@@ -72,6 +75,8 @@ function Page(props: PageProps) {
         content={note.version.content}
         statusSlot={statusSlot}
         toolbarSlot={toolbarSlot}
+        detailsSlot={detailsSlot}
+        aboutSlot={aboutSlot}
         toolbarOpen={props.toolbarOpen}
         onOpenToolbar={props.onOpenToolbar}
         onStored={(words) => {
@@ -88,9 +93,11 @@ export function TodayScreen({ asked, timeZone, Editor }: Props) {
   const day = shown(asked, state, clock);
   const today = asked === "today" ? day : clock;
   const [toolbarOpen, setToolbarOpen] = useState(false);
-  // The editor puts "Saved" and its toolbar into these.
+  // The editor puts "Saved", its toolbar, Details and who may read into these.
   const [statusSlot, setStatusSlot] = useState<HTMLDivElement | null>(null);
   const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null);
+  const [detailsSlot, setDetailsSlot] = useState<HTMLDivElement | null>(null);
+  const [aboutSlot, setAboutSlot] = useState<HTMLSpanElement | null>(null);
   const { changed, note } = useChanged();
   const heading = title(day, today);
   useDocumentTitle(`${heading} · Sonder`);
@@ -102,6 +109,7 @@ export function TodayScreen({ asked, timeZone, Editor }: Props) {
         today={today}
         changed={changed}
         onStatusSlot={setStatusSlot}
+        onDetailsSlot={setDetailsSlot}
         toolbarOpen={toolbarOpen}
         onToggleToolbar={() => {
           setToolbarOpen(!toolbarOpen);
@@ -114,7 +122,7 @@ export function TodayScreen({ asked, timeZone, Editor }: Props) {
           <h1 className="day-title">{heading}</h1>
           <p className="day-about">
             <span>Journal</span>
-            <span>No cloud AI reads this</span>
+            <span ref={setAboutSlot} />
           </p>
           <Page
             state={state}
@@ -122,6 +130,8 @@ export function TodayScreen({ asked, timeZone, Editor }: Props) {
             Editor={Editor}
             statusSlot={statusSlot}
             toolbarSlot={toolbarSlot}
+            detailsSlot={detailsSlot}
+            aboutSlot={aboutSlot}
             toolbarOpen={toolbarOpen}
             onOpenToolbar={() => {
               setToolbarOpen(true);

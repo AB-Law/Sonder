@@ -1,6 +1,7 @@
 # Deleting a note
 
 Part of the [writing screen](README.md). "Delete note" is at the foot of Details.
+A daily page's Details has none.
 
 ## The files
 
