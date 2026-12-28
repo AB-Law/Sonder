@@ -1,10 +1,28 @@
 # AI gateway
 
-The only code allowed to call an AI model. It decides where text may go, enforces the spending cap and records every call.
+The only code allowed to call an AI model. It decides where text may go and
+records every call. A spending cap is not built yet.
 
 ## Public functions
 
-Nothing yet. This module is a placeholder. Other modules will use only its `service.py`.
+Other modules use only [service.py](service.py).
+
+| Method | Does |
+| --- | --- |
+| `AiGateway.ask(owner, AiRequest, shape)` | Checks, calls one model, returns its answer as `shape` |
+| `AiGateway.calls(owner)` | The record of the owner's calls |
+
+An `AiRequest` is a task name and passage IDs. Every refusal is a `GatewayError`.
+A `Provider` is one model; `StandInProvider` is the pretend one for tests.
+
+## The files
+
+- [routing.py](routing.py): where a request may go, with no database.
+- [gateway.py](gateway.py): reading, calling and recording.
+- [providers.py](providers.py) and [stand_in.py](stand_in.py): models.
+- [schemas.py](schemas.py): the data and the refusals.
+- [repository.py](repository.py), [tables.py](tables.py): the `ai_call` table,
+  made by migration [issue144](../../migrations/versions/issue144_ai_calls.py).
 
 ## Rules that must stay true
 
@@ -13,14 +31,26 @@ Nothing yet. This module is a placeholder. Other modules will use only its `serv
 3. Private jobs wait while the local model is off. They never go to the cloud.
 4. Text marked "no AI" goes to no model.
 5. Callers pass passage IDs, and the gateway looks up privacy itself.
+6. No text is recorded, logged or put in an error message.
 
 ## Decisions
 
-- Not built yet. See [the layer rule](../../README.md#layers).
+- Text and privacy are read together, at the moment of the call.
+  [Notes](../notes/privacy.md) alone says who may read what.
+- If one paragraph cannot be read, the whole request is refused.
+- Text the cloud may read goes to the cloud model, or to the local one when no
+  cloud model is set up. A call that fails is not sent to another model.
+- A provider's own error is dropped, because it may quote the text sent.
+- `ai_call` names no note, so deleting a note does not lower the recorded spend.
+  It is left out of the export.
+- No real provider yet, and no feature or endpoint uses the gateway.
 
 ## Tests
 
-No tests yet. Its planned test cases are PRIV-1 to PRIV-8, COST-1 and KEYS-1.
+[tests/ai_gateway](../../tests/ai_gateway/test_gateway.py) covers PRIV-1, PRIV-8,
+mixed private and public text and two accounts;
+[test_routing.py](../../tests/ai_gateway/test_routing.py) the routing rules.
+PRIV-4, PRIV-5, PRIV-7, COST-1 and KEYS-1 come with later tasks.
 
 ## Where to look next
 
