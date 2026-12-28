@@ -143,8 +143,10 @@ def _add_member_routes(router: APIRouter, spaces: Spaces, path: str) -> None:
         status_code=NO_CONTENT,
         responses={NOT_FOUND: {}, CONFLICT: {"model": SharedNotes}},
     )
-    async def add_note(space_id: UUID, note_id: UUID, owner: Owner) -> None:
-        await spaces.add_note(owner, space_id, note_id)
+    async def add_note(
+        space_id: UUID, note_id: UUID, owner: Owner, *, move: bool = False
+    ) -> None:
+        await spaces.add_note(owner, space_id, note_id, move=move)
 
     @router.delete(
         f"{path}/{{note_id}}",

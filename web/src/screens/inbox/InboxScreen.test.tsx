@@ -17,6 +17,11 @@ const SURVEY = {
   words: "Ask about the survey",
   captured_at: "2026-01-01T10:00:00Z",
 };
+const STORY = {
+  id: "33333333-3333-4333-8333-333333333333",
+  name: "The Salt Road",
+  kept_separate: true,
+};
 const SORT_RIVER = `/inbox/${RIVER.note_id}/sort`;
 
 afterEach(cleanup);
@@ -26,6 +31,7 @@ function answers(thoughts = [RIVER, SURVEY]) {
     "GET /inbox": { status: 200, body: thoughts },
     "GET /note-types": { status: 200, body: [] },
     "GET /collections": { status: 200, body: [] },
+    "GET /spaces": { status: 200, body: [STORY] },
     [SORT_RIVER]: { status: 204 },
   };
 }
@@ -78,6 +84,28 @@ test("sorts a thought by keyboard and moves on to the next", async () => {
   });
   const sorting = sent.find(({ path }) => path === SORT_RIVER);
   expect(sorting?.body).toContain('"words":"Rivers"');
+});
+
+test("sorts a thought into a space and says what keeping separate means", async () => {
+  const sent = fakeApi(answers());
+  render(<InboxScreen />);
+  await screen.findByText(RIVER.words);
+  sortButtons()[0]?.click();
+  await screen.findByRole("option", { name: "The Salt Road (kept separate)" });
+
+  fireEvent.change(screen.getByLabelText("Space"), {
+    target: { value: STORY.id },
+  });
+  expect(
+    screen.getByText("It will belong only to The Salt Road."),
+  ).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Move to Library" }));
+
+  await vi.waitFor(() => {
+    expect(screen.queryByText(RIVER.words)).toBeNull();
+  });
+  const sorting = sent.find(({ path }) => path === SORT_RIVER);
+  expect(sorting?.body).toContain(`"space_id":"${STORY.id}"`);
 });
 
 test("keeps the thought and says so when it cannot be moved", async () => {

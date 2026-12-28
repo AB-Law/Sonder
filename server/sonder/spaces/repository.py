@@ -192,6 +192,18 @@ async def remove_member(
     )
 
 
+async def leave_other_spaces(
+    session: AsyncSession, owner: AccountId, space_id: UUID, note_id: UUID
+) -> None:
+    await session.execute(
+        delete(SpaceMemberRow).where(
+            SpaceMemberRow.owner_id == owner,
+            SpaceMemberRow.space_id != space_id,
+            SpaceMemberRow.object_id == note_id,
+        )
+    )
+
+
 async def remove_note_everywhere(
     session: AsyncSession, owner: AccountId, note_id: UUID
 ) -> None:

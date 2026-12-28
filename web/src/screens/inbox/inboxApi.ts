@@ -2,7 +2,7 @@
 import {
   inboxSort,
   inboxWaiting,
-  type Sorting,
+  type SortRequest,
   type WaitingThought,
 } from "../../api/client";
 import { groupNamed } from "../../shared/groupApi";
@@ -23,11 +23,12 @@ export interface Choice {
   title: string;
   typeId: string;
   collectionId: string;
+  spaceId: string;
   /** As typed, such as "#water #cities". */
   labels: string;
 }
 
-export type Sorted = "sorted" | "gone" | "failed";
+export type Sorted = "sorted" | "gone" | "linked" | "failed";
 
 /** The names typed, each once. Capitals do not make a different one. */
 export function labelNames(typed: string): string[] {
@@ -53,16 +54,17 @@ async function labelIds(typed: string): Promise<string[] | null> {
 }
 
 function asSorting(
-  { title, typeId, collectionId }: Choice,
+  { title, typeId, collectionId, spaceId }: Choice,
   ids: TitleIds,
   labels: string[],
-): Sorting {
+): SortRequest {
   const words = title.trim();
   return {
     title: words ? { words, ...ids } : null,
     type_id: typeId || null,
     collection_id: collectionId || null,
     label_ids: labels,
+    space_id: spaceId || null,
   };
 }
 
@@ -81,6 +83,9 @@ export async function sortThought(
   });
   if (response?.ok) {
     return "sorted";
+  }
+  if (response?.status === 409) {
+    return "linked";
   }
   return response?.status === 404 ? "gone" : "failed";
 }

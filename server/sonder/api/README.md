@@ -23,7 +23,8 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 - Two versions ([conflicts.py](conflicts.py)): `GET /notes/{note_id}/conflict`
   gives the pair to choose between, or nothing, and `POST` records the choice.
 - Inbox ([inbox.py](inbox.py)): `POST /inbox` captures a thought, `GET /inbox`
-  lists those waiting and `POST /inbox/{note_id}/sort` moves one to the Library.
+  lists those waiting and `POST /inbox/{note_id}/sort` moves one to the Library,
+  and into a space if `space_id` is sent.
 - Note types ([note_types.py](note_types.py)): `GET` and `POST /note-types`,
   `POST /note-types/{type_id}/fields`, `GET` and `PATCH
   /notes/{note_id}/properties`, and `PUT /notes/{note_id}/type`.

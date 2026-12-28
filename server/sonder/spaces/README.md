@@ -20,6 +20,7 @@ classes, and the data and errors in [schemas.py](schemas.py) and
 | `overview(owner, space_id)` | The blocks, each with its notes as they are now |
 | `remove(owner, space_id)` | Deletes the space, not its notes or types |
 | `add_note`, `remove_note` | Puts a note in a space, or takes it out |
+| `joining(space_id)` | `add_note` inside another transaction, for the Inbox |
 | `keep_separate(owner, space_id)` | Gives a space its own world |
 | `notes(owner, space_id)` | The notes in a space, with their names |
 | `of_note(owner, note_id)` | The spaces a note is in |
