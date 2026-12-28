@@ -75,9 +75,19 @@ table.
   earlier claim goes first. Wait until it is merged.
 - Name the migration after your issue:
   [how to add one](server/migrations/README.md).
-- The order is the order in which the owner merges. If another migration merged
-  first, merge `origin/main` and run `make migration-reorder`. Rerun `make check` and `make test-integration` before you say
-  the pull request is ready.
+- Never change a migration's place because another merged first. Migrations run
+  side by side.
+
+## Avoid merge conflicts
+
+- Put a new thing in new files named after it: `findings.py`, `reading.md`,
+  `test_findings.py`. Do not start a `schemas.py`, or fill in a module README's
+  placeholder, that another task could be writing too. `service.py` only holds
+  the few lines that make a feature public.
+- Do not add to a list that every task edits, such as a list of files or routes
+  in a README. Say it in the new file's first line instead.
+- Two tasks in the same module clash whoever runs them, including two of your
+  own. Do the second after the first is merged.
 
 ## The web API client is not committed
 

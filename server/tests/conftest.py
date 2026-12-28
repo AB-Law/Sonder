@@ -20,7 +20,7 @@ from sonder.settings import Settings
 SERVER = Path(__file__).resolve().parents[1]
 
 
-def migrate(settings: Settings, revision: str = "head") -> None:
+def migrate(settings: Settings, revision: str = "heads") -> None:
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("SONDER_DATABASE_URL", str(settings.database_url))
         command.upgrade(Config(SERVER / "alembic.ini"), revision)
