@@ -1,0 +1,239 @@
+[
+  {
+    "id": "idea-01",
+    "kind": "idea",
+    "text": "An app that reminds you to stop drinking coffee after two in the afternoon, and shows how you slept on the days you ignored it.",
+    "items": [
+      {
+        "who": "idea.late-coffee",
+        "type": "idea",
+        "name": "coffee",
+        "also": [
+          "late coffee"
+        ]
+      },
+      {
+        "who": "idea.sleep-app",
+        "type": "idea",
+        "name": "app",
+        "also": [
+          "sleep app",
+          "coffee reminder app"
+        ]
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "idea-02",
+    "kind": "idea",
+    "text": "A seed library for the allotment: each plot holder saves seed from one crop and writes down how it did in our clay.",
+    "items": [
+      {
+        "who": "idea.seed-library",
+        "type": "idea",
+        "name": "seed library"
+      },
+      {
+        "who": "place.allotment",
+        "type": "place",
+        "name": "allotment",
+        "also": [
+          "the allotment"
+        ]
+      },
+      {
+        "who": "idea.clay-soil",
+        "type": "idea",
+        "name": "clay",
+        "also": [
+          "clay soil"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "seed library",
+        "kind": "part_of",
+        "target": "allotment"
+      }
+    ]
+  },
+  {
+    "id": "idea-03",
+    "kind": "idea",
+    "text": "Ambition is just fear wearing a good coat. The people who most need to be in charge are often the ones most afraid of being forgotten.",
+    "items": [
+      {
+        "who": "idea.ambition",
+        "type": "idea",
+        "name": "Ambition"
+      },
+      {
+        "who": "idea.fear-forgotten",
+        "type": "idea",
+        "name": "being forgotten",
+        "also": [
+          "fear of being forgotten",
+          "fear"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "being forgotten",
+        "kind": "causes",
+        "target": "Ambition"
+      }
+    ]
+  },
+  {
+    "id": "idea-04",
+    "kind": "idea",
+    "text": "Raised beds would get the roots out of the standing water. Priya disagrees: she thinks digging in compost fixes the clay for good and costs less.",
+    "items": [
+      {
+        "who": "idea.raised-beds",
+        "type": "idea",
+        "name": "Raised beds",
+        "also": [
+          "raised bed"
+        ]
+      },
+      {
+        "who": "idea.compost",
+        "type": "idea",
+        "name": "compost",
+        "also": [
+          "digging in compost"
+        ]
+      },
+      {
+        "who": "person.priya",
+        "type": "person",
+        "name": "Priya",
+        "also": [
+          "Priya Nair"
+        ]
+      },
+      {
+        "who": "idea.clay-soil",
+        "type": "idea",
+        "name": "clay",
+        "also": [
+          "clay soil"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "compost",
+        "kind": "contradicts",
+        "target": "Raised beds"
+      }
+    ]
+  },
+  {
+    "id": "idea-05",
+    "kind": "idea",
+    "text": "Record Grandma Rose telling her stories, with the date and place of each, before there is nobody left who was there.",
+    "items": [
+      {
+        "who": "person.grandma-rose",
+        "type": "person",
+        "name": "Grandma Rose",
+        "also": [
+          "Rose"
+        ]
+      },
+      {
+        "who": "idea.oral-history",
+        "type": "idea",
+        "name": "Record",
+        "also": [
+          "recording stories",
+          "oral history"
+        ]
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "idea-06",
+    "kind": "idea",
+    "text": "Maybe a rule for myself: wait one day before agreeing to anything new at work.",
+    "items": [
+      {
+        "who": "idea.wait-a-day",
+        "type": "idea",
+        "name": "wait one day",
+        "also": [
+          "one day rule"
+        ]
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "idea-07",
+    "kind": "idea",
+    "text": "A walking group that meets on the canal at seven. No talking for the first mile.",
+    "items": [
+      {
+        "who": "idea.walking-group",
+        "type": "idea",
+        "name": "walking group"
+      },
+      {
+        "who": "place.canal",
+        "type": "place",
+        "name": "canal",
+        "also": [
+          "the canal"
+        ]
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "idea-08",
+    "kind": "idea",
+    "text": "What if a map in a story could only show places the narrator has forgiven?",
+    "items": [
+      {
+        "who": "idea.forgiveness-map",
+        "type": "idea",
+        "name": "map",
+        "also": [
+          "forgiveness map"
+        ]
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "idea-09",
+    "kind": "idea",
+    "text": "Teach a baking class with Sam when he next visits. He does the bread, I do the washing up.",
+    "items": [
+      {
+        "who": "idea.baking-class",
+        "type": "idea",
+        "name": "baking class"
+      },
+      {
+        "who": "person.sam-brother",
+        "type": "person",
+        "name": "Sam"
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "idea-10",
+    "kind": "idea",
+    "text": "Buy bin bags, light bulbs and a new kettle.",
+    "items": [],
+    "links": []
+  }
+]

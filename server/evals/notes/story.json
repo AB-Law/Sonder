@@ -1,0 +1,297 @@
+[
+  {
+    "id": "story-01",
+    "kind": "story",
+    "text": "Mara kept the lamp on Gull Rock for nineteen years. The keeper before her, Elias Crane, had walked into the sea and left the light burning.",
+    "items": [
+      {
+        "who": "person.mara-keeper",
+        "type": "person",
+        "name": "Mara"
+      },
+      {
+        "who": "place.gull-rock",
+        "type": "place",
+        "name": "Gull Rock"
+      },
+      {
+        "who": "person.elias-crane",
+        "type": "person",
+        "name": "Elias Crane",
+        "also": [
+          "Elias"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "Mara",
+        "kind": "relates_to",
+        "target": "Gull Rock"
+      },
+      {
+        "source": "Elias Crane",
+        "kind": "relates_to",
+        "target": "Gull Rock"
+      }
+    ]
+  },
+  {
+    "id": "story-02",
+    "kind": "story",
+    "text": "The town of Saltmarsh blamed Mara when the Ondine struck the rocks. The harbourmaster, Aldous Finch, had wanted her post for his nephew all along.",
+    "items": [
+      {
+        "who": "place.saltmarsh",
+        "type": "place",
+        "name": "Saltmarsh"
+      },
+      {
+        "who": "person.mara-keeper",
+        "type": "person",
+        "name": "Mara"
+      },
+      {
+        "who": "idea.ondine",
+        "type": "idea",
+        "name": "Ondine",
+        "also": [
+          "the Ondine"
+        ]
+      },
+      {
+        "who": "person.aldous-finch",
+        "type": "person",
+        "name": "Aldous Finch",
+        "also": [
+          "Finch"
+        ]
+      },
+      {
+        "who": "person.finch-nephew",
+        "type": "person",
+        "name": "nephew",
+        "also": [
+          "his nephew",
+          "Finch's nephew"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "nephew",
+        "kind": "relates_to",
+        "target": "Aldous Finch"
+      }
+    ]
+  },
+  {
+    "id": "story-03",
+    "kind": "story",
+    "text": "Finch did not want money. He wanted every window in Saltmarsh to look up at his house and wonder what he was thinking.",
+    "items": [
+      {
+        "who": "person.aldous-finch",
+        "type": "person",
+        "name": "Finch",
+        "also": [
+          "Aldous Finch"
+        ]
+      },
+      {
+        "who": "place.saltmarsh",
+        "type": "place",
+        "name": "Saltmarsh"
+      }
+    ],
+    "links": []
+  },
+  {
+    "id": "story-04",
+    "kind": "story",
+    "text": "Tom, the ferry boy, was the only one who rowed out to Gull Rock that winter. He brought flour, lamp oil and no questions.",
+    "items": [
+      {
+        "who": "person.tom-ferry",
+        "type": "person",
+        "name": "Tom"
+      },
+      {
+        "who": "place.gull-rock",
+        "type": "place",
+        "name": "Gull Rock"
+      }
+    ],
+    "links": [
+      {
+        "source": "Tom",
+        "kind": "relates_to",
+        "target": "Gull Rock"
+      }
+    ]
+  },
+  {
+    "id": "story-05",
+    "kind": "story",
+    "text": "Mara found Elias's logbook under a loose stair. The last page said the sea was owed a keeper and would collect.",
+    "items": [
+      {
+        "who": "person.mara-keeper",
+        "type": "person",
+        "name": "Mara"
+      },
+      {
+        "who": "person.elias-crane",
+        "type": "person",
+        "name": "Elias",
+        "also": [
+          "Elias Crane"
+        ]
+      },
+      {
+        "who": "idea.logbook",
+        "type": "idea",
+        "name": "logbook",
+        "also": [
+          "Elias's logbook"
+        ]
+      },
+      {
+        "who": "idea.sea-debt",
+        "type": "idea",
+        "name": "sea was owed a keeper",
+        "also": [
+          "the sea's debt"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "logbook",
+        "kind": "relates_to",
+        "target": "Elias"
+      }
+    ]
+  },
+  {
+    "id": "story-06",
+    "kind": "story",
+    "text": "In the second draft Mara leaves the lamp to save Tom from the water, and the Ondine is lost because of it.",
+    "items": [
+      {
+        "who": "person.mara-keeper",
+        "type": "person",
+        "name": "Mara"
+      },
+      {
+        "who": "person.tom-ferry",
+        "type": "person",
+        "name": "Tom"
+      },
+      {
+        "who": "idea.ondine",
+        "type": "idea",
+        "name": "Ondine",
+        "also": [
+          "the Ondine"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "Mara",
+        "kind": "causes",
+        "target": "Ondine"
+      }
+    ]
+  },
+  {
+    "id": "story-07",
+    "kind": "story",
+    "text": "In the first draft Mara never left the lamp at all. Finch's men put it out while she slept.",
+    "items": [
+      {
+        "who": "person.mara-keeper",
+        "type": "person",
+        "name": "Mara"
+      },
+      {
+        "who": "person.aldous-finch",
+        "type": "person",
+        "name": "Finch",
+        "also": [
+          "Aldous Finch"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "Finch",
+        "kind": "relates_to",
+        "target": "Mara"
+      }
+    ]
+  },
+  {
+    "id": "story-08",
+    "kind": "story",
+    "text": "Scene idea: the inquiry is held in the chapel at Saltmarsh. It rains the whole time and nobody will sit next to her.",
+    "items": [
+      {
+        "who": "place.saltmarsh-chapel",
+        "type": "place",
+        "name": "chapel",
+        "also": [
+          "the chapel",
+          "Saltmarsh chapel"
+        ]
+      },
+      {
+        "who": "place.saltmarsh",
+        "type": "place",
+        "name": "Saltmarsh"
+      }
+    ],
+    "links": [
+      {
+        "source": "chapel",
+        "kind": "part_of",
+        "target": "Saltmarsh"
+      }
+    ]
+  },
+  {
+    "id": "story-09",
+    "kind": "story",
+    "text": "Chapter list: the storm, the wreck, the inquiry, the logbook, the second storm.",
+    "items": [],
+    "links": []
+  },
+  {
+    "id": "story-10",
+    "kind": "story",
+    "text": "New story. Jonas Reed repairs clocks in a city where it is illegal to know the time. His daughter Wren counts seconds in her sleep.",
+    "items": [
+      {
+        "who": "person.jonas-reed",
+        "type": "person",
+        "name": "Jonas Reed",
+        "also": [
+          "Jonas"
+        ]
+      },
+      {
+        "who": "person.wren",
+        "type": "person",
+        "name": "Wren"
+      }
+    ],
+    "links": [
+      {
+        "source": "Wren",
+        "kind": "relates_to",
+        "target": "Jonas Reed"
+      }
+    ]
+  }
+]

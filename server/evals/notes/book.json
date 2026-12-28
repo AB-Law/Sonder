@@ -1,0 +1,188 @@
+[
+  {
+    "id": "book-01",
+    "kind": "book",
+    "text": "The Salt Path by Raynor Winn. A couple lose their home and walk the South West Coast Path. The walking does not solve anything, it just makes the days bearable.",
+    "items": [
+      {
+        "who": "idea.the-salt-path",
+        "type": "idea",
+        "name": "The Salt Path"
+      },
+      {
+        "who": "person.raynor-winn",
+        "type": "person",
+        "name": "Raynor Winn"
+      },
+      {
+        "who": "place.coast-path",
+        "type": "place",
+        "name": "South West Coast Path",
+        "also": [
+          "Coast Path"
+        ]
+      },
+      {
+        "who": "idea.walking",
+        "type": "idea",
+        "name": "walking",
+        "also": [
+          "walk"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "Raynor Winn",
+        "kind": "relates_to",
+        "target": "The Salt Path"
+      }
+    ]
+  },
+  {
+    "id": "book-02",
+    "kind": "book",
+    "text": "Why We Sleep by Matthew Walker. Caffeine taken in the afternoon is still in your body at midnight and cuts into deep sleep.",
+    "items": [
+      {
+        "who": "idea.why-we-sleep",
+        "type": "idea",
+        "name": "Why We Sleep"
+      },
+      {
+        "who": "person.matthew-walker",
+        "type": "person",
+        "name": "Matthew Walker"
+      },
+      {
+        "who": "idea.late-coffee",
+        "type": "idea",
+        "name": "Caffeine",
+        "also": [
+          "late caffeine",
+          "afternoon caffeine"
+        ]
+      },
+      {
+        "who": "idea.poor-sleep",
+        "type": "idea",
+        "name": "cuts into deep sleep",
+        "also": [
+          "poor sleep",
+          "less deep sleep"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "Caffeine",
+        "kind": "causes",
+        "target": "cuts into deep sleep"
+      }
+    ]
+  },
+  {
+    "id": "book-03",
+    "kind": "book",
+    "text": "Stoner by John Williams. A man with no wish to rule anyone spends his life on one quiet thing and is mostly forgotten. I found it a relief.",
+    "items": [
+      {
+        "who": "idea.stoner",
+        "type": "idea",
+        "name": "Stoner"
+      },
+      {
+        "who": "person.john-williams",
+        "type": "person",
+        "name": "John Williams"
+      }
+    ],
+    "links": [
+      {
+        "source": "John Williams",
+        "kind": "relates_to",
+        "target": "Stoner"
+      }
+    ]
+  },
+  {
+    "id": "book-04",
+    "kind": "book",
+    "text": "Braiding Sweetgrass by Robin Wall Kimmerer. Take only what you need, and leave seed for next year. Kimmerer calls this the honorable harvest.",
+    "items": [
+      {
+        "who": "idea.braiding-sweetgrass",
+        "type": "idea",
+        "name": "Braiding Sweetgrass"
+      },
+      {
+        "who": "person.kimmerer",
+        "type": "person",
+        "name": "Robin Wall Kimmerer",
+        "also": [
+          "Kimmerer"
+        ]
+      },
+      {
+        "who": "idea.honorable-harvest",
+        "type": "idea",
+        "name": "honorable harvest",
+        "also": [
+          "the honorable harvest"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "honorable harvest",
+        "kind": "part_of",
+        "target": "Braiding Sweetgrass"
+      }
+    ]
+  },
+  {
+    "id": "book-05",
+    "kind": "book",
+    "text": "The Lighthouse Stevensons by Bella Bathurst. One family built most of Scotland's lighthouses. The keepers' rules were strict: the lamp came before everything, even a life.",
+    "items": [
+      {
+        "who": "idea.lighthouse-stevensons",
+        "type": "idea",
+        "name": "The Lighthouse Stevensons"
+      },
+      {
+        "who": "person.bella-bathurst",
+        "type": "person",
+        "name": "Bella Bathurst"
+      },
+      {
+        "who": "place.scotland",
+        "type": "place",
+        "name": "Scotland"
+      },
+      {
+        "who": "idea.keepers-duty",
+        "type": "idea",
+        "name": "lamp came before everything",
+        "also": [
+          "duty",
+          "a keeper's duty"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "source": "Bella Bathurst",
+        "kind": "relates_to",
+        "target": "The Lighthouse Stevensons"
+      }
+    ]
+  },
+  {
+    "id": "book-06",
+    "kind": "book",
+    "text": "Finished a thriller on the train. Forgot it by the time I got off.",
+    "items": [],
+    "links": []
+  }
+]

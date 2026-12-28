@@ -1,7 +1,7 @@
 # Run `make check` before every commit. All targets work from this folder.
 RUN = uv run --frozen
 
-.PHONY: client check setup lint types layers lengths docs test format test-integration db migrate migrations migration-reorder api worker up \
+.PHONY: eval client check setup lint types layers lengths docs test format test-integration db migrate migrations migration-reorder api worker up \
 	web e2e browser-tests backup restore restore-test
 
 check: lint types layers lengths docs migrations test web
@@ -27,6 +27,11 @@ lengths:
 
 docs:
 	cd server && $(RUN) python -m checks.docs
+
+# Scores an AI model on made-up notes; see server/evals. Not part of check.
+eval:
+	cd server && $(RUN) python -m evals $(if $(MODEL),--model $(MODEL)) \
+		$(if $(ANSWERS),--answers $(abspath $(ANSWERS)))
 
 # One line of migrations, named after their issues.
 migrations:
