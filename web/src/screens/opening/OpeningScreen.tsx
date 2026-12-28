@@ -7,7 +7,7 @@ export function OpeningScreen({ onRetry }: { onRetry?: () => void }) {
   useDocumentTitle("Sonder");
 
   return (
-    <main className="grid min-h-dvh place-content-center justify-items-center gap-4 p-6 text-center">
+    <main className="grid min-h-[calc(100dvh-var(--bar-height,0px))] place-content-center justify-items-center gap-4 p-6 text-center">
       <h1 className="font-display text-4xl text-accent">Sonder</h1>
       {onRetry ? (
         <>

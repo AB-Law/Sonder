@@ -5,7 +5,7 @@ A box that saves a thought to the Inbox from any screen, after the
 
 ## The files
 
-- [Capture.tsx](Capture.tsx): the button, and what it shows.
+- [Capture.tsx](Capture.tsx): the box's state, and what opens it.
 - [CaptureDialog.tsx](CaptureDialog.tsx): the box, and
   [ThoughtBox.tsx](ThoughtBox.tsx) its writing area.
 - [LetterChoice.tsx](LetterChoice.tsx): turning the C key off.
@@ -21,10 +21,10 @@ A box that saves a thought to the Inbox from any screen, after the
 
 ## Decisions
 
-- [App.tsx](../../App.tsx) adds it beside every signed-in screen.
+- [App.tsx](../../App.tsx) wraps every signed-in screen in it, and gives the
+  [menu](../../menu/README.md) the way to open it.
 - C does nothing while typing. It can be turned off in the box, as WCAG 2.1.4
   asks of a single-letter shortcut.
-- The button floats until the side menu exists, which is where the design has it.
 - Unsent words are kept only while the page is open. Keeping them on the device
   is [offline saving](https://github.com/AB-Law/Sonder/issues/11).
 

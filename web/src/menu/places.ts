@@ -1,0 +1,49 @@
+/**
+ * The places the menu lists. Only screens that exist are here; a new one is one
+ * more entry. The addresses start at "/", so they work from a note or a day.
+ */
+export type PlaceId = "today" | "library" | "search" | "settings";
+
+export interface Place {
+  id: PlaceId;
+  name: string;
+  address: string;
+  /** The keys that also go there, as shown and as told to screen readers. */
+  keys?: { shown: string; told: string };
+}
+
+export const TODAY: Place = { id: "today", name: "Today", address: "/today" };
+export const LIBRARY: Place = {
+  id: "library",
+  name: "Library",
+  address: "/#library",
+};
+export const SEARCH: Place = {
+  id: "search",
+  name: "Search",
+  address: "/#search",
+  keys: { shown: "Ctrl K", told: "Control+K Meta+K" },
+};
+export const SETTINGS: Place = {
+  id: "settings",
+  name: "Settings",
+  address: "/#preferences",
+};
+
+/** The start screen, with "New note" and "Sign out". */
+export const START_ADDRESS = "/";
+
+/** The place an address belongs to, or null on the start screen and a note. */
+export function placeOf(path: string, hash: string): PlaceId | null {
+  // The same order as the screens are picked in, in Member.tsx.
+  if (hash === "#preferences") {
+    return "settings";
+  }
+  if (hash === "#search") {
+    return "search";
+  }
+  if (path === "/today" || path.startsWith("/today/")) {
+    return "today";
+  }
+  return /^#library($|[/?])/.test(hash) ? "library" : null;
+}

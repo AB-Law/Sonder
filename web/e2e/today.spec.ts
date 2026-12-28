@@ -6,7 +6,7 @@ test("a past day keeps its text after leaving and coming back", async ({
   page,
 }) => {
   await signIn(page);
-  await page.getByRole("button", { name: "Today" }).press("Enter");
+  await page.getByRole("link", { name: "Today" }).press("Enter");
   const text = page.getByRole("textbox", { name: "Page text" });
   await expect(text).toBeVisible();
 

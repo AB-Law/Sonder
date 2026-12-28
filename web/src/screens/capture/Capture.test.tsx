@@ -4,6 +4,19 @@ import { afterEach, expect, test, vi } from "vitest";
 import { fakeApi } from "../../test/fakeApi";
 import { Capture } from "./Capture";
 
+/** The box with a plain button to open it, as the menu has. */
+function Captured() {
+  return (
+    <Capture>
+      {(control) => (
+        <button type="button" onClick={control.open}>
+          Capture
+        </button>
+      )}
+    </Capture>
+  );
+}
+
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
@@ -16,7 +29,7 @@ function box() {
 }
 
 function openBox() {
-  fireEvent.click(screen.getByRole("button", { name: "+ Capture" }));
+  fireEvent.click(screen.getByRole("button", { name: "Capture" }));
 }
 
 function write(words: string) {
@@ -29,7 +42,7 @@ function pressSave() {
 
 test("a thought is saved with no title or type", async () => {
   const sent = fakeApi({ "POST /inbox": STORED });
-  render(<Capture />);
+  render(<Captured />);
   openBox();
   write("A river\n\nunder the road");
   fireEvent.keyDown(box(), { key: "Enter", ctrlKey: true });
@@ -47,7 +60,7 @@ test("a thought is saved with no title or type", async () => {
 
 test("an empty box sends nothing", () => {
   const sent = fakeApi({});
-  render(<Capture />);
+  render(<Captured />);
   openBox();
   write("  \n ");
   pressSave();
@@ -58,7 +71,7 @@ test("an empty box sends nothing", () => {
 
 test("while saving, it says so and sends once", async () => {
   const sent = fakeApi({ "POST /inbox": "never" });
-  render(<Capture />);
+  render(<Captured />);
   openBox();
   write("slow");
   pressSave();
@@ -74,7 +87,7 @@ test("while saving, it says so and sends once", async () => {
 test("a failed save keeps the words and resends the same note", async () => {
   const answers: Parameters<typeof fakeApi>[0] = { "POST /inbox": "down" };
   const sent = fakeApi(answers);
-  render(<Capture />);
+  render(<Captured />);
   openBox();
   write("keep me");
   pressSave();
@@ -92,7 +105,7 @@ test("a failed save keeps the words and resends the same note", async () => {
 
 test("a save that fails after the box is closed is still said", async () => {
   fakeApi({ "POST /inbox": "down" });
-  render(<Capture />);
+  render(<Captured />);
   openBox();
   write("words");
   pressSave();
@@ -103,7 +116,7 @@ test("a save that fails after the box is closed is still said", async () => {
 
 test("an ended sign-in is said plainly", async () => {
   fakeApi({ "POST /inbox": { status: 401 } });
-  render(<Capture />);
+  render(<Captured />);
   openBox();
   write("words");
   pressSave();
@@ -115,7 +128,7 @@ test("C opens it, except while typing", () => {
   render(
     <>
       <input aria-label="Somewhere else" />
-      <Capture />
+      <Captured />
     </>,
   );
   const input = screen.getByRole("textbox", { name: "Somewhere else" });
@@ -132,7 +145,7 @@ test("Ctrl Shift Space opens it, even while typing", () => {
   render(
     <>
       <input aria-label="Somewhere else" />
-      <Capture />
+      <Captured />
     </>,
   );
   fireEvent.keyDown(screen.getByRole("textbox"), {
@@ -145,12 +158,12 @@ test("Ctrl Shift Space opens it, even while typing", () => {
 });
 
 test("the C key can be turned off, and stays off", () => {
-  render(<Capture />);
+  render(<Captured />);
   openBox();
   fireEvent.click(screen.getByRole("checkbox"));
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   cleanup();
-  render(<Capture />);
+  render(<Captured />);
 
   fireEvent.keyDown(document.body, { key: "c" });
 
