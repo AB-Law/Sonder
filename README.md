@@ -21,6 +21,19 @@ cd web && npm ci && npm run dev
 Open <http://127.0.0.1:5173> and choose "Create account". The API's own page is at
 <http://127.0.0.1:8000/docs>. Everything listens on this computer only.
 
+## The local AI model
+
+Private writing is only ever read by a model on your own computer, run by
+[Ollama](https://ollama.com/download). No screen uses AI yet. To get ready:
+
+1. Install Ollama.
+2. Switch its cloud models off: in the file `.ollama/server.json` in your user
+   folder, put `{"disable_ollama_cloud": true}`, then restart Ollama.
+3. Download the model, about 8 GB: `ollama pull gemma4:12b`.
+
+On Linux with Docker, and for other models, see
+[the local model](server/sonder/ai_gateway/local-model.md).
+
 ## Forgot your password?
 
 On the computer that runs Sonder, in this folder:

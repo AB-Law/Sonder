@@ -85,6 +85,20 @@ class ModelUnavailableError(GatewayError):
         super().__init__("No model that may read this text is available.")
 
 
+class NotLocalModelError(ModelUnavailableError):
+    """The model is not an approved local one, so it counts as cloud."""
+
+    def __init__(self) -> None:
+        GatewayError.__init__(self, "This model is not local.")
+
+
+class NotLocalAddressError(ModelUnavailableError):
+    """The local model's address is not on your own computer or network."""
+
+    def __init__(self) -> None:
+        GatewayError.__init__(self, "This address is not local.")
+
+
 class ModelFailedError(GatewayError):
     def __init__(self) -> None:
         super().__init__("The model could not answer.")
