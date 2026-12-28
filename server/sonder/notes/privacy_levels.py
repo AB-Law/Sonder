@@ -13,7 +13,7 @@ from sonder.accounts.service import AccountId
 from sonder.notes import daily_repository, inbox_repository, privacy_repository
 from sonder.notes.paragraphs import LinkedNotes, linked_notes, name_links
 from sonder.notes.privacy_rules import note_level, strictest
-from sonder.notes.privacy_schemas import PrivacyLevel, PrivacyState
+from sonder.notes.privacy_schemas import NoteHome, PrivacyLevel, PrivacyState
 from sonder.notes.schemas import Content
 
 # A note ID and the ID of one of its paragraphs.
@@ -56,6 +56,25 @@ async def paragraph_levels(
         key: strictest([own[key[0]].level, *_carried(direct, reached)])
         for key, direct in wanted.items()
     }
+
+
+async def held_back(
+    session: AsyncSession, owner: AccountId, note_id: UUID, level: PrivacyLevel
+) -> tuple[UUID, ...]:
+    """The paragraphs of a note that are more private than its level."""
+    contents = await privacy_repository.latest_contents(session, owner, [note_id])
+    keys = [(note_id, key) for key in linked_notes(contents.get(note_id, {}))]
+    levels = await paragraph_levels(session, owner, keys)
+    return tuple(key for _, key in keys if levels[note_id, key] is not level)
+
+
+async def place(session: AsyncSession, owner: AccountId, note_id: UUID) -> NoteHome:
+    ids = frozenset({note_id})
+    if await daily_repository.journal_notes(session, owner, ids):
+        return NoteHome.JOURNAL
+    if await inbox_repository.inbox_notes(session, owner, ids):
+        return NoteHome.INBOX
+    return NoteHome.NOTE
 
 
 # For each linked note: its level, and the links in its name.

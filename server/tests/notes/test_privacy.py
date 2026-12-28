@@ -11,6 +11,7 @@ from sonder.notes.service import (
     DailyPages,
     Inbox,
     NewNote,
+    NoteHome,
     NoteNotFoundError,
     NotePrivacy,
     NoteReferences,
@@ -212,5 +213,27 @@ def test_another_account_can_neither_read_nor_change_it(inbox_run: InboxRun) -> 
         assert await references.privacy(OTHER, [note.note_id]) == {}
         assert await references.paragraph_privacy(OTHER, [(note.note_id, key)]) == {}
         assert await level(database, note.note_id) == LOCAL
+
+    inbox_run(work)
+
+
+def test_the_writer_is_told_the_place_and_what_is_held_back(
+    inbox_run: InboxRun,
+) -> None:
+    async def work(database: Database) -> None:
+        thought = new_note((uuid4(), "a thought"))
+        await Inbox(database).capture(OWNER, thought)
+        page = await DailyPages(database).page(OWNER, date(2026, 1, 2))
+        story, key = linking(thought.note_id)
+        await Notes(database).create(OWNER, story)
+        privacy = NotePrivacy(database)
+
+        told = await privacy.get(OWNER, story.note_id)
+        assert (told.place, told.level) == (NoteHome.NOTE, CLOUD)
+        assert told.held_back == (key,)
+        assert (await privacy.get(OWNER, thought.note_id)).place is NoteHome.INBOX
+        assert (
+            await privacy.get(OWNER, page.note.version.note_id)
+        ).place is NoteHome.JOURNAL
 
     inbox_run(work)

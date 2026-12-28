@@ -3,6 +3,7 @@ import { useId } from "react";
 import { Backlinks } from "./Backlinks";
 import { DeleteNote } from "./DeleteNote";
 import { DetailsBody } from "./DetailsBody";
+import { Reader } from "./Reader";
 import { useDetailsPanel } from "./useDetailsPanel";
 import "./details.css";
 
@@ -53,6 +54,7 @@ export function NoteDetails({ noteId, stored, open, onOpen }: Props) {
             Close
           </button>
           <h2>Details</h2>
+          {stored && <Reader noteId={noteId} />}
           {stored ? (
             <DetailsBody noteId={noteId} />
           ) : (

@@ -43,7 +43,9 @@ from sonder.notes.list_schemas import (
 from sonder.notes.list_service import NoteList
 from sonder.notes.privacy_schemas import (
     PRIVACY_CHANGED_JOB,
+    NoteHome,
     PrivacyChanged,
+    PrivacyDetail,
     PrivacyLevel,
     PrivacySetting,
     PrivacyState,
@@ -140,6 +142,7 @@ __all__ = [
     "NoteError",
     "NoteExistsError",
     "NoteGroups",
+    "NoteHome",
     "NoteList",
     "NoteNotFoundError",
     "NotePage",
@@ -157,6 +160,7 @@ __all__ = [
     "Paragraph",
     "ParagraphKey",
     "PrivacyChanged",
+    "PrivacyDetail",
     "PrivacyLevel",
     "PrivacySetting",
     "PrivacyState",

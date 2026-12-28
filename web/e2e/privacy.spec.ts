@@ -1,0 +1,43 @@
+import { expect, test } from "@playwright/test";
+
+import { signIn } from "./signIn";
+
+// PRIV-5 from the screen: the opt-in is given and withdrawn without a mouse.
+test("the cloud is refused, allowed after a warning, then withdrawn", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "New note" }).click();
+  const text = page.getByRole("textbox", { name: "Note text" });
+  await expect(text).toBeFocused();
+  await page.keyboard.type("A private thought");
+  const reader = page.getByRole("region", { name: "Who may read it" });
+  await expect(reader.getByText("Cloud AI allowed")).toBeVisible();
+  const change = reader.getByRole("button", { name: "Change" });
+  const choices = page.getByRole("dialog", { name: "Who may read it" });
+
+  await change.press("Enter");
+  await expect(choices.getByRole("radio", { name: /Cloud/ })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(reader.getByText("Local AI only")).toBeVisible();
+  await expect(change).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(choices.getByRole("radio", { name: /Local/ })).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  const warning = page.getByRole("alertdialog");
+  const keep = warning.getByRole("button", { name: "Keep it private" });
+  await expect(keep).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(reader.getByText("Local AI only")).toBeVisible();
+
+  await expect(change).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await warning.getByRole("button", { name: "Allow cloud AI" }).press("Enter");
+  await expect(reader.getByText("Cloud AI allowed")).toBeVisible();
+});
