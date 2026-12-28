@@ -14,6 +14,9 @@ checks input, calls a module and reports back.
 - `python -m sonder.cli.import_json <file.zip>` in
   [import_json.py](import_json.py) loads a JSON export into an empty Sonder. See
   [how to run it](../library/export.md#load-it-again).
+- `python -m sonder.cli.queue_ai` in [queue_ai.py](queue_ai.py) queues
+  [AI work](../extraction/README.md) on every note, and failed jobs again. Run
+  it the same two ways as `reset_password`. No AI task exists yet.
 
 ## Rules that must stay true
 

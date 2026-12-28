@@ -3,6 +3,7 @@
 from collections.abc import AsyncGenerator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from datetime import timedelta
 
 from procrastinate import App, PsycopgConnector
 from pydantic import PostgresDsn
@@ -19,17 +20,28 @@ _job_writer = App(connector=PsycopgConnector())
 
 @dataclass(frozen=True)
 class Job:
-    """Work for the background worker: the name of a task and what to pass it."""
+    """Work for the background worker: the name of a task and what to pass it.
+
+    It does not start before `delay` has passed. Of the jobs that are ready, a
+    higher priority runs first.
+    """
 
     name: str
     arguments: Mapping[str, str]
+    delay: timedelta = timedelta()
+    priority: int = 0
 
 
 async def queue_job(session: AsyncSession, job: Job) -> None:
     """Queue a job that exists only if the session's transaction commits."""
     connection = await session.connection()
     pooled = await connection.get_raw_connection()
-    deferrer = _job_writer.configure_task(job.name, connection=pooled.driver_connection)
+    deferrer = _job_writer.configure_task(
+        job.name,
+        connection=pooled.driver_connection,
+        schedule_in={"seconds": int(job.delay.total_seconds())},
+        priority=job.priority,
+    )
     await deferrer.defer_async(**job.arguments)
 
 

@@ -6,7 +6,7 @@ Every field is required: a half answer is a broken one, not an empty one.
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from sonder.extraction.schemas import ItemType
+from sonder.extraction.findings import ItemType
 from sonder.graph.service import LinkKind
 
 _QUOTE = "Words copied exactly from one passage, character for character."

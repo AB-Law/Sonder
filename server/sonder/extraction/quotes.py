@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from uuid import UUID
 
 from sonder.extraction.answers import NoteReading, ReadItem, ReadLink
-from sonder.extraction.schemas import FoundItem, FoundLink
+from sonder.extraction.findings import FoundItem, FoundLink
 from sonder.notes.service import Paragraph
 
 

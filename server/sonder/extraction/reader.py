@@ -6,8 +6,8 @@ from sonder.accounts.service import AccountId
 from sonder.ai_gateway.service import AiGateway, AiRequest, InvalidAnswerError
 from sonder.database.service import Database
 from sonder.extraction.answers import NoteReading
+from sonder.extraction.findings import Findings, NoteChangedError
 from sonder.extraction.quotes import kept
-from sonder.extraction.schemas import Findings, NoteChangedError
 from sonder.notes.service import (
     NoteReferences,
     Notes,

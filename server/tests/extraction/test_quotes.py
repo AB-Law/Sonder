@@ -3,8 +3,8 @@
 from uuid import uuid4
 
 from sonder.extraction.answers import NoteReading, ReadItem, ReadLink
+from sonder.extraction.findings import ItemType
 from sonder.extraction.quotes import kept
-from sonder.extraction.schemas import ItemType
 from sonder.graph.service import LinkKind
 from sonder.notes.service import Paragraph
 
