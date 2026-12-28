@@ -1,13 +1,16 @@
 """Linking notes, through the web API on a real database."""
 
 from collections.abc import Iterator
+from datetime import datetime
 from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import TypeAdapter
 from sqlalchemy import create_engine, text
 
 from sonder.database.service import sqlalchemy_url
+from sonder.graph.service import Backlink
 from sonder.settings import Settings
 from tests.notes.builders import document
 from tests.two_accounts import MINE, THEIRS, signed_in, two_signed_in_accounts
@@ -88,6 +91,30 @@ def test_link_1_the_target_lists_the_source_as_a_backlink(client: TestClient) ->
     assert backlink["source_name"] == "Ambition and its cost"
     assert backlink["passage_text"] == "Ambition and its cost"
     assert client.get(f"/notes/{a.id}/backlinks").json() == []
+
+
+def test_a_backlink_says_if_it_is_a_journal_page_and_when_it_was_edited(
+    client: TestClient,
+) -> None:
+    target, plain = Written(client, "Rivers"), Written(client, "A walk")
+    opened = client.put("/daily-pages/2026-03-01").json()
+    page = str(opened["note"]["version"]["note_id"])
+    client.post("/links", json=link(plain, target))
+    client.post("/links", json=link(plain, target) | {"from_note_id": page})
+    before = client.get(f"/notes/{target.id}/backlinks").json()
+
+    plain.rewrite(client, plain.paragraph, "A longer walk")
+    after = client.get(f"/notes/{target.id}/backlinks").json()
+
+    journal = {b["link"]["from_note_id"]: b["source_is_journal"] for b in after}
+    assert journal == {str(plain.id): False, page: True}
+    assert _edited(after, plain) > _edited(before, plain)
+
+
+def _edited(reply: object, source: Written) -> datetime:
+    backlinks = TypeAdapter(list[Backlink]).validate_python(reply)
+    [found] = [b for b in backlinks if b.link.from_note_id == source.id]
+    return found.source_edited_at
 
 
 def test_link_2_a_renamed_target_shows_its_new_name(client: TestClient) -> None:

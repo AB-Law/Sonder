@@ -4,15 +4,17 @@ A note's name is its first paragraph that has words.
 """
 
 from collections.abc import Collection
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import func, select, true, tuple_
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.notes import daily_repository, inbox_repository
+from sonder.notes.last_edit import last_edit
 from sonder.notes.tables import ObjectRow, PassageRow
 
 NAME_LENGTH = 200
@@ -40,6 +42,20 @@ class NoteReferences:
             names = dict.fromkeys(found, "")
             names.update(await first_words(session, owner, note_ids))
         return names
+
+    async def edit_times(
+        self, owner: AccountId, note_ids: Collection[UUID]
+    ) -> dict[UUID, datetime]:
+        """When each note was last edited: the time of its newest version."""
+        edit = last_edit(ObjectRow.id)
+        query = (
+            select(ObjectRow.id, edit.c.edited_at)
+            .join(edit, true())
+            .where(ObjectRow.owner_id == owner, ObjectRow.id.in_(note_ids))
+        )
+        async with self._database.transaction() as session:
+            rows = await session.execute(query)
+            return {note_id: edited_at for note_id, edited_at in rows}
 
     async def journal_notes(
         self, owner: AccountId, note_ids: Collection[UUID]

@@ -9,6 +9,8 @@ export interface Source {
   name: string;
   /** Null for a link made on the map, or whose paragraph has gone. */
   passage: { id: string; text: string } | null;
+  journal: boolean;
+  editedAt: string;
 }
 
 export interface LinkedHere {
@@ -20,7 +22,8 @@ export interface LinkedHere {
 /** One entry for each note, with a paragraph if any of its links has one. */
 function bySource(links: Backlink[]): Source[] {
   const sources = new Map<string, Source>();
-  for (const { link, source_name, passage_text } of links) {
+  for (const backlink of links) {
+    const { link, source_name, passage_text } = backlink;
     const noteId = link.from_note_id;
     if (sources.get(noteId)?.passage) {
       continue;
@@ -29,7 +32,13 @@ function bySource(links: Backlink[]): Source[] {
       link.passage_id && passage_text
         ? { id: link.passage_id, text: passage_text }
         : null;
-    sources.set(noteId, { noteId, name: source_name, passage });
+    sources.set(noteId, {
+      noteId,
+      name: source_name,
+      passage,
+      journal: backlink.source_is_journal,
+      editedAt: backlink.source_edited_at,
+    });
   }
   return [...sources.values()];
 }

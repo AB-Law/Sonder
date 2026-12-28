@@ -2,7 +2,7 @@ import { useEffect, useRef, type MouseEvent } from "react";
 
 import type { ListedNote } from "../../api/client";
 import { openNote } from "../../shared/noteAddress";
-import { editedWhen } from "./editedWhen";
+import { editedWhen } from "../../shared/editedWhen";
 
 /** Opens in place, unless the click asks for a new tab or window. */
 function open(event: MouseEvent, id: string) {

@@ -1,18 +1,28 @@
 import { useCallback, type MouseEvent } from "react";
 
 import { notePath, openNote } from "../../shared/noteAddress";
+import { editedWhen } from "../../shared/editedWhen";
 import { useLoad } from "../../shared/useLoad";
 import { readLinkedHere, type Source } from "./backlinkApi";
 import { linkedSentence } from "./linkedSentence";
 
+/** A journal page is named by its day already, so it says what it is instead. */
+function About({ source }: { source: Source }) {
+  return source.journal ? (
+    "Journal"
+  ) : (
+    <time dateTime={source.editedAt}>{editedWhen(source.editedAt)}</time>
+  );
+}
+
 function Said({ text, name }: { text: string; name: string }) {
   const { before, link, after } = linkedSentence(text, name);
   return (
-    <span>
+    <>
       “{before}
       {link && <mark>{link}</mark>}
       {after}”
-    </span>
+    </>
   );
 }
 
@@ -32,11 +42,14 @@ function SourceRow({ source, name }: { source: Source; name: string }) {
       <a href={notePath(noteId, passage?.id)} onClick={open}>
         {source.name || "Untitled note"}
       </a>
-      {passage ? (
-        <Said text={passage.text} name={name} />
-      ) : (
-        <span>No sentence to show: the link is not in its text.</span>
-      )}
+      <span>
+        {passage ? (
+          <Said text={passage.text} name={name} />
+        ) : (
+          "No sentence to show: the link is not in its text."
+        )}{" "}
+        <About source={source} />
+      </span>
     </li>
   );
 }

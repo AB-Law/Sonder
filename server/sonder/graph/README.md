@@ -12,7 +12,7 @@ and the data and errors in [schemas.py](schemas.py).
 | --- | --- |
 | `create(owner, NewLink)` | Stores a link you made |
 | `outgoing(owner, note_id)` | A note's links, with each target's name |
-| `backlinks(owner, note_id)` | What links to a note, with the paragraph |
+| `backlinks(owner, note_id)` | What links to a note: paragraph, journal or not, last edit |
 | `rename(owner, link_id, kind)` | Changes what the link says |
 | `remove(owner, link_id)` | Deletes the link, not the notes |
 | `forget_note(session, owner, note_id)` | For deletion: its links and boxes |
