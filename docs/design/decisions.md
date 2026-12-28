@@ -31,3 +31,5 @@ Part of [Screen designs](README.md).
   time.
 - **Fonts:** Instrument Serif for visitors, Newsreader for writing, Inter for
   buttons and labels.
+- **Spaces:** proposed, see [screens/spaces](screens/spaces/README.md). Rows, not
+  cards. In the menu after Library; on a phone, under More.

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder sorting into a space</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="spaces.css" />
+  </head>
+  <body data-page="spaces/sorting" data-place="inbox" data-states="suggested not-sure kept-separate">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Inbox</span>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <h1>Inbox</h1>
+            <p class="lead">1 thought waiting. No cloud AI reads it.</p>
+            <ul class="rows">
+              <li>
+                <div class="words">
+                  <p class="thought">What if the minister signed the order without reading it?</p>
+                  <p class="meta">Today, 6:12 pm</p>
+                </div>
+                <button class="tool lined" type="button" id="sort">Sort</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <dialog id="sorting" aria-labelledby="sorting-name">
+        <form method="dialog">
+          <h2 id="sorting-name">Sort this thought</h2>
+          <p class="quote">What if the minister signed the order without reading it?</p>
+          <label>Title<input value="What if the minister signed the order without reading it" /></label>
+          <label>Space<select id="space"><option value="">None</option><option>City research</option><option>Allotment year</option><option value="separate">The Salt Road (kept separate)</option></select></label>
+          <div class="suggestion" data-when="suggested">
+            <p>Suggested: <strong>The Salt Road</strong></p>
+            <button class="tool lined" type="button" id="accept">Use it</button>
+            <button class="tool lined" type="button" id="dismiss">Not this</button>
+          </div>
+          <p class="fine" data-when="not-sure">Not sure which space this belongs to.</p>
+          <p class="fine" id="only" hidden>It will belong only to The Salt Road.</p>
+          <label>Type<select><option>Idea</option></select></label>
+          <label>Who may read it<select><option>Local AI only</option><option>Cloud AI allowed</option><option>No AI</option></select></label>
+          <div class="actions">
+            <small>The words and their history stay the same.</small>
+            <button class="tool lined" type="button" data-cancel>Cancel</button>
+            <button class="primary" value="sort">Move to Library</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="sorting.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>
