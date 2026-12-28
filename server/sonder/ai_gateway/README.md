@@ -52,7 +52,7 @@ A `Provider` is one model: `local_model(settings)` gives the one run by
 - A provider's own error is dropped, because it may quote the text sent.
 - `ai_call` names no note, so deleting a note does not lower the recorded spend.
   It is left out of the export.
-- [Extraction](../extraction/README.md) asks the gateway, with the local model.
+- [Extraction](../extraction/README.md) asks the gateway, but no job runs it yet.
   The [endpoints](../api/ai.py) only manage keys and the choice of cloud model. A
   job waiting for the local model comes with the AI job queue.
 
