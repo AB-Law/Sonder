@@ -7,13 +7,8 @@ them, and so does GitHub on every pull request.
   migrations are exempt.
 - [docs.py](docs.py): every package in `server/sonder` has a README, READMEs
   stay within their length limits, and links to files work.
-
-- [migrations.py](migrations.py): the migrations form one line with one head,
-  and new ones are named after their issue.
-
-`make migration-reorder` runs
-[reorder_migration.py](reorder_migration.py), which moves a branch's new
-migration after the newest one on main.
+- [migrations.py](migrations.py): new migrations are named after their issue,
+  and two that have no set order change different tables.
 
 Tests are in [tests/checks](../tests/checks), for
 [documents](../tests/checks/test_docs.py),

@@ -19,7 +19,7 @@ SERVER = Path(__file__).resolve().parents[1]
 URL_VARIABLE = "SONDER_DATABASE_URL"
 
 
-def migrate(settings: Settings, revision: str = "head") -> None:
+def migrate(settings: Settings, revision: str = "heads") -> None:
     before = os.environ.get(URL_VARIABLE)
     os.environ[URL_VARIABLE] = str(settings.database_url)
     try:
