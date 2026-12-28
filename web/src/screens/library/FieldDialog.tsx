@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 import type { FieldDefinition, FieldKind } from "../../api/client";
-import { FormDialog } from "./FormDialog";
-import { CONTROL } from "./styles";
+import { FormDialog } from "../../shared/FormDialog";
+import { CONTROL } from "../../shared/controlStyles";
 
 export const KIND_NAMES: Record<FieldKind, string> = {
   text: "Text",

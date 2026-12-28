@@ -1,9 +1,17 @@
-"""The endpoint that captures a thought into the Inbox."""
+"""Endpoints for the Inbox: capturing a thought, listing and sorting."""
+
+from uuid import UUID
 
 from fastapi import APIRouter, status
 
 from sonder.api.session import Owner
-from sonder.notes.service import Inbox, NewNote, Version
+from sonder.notes.service import (
+    Inbox,
+    NewNote,
+    Sorting,
+    Version,
+    WaitingThought,
+)
 
 
 def inbox_router(inbox: Inbox) -> APIRouter:
@@ -16,5 +24,17 @@ def inbox_router(inbox: Inbox) -> APIRouter:
     )
     async def capture(new: NewNote, owner: Owner) -> Version:
         return await inbox.capture(owner, new)
+
+    @router.get("")
+    async def waiting(owner: Owner) -> list[WaitingThought]:
+        return await inbox.waiting(owner)
+
+    @router.post(
+        "/{note_id}/sort",
+        status_code=status.HTTP_204_NO_CONTENT,
+        responses={status.HTTP_404_NOT_FOUND: {}, status.HTTP_409_CONFLICT: {}},
+    )
+    async def sort(note_id: UUID, sorting: Sorting, owner: Owner) -> None:
+        await inbox.sort(owner, note_id, sorting)
 
     return router

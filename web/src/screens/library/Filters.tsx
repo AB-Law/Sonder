@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { notesAddress, type Chosen } from "../../shared/libraryAddress";
-import { BUTTON, CHOSEN, CONTROL } from "./styles";
+import { BUTTON, CHOSEN, CONTROL } from "../../shared/controlStyles";
 import type { Choices } from "./useBrowse";
 
 function goTo(chosen: Chosen) {

@@ -29,6 +29,12 @@ from sonder.notes.group_schemas import (
     NewGroup,
 )
 from sonder.notes.group_service import NoteGroups
+from sonder.notes.inbox_schemas import (
+    NotInInboxError,
+    Sorting,
+    Title,
+    WaitingThought,
+)
 from sonder.notes.inbox_service import Inbox
 from sonder.notes.list_schemas import (
     InvalidCursorError,
@@ -117,6 +123,7 @@ __all__ = [
     "NewNote",
     "NewNoteType",
     "NoTimeZoneError",
+    "NotInInboxError",
     "Note",
     "NoteError",
     "NoteExistsError",
@@ -137,14 +144,17 @@ __all__ = [
     "Paragraph",
     "ParagraphKey",
     "Saved",
+    "Sorting",
     "TextMatch",
     "TextQuery",
+    "Title",
     "TypeChoice",
     "UnknownBaseError",
     "UnknownFieldError",
     "ValueChanges",
     "Version",
     "VersionIdReusedError",
+    "WaitingThought",
     "WrittenDays",
     "read_notes_archive",
 ]

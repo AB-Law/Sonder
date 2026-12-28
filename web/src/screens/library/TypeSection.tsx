@@ -1,6 +1,6 @@
 import type { NoteType } from "../../api/client";
 import { KIND_NAMES } from "./FieldDialog";
-import { BUTTON } from "./styles";
+import { BUTTON } from "../../shared/controlStyles";
 
 interface Props {
   type: NoteType;

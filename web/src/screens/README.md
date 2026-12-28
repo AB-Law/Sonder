@@ -16,6 +16,7 @@ One folder per screen, with its parts and tests together. They follow the
 | [library](library/README.md)       | Collections, labels and types, at `#library`      |
 | [capture](capture/README.md)       | Saves a thought to the Inbox from any screen      |
 | [search](search/README.md)         | Finding notes by their words, at `#search`        |
+| [inbox](inbox/README.md)           | Sorting captured thoughts, at `#inbox`            |
 
 ## Rules
 

@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Account } from "../../api/client";
 import { signOut } from "../../session/accountApi";
 import { PREFERENCES_ADDRESS } from "../../session/address";
+import { INBOX_ADDRESS } from "../../shared/inboxAddress";
 import { lastNote } from "../../shared/lastNote";
 import { LIBRARY_ADDRESS } from "../../shared/libraryAddress";
 import { openNewNote, openNote } from "../../shared/noteAddress";
@@ -13,6 +14,7 @@ import { openToday } from "../../shared/todayAddress";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 
 const PLACES = [
+  ["Inbox", INBOX_ADDRESS],
   ["Search", SEARCH_ADDRESS],
   ["Library", LIBRARY_ADDRESS],
   ["Preferences", PREFERENCES_ADDRESS],

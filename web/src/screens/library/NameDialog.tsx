@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { FormDialog } from "./FormDialog";
-import { CONTROL } from "./styles";
+import { FormDialog } from "../../shared/FormDialog";
+import { CONTROL } from "../../shared/controlStyles";
 
 interface Props {
   title: string;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { announceCaptured } from "../../shared/inboxAddress";
 import { CaptureDialog } from "./CaptureDialog";
 import { CaptureNotice } from "./CaptureNotice";
 import { useCaptureShortcuts } from "./shortcuts";
@@ -27,6 +28,7 @@ export function Capture() {
   const { letter, chooseLetter } = useCaptureShortcuts(show);
   const thought = useCapture(() => {
     setSaved(true);
+    announceCaptured();
   });
 
   useEffect(() => {

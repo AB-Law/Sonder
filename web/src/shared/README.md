@@ -14,6 +14,9 @@ What more than one screen uses.
 | [noteAddress.ts](noteAddress.ts)           | The address of a note                  |
 | [libraryAddress.ts](libraryAddress.ts)     | The addresses in the Library           |
 | [searchAddress.ts](searchAddress.ts)       | Search's address and shortcut          |
+| [inboxAddress.ts](inboxAddress.ts)         | The Inbox's address and new captures   |
+| [FormDialog.tsx](FormDialog.tsx)           | A small form over the page             |
+| [controlStyles.ts](controlStyles.ts)       | Looks of plain buttons and fields      |
 | [groupApi.ts](groupApi.ts)                 | Tags and collections calls             |
 | [typeApi.ts](typeApi.ts)                   | Lists the note types                   |
 | [dayEditor.ts](dayEditor.ts)               | What the daily page asks of the editor |

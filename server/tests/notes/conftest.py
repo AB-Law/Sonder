@@ -1,7 +1,7 @@
 """Gives a test the notes module on a real database."""
 
 import asyncio
-from collections.abc import Iterator
+from collections.abc import Awaitable, Callable, Iterator
 
 import pytest
 from sqlalchemy import create_engine, text
@@ -45,3 +45,26 @@ def two_accounts() -> Iterator[Settings]:
         add_account(settings, OWNER)
         add_account(settings, OTHER)
         yield settings
+
+
+InboxWork = Callable[[Database], Awaitable[None]]
+InboxRun = Callable[[InboxWork], None]
+
+
+@pytest.fixture
+def inbox_run(two_accounts: Settings) -> InboxRun:
+    """Two accounts and no notes."""
+
+    def with_database(work: InboxWork) -> None:
+        async def main() -> None:
+            database = Database(two_accounts.database_url)
+            try:
+                async with database.transaction() as session:
+                    await session.execute(text("TRUNCATE object CASCADE"))
+                await work(database)
+            finally:
+                await database.close()
+
+        asyncio.run(main())
+
+    return with_database

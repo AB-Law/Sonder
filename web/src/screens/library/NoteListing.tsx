@@ -1,7 +1,7 @@
 import type { Chosen } from "../../shared/libraryAddress";
 import { NoMatches } from "./NoMatches";
 import { NoteRows } from "./NoteRows";
-import { BUTTON } from "./styles";
+import { BUTTON } from "../../shared/controlStyles";
 import { useNotePages } from "./useBrowse";
 import { Waiting } from "./Waiting";
 

@@ -1,7 +1,7 @@
 import { notesAddress, type Chosen } from "../../shared/libraryAddress";
 import { openNewNote } from "../../shared/noteAddress";
 import { PrimaryButton } from "../../shared/PrimaryButton";
-import { BUTTON } from "./styles";
+import { BUTTON } from "../../shared/controlStyles";
 
 /** What an empty list means depends on what it was narrowed by. */
 export function NoMatches({ chosen }: { chosen: Chosen }) {
