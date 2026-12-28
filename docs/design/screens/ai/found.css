@@ -1,0 +1,170 @@
+/* What AI found: the lists in Details and the AI mark. */
+
+/* The mark for anything AI made: the word, a diamond and a dashed edge. */
+.ai {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px dashed var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font: 600 11px/1.6 var(--ui);
+  vertical-align: 1px;
+}
+
+.ai::before {
+  content: "◇ ";
+}
+
+.details li.by-ai {
+  padding-left: 10px;
+  border-left: 2px dashed var(--control);
+}
+
+.details li .what {
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+
+.details li .what a {
+  display: inline;
+}
+
+.details li small {
+  color: var(--quiet);
+  font-size: 12px;
+}
+
+.quote {
+  display: block;
+  padding: 0;
+  color: var(--quiet);
+  text-align: left;
+}
+
+.quote:hover {
+  color: var(--ink);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.related .why {
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.related dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 8px;
+  margin: 0;
+  color: var(--quiet);
+}
+
+.related dt {
+  font-weight: 600;
+}
+
+.related dd {
+  margin: 0;
+}
+
+.details .private {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.details .answered {
+  color: var(--quiet);
+}
+
+.details .notice {
+  padding: 10px 12px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  color: var(--ink);
+}
+
+.details mark {
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.column p.marked {
+  border-radius: 4px;
+}
+
+/* The map picture. */
+.map-view {
+  max-width: 760px;
+}
+
+.graph {
+  position: relative;
+  height: 420px;
+  font: 14px var(--ui);
+}
+
+.graph svg {
+  width: 100%;
+  height: 100%;
+}
+
+.graph line {
+  stroke: var(--control);
+  stroke-width: 1.5;
+}
+
+.graph line.by-ai {
+  stroke: var(--accent);
+  stroke-dasharray: 3 4;
+}
+
+.graph span.box,
+.graph span.label {
+  position: absolute;
+  width: max-content;
+  max-width: 34%;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.graph .box {
+  padding: 6px 12px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.graph .centre {
+  border-color: var(--accent);
+}
+
+.graph .label {
+  padding: 0 6px;
+  background: var(--page);
+  color: var(--quiet);
+  font-size: 12px;
+}
+
+.key {
+  color: var(--quiet);
+  font: 14px var(--ui);
+}
+
+@media (max-width: 720px) {
+  .choices .tool,
+  .quote {
+    min-height: 44px;
+  }
+
+  .graph .box {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+}
