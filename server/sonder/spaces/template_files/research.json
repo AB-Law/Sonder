@@ -1,0 +1,5 @@
+{
+  "note_types": ["Question", "Source", "Claim"],
+  "blocks": ["Question", "Source", "Claim"],
+  "switches": { "status": false, "timeline": false }
+}

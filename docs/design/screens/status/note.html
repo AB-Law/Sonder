@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder note status</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="labels.css" />
+  </head>
+  <body data-page="status/note" data-place="spaces" data-states="draft canon discarded contradiction offline loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Spaces / The Salt Road</span>
+        <span class="status trouble" role="status" data-when="offline">Offline. Changes are kept and sent later</span>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="column">
+            <div data-when="draft canon discarded contradiction offline">
+              <a href="status.html">Back to the space</a>
+              <h1>The winter march</h1>
+              <div class="status-row">
+                <label>Status
+                  <select class="field" id="status"><option value="draft">Draft</option><option value="canon">Canon</option><option value="discarded">Discarded</option></select>
+                </label>
+                <p id="meaning" role="status"></p>
+              </div>
+              <aside class="clash" data-when="contradiction" aria-labelledby="clash-name">
+                <h2 id="clash-name">Possible contradiction</h2>
+                <p>The minister dies in one scene and speaks in a later one. Sonder may be wrong.</p>
+                <figure>
+                  <blockquote>“By the first frost the minister was dead, and nobody at court said his name.”</blockquote>
+                  <figcaption><a href="note.html">After the order</a> · Canon</figcaption>
+                </figure>
+                <figure>
+                  <blockquote>“Keep walking,” the minister said, and the column moved.</blockquote>
+                  <figcaption><a href="note.html">The winter march</a> · Canon · this note</figcaption>
+                </figure>
+                <div class="choices">
+                  <button class="tool lined" type="button" id="dismiss">Not a contradiction</button>
+                  <button class="tool lined" type="button" id="to-draft">Make this note a draft</button>
+                </div>
+              </aside>
+              <p class="settled" id="settled" role="status" hidden><span></span> <button class="tool lined" type="button" id="undo">Undo</button></p>
+              <div class="doc">
+                <p>The column left the city in the dark, with the salt carts at the back.</p>
+                <p>“Keep walking,” the minister said, and the column moved.</p>
+              </div>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading the note</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>The note did not open</h1>
+              <p>Sonder is not answering. Nothing you wrote is lost.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="note.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

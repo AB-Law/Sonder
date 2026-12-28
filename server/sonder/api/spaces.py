@@ -1,0 +1,91 @@
+"""Endpoints for spaces and the notes in them."""
+
+from uuid import UUID
+
+from fastapi import APIRouter, Request, status
+from fastapi.responses import JSONResponse
+
+from sonder.api.session import Owner
+from sonder.spaces.service import (
+    NewSpace,
+    Space,
+    SpaceError,
+    SpaceExistsError,
+    SpaceNote,
+    SpaceNotFoundError,
+    Spaces,
+    Switches,
+)
+
+NOT_FOUND = status.HTTP_404_NOT_FOUND
+CONFLICT = status.HTTP_409_CONFLICT
+NO_CONTENT = status.HTTP_204_NO_CONTENT
+
+# The status and words for each refusal. None repeats what was sent.
+_REFUSALS: dict[type[SpaceError], tuple[int, str]] = {
+    SpaceNotFoundError: (NOT_FOUND, "There is no such space."),
+    SpaceExistsError: (CONFLICT, "A different space already has this ID."),
+}
+
+
+async def space_refused(_request: Request, error: Exception) -> JSONResponse:
+    for kind, (code, words) in _REFUSALS.items():
+        if isinstance(error, kind):
+            return JSONResponse({"detail": words}, status_code=code)
+    raise error
+
+
+def spaces_router(spaces: Spaces) -> APIRouter:
+    router = APIRouter(tags=["spaces"])
+    _add_space_routes(router, spaces)
+    _add_member_routes(router, spaces, "/spaces/{space_id}/notes")
+
+    @router.get("/notes/{note_id}/spaces", responses={NOT_FOUND: {}})
+    async def of_note(note_id: UUID, owner: Owner) -> list[Space]:
+        return await spaces.of_note(owner, note_id)
+
+    return router
+
+
+def _add_space_routes(router: APIRouter, spaces: Spaces) -> None:
+    @router.get("/spaces")
+    async def all_spaces(owner: Owner) -> list[Space]:
+        return await spaces.all(owner)
+
+    @router.post(
+        "/spaces", status_code=status.HTTP_201_CREATED, responses={CONFLICT: {}}
+    )
+    async def create(new: NewSpace, owner: Owner) -> Space:
+        return await spaces.create(owner, new)
+
+    @router.get("/spaces/{space_id}", responses={NOT_FOUND: {}})
+    async def one(space_id: UUID, owner: Owner) -> Space:
+        return await spaces.get(owner, space_id)
+
+    @router.put("/spaces/{space_id}/switches", responses={NOT_FOUND: {}})
+    async def switch(space_id: UUID, switches: Switches, owner: Owner) -> Space:
+        return await spaces.switch(owner, space_id, switches)
+
+    @router.delete(
+        "/spaces/{space_id}", status_code=NO_CONTENT, responses={NOT_FOUND: {}}
+    )
+    async def remove(space_id: UUID, owner: Owner) -> None:
+        await spaces.remove(owner, space_id)
+
+
+def _add_member_routes(router: APIRouter, spaces: Spaces, path: str) -> None:
+    @router.get(path, responses={NOT_FOUND: {}})
+    async def notes(space_id: UUID, owner: Owner) -> list[SpaceNote]:
+        return await spaces.notes(owner, space_id)
+
+    @router.put(
+        f"{path}/{{note_id}}", status_code=NO_CONTENT, responses={NOT_FOUND: {}}
+    )
+    async def add_note(space_id: UUID, note_id: UUID, owner: Owner) -> None:
+        await spaces.add_note(owner, space_id, note_id)
+
+    @router.delete(
+        f"{path}/{{note_id}}", status_code=NO_CONTENT, responses={NOT_FOUND: {}}
+    )
+    async def remove_note(space_id: UUID, note_id: UUID, owner: Owner) -> None:
+        await spaces.remove_note(owner, space_id, note_id)
