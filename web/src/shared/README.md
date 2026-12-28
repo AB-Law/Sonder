@@ -12,6 +12,8 @@ What more than one screen uses.
 | [useDocumentTitle.ts](useDocumentTitle.ts) | Names the browser tab                  |
 | [useLoad.ts](useLoad.ts)                   | Loading, failed or ready               |
 | [noteAddress.ts](noteAddress.ts)           | The address of a note                  |
+| [historyAddress.ts](historyAddress.ts)     | The address of a note's history        |
+| [storedText.ts](storedText.ts)             | Showing a stored text, read only       |
 | [viewAddress.ts](viewAddress.ts)           | A note as Write, Split or Map          |
 | [libraryAddress.ts](libraryAddress.ts)     | The addresses in the Library           |
 | [searchAddress.ts](searchAddress.ts)       | Search's address and shortcut          |

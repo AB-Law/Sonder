@@ -130,3 +130,24 @@ def test_refused_requests_say_why_without_repeating_the_writing(
     replies = [missing, reused, unknown, unreadable]
     assert [reply.status_code for reply in replies] == [404, 409, 409, 422]
     assert all("secret" not in reply.text for reply in replies)
+
+
+def test_versions_are_listed_and_one_is_restored(client: TestClient) -> None:
+    sent = new_note("first")
+    path = f"/notes/{sent['note_id']}/versions"
+    client.post("/notes", json=sent)
+    second = edit(sent["version_id"], "second")
+    client.post(path, json=second)
+    restoring = {"version_id": str(uuid4()), "based_on_id": second["version_id"]}
+
+    restored = client.post(f"{path}/{sent['version_id']}/restore", json=restoring)
+    listed = client.get(path).json()
+
+    assert restored.json()["version"]["content"] == sent["content"]
+    assert [one["id"] for one in listed] == [
+        restoring["version_id"],
+        second["version_id"],
+        sent["version_id"],
+    ]
+    assert "content" not in listed[0]
+    assert client.get(f"/notes/{uuid4()}/versions").status_code == 404

@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 
 import type { Account } from "./api/client";
 import { InboxScreen } from "./screens/inbox/InboxScreen";
+import { useHistoryAddress } from "./shared/historyAddress";
 import { useInboxRequested } from "./shared/inboxAddress";
 // The daily page is styled like a note before the editor has arrived.
 import "./screens/note/note.css";
@@ -36,6 +37,11 @@ const NoteScreen = lazy(() =>
   })),
 );
 
+// It shows text as the editor does, so it is fetched with it.
+const HistoryPage = lazy(() =>
+  import("./HistoryPage").then((page) => ({ default: page.HistoryPage })),
+);
+
 interface Props {
   account: Account;
   onSignedOut: () => void;
@@ -59,11 +65,29 @@ function Day({ asked, state }: { asked: string; state: PreferencesState }) {
   );
 }
 
+/** A note, its history, or the start screen. */
+function Writing({ account, onSignedOut }: Props) {
+  const note = useNoteAddress();
+  const history = useHistoryAddress();
+
+  if (!note && !history) {
+    return <SignedInScreen account={account} onSignedOut={onSignedOut} />;
+  }
+  return (
+    <Suspense fallback={<OpeningScreen />}>
+      {note ? (
+        <NoteScreen key={note.id} address={note} />
+      ) : (
+        history && <HistoryPage key={history} noteId={history} />
+      )}
+    </Suspense>
+  );
+}
+
 /** Someone signed in: their theme, and the screen they ask for. */
 export function Member({ account, onSignedOut }: Props) {
   const preferences = usePreferences();
   const asked = usePreferencesRequested();
-  const note = useNoteAddress();
   const day = useDayAddress();
   const library = useLibraryPlace();
   const search = useSearchRequested();
@@ -87,11 +111,5 @@ export function Member({ account, onSignedOut }: Props) {
   if (library) {
     return <LibraryScreen place={library} />;
   }
-  return note ? (
-    <Suspense fallback={<OpeningScreen />}>
-      <NoteScreen key={note.id} address={note} />
-    </Suspense>
-  ) : (
-    <SignedInScreen account={account} onSignedOut={onSignedOut} />
-  );
+  return <Writing account={account} onSignedOut={onSignedOut} />;
 }
