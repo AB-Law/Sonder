@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
 
 import { DetailsBody } from "./DetailsBody";
 import "./details.css";
@@ -6,16 +6,17 @@ import "./details.css";
 interface Props {
   noteId: string;
   stored: boolean;
+  open: boolean;
+  onOpen: (open: boolean) => void;
 }
 
 /** The "Details" button and the panel it opens beside the text. */
-export function NoteDetails({ noteId, stored }: Props) {
-  const [open, setOpen] = useState(false);
+export function NoteDetails({ noteId, stored, open, onOpen }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   const id = useId();
 
   function close() {
-    setOpen(false);
+    onOpen(false);
     button.current?.focus();
   }
 
@@ -28,7 +29,7 @@ export function NoteDetails({ noteId, stored }: Props) {
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => {
-          setOpen(!open);
+          onOpen(!open);
         }}
       >
         Details

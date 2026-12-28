@@ -38,7 +38,11 @@ async function added(
   }
   const link = await addLink(noteId, target.noteId, kind);
   return link
-    ? (links) => [...links, { link, target_name: target.name }]
+    ? (links) => [
+        // A read of the map may have brought it already.
+        ...links.filter((each) => each.link.id !== link.id),
+        { link, target_name: target.name },
+      ]
     : NOT_SAVED;
 }
 

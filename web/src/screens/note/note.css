@@ -111,8 +111,60 @@
   border-top: 2px solid var(--color-accent);
 }
 
-.note-writing {
+.note-views {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--color-panel);
+}
+
+.note-views button {
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  color: var(--color-quiet);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.note-views [aria-pressed="true"] {
+  background: var(--color-selected);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* Write, Split and Map share the page. */
+.note-body {
+  display: flex;
   flex: 1;
+  min-height: 0;
+}
+
+.note-map {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.note[data-view="map"] :is(.note-bar, .note-writing) {
+  display: none;
+}
+
+.note[data-view="split"] .note-map {
+  border-left: 1px solid var(--color-line);
+}
+
+.note[data-view="split"] .note-writing {
+  padding-inline: 32px;
+}
+
+.note-writing {
+  flex: 1 1 0;
+  min-width: 0;
   overflow: auto;
   padding: 24px 40px 80px;
 }
@@ -299,6 +351,16 @@
   .note-tool {
     min-height: 44px;
     font-size: 16px;
+  }
+
+  .note-head {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+
+  .note-views button {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .note-button {

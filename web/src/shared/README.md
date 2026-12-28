@@ -12,7 +12,7 @@ What more than one screen uses.
 | [useDocumentTitle.ts](useDocumentTitle.ts) | Names the browser tab                  |
 | [useLoad.ts](useLoad.ts)                   | Loading, failed or ready               |
 | [noteAddress.ts](noteAddress.ts)           | The address of a note                  |
-| [mapAddress.ts](mapAddress.ts)             | The address of a note's map            |
+| [viewAddress.ts](viewAddress.ts)           | A note as Write, Split or Map          |
 | [libraryAddress.ts](libraryAddress.ts)     | The addresses in the Library           |
 | [searchAddress.ts](searchAddress.ts)       | Search's address and shortcut          |
 | [groupApi.ts](groupApi.ts)                 | Tags and collections calls             |
