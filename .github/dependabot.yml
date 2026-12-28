@@ -1,0 +1,46 @@
+# Weekly update pull requests. Small updates arrive together, one pull request per
+# part of the app; a major update arrives on its own.
+# Not watched: the Python and PostgreSQL images, whose versions are chosen by hand.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /server
+    schedule:
+      interval: weekly
+    # Wait a week, so a bad release has time to be noticed.
+    cooldown:
+      default-days: 7
+    groups:
+      server:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      web:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # TypeScript stays on 6.0 until the lint tools support a newer one.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+      # The Node types follow the Node version the app is built with (24).
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
