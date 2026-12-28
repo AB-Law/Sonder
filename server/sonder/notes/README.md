@@ -16,16 +16,7 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 | `version(owner, note_id, version_id)` | Any saved version |
 | `history(owner, note_id)`, `restore(owner, Restore)` | Lists versions; brings one back |
 
-| `NoteTypes` method | Does |
-| --- | --- |
-| `all(owner)` | Every type with its fields |
-| `create(owner, NewNoteType)` | Stores a type and its fields |
-| `add_field(owner, type_id, FieldDefinition)` | Adds a field to a type |
-| `properties(owner, note_id)` | A note's type and field values |
-| `set_type(owner, note_id, type_id)` | Gives a note a type, or none |
-| `set_values(owner, note_id, ValueChanges)` | Fills in or empties fields |
-
-`NoteGroups` holds [tags and collections](groups.md), `DailyPages` [journal pages](daily_pages.md),
+[Note types and their fields](types.md) are `NoteTypes`, `NoteGroups` holds [tags and collections](groups.md), `DailyPages` [journal pages](daily_pages.md),
 `Inbox` [captured thoughts](inbox.md), `NoteList` [all notes](listing.md) and
 `Conflicts` [choosing between two versions](conflicts.md), `NotePrivacy` [who may read a note](privacy.md). [Deletion](deletion.md) is apart.
 [Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences` gives other
@@ -33,7 +24,6 @@ modules `names`, `paragraph_texts`, `edit_times`, `journal_notes` and
 `inbox_notes` for note IDs. A note's name is its first paragraph with words, cut
 at 200 characters. Export reads with `read_notes_archive`, import uses `restore_notes_archive`.
 [Spaces](../spaces/README.md) uses `lock_note` and `ensure_note_types`.
-A field is text, a number, a date (`2026-01-31`) or a choice from a list.
 `owner` is the signed-in `AccountId`. A refusal raises `NoteError`, changes nothing.
 Each new version queues `NOTE_SAVED_JOB` with `NoteSaved` for the [worker](../worker/README.md).
 
