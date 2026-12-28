@@ -9,6 +9,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { BLOCKS } from "./blocks";
 import { NoteImage } from "./noteImage";
 import { NoteLink } from "./noteLink";
+import { IDENTIFIED, newId, PastedIds } from "./pastedIds";
 import type { Content } from "./noteApi";
 import { TEXT_MARKS } from "./textMarks";
 
@@ -29,10 +30,8 @@ export const EXTENSIONS = [
   NoteImage,
   NoteLink,
   // The backend finds each paragraph by this ID, in `attrs.id`.
-  UniqueID.configure({
-    types: ["paragraph", "heading"],
-    generateID: () => crypto.randomUUID(),
-  }),
+  UniqueID.configure({ types: IDENTIFIED, generateID: newId }),
+  PastedIds,
   Placeholder.configure({
     showOnlyCurrent: false,
     placeholder: ({ node, pos, editor }) => {
