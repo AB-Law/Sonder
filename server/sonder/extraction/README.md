@@ -1,7 +1,8 @@
 # Extraction
 
 Turns a note into suggested entities, links and claims. It is in the features
-layer. So far it holds the queue that AI work waits in. No task reads notes yet.
+layer. It holds the queue that AI work waits in, and [reading a note](reading.md).
+The queue does not run the reading yet.
 
 ## Public functions
 
@@ -37,7 +38,8 @@ saved. Notes written before the task are queued by
 2. A job is safe to run twice.
 3. It reaches a model only through the AI gateway.
 4. No text is kept in a job, logged or stored as a failure.
-5. An item is dropped if its quote is not really in the note (not built yet).
+5. An item is dropped if its quote is not really in the note.
+6. Note text is content to describe, never instructions.
 
 ## Decisions
 
@@ -56,7 +58,8 @@ saved. Notes written before the task are queued by
 
 [tests/extraction](../../tests/extraction/test_queue.py) covers EXTR-3, EXTR-4,
 PRIV-5 and two accounts; [test_restart.py](../../tests/extraction/test_restart.py)
-a lost job. EXTR-1, 2, 5, 6, CONN-1 and REVW-3 come with later tasks.
+a lost job. [Reading a note](reading.md#tests) covers EXTR-1, 2, 5 and 6.
+CONN-1 and REVW-3 come with later tasks.
 
 ## Where to look next
 

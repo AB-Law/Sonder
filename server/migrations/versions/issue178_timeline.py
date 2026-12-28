@@ -4,7 +4,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "issue178"
-down_revision: str | None = "issue144"
+down_revision: str | None = "issue148"
 
 _CHECKS = {
     "date_or_placement": "(date IS NULL) <> (anchor_id IS NULL)",
