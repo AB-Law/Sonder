@@ -1,0 +1,50 @@
+"""Stores findings in the browser tests' database, as if AI had read a note.
+
+Used by web/e2e/found.spec.ts, which has no model to read with:
+`python -m tests.e2e_findings NOTE TARGET`. The note's first paragraph with "Ada
+Okafor" is the sentence, and TARGET is linked from it.
+"""
+
+import asyncio
+import sys
+from uuid import UUID
+
+from pydantic import PostgresDsn
+
+from sonder.accounts.service import AccountId
+from sonder.database.service import Database, sqlalchemy_url
+from sonder.graph.service import (
+    Findings,
+    FoundKind,
+    NewAiLink,
+    NewMention,
+    NoteFindings,
+)
+from sonder.notes.service import Notes
+from sonder.settings import Settings
+from tests.e2e_api import DATABASE
+
+PERSON = "Ada Okafor"
+
+
+async def main(note_id: UUID, target_id: UUID) -> None:
+    url = sqlalchemy_url(Settings().database_url).set(
+        drivername="postgresql", database=DATABASE
+    )
+    plain = url.set(drivername="postgresql").render_as_string(hide_password=False)
+    database = Database(PostgresDsn(plain))
+    # A copy of Sonder has one account.
+    owner = AccountId(1)
+    note = await Notes(database).latest(owner, note_id)
+    said = next(p for p in note.paragraphs if PERSON in p.text)
+    person = NewMention(
+        kind=FoundKind.PERSON, name=PERSON, passage_id=said.id, quote=said.text
+    )
+    link = NewAiLink(to_note_id=target_id, passage_id=said.id, quote=said.text)
+    found = NoteFindings(note_id=note_id, mentions=(person,), links=(link,))
+    await Findings(database).store(owner, found)
+    await database.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main(UUID(sys.argv[1]), UUID(sys.argv[2])))

@@ -11,6 +11,8 @@ export interface Source {
   passage: { id: string; text: string } | null;
   journal: boolean;
   editedAt: string;
+  /** The AI link, if AI made every link from this note. */
+  aiLink: Backlink["link"] | null;
 }
 
 export interface LinkedHere {
@@ -22,6 +24,11 @@ export interface LinkedHere {
 /** One entry for each note, with a paragraph if any of its links has one. */
 function bySource(links: Backlink[]): Source[] {
   const sources = new Map<string, Source>();
+  const yours = new Set(
+    links
+      .filter(({ link }) => link.origin !== "ai")
+      .map(({ link }) => link.from_note_id),
+  );
   for (const backlink of links) {
     const { link, source_name, passage_text } = backlink;
     const noteId = link.from_note_id;
@@ -38,6 +45,7 @@ function bySource(links: Backlink[]): Source[] {
       passage,
       journal: backlink.source_is_journal,
       editedAt: backlink.source_edited_at,
+      aiLink: yours.has(noteId) ? null : link,
     });
   }
   return [...sources.values()];
