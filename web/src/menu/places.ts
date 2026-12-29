@@ -3,7 +3,7 @@
  * more entry. The addresses start at "/", so they work from a note or a day.
  */
 export type PlaceId =
-  "today" | "inbox" | "library" | "spaces" | "search" | "settings";
+  "today" | "inbox" | "library" | "spaces" | "review" | "search" | "settings";
 
 export interface Place {
   id: PlaceId;
@@ -24,6 +24,11 @@ export const SPACES: Place = {
   id: "spaces",
   name: "Spaces",
   address: "/#spaces",
+};
+export const REVIEW: Place = {
+  id: "review",
+  name: "Review",
+  address: "/#review",
 };
 export const SEARCH: Place = {
   id: "search",
@@ -46,11 +51,11 @@ export function placeOf(path: string, hash: string): PlaceId | null {
   if (/^#preferences($|\/)/.test(hash)) {
     return "settings";
   }
-  if (hash === "#search") {
-    return "search";
-  }
-  if (hash === "#inbox") {
-    return "inbox";
+  const whole = [SEARCH, INBOX, REVIEW].find(
+    ({ address }) => address === `/${hash}`,
+  );
+  if (whole) {
+    return whole.id;
   }
   if (/^#spaces($|\/)/.test(hash)) {
     return "spaces";
