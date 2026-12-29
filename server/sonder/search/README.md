@@ -12,7 +12,9 @@ Other modules use only [service.py](service.py).
 
 [schemas.py](schemas.py) says what a query holds: the words, and optionally a note
 type and the dates the note was last edited between. Each result has the note's
-type name, if it has a type, and when it was last edited.
+type name, if it has a type, and when it was last edited. The
+[endpoint](../api/search.py) adds the names of the spaces each note is in, as
+search and spaces share a layer. Notes of separate spaces are found too.
 
 The query of the text itself is in
 [notes/text_search.py](../notes/text_search.py), because only the notes module

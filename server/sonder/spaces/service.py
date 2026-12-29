@@ -1,6 +1,6 @@
 """The public side of the spaces module."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Collection
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,7 +12,6 @@ from sonder.notes.service import (
     NoteNotFoundError,
     NoteReferences,
     NoteTypes,
-    ensure_note_types,
     lock_note,
 )
 from sonder.spaces import repository
@@ -48,7 +47,7 @@ from sonder.spaces.schemas import (
     UnknownBlockTypeError,
 )
 from sonder.spaces.separation import LinkedOutside, Worlds, require_empty_world
-from sonder.spaces.templates import load_template
+from sonder.spaces.templates import from_template
 from sonder.spaces.timeline_schemas import (
     ArchivedTimelineSpace,
     CircularOrderError,
@@ -134,7 +133,7 @@ class Spaces:
         A note type the template names is made if the owner has none of that name.
         """
         async with self._database.transaction() as session:
-            space = await _from_template(session, owner, new)
+            space = await from_template(session, owner, new)
             if await repository.add_space_if_new(session, owner, space):
                 return space
             stored = await repository.space_by_id(session, owner, new.id)
@@ -252,6 +251,13 @@ class Spaces:
         # A note deleted since the list was read has no name to give.
         return [SpaceNote(id=key, name=names[key]) for key in ids if key in names]
 
+    async def names_by_note(
+        self, owner: AccountId, note_ids: Collection[UUID]
+    ) -> dict[UUID, tuple[str, ...]]:
+        """The names of each note's spaces. A note in none is left out."""
+        async with self._database.transaction() as session:
+            return await repository.space_names(session, owner, note_ids)
+
     async def of_note(self, owner: AccountId, note_id: UUID) -> list[Space]:
         async with self._database.transaction() as session:
             await _require_note(session, owner, note_id)
@@ -277,19 +283,3 @@ async def _locked_space(
 async def _require_note(session: AsyncSession, owner: AccountId, note_id: UUID) -> None:
     if not await lock_note(session, owner, note_id):
         raise NoteNotFoundError(note_id)
-
-
-async def _from_template(
-    session: AsyncSession, owner: AccountId, new: NewSpace
-) -> Space:
-    template = load_template(new.template)
-    types = await ensure_note_types(session, owner, template.note_types)
-    separate = new.keep_separate
-    return Space(
-        kept_separate=template.keep_separate if separate is None else separate,
-        id=new.id,
-        name=new.name,
-        template=new.template,
-        switches=template.switches,
-        blocks=tuple(Block(note_type_id=types[name]) for name in template.blocks),
-    )

@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
+import * as spaceApi from "../../shared/spaceApi";
 import { fakeApi, type Sent } from "../../test/fakeApi";
 import { NoteScreen } from "./NoteScreen";
 
@@ -248,4 +249,48 @@ test("Enter never links a note that no longer fits what is typed", async () => {
   expect(options()).toEqual([]);
   press("Enter");
   expect(text.querySelector("a")).toBeNull();
+});
+
+const STORY = "77777777-7777-4777-8777-777777777777";
+const REAL = "88888888-8888-4888-8888-888888888888";
+
+/** The answer in a separate space: its own notes, then real life ones. */
+function inStory(own: [string, string][], real: [string, string][]) {
+  const answer = found(...own);
+  const real_life = found(...real).body.notes;
+  return { ...answer, body: { ...answer.body, world_id: STORY, real_life } };
+}
+
+test("from a separate space, a real life note is offered last, as based on", async () => {
+  api({ [FIND]: inStory([], [[REAL, "Ashoka"]]) });
+  const { type, press } = await open();
+
+  type("@Ashoka");
+  await screen.findByRole("option", { name: /Based on/ });
+  expect(options()).toEqual([
+    "AshokaCreate a new note",
+    "AshokaBased on · real life note",
+  ]);
+  press("ArrowDown");
+  press("Enter");
+
+  expect(await screen.findByRole("link", { name: "Ashoka" })).toBeDefined();
+});
+
+test("a note created in a separate space is put in it", async () => {
+  const { sent } = api({
+    [FIND]: inStory([], []),
+    "POST /notes": { status: 201 },
+  });
+  const added = vi.spyOn(spaceApi, "addToSpace").mockResolvedValue("done");
+  const { type, press } = await open();
+  type("@Maya");
+  await screen.findByRole("option", { name: /Create a new note/ });
+
+  press("Enter");
+
+  await screen.findByRole("link", { name: "Maya" });
+  const noteId = added.mock.calls[0]?.[1];
+  expect(added).toHaveBeenCalledWith(STORY, noteId, false);
+  expect(posted(sent, "/notes")).toMatchObject([{ note_id: noteId }]);
 });

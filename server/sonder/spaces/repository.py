@@ -136,6 +136,22 @@ async def spaces_of_note(
     return [to_space(row) for row in rows]
 
 
+async def space_names(
+    session: AsyncSession, owner: AccountId, note_ids: Collection[UUID]
+) -> dict[UUID, tuple[str, ...]]:
+    """The names of the spaces each of these notes is in, oldest space first."""
+    rows = await session.execute(
+        select(SpaceMemberRow.object_id, SpaceRow.name)
+        .join(SpaceRow, SpaceRow.id == SpaceMemberRow.space_id)
+        .where(SpaceRow.owner_id == owner, SpaceMemberRow.object_id.in_(note_ids))
+        .order_by(SpaceRow.created_at, SpaceRow.id)
+    )
+    names: dict[UUID, tuple[str, ...]] = {}
+    for note_id, name in rows:
+        names[note_id] = (*names.get(note_id, ()), name)
+    return names
+
+
 async def set_name(
     session: AsyncSession, owner: AccountId, space_id: UUID, name: str
 ) -> None:

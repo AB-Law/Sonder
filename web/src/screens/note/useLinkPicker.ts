@@ -30,9 +30,9 @@ function insert(editor: Editor, from: number, noteId: string, name: string) {
 
 function useCreate(editor: Editor) {
   const [state, setState] = useState<"idle" | "creating" | "failed">("idle");
-  const create = async (from: number, name: string) => {
+  const create = async (from: number, name: string, spaceId: string | null) => {
     setState("creating");
-    const noteId = await createTarget(name);
+    const noteId = await createTarget(name, spaceId);
     setState(noteId ? "idle" : "failed");
     if (noteId) {
       insert(editor, from, noteId, name);
@@ -78,7 +78,7 @@ export function useLinkPicker(
     if (choice.kind === "retry") {
       retry();
     } else if (choice.kind === "create") {
-      void making.create(query.from, choice.name);
+      void making.create(query.from, choice.name, choice.spaceId);
     } else {
       insert(editor, query.from, choice.target.noteId, choice.target.name);
     }

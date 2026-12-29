@@ -20,6 +20,8 @@ Everything else is real life. A story starts separate; other templates do not.
 | Add it with `?move=true` | First takes it out of its other spaces; refused, nothing changes |
 | Take a note out of one | Returns it to real life, if nothing in the world links to it |
 | Remove one | Refuses while it holds notes |
+| Type @ in its note | Offers its notes, then real life ones as "Based on" |
+| Create a note with @ | Puts the new note in the space |
 
 A note is shared if it is also in another space, is a journal page, or is linked
 to a note that would stay behind. Splitting is up to you: take it out of the
@@ -30,6 +32,8 @@ other space, or remove the link. Nothing is copied or removed for you.
 - Keep separate cannot be turned off.
 - A rejected suggestion is not a link, so it may span worlds and is kept.
 - A link to a deleted note shares nothing.
+- Search shows notes from every world, each labelled with its spaces.
+- AI reading keeps what it finds in the note's own world.
 - There are no merges yet. The task that adds them has to refuse one across
   worlds in the database too.
 - Story spaces that already held notes were left as they were.

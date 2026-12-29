@@ -18,6 +18,7 @@ const MATCH = {
   paragraph_id: PARAGRAPH,
   snippet: "Founded because of water.",
   type_name: "Book",
+  spaces: [],
   edited_at: "2020-12-24T10:00:00Z",
 };
 
@@ -112,6 +113,14 @@ test("a result without a type says only when it was edited", async () => {
   type("Words to find", "water");
 
   expect(await screen.findByText("24 December 2020")).toBeDefined();
+});
+
+test("a result says which spaces its note is in", async () => {
+  open(ok([{ ...MATCH, spaces: ["River story"] }]));
+  type("Words to find", "water");
+
+  const about = "River story · Book · 24 December 2020";
+  expect(await screen.findByText(about)).toBeDefined();
 });
 
 test("the words are kept for coming back, and not put in the address", async () => {
