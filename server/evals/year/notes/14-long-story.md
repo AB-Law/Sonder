@@ -23,7 +23,7 @@ The boat came in on the fifteenth of October with {Tobin|tobin} at the tiller an
 
 "This is {Ines|ines}," said {Tobin|tobin}, who disliked introductions and performed them as though lifting something heavy. "From the board."
 
-She gave him a letter. It was two sheets, good paper, with a printed crest of a lighthouse that was not this one. {K|k} held it. He let his eyes travel along the lines, left to right, at a pace he had arrived at many years ago by watching other people, not too quick, and at the foot of the first sheet he turned to the second, and at the foot of the second he nodded.
+She gave him a letter. It was two sheets, good paper, with a printed crest of a {~lighthouse|lighthouse} that was not this one. {K|k} held it. He let his eyes travel along the lines, left to right, at a pace he had arrived at many years ago by watching other people, not too quick, and at the foot of the first sheet he turned to the second, and at the foot of the second he nodded.
 
 "That seems all right," he said.
 
@@ -103,7 +103,7 @@ The first night was weather. His mother had kept the light in the years when the
 
 The second night was the village. She had written them leaving, house by house, the year the fishing went. The Mairs on the second of April. Old Sandison carried down to the boat in his chair and protesting. The school shut. And under each, in the same square hand, a note of which window had gone dark, so that the last entry of that summer read only: none now but ours.
 
-The third night {Ines|ines} came to the drawing. It was a lamp, done by a child, very large, with rays going out to the edges of the page and a little figure beside it who was mostly hat. Under it his mother had written that the boy had asked who would light the village now, and she had said he might if he liked, and that tonight he did the wick himself.
+The third night {Ines|ines} came to the drawing. It was a lamp, done by a child, very large, with rays going out to the edges of the page and a little figure beside it who was mostly hat. Under it {~his mother|k-mother} had written that the boy had asked who would light the village now, and she had said he might if he liked, and that tonight he did the wick himself.
 
 {Ines|ines} stopped there. She found that she could not at once go on. When she looked up {K|k} was holding out his hand behind him, not turning round, and she put the book in it, and he brought it round into the light and looked at it for a long while, the right way up.
 
@@ -122,7 +122,7 @@ Chapter eight, the slate.
 
 {Tobin|tobin} read it. He could not be surprised by weather and had once taken a calving cow across the sound without remark. He looked at the slate and then for a long while at the man, and then he said that he would want to keep that one, and put it inside his coat, and gave {K|k} nothing to replace it.
 
-{Ines|ines} had written her report. It said that the discrepancy in the oil was accounted for by a second lamp maintained at the station, that she had examined the grounds for it, and that she could not in conscience describe them as a spare. It did not mention Mr Loame.
+{Ines|ines} had written her report. It said that the discrepancy in the oil was accounted for by a {~second lamp|secondlamp} maintained at the station, that she had examined the grounds for it, and that she could not in conscience describe them as a spare. It did not mention Mr Loame.
 
 "They'll stop it," said {K|k}, on the slip.
 
@@ -173,7 +173,7 @@ And if you're still here at seven, you've been given too much work. That's not a
 ## l21 book
 {~Thinking in Systems|systems}, finished. {Meadows|meadows}.
 
-The bit I'd underline twice is delays. If the shower takes ten seconds to answer the tap, you turn it too far, get scalded, turn it back too far, and keep doing that while feeling that the shower is the problem. We do this with {release|release} dates. We hear about quality six weeks after the decision that caused it, so we overcorrect: a freeze, then a flood, then another freeze.
+The bit I'd underline twice is delays. If the shower takes ten seconds to answer the tap, you turn it too far, get scalded, turn it back too far, and keep doing that while feeling that the shower is the problem. We do this with {release|release} dates. We hear about quality six weeks after the decision that caused it, so we overcorrect: a {~freeze|freeze}, then a flood, then another freeze.
 
 The other bit is about goals. A system does what it's measured on, whatever anyone says it's for. We say we want working software. We count tickets closed. So we close tickets, including by opening two smaller ones.
 
