@@ -75,6 +75,14 @@ test("a related note shows why, both quotes and where it was compared", async ()
   expect(screen.getByText(/because one note is private/)).toBeDefined();
 });
 
+test("a note not yet compared lists what other notes found, and no more", async () => {
+  fakeApi({ [URL]: related("not_read", [ONE]) });
+  show();
+
+  await screen.findByRole("link", { name: ONE.name });
+  expect(screen.queryByText(/after you next change/)).toBeNull();
+});
+
 test("Not related removes the link, and can be undone", async () => {
   const sent = fakeApi({
     [URL]: related("read", [ONE]),

@@ -25,8 +25,11 @@ function State({ data }: { data: Related }) {
   if (data.state === "failed") {
     return null;
   }
-  const empty = data.related.length === 0 ? "No related notes yet." : "";
-  const words = data.localOff ? LOCAL_OFF : (WORDS[data.state] ?? empty);
+  const some = data.related.length > 0;
+  const empty = some ? "" : "No related notes yet.";
+  // Another note's turn may have related them before this one had its own.
+  const where = some && data.state === "not_read" ? "" : WORDS[data.state];
+  const words = data.localOff ? LOCAL_OFF : (where ?? empty);
   return words ? <p aria-live="polite">{words}</p> : null;
 }
 
