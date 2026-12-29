@@ -1,0 +1,87 @@
+# id | type | name | other names just as right (separated by ;)
+ro | person | Ro | Roshni
+mum | person | Mum |
+dad | person | Dad |
+kabir | person | Kabir | Kabs
+nani | person | Nani |
+meera | person | Meera masi | Meera
+ben | person | Ben |
+leila | person | Leila |
+farah | person | Farah |
+martin | person | Martin |
+dev-work | person | Dev | Dev from payments; payments Dev
+dev-climb | person | Dev | climbing Dev; Dev from climbing
+hana | person | Hana |
+jo | person | Jo |
+okafor | person | Mr Okafor | Chidi
+ellis | person | Ellis | the landlord
+yusuf | person | Yusuf |
+anya | person | Anya |
+k | person | K | the keeper; the lighthouse keeper
+ines | person | Ines |
+tobin | person | Tobin |
+kimmerer | person | Robin Wall Kimmerer | Kimmerer
+burkeman | person | Oliver Burkeman | Burkeman
+ernaux | person | Annie Ernaux | Ernaux
+clarke | person | Susanna Clarke | Clarke
+meadows | person | Donella Meadows | Meadows
+gawande | person | Atul Gawande | Gawande
+woolf | person | Virginia Woolf | Woolf
+walker | person | Matthew Walker | Walker
+levenshulme | place | Levenshulme | Levy
+manchester | place | Manchester |
+bristol | place | Bristol |
+pune | place | Pune |
+leeds | place | Leeds |
+whitby | place | Whitby |
+office | place | office | work
+baths | place | Levenshulme baths | the baths; the pool; pool
+depot | place | the Depot | Depot; climbing wall; the wall
+loop | place | Fallowfield Loop | the Loop
+library | place | Central Library | the library
+nook | place | Nook | the Nook
+chapel | place | St Mark's hall | St Mark's
+studio | place | Clay Room | the studio; pottery studio
+hospital | place | Ruby Hall | the hospital
+skerry | place | Skerry | the island
+lighthouse | place | lighthouse | the light
+sleep | idea | bad sleep | poor sleep; insomnia; sleeping badly; not sleeping
+scan | idea | Nani's scan | the scan; scan
+flat | idea | flat plan | the flat; flat with Ro; flat share
+flaky | idea | flaky tests | flaky test; flakiness
+testdata | idea | test data |
+release | idea | release | the release
+freeze | idea | code freeze | freeze
+knee | idea | knee pain | my knee; knee; sore knee
+physio | idea | physio | physio exercises; the exercises
+running | idea | running | runs; run
+climbing | idea | climbing | bouldering
+swimming | idea | swimming | swim; swims
+phone | idea | phone in bed | phone; scrolling
+coffee | idea | late coffee | coffee; caffeine
+novel | idea | the lamp book | novel; the book; lamp book
+lie | idea | the lie | lie about the second lamp; the lamp lie
+logbook | idea | logbook | the logbook
+secondlamp | idea | second lamp | the second lamp
+literacy | idea | K can't write | he can't write; can't write; K can write
+bristoljob | idea | Bristol job | the job in Bristol; Ro's job
+choir | idea | choir |
+pottery | idea | pottery | ceramics; throwing; pots
+lead | idea | test lead role | lead role; promotion; the lead job
+burnout | idea | burnout | burnt out; exhausted; running on empty
+money | idea | money worry | money; budget; savings
+rent | idea | rent rise | rent increase; the rent
+trip | idea | Pune trip | the trip
+sunday | idea | Sunday call | Sunday calls
+lonely | idea | loneliness | lonely
+hindi | idea | Hindi | Hindi lessons; my Hindi
+fall | idea | Nani's fall | the fall
+tenk | idea | 10k | the 10k
+concert | idea | winter concert | the concert
+checklist | idea | release checklist | checklist; the checklist
+exploratory | idea | exploratory testing |
+limits | idea | finite time | limits; four thousand weeks
+systems | idea | feedback loops | feedback loop; loops
+reciprocity | idea | reciprocity | gift economy
+memory | idea | memory |
+newflat | idea | one-bed flat | new flat; one-bed; the move
