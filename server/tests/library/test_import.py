@@ -123,6 +123,7 @@ def test_port_1_everything_matches_after_an_import(
     assert all(space.members for space in export.spaces)
     assert [len(space.events) for space in export.spaces] == [2, 0]
     assert [space.kept_separate for space in export.spaces] == [False, True]
+    assert [m.status for m in export.spaces[0].members] == ["canon"]
 
     assert load(target, tmp_path, exported) == 0
 

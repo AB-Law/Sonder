@@ -137,3 +137,21 @@ def test_timeline_events_and_order_follow_the_copy(me: TestClient) -> None:
     assert list(names(me, city).values()) == [copy, river]
     (kept,) = me.get(f"/spaces/{city['id']}/timeline").json()
     assert kept["note"]["id"] == copy
+
+
+def test_a_copy_keeps_its_status(me: TestClient) -> None:
+    city, other = new_space(me, name="City"), new_space(me, name="Allotment")
+    jane = character(me, city, "Jane")
+    me.put(f"/spaces/{other['id']}/notes/{jane}")
+    on = {"status": True, "timeline": False}
+    assert me.put(f"/spaces/{city['id']}/switches", json=on).status_code == 200
+    marked = me.put(
+        f"/spaces/{city['id']}/notes/{jane}/status", json={"status": "canon"}
+    )
+    assert marked.is_success, marked.text
+
+    assert split(me, city, {jane: "copy"}).status_code == 200
+
+    copy = names(me, city)["Jane"]
+    labelled = me.get(f"/notes/{copy}/statuses").json()
+    assert [one["status"] for one in labelled] == ["canon"]

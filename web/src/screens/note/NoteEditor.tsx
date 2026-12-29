@@ -11,6 +11,7 @@ import { openLinks } from "./linkSync";
 import type { Content } from "./noteApi";
 import { NoteHead } from "./NoteHead";
 import { NoteLabels } from "./NoteLabels";
+import { NoteStatusRow } from "./NoteStatusRow";
 import { NoteMap } from "./map/NoteMap";
 import type { OnStored } from "./noteSaver";
 import { pictureHandlers } from "./pictureInput";
@@ -171,6 +172,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
         {/* Hidden, never removed, so the text and the cursor stay. */}
         <div className="note-writing">
           {stored && <NoteLabels noteId={noteId} />}
+          {stored && <NoteStatusRow noteId={noteId} />}
           <EditorContent editor={editor} className="note-column" />
           {picker}
         </div>

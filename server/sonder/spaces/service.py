@@ -49,6 +49,8 @@ from sonder.spaces.schemas import (
 from sonder.spaces.separation import LinkedOutside, Worlds, require_empty_world
 from sonder.spaces.split_schemas import Split, SplitChoice
 from sonder.spaces.splitting import CopyLinks, Splitting
+from sonder.spaces.status_schemas import NoteStatus
+from sonder.spaces.statuses import LabelledStatus, StatusChange, Statuses
 from sonder.spaces.templates import from_template
 from sonder.spaces.timeline_schemas import (
     ArchivedTimelineSpace,
@@ -76,10 +78,12 @@ __all__ = [
     "EventNotFoundError",
     "EventPlacesOthersError",
     "JoinsSpace",
+    "LabelledStatus",
     "LinkedOutside",
     "NewSpace",
     "NoteInAnotherWorldError",
     "NoteNotInSpaceError",
+    "NoteStatus",
     "NoteStillLinkedError",
     "OverviewBlock",
     "Placement",
@@ -98,6 +102,8 @@ __all__ = [
     "Split",
     "SplitChoice",
     "Splitting",
+    "StatusChange",
+    "Statuses",
     "Switches",
     "TemplateName",
     "Timeline",
@@ -188,7 +194,12 @@ class Spaces:
         ids = [row.object_id for row in rows]
         notes = await self._note_list.summaries(owner, ids)
         types = await self._note_types.all(owner)
-        return fill_blocks(space.blocks, types, ids, notes)
+        statuses = (
+            {row.object_id: NoteStatus(row.status) for row in rows}
+            if space.switches.status
+            else {}
+        )
+        return fill_blocks(space.blocks, types, ids, notes, statuses)
 
     async def remove(self, owner: AccountId, space_id: UUID) -> None:
         """The notes and note types stay. A separate space must hold no notes."""

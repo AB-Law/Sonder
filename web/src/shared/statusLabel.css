@@ -1,0 +1,33 @@
+/* After docs/design/screens/status. */
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-quiet);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.status-label::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 1.5px dashed currentColor;
+  border-radius: 50%;
+}
+
+.status-label[data-status="canon"] {
+  color: var(--color-accent);
+}
+
+.status-label[data-status="canon"]::before {
+  border-style: solid;
+  background: currentColor;
+}
+
+.status-label[data-status="discarded"]::before {
+  height: 1.5px;
+  border-width: 1.5px 0 0;
+  border-style: solid;
+  border-radius: 0;
+}

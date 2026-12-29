@@ -65,12 +65,17 @@ class SpaceMemberRow(Base):
         ForeignKeyConstraint(
             ["owner_id", "object_id"], ["object.owner_id", "object.id"]
         ),
+        CheckConstraint(
+            "status IN ('draft', 'canon', 'discarded')", name="known_status"
+        ),
         Index(None, "object_id"),
     )
 
     space_id: Mapped[UUID] = mapped_column(primary_key=True)
     object_id: Mapped[UUID] = mapped_column(primary_key=True)
     owner_id: Mapped[AccountId] = mapped_column(Integer)
+    # Kept while the space's labels are off.
+    status: Mapped[str] = mapped_column(server_default="draft")
     added_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

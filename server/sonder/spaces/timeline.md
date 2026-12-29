@@ -26,8 +26,9 @@ The events of a space, earliest first. `Timeline` in
 
 - A date is a year, a month or a day (`1912`, `1912-10`, `1912-10-14`), from year
   1 to 9999. Anything else is said in words, by placing the event.
-- Events with the same date, or placed on the same side of the same event, are in
-  the order they were added.
+- Events with the same date are in the order they were added.
+- Of events placed on the same side of the same event, the newest sits closest
+  to it, as the design has it.
 - An event can name one note, which must be in the space. That keeps it in the
   space's world.
 - The timeline switch only hides it: events are kept and can still be changed.
