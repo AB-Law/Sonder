@@ -1,6 +1,4 @@
 /** Settings, AI: this computer, keys, the cloud model, the limit and jobs. */
-import { useState } from "react";
-
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { SettingsTabs } from "../../shared/SettingsTabs";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
@@ -21,14 +19,7 @@ type Controls = ReturnType<typeof useAiSettings>;
 function Ready({ value, controls }: { value: Everything; controls: Controls }) {
   const { settings, spending, local, jobs } = value;
   const { change, refresh } = controls;
-  const [checked, setChecked] = useState("");
   const hasKey = settings.keys.length > 0;
-
-  async function check() {
-    setChecked("");
-    await refresh();
-    setChecked("Checked just now.");
-  }
 
   return (
     <>
@@ -38,11 +29,8 @@ function Ready({ value, controls }: { value: Everything; controls: Controls }) {
         at a time.
       </p>
       <Banners {...value} />
-      <LocalSection
-        local={local}
-        change={change}
-        onCheck={() => void check()}
-      />
+      {/* A saved change starts the form again from what was stored. */}
+      <LocalSection key={JSON.stringify(local)} local={local} change={change} />
       <KeysSection keys={settings.keys} change={change} refresh={refresh} />
       {hasKey && (
         <>
@@ -57,7 +45,7 @@ function Ready({ value, controls }: { value: Everything; controls: Controls }) {
         change={change}
       />
       <p role="status" className="min-h-6 text-quiet">
-        {controls.said || checked}
+        {controls.said}
       </p>
     </>
   );

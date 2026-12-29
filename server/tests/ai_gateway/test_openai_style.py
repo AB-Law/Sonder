@@ -1,4 +1,4 @@
-"""The LM Studio provider, against a pretend server. No model and no network."""
+"""The OpenAI-style provider, against a pretend server. No model and no network."""
 
 import asyncio
 import json
@@ -8,10 +8,10 @@ import pytest
 from pydantic import BaseModel, HttpUrl
 
 from sonder.ai_gateway.service import (
-    LmStudioEmbedder,
-    LmStudioProvider,
     ModelUnavailableError,
     NotLocalAddressError,
+    OpenAiStyleEmbedder,
+    OpenAiStyleProvider,
     Prompt,
     Reply,
     Usage,
@@ -33,7 +33,7 @@ def ask(response: httpx2.Response, sent: list[httpx2.Request]) -> Reply:
         sent.append(request)
         return response
 
-    provider = LmStudioProvider(
+    provider = OpenAiStyleProvider(
         HttpUrl("http://localhost:1234/v1"), "a/model", httpx2.MockTransport(answer)
     )
     prompt = Prompt(task="find_people", texts=("Lunch with Asha",), shape=Names)
@@ -62,7 +62,7 @@ def test_a_busy_server_means_try_later() -> None:
 
 def test_an_address_elsewhere_is_refused() -> None:
     with pytest.raises(NotLocalAddressError):
-        LmStudioProvider(HttpUrl("https://example.com/v1"), "a/model")
+        OpenAiStyleProvider(HttpUrl("https://example.com/v1"), "a/model")
 
 
 def test_vectors_come_back_in_the_order_the_texts_were_sent() -> None:
@@ -73,7 +73,7 @@ def test_vectors_come_back_in_the_order_the_texts_were_sent() -> None:
         ],
         "usage": {"prompt_tokens": 4},
     }
-    embedder = LmStudioEmbedder(
+    embedder = OpenAiStyleEmbedder(
         HttpUrl("http://localhost:1234/v1"),
         "a/bge-m3",
         httpx2.MockTransport(lambda _: httpx2.Response(200, json=answer)),

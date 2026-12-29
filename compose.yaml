@@ -7,6 +7,8 @@ x-server: &server
     # Ollama runs on the computer itself, outside Docker.
     SONDER_OLLAMA_URL: ${SONDER_OLLAMA_URL:-http://host.docker.internal:11434}
     SONDER_OLLAMA_MODEL: ${SONDER_OLLAMA_MODEL:-}
+    # An address typed as "localhost" means this computer, not the container.
+    SONDER_HOST_ALIAS: host.docker.internal
   # Docker Desktop knows this name already. Docker on Linux needs this line.
   extra_hosts:
     - "host.docker.internal:host-gateway"

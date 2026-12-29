@@ -32,6 +32,7 @@ class ShowReply(BaseModel):
 
     remote_model: str = ""
     remote_host: str = ""
+    error: str = ""
 
 
 class ChatRequest(BaseModel):
@@ -42,7 +43,7 @@ class ChatRequest(BaseModel):
     options: Options = Options()
     # Some models think at length first, and can loop without ever answering. One
     # that cannot switch thinking off uses its lowest level.
-    think: bool = False
+    think: bool | str = False
     stream: bool = False
     # Text that is too long is an error. Without this, Ollama cuts it silently.
     truncate: bool = False

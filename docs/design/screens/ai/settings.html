@@ -32,21 +32,20 @@
               <p class="banner" data-when="local-off" role="status">AI on this computer is not running. Private notes wait for it. They are never sent to the cloud instead.</p>
               <p class="banner" data-when="no-key" role="status">No cloud AI is set up. That is fine: add a key only if you want one.</p>
 
+              
               <section aria-labelledby="local-name">
-                <h2 id="local-name">On this computer</h2>
-                <ul class="rows">
-                  <li>
-                    <div class="words">
-                      <strong data-when="ready no-key bad-key cap-reached">Running</strong>
-                      <strong class="trouble" data-when="local-off">Not running</strong>
-                      <p class="meta" data-when="ready no-key bad-key cap-reached">Reads every note you have not marked “No AI”. Nothing leaves your computer.</p>
-                      <p class="meta" data-when="local-off">Open Ollama, the free program that runs AI on your computer.</p>
-                    </div>
-                    <label class="choose">Model<select><option>Recommended (medium size)</option></select></label>
-                    <button class="tool lined" type="button" data-say="Checked just now.">Check again</button>
-                  </li>
-                </ul>
-              </section>
+              <h2 id="local-name">Your own model</h2>
+              <p class="meta">A model you run yourself, for example with LM Studio or Ollama.</p>
+              <div class="own">
+               <label><span>Server address</span><input value="http://localhost:11434"><button class="tool lined" type="button">Find models</button></label>
+               <label><span>Message type</span><select><option>OpenAI style</option><option>Anthropic style</option></select></label>
+               <label><span>Model name</span><input value="qwen/qwen3.5-9b" list="m"><small class="meta">Pick from the list, or type a name</small></label>
+               <label><span>Key</span><input type="password" value="" placeholder="Only if the server asks for one"></label>
+               <label><span>Thinking</span><select><option>Off (recommended)</option><option>Low</option><option>Medium</option><option>High</option></select><small class="meta">Also Low, Medium, High, or type your own</small></label>
+               <label class="tick"><input type="checkbox" checked><span><b>This model runs on my own computer.</b><br><span class="meta">Sonder can only check this for Ollama. In LM Studio, switch LM Link off, or it may run the model on another computer.</span></span></label>
+               <div class="state"><div class="words"><strong data-when="ready no-key bad-key cap-reached">Running</strong><strong class="trouble" data-when="local-off">Not running</strong><p class="meta" data-when="ready no-key bad-key cap-reached">Reads every note you have not marked “No AI”.</p><p class="meta" data-when="local-off">Open the program that runs your model, such as LM Studio.</p><p class="meta">Search by meaning uses <b>text-embedding-bge-m3</b>, found at this address.</p></div>
+               <button class="tool lined" type="button">Test</button><button class="primary" type="button">Save</button></div>
+              </div></section>
 
               <section aria-labelledby="keys-name">
                 <h2 id="keys-name">Cloud AI keys</h2>

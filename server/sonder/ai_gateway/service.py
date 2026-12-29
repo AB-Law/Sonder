@@ -6,21 +6,21 @@ from sonder.ai_gateway.cloud_models import DEFAULT_CLOUD_MODELS
 from sonder.ai_gateway.cloud_settings import CloudSettings
 from sonder.ai_gateway.gateway import AiGateway
 from sonder.ai_gateway.key_vault import KeyVault
-from sonder.ai_gateway.lm_studio import LmStudioEmbedder, LmStudioProvider
 from sonder.ai_gateway.local_models import (
-    APPROVED_LOCAL_MODELS,
     DEFAULT_LOCAL_MODEL,
     EMBEDDING_MODEL,
 )
 from sonder.ai_gateway.local_settings import LocalSettings
 from sonder.ai_gateway.ollama import OllamaProvider
 from sonder.ai_gateway.ollama_embedder import OllamaEmbedder
+from sonder.ai_gateway.openai_style import OpenAiStyleEmbedder, OpenAiStyleProvider
 from sonder.ai_gateway.prices import Price, prices_of
 from sonder.ai_gateway.providers import Embedder, Prompt, Provider, Reply, Vectors
 from sonder.ai_gateway.schemas import (
     AiCall,
     AiRequest,
     AiSettings,
+    BadAddressError,
     CallResult,
     CapReachedError,
     Company,
@@ -32,6 +32,7 @@ from sonder.ai_gateway.schemas import (
     KeyUnreadableError,
     LocalState,
     LocalStatus,
+    MessageType,
     ModelChoice,
     ModelFailedError,
     ModelTimeoutError,
@@ -43,6 +44,9 @@ from sonder.ai_gateway.schemas import (
     Place,
     QueryEmbedding,
     SavedKey,
+    ServerAddress,
+    ServerChoice,
+    ServerModels,
     Spending,
     TaskName,
     UnknownModelError,
@@ -61,7 +65,6 @@ def local_model(settings: Settings) -> OllamaProvider:
 
 
 __all__ = [
-    "APPROVED_LOCAL_MODELS",
     "DEFAULT_CLOUD_MODELS",
     "DEFAULT_LOCAL_MODEL",
     "EMBEDDING_MODEL",
@@ -70,6 +73,7 @@ __all__ = [
     "AiGateway",
     "AiRequest",
     "AiSettings",
+    "BadAddressError",
     "CallResult",
     "CapReachedError",
     "CloudProvider",
@@ -83,11 +87,10 @@ __all__ = [
     "KeyRejectedError",
     "KeyUnreadableError",
     "KeyVault",
-    "LmStudioEmbedder",
-    "LmStudioProvider",
     "LocalSettings",
     "LocalState",
     "LocalStatus",
+    "MessageType",
     "ModelChoice",
     "ModelFailedError",
     "ModelTimeoutError",
@@ -98,6 +101,8 @@ __all__ = [
     "NotLocalModelError",
     "OllamaEmbedder",
     "OllamaProvider",
+    "OpenAiStyleEmbedder",
+    "OpenAiStyleProvider",
     "Place",
     "Price",
     "Prompt",
@@ -105,6 +110,9 @@ __all__ = [
     "QueryEmbedding",
     "Reply",
     "SavedKey",
+    "ServerAddress",
+    "ServerChoice",
+    "ServerModels",
     "Spending",
     "StandInEmbedder",
     "StandInProvider",

@@ -17,11 +17,11 @@ Other modules use only [service.py](service.py).
 | `CloudSettings.spending(owner)` | This month's cost against the [cap](spending.md) |
 | `AccountModels.gateway(owner)` | A gateway to that account's own models |
 | `AccountModels.choosing(place)` | The same, kept to local or cloud, for a [rebuild](../extraction/rebuild.md) |
-| `LocalSettings` | Says whether the [local model](local-model.md) runs, and keeps the choice |
+| `LocalSettings` | Keeps the [model you chose](local-model.md), and says whether it can be used |
 
 An `AiRequest` is a task name and passage IDs. Every refusal is a `GatewayError`.
 A `Provider` is one model: `LocalSettings.local_model(owner)` gives the chosen
-one run by [Ollama](local-model.md), `cloud_model` one of a
+one on [your computer](local-model.md), `cloud_model` one of a
 [company](cloud-models.md), and `StandInProvider` is the pretend one for tests.
 
 ## The files
@@ -33,8 +33,8 @@ one run by [Ollama](local-model.md), `cloud_model` one of a
 - [ollama.py](ollama.py), [ollama_messages.py](ollama_messages.py) and
   [local_models.py](local_models.py): the [local model](local-model.md).
 - [ollama_embedder.py](ollama_embedder.py): [embeddings](embeddings.md).
-- [lm_studio.py](lm_studio.py): a model in LM Studio, only for
-  [scoring](../../evals/README.md). The app does not offer it.
+- [own_server.py](own_server.py), [openai_style.py](openai_style.py) and
+  [anthropic_style.py](anthropic_style.py): a [server you chose](local-model.md).
 - `cloud*.py`, `setting_*.py` and [key_vault.py](key_vault.py): the
   [cloud models](cloud-models.md).
 - [schemas.py](schemas.py): the data and the refusals.
@@ -49,7 +49,8 @@ one run by [Ollama](local-model.md), `cloud_model` one of a
 4. Text marked "no AI" goes to no model.
 5. Callers pass passage IDs, and the gateway looks up privacy itself.
 6. No text is recorded, logged or put in an error message.
-7. Only an [approved model](local-model.md), at an address of your own, is local.
+7. A model is local only at an address of your own, and only if Ollama says it
+   runs there or [you say so](local-model.md).
 
 ## Decisions
 

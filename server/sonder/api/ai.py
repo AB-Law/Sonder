@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from sonder.ai_gateway.service import (
     AiSettings,
+    BadAddressError,
     CloudSettings,
     Company,
     GatewayError,
@@ -56,6 +57,7 @@ async def ai_refused(_request: Request, error: Exception) -> JSONResponse:
         raise error
     codes: dict[type[GatewayError], int] = {
         NoKeyError: status.HTTP_404_NOT_FOUND,
+        BadAddressError: status.HTTP_422_UNPROCESSABLE_CONTENT,
         UnknownModelError: status.HTTP_422_UNPROCESSABLE_CONTENT,
         UnpricedModelError: status.HTTP_422_UNPROCESSABLE_CONTENT,
     }

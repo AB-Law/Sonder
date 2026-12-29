@@ -31,3 +31,5 @@ class Settings(BaseSettings):
     ollama_url: HttpUrl = HttpUrl("http://localhost:11434")
     # Empty means the default local model.
     ollama_model: str = ""
+    # What "localhost" in a typed address means. Docker needs another name.
+    host_alias: str = ""

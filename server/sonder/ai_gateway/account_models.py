@@ -10,8 +10,7 @@ from sonder.ai_gateway.cloud_settings import CloudSettings
 from sonder.ai_gateway.gateway import AiGateway
 from sonder.ai_gateway.key_vault import KeyVault
 from sonder.ai_gateway.local_settings import LocalSettings
-from sonder.ai_gateway.ollama_embedder import OllamaEmbedder
-from sonder.ai_gateway.providers import Provider
+from sonder.ai_gateway.providers import Embedder, Provider
 from sonder.ai_gateway.schemas import (
     ModelUnavailableError,
     NoKeyError,
@@ -57,16 +56,24 @@ class AccountModels:
     async def gateway(self, owner: AccountId) -> AiGateway:
         """A model that cannot be used is left out, so its text waits."""
         providers: dict[Place, Provider] = {}
-        # Raised for an address or a model that is not on your own computer.
+        # A server that is off, or not known to be yours, is left out.
         with suppress(ModelUnavailableError):
             providers[Place.LOCAL] = await self._local.local_model(owner)
+        outside = None
         if self._only is not Place.LOCAL:
-            if cloud := await self._cloud.cloud_model(owner):
+            # A chosen server outside your network is used instead of a company.
+            outside = await self._local.outside_model(owner)
+            if cloud := outside or await self._cloud.cloud_model(owner):
                 providers[Place.CLOUD] = cloud
             elif self._only is Place.CLOUD:
                 raise NoKeyError
-        embedder: OllamaEmbedder | None = None
+        embedder: Embedder | None = None
         with suppress(ModelUnavailableError):
-            embedder = self._local.embedder()
-        stays = self._only is Place.CLOUD
-        return AiGateway(self._database, providers, embedder, stays_in_cloud=stays)
+            embedder = await self._local.embedder(owner)
+        return AiGateway(
+            self._database,
+            providers,
+            embedder,
+            stays_in_cloud=self._only is Place.CLOUD,
+            uncounted_cloud=outside is not None,
+        )

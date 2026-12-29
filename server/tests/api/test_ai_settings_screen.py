@@ -38,23 +38,59 @@ def stranger(two_accounts: Settings) -> Iterator[TestClient]:
     yield from signed_in(two_accounts, THEIRS)
 
 
-def test_the_local_model_is_off_and_can_be_chosen(
+def _choice(**changed: str | bool | None) -> dict[str, str | bool | None]:
+    base: dict[str, str | bool | None] = {
+        "address": "http://127.0.0.1:1",
+        "message_type": "openai",
+        "model": "qwen/qwen3.5-9b",
+    }
+    return base | changed
+
+
+def test_the_chosen_server_is_kept_for_you_alone(
     client: TestClient, stranger: TestClient
 ) -> None:
     before = client.get("/ai/local").json()
-    chosen = client.put("/ai/local", json={"model": "gpt-oss:20b"}).json()
+    chosen = client.put("/ai/local", json=_choice(thinking="low", key=KEY))
 
     assert (before["model"], before["state"]) == ("gemma4:12b", "off")
-    assert chosen["model"] == "gpt-oss:20b"
-    assert stranger.get("/ai/local").json()["model"] == "gemma4:12b"
-    refused = client.put("/ai/local", json={"model": "gpt-oss:120b-cloud"})
+    assert (chosen.json()["model"], chosen.json()["thinking"]) == (
+        "qwen/qwen3.5-9b",
+        "low",
+    )
+    assert chosen.json()["key_last_four"] == "WXYZ"
+    assert KEY not in chosen.text
+    theirs = stranger.get("/ai/local").json()
+    assert (theirs["model"], theirs["key_last_four"]) == ("gemma4:12b", "")
+
+
+def test_a_key_is_not_carried_to_another_address(client: TestClient) -> None:
+    client.put("/ai/local", json=_choice(key=KEY))
+    kept = client.put("/ai/local", json=_choice(model="another")).json()
+    moved = client.put("/ai/local", json=_choice(address="http://127.0.0.1:2"))
+
+    assert kept["key_last_four"] == "WXYZ"
+    assert moved.json()["key_last_four"] == ""
+
+
+def test_an_outside_address_counts_as_cloud_and_needs_https(
+    client: TestClient,
+) -> None:
+    address = "https://models.example.com/api/v1"
+    chosen = client.put("/ai/local", json=_choice(address=address)).json()
+    refused = client.put("/ai/local", json=_choice(address="http://models.example.com"))
+
+    assert (chosen["state"], chosen["address"]) == (
+        "outside",
+        "https://models.example.com/api",
+    )
     assert refused.status_code == 422
 
 
 def test_the_first_key_picks_the_company_after_other_settings(
     client: TestClient,
 ) -> None:
-    client.put("/ai/local", json={"model": "gemma4:12b"})
+    client.put("/ai/local", json=_choice())
 
     client.put("/ai/keys/openai", json={"key": KEY})
 

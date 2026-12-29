@@ -17,10 +17,10 @@ from sonder.ai_gateway.service import (
     CloudProvider,
     Company,
     Embedder,
-    LmStudioEmbedder,
-    LmStudioProvider,
     NoKeyError,
     OllamaEmbedder,
+    OpenAiStyleEmbedder,
+    OpenAiStyleProvider,
     Price,
     Prompt,
     Provider,
@@ -113,7 +113,7 @@ def chosen(choice: str, name: str | None, url: str) -> Measured:
     if choice == LMSTUDIO:
         if not name:
             raise SystemExit(f"--model {LMSTUDIO} needs --name")
-        return Measured(LmStudioProvider(HttpUrl(url), name))
+        return Measured(OpenAiStyleProvider(HttpUrl(url), name))
     if choice == OPENAI:
         model = name or DEFAULT_CLOUD_MODELS[Company.OPENAI]
         if prices_of(model) is None:
@@ -126,7 +126,7 @@ def chosen(choice: str, name: str | None, url: str) -> Measured:
 def embedder_for(name: str | None, url: str) -> Embedder:
     """Ollama's bge-m3, unless a model in LM Studio is named."""
     if name:
-        return LmStudioEmbedder(HttpUrl(url), name)
+        return OpenAiStyleEmbedder(HttpUrl(url), name)
     return OllamaEmbedder(Settings().ollama_url)
 
 

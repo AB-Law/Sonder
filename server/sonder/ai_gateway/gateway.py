@@ -42,6 +42,7 @@ class AiGateway:
         embedder: Embedder | None = None,
         *,
         stays_in_cloud: bool = False,
+        uncounted_cloud: bool = False,
     ) -> None:
         self._database = database
         self._providers = dict(providers)
@@ -49,6 +50,8 @@ class AiGateway:
         self._embedder = embedder
         # Refuse, rather than read locally, what the cap leaves no room for.
         self._stays_in_cloud = stays_in_cloud
+        # A server you chose has no known price, so the cap does not cover it.
+        self._uncounted_cloud = uncounted_cloud
 
     async def ask[Answer: BaseModel](
         self, owner: AccountId, request: AiRequest, shape: type[Answer]
@@ -152,7 +155,7 @@ class AiGateway:
 
     async def _booked(self, call: "_Call") -> "_Call":
         """A cloud call's cost is reserved first. Without room it stays local."""
-        if call.place is not Place.CLOUD:
+        if call.place is not Place.CLOUD or self._uncounted_cloud:
             return call
         provider = self._providers[Place.CLOUD]
         if provider.price is not None:

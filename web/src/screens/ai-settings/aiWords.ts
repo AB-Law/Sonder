@@ -27,15 +27,6 @@ export function cloudModelName(model: string): string {
   return CHEAP_MODELS.has(model) ? `${name} (low cost)` : name;
 }
 
-const LOCAL_MODEL_NAMES: Record<string, string> = {
-  "gemma4:12b": "Recommended (medium size)",
-  "gpt-oss:20b": "Larger (gpt-oss, about 14 GB)",
-};
-
-export function localModelName(model: string): string {
-  return LOCAL_MODEL_NAMES[model] ?? model;
-}
-
 const MILLION = 1_000_000;
 
 export function asDollars(microdollars: number): string {

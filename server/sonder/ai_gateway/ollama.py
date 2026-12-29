@@ -13,6 +13,7 @@ from sonder.ai_gateway.ollama_messages import (
 )
 from sonder.ai_gateway.providers import Prompt, Reply, instructions, json_shape
 from sonder.ai_gateway.schemas import (
+    THINKING_OFF,
     LocalState,
     ModelUnavailableError,
     NotLocalModelError,
@@ -36,9 +37,13 @@ class OllamaProvider:
         url: HttpUrl,
         model: str,
         transport: httpx2.AsyncBaseTransport | None = None,
+        *,
+        thinking: str = THINKING_OFF,
     ) -> None:
         self._url = check_local_address(url)
         self._model = check_local_model(model)
+        # False is off. A model may name its own levels, such as "low".
+        self._think: bool | str = False if thinking == THINKING_OFF else thinking
         self._transport = transport
 
     @property
@@ -77,7 +82,7 @@ class OllamaProvider:
 
     async def _chat(self, client: httpx2.AsyncClient, prompt: Prompt) -> Reply:
         # ":local" makes Ollama itself refuse to pass the text to its cloud.
-        request = _chat_request(f"{self._model}:local", prompt)
+        request = _chat_request(f"{self._model}:local", prompt, self._think)
         response = await post(client, "/api/chat", request)
         if response.status_code in TRY_LATER:
             raise ModelUnavailableError
@@ -106,6 +111,9 @@ async def check_runs_here(client: httpx2.AsyncClient, model: str) -> None:
     if not response.is_success:
         raise ModelUnavailableError
     shown = ShowReply.model_validate_json(response.content)
+    # Other programs answer 200 to what they do not know, with an error.
+    if shown.error:
+        raise ModelUnavailableError
     if shown.remote_model or shown.remote_host:
         raise NotLocalModelError
 
@@ -115,12 +123,13 @@ async def post(
 ) -> httpx2.Response:
     """Raises ModelUnavailableError when Ollama is off or stops part way."""
     try:
-        return await client.post(path, json=body.model_dump(mode="json"))
+        sent = body.model_dump(mode="json", exclude_none=True)
+        return await client.post(path, json=sent)
     except (httpx2.ConnectTimeout, httpx2.NetworkError, httpx2.RemoteProtocolError):
         raise ModelUnavailableError from None
 
 
-def _chat_request(model: str, prompt: Prompt) -> ChatRequest:
+def _chat_request(model: str, prompt: Prompt, think: bool | str) -> ChatRequest:
     return ChatRequest(
         model=model,
         messages=(
@@ -128,4 +137,5 @@ def _chat_request(model: str, prompt: Prompt) -> ChatRequest:
             Message(role="user", content=prompt.passages()),
         ),
         format=json_shape(prompt),
+        think=think,
     )

@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
 import { fakeApi } from "../../test/fakeApi";
@@ -33,7 +39,15 @@ function answers(situation: Situation = {}) {
     paused,
     resets_on: "2027-01-01",
   };
-  const status = { model: "gemma4:12b", models: ["gemma4:12b"], state: local };
+  const status = {
+    address: "http://localhost:1234",
+    message_type: "openai",
+    model: "a/model",
+    thinking: "off",
+    key_last_four: "",
+    confirmed: true,
+    state: local,
+  };
   return {
     "GET /ai/settings": { status: 200, body: settings },
     "GET /ai/spending": { status: 200, body: spending },
@@ -141,13 +155,48 @@ test("says the limit is reached and saves a higher one", async () => {
   fireEvent.change(screen.getByLabelText("Limit in US dollars"), {
     target: { value: "7.5" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  const limit = screen.getByRole("region", { name: "Monthly limit" });
+  fireEvent.click(within(limit).getByRole("button", { name: "Save" }));
 
   await vi.waitFor(() => {
     expect(screen.getByText("Limit saved.")).toBeDefined();
   });
   const put = sent.find((call) => call.path === "/ai/spending/cap");
   expect(put?.body).toBe('{"cap_microdollars":7500000}');
+});
+
+test("a new address needs a new tick, and saving sends the choice", async () => {
+  const sent = fakeApi({
+    ...answers(),
+    "PUT /ai/local": { status: 200, body: {} },
+  });
+  render(<AiSettingsScreen />);
+  const tick = await screen.findByRole("checkbox", {
+    name: /runs on my own computer/,
+  });
+  expect(tick).toHaveProperty("checked", true);
+
+  fireEvent.change(screen.getByLabelText("Server address"), {
+    target: { value: "http://localhost:11434" },
+  });
+  expect(tick).toHaveProperty("checked", false);
+  fireEvent.change(screen.getByLabelText("Thinking"), {
+    target: { value: "other" },
+  });
+  fireEvent.change(screen.getByLabelText("Thinking word"), {
+    target: { value: "minimal" },
+  });
+  const own = screen.getByRole("region", { name: "Your own model" });
+  fireEvent.click(within(own).getByRole("button", { name: "Save" }));
+
+  await vi.waitFor(() => {
+    expect(screen.getByText("Your model is saved.")).toBeDefined();
+  });
+  const put = sent.find(
+    (call) => call.method === "PUT" && call.path === "/ai/local",
+  );
+  expect(put?.body).toContain('"thinking":"minimal"');
+  expect(put?.body).toContain('"confirmed":false');
 });
 
 test("offers to try a failed job again", async () => {

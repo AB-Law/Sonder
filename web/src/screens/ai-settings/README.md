@@ -1,7 +1,7 @@
 # AI settings
 
 Settings, then AI, at `#preferences/ai`, after the
-[design](../../../../docs/design/screens/ai/settings.html): the local model, the
+[design](../../../../docs/design/screens/ai/settings.html): your own model, the
 cloud keys, which cloud model to use, the monthly limit, and the AI work that is
 waiting or has failed.
 
@@ -11,6 +11,9 @@ waiting or has failed.
 - [LocalSection.tsx](LocalSection.tsx), [KeysSection.tsx](KeysSection.tsx),
   [CloudChoice.tsx](CloudChoice.tsx), [LimitSection.tsx](LimitSection.tsx) and
   [JobsSection.tsx](JobsSection.tsx): one section each.
+- [OwnModelFields.tsx](OwnModelFields.tsx), [ownModelForm.ts](ownModelForm.ts),
+  [useOwnModel.ts](useOwnModel.ts) and [ownModelWords.ts](ownModelWords.ts): the fields, values and words of
+  "Your own model".
 - [KeyRow.tsx](KeyRow.tsx) and [KeyDialog.tsx](KeyDialog.tsx): one company's key.
 - [aiSettingsApi.ts](aiSettingsApi.ts) and
   [useAiSettings.ts](useAiSettings.ts): the calls and what is shown.
@@ -20,6 +23,7 @@ waiting or has failed.
 
 1. A key is typed in one password box and is never shown again.
 2. The cloud model and the limit are offered only once a key is saved.
+3. Changing the address or model name clears "runs on my own computer".
 
 ## Decisions
 

@@ -82,7 +82,71 @@ progress::-moz-progress-bar {
   background: var(--accent);
 }
 
+/* Your own model: one field to a line. */
+.own {
+  display: grid;
+  gap: 12px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+
+.own label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.own label > span:first-child {
+  width: 110px;
+}
+
+.own label > small {
+  flex-basis: 100%;
+  padding-left: 118px;
+}
+
+.own input:not([type="checkbox"]),
+.own select {
+  box-sizing: border-box;
+  width: 270px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+}
+
+.own .tick {
+  align-items: flex-start;
+  padding-left: 118px;
+  color: var(--ink);
+}
+
+.own .tick > span:first-of-type {
+  width: 460px;
+}
+
+.own .state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.own .state .words {
+  flex: 1;
+}
+
 @media (max-width: 720px) {
+  .own label > small,
+  .own .tick {
+    padding-left: 0;
+  }
+
   .choose select,
   .filters input[type="number"] {
     min-height: 44px;
