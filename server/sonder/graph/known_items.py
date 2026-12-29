@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph import decisions
+from sonder.graph.families import families
 from sonder.graph.found_schemas import FoundKind
 from sonder.graph.found_tables import EntityRow, MentionRow
 from sonder.graph.schemas import Frozen
@@ -18,6 +19,8 @@ class KnownItem(Frozen):
     entity_id: UUID
     kind: FoundKind
     name: str
+    # The other names it goes by, from items merged into it.
+    also: tuple[str, ...] = ()
     # Each is a note ID and the ID of one of its paragraphs.
     passages: tuple[tuple[UUID, UUID], ...]
 
@@ -42,20 +45,27 @@ class KnownItems:
             )
             .order_by(EntityRow.created_at, EntityRow.id, MentionRow.created_at.desc())
         )
-        items: dict[UUID, EntityRow] = {}
         passages: dict[UUID, list[tuple[UUID, UUID]]] = {}
+        names: dict[UUID, list[str]] = {}
         async with self._database.transaction() as session:
+            items = await families(session, owner)
             for row, note_id, passage_id in await session.execute(query):
-                items[row.id] = row
-                passages.setdefault(row.id, []).append((note_id, passage_id))
+                head = items.head(row.id)
+                passages.setdefault(head.id, []).append((note_id, passage_id))
+                names.setdefault(head.id, []).append(row.name)
             return tuple(
                 KnownItem(
                     entity_id=key,
-                    kind=FoundKind(row.kind),
-                    name=row.name,
-                    passages=tuple(passages[key]),
+                    kind=FoundKind(items.head(key).kind),
+                    name=items.head(key).name,
+                    also=tuple(
+                        dict.fromkeys(
+                            x for x in names[key] if x != items.head(key).name
+                        )
+                    ),
+                    passages=tuple(found),
                 )
-                for key, row in items.items()
+                for key, found in passages.items()
             )
 
     async def rejected_in(

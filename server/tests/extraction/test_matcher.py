@@ -179,7 +179,7 @@ def test_a_sure_match_to_a_note_is_a_link(run: Callable[[Work], None]) -> None:
         story = await setup.note("Priya sang at the harbour.")
         matches = await setup.read_and_store(story, "Priya", "Priya")
         assert [x.to_note_id for x in matches.found.links] == [person.note_id]
-        assert matches.suggestions == ()
+        assert matches.found.suggestions == ()
         assert setup.cloud.received[0].texts == (
             "Priya sang at the harbour.",
             "Priya",
@@ -217,7 +217,7 @@ def test_two_people_with_one_name_stay_apart(
         second = await setup.note("Sam is now my new dentist.")
         matches = await setup.read_and_store(second, "Sam", "Sam")
         assert not await setup.entities(second) & await setup.entities(first)
-        assert len(matches.suggestions) == asked
+        assert len(matches.found.suggestions) == asked
 
     run(work)
 
@@ -230,7 +230,7 @@ def test_part_of_a_name_is_only_ever_suggested(
         story = await setup.note("Ada walked me down the road.")
         matches = await setup.match(story, "Ada", "Ada")
         assert matches.found.links == ()
-        assert [s.note_id for s in matches.suggestions] == [person.note_id]
+        assert [s.target_note_id for s in matches.found.suggestions] == [person.note_id]
 
     run(work)
 
@@ -242,7 +242,7 @@ def test_two_sure_notes_are_left_to_you(run: Callable[[Work], None]) -> None:
         story = await setup.note("Tom waved.")
         matches = await setup.match(story, "Tom", "Tom")
         assert matches.found.links == ()
-        assert len(matches.suggestions) == 2
+        assert len(matches.found.suggestions) == 2
 
     run(work)
 
@@ -278,7 +278,7 @@ def test_a_removed_link_is_not_asked_about_again(
         await links.remove(OWNER, made.link.id)
         matches = await setup.match(story, "Priya", "Priya")
         assert matches.found.links == ()
-        assert matches.suggestions == ()
+        assert matches.found.suggestions == ()
         assert setup.calls == 1
 
     run(work)
@@ -309,7 +309,7 @@ def test_a_match_no_model_may_read_is_left_to_you(
         story = await setup.note("Priya sang.")
         matches = await setup.match(story, "Priya", "Priya")
         assert setup.calls == 0
-        assert [s.note_id for s in matches.suggestions] == [hidden.note_id]
+        assert [s.target_note_id for s in matches.found.suggestions] == [hidden.note_id]
 
     run(work)
 
@@ -323,7 +323,7 @@ def test_a_name_many_things_share_is_not_compared(
         story = await setup.note("Sam waved.")
         matches = await setup.match(story, "Sam", "Sam")
         assert setup.calls == 0
-        assert len(matches.suggestions) == 6
+        assert len(matches.found.suggestions) == 6
 
     run(work)
 
@@ -339,7 +339,7 @@ def test_another_account_and_another_world_are_never_offered(
         matches = await setup.match(story, "Priya", "Priya")
         assert setup.calls == 0
         assert matches.found.links == ()
-        assert matches.suggestions == ()
+        assert matches.found.suggestions == ()
 
     run(work)
 

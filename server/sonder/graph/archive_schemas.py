@@ -5,6 +5,7 @@ from uuid import UUID
 
 from sonder.graph.found_schemas import FoundKind
 from sonder.graph.schemas import Frozen, Link, MapPosition
+from sonder.graph.suggestion_schemas import SuggestionState
 
 
 class ArchivedEntity(Frozen):
@@ -14,6 +15,9 @@ class ArchivedEntity(Frozen):
     world_id: UUID
     split_from: UUID | None
     created_at: datetime
+    # Older exports have neither.
+    merged_into: UUID | None = None
+    merged_at: datetime | None = None
 
 
 class ArchivedMention(Frozen):
@@ -25,6 +29,23 @@ class ArchivedMention(Frozen):
     created_at: datetime
 
 
+class ArchivedSuggestion(Frozen):
+    """A match AI was not sure of, and your answer if you gave one."""
+
+    id: UUID
+    note_id: UUID
+    passage_id: UUID
+    kind: FoundKind
+    name: str
+    quote: str
+    target_note_id: UUID | None
+    target_entity_id: UUID | None
+    state: SuggestionState
+    merged_entity_id: UUID | None
+    created_at: datetime
+    decided_at: datetime | None
+
+
 class GraphArchive(Frozen):
     """Everything the graph keeps for one owner, but for your choices."""
 
@@ -34,3 +55,4 @@ class GraphArchive(Frozen):
     # What AI found. Older exports have none.
     entities: tuple[ArchivedEntity, ...] = ()
     mentions: tuple[ArchivedMention, ...] = ()
+    suggestions: tuple[ArchivedSuggestion, ...] = ()

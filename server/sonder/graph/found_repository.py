@@ -5,6 +5,7 @@ from uuid import UUID
 
 from sqlalchemy import delete, exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from sonder.accounts.service import AccountId
 from sonder.graph.found_tables import EntityRow, MentionRow
@@ -34,13 +35,22 @@ async def entity(
 
 
 async def drop_unmentioned(session: AsyncSession, owner: AccountId) -> None:
-    """An item that no note mentions is gone, and its name with it."""
-    await session.execute(
-        delete(EntityRow).where(
+    """An item that no note mentions is gone, and its name with it.
+
+    One with another merged into it stays while that one is mentioned.
+    """
+    part = aliased(EntityRow)
+    unused = (
+        delete(EntityRow)
+        .where(
             EntityRow.owner_id == owner,
             ~exists().where(MentionRow.entity_id == EntityRow.id),
+            ~exists().where(part.merged_into == EntityRow.id),
         )
+        .returning(EntityRow.id)
     )
+    while (await session.scalars(unused)).all():
+        pass
 
 
 async def forget(session: AsyncSession, owner: AccountId, note_id: UUID) -> None:

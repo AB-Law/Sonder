@@ -42,6 +42,10 @@ class Place:
     world_id: UUID
 
 
+def _names(item: KnownItem) -> tuple[str, ...]:
+    return (item.name, *item.also)
+
+
 class Candidates:
     def __init__(self, database: Database) -> None:
         self._list = NoteList(database)
@@ -57,12 +61,13 @@ class Candidates:
     ) -> list[Candidate]:
         return [
             Candidate(
-                same_name=same_name(item.name, other.name),
+                same_name=any(same_name(item.name, x) for x in _names(other)),
                 passages=await self._mention(place.owner, other.passages),
                 entity_id=other.entity_id,
             )
             for other in known
-            if other.kind.value == item.type.value and alike(item.name, other.name)
+            if other.kind.value == item.type.value
+            and any(alike(item.name, x) for x in _names(other))
         ]
 
     async def notes(self, place: Place, item: FoundItem) -> list[Candidate]:
