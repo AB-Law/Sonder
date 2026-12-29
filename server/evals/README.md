@@ -11,28 +11,12 @@ make db && make eval MODEL=search # score search by meaning
 make db && cd server && uv run python -m evals.connections # the "Me" page
 ```
 
+[Other real models](comparing.md) can be compared too.
 `MODEL=local` has [extraction](../sonder/extraction/README.md) read the notes in
 a throwaway database, with [the local model](../sonder/ai_gateway/local-model.md).
 It also scores [related notes](../sonder/extraction/relating.md), with `bge-m3`.
 `MODEL=search` (SRCH-2) needs `bge-m3`: 80% of [the searches](notes/searches.json)
 must have their note in the first five results. `make check` skips these.
-## Comparing other models
-
-A model in [LM Studio](https://lmstudio.ai) or at OpenAI can be scored too. The
-app itself does not use these; only the made-up notes reach them.
-
-```sh
-cd server
-uv run python -m evals --model lmstudio --name qwen/qwen3.5-9b
-uv run python -m evals --model openai            # or --name another-model
-uv run python -m evals.connections --model openai
-```
-
-Add `--url http://localhost:PORT/v1` if LM Studio is not on port 1234. For
-OpenAI, put `OPENAI_API_KEY=...` in `.env` in the top folder; each run costs
-money and prints about how much. Related notes are only scored with `--related`,
-which needs `bge-m3` in Ollama.
-
 ## Targets
 
 | Target | How it is counted |

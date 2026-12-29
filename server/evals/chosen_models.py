@@ -102,15 +102,17 @@ def chosen(choice: str, name: str | None, url: str) -> Measured:
     return Measured(local_model(Settings()))
 
 
-class _Keys(BaseSettings):
-    model_config = SettingsConfigDict(extra="ignore", env_ignore_empty=True)
-
-    openai_api_key: SecretStr = SecretStr("")
-
-
 def openai_key(env_file: Path = ENV_FILE) -> SecretStr:
     """From the environment, or else the .env file. Never printed."""
-    key = _Keys(_env_file=env_file).openai_api_key
+
+    class Keys(BaseSettings):
+        model_config = SettingsConfigDict(
+            env_file=env_file, extra="ignore", env_ignore_empty=True
+        )
+
+        openai_api_key: SecretStr = SecretStr("")
+
+    key = Keys().openai_api_key
     if not key.get_secret_value():
         print(f"Put {KEY_NAME}=... in {env_file}", file=sys.stderr)
         raise NoKeyError

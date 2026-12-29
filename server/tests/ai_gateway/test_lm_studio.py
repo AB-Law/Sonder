@@ -22,9 +22,7 @@ class Names(BaseModel):
 
 
 ANSWERED = {
-    "choices": [
-        {"message": {"role": "assistant", "content": '{"names": ["Asha"]}'}}
-    ],
+    "choices": [{"message": {"role": "assistant", "content": '{"names": ["Asha"]}'}}],
     "usage": {"prompt_tokens": 12, "completion_tokens": 5},
 }
 
