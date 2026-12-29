@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder: the Me page</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="../library/library.css" />
+    <link rel="stylesheet" href="../ai/found.css" />
+    <link rel="stylesheet" href="me.css" />
+  </head>
+  <body data-page="me/me" data-place="library" data-states="found working empty local-off no-ai loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Library / Me</span>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <nav class="sub" aria-label="Library">
+              <a href="#me" aria-current="page">Me</a>
+              <a href="../library/library.html">Notes</a>
+              <a href="../library/types.html">Types</a>
+            </nav>
+            <div data-when="found working empty local-off no-ai">
+              <h1>Me</h1>
+              <p class="lead">Connections between things you wrote, which you may not have noticed. It never guesses how you feel or what you are like.</p>
+
+              <p class="notice" data-when="working" role="status">
+                Looking through your notes: 312 of 480 compared.
+                <progress value="312" max="480" aria-label="Notes compared"></progress>
+              </p>
+              <p class="notice" data-when="local-off" role="status">
+                AI on this computer is not running, so <strong>private notes are not included</strong>.
+                Only notes that cloud AI may read are compared.
+              </p>
+              <p class="notice" data-when="no-ai" role="status">
+                No AI is running, so nothing new can be compared.
+                <a href="../ai/settings.html">Open AI settings</a>
+              </p>
+
+              <div data-when="found working local-off no-ai">
+                <div class="views" role="group" aria-label="Which connections">
+                  <button type="button" data-view="new" aria-pressed="true">New (<span id="new-count">3</span>)</button>
+                  <button type="button" data-view="kept" aria-pressed="false">Kept (<span id="kept-count">1</span>)</button>
+                </div>
+                <p class="last" id="last" role="status" hidden>
+                  <span id="said"></span>
+                  <button type="button" class="tool lined" id="undo">Undo</button>
+                </p>
+
+                <div id="list">
+                  <article class="link" data-in="new" data-private>
+                    <p class="about"><span class="ai">AI</span> Found today · 2 notes</p>
+                    <h2>Both are about covering something up until nobody asks about it.</h2>
+                    <ul class="sources">
+                      <li>
+                        <blockquote>“A city hides its water, and then forgets that it chose to.”</blockquote>
+                        <a href="#later">Why cities forget their rivers</a>
+                        <small>Idea · 3 December</small>
+                      </li>
+                      <li>
+                        <blockquote>“I stopped mentioning it, and soon it was as if it never happened.”</blockquote>
+                        <a href="#later">Sunday, 27 December</a>
+                        <small>Journal · Private</small>
+                      </li>
+                    </ul>
+                    <p class="private">Compared on this computer only, because one note is private.</p>
+                    <div class="answers">
+                      <button type="button" class="tool lined" data-act="keep">Keep</button>
+                      <button type="button" class="tool lined" data-act="reject">Reject</button>
+                    </div>
+                  </article>
+
+                  <article class="link" data-in="new" data-private>
+                    <p class="about"><span class="ai">AI</span> Found yesterday · 3 notes</p>
+                    <h2>All three use an old name for something that is no longer there.</h2>
+                    <ul class="sources">
+                      <li>
+                        <blockquote>“Her grandmother still calls the market road ‘the river’.”</blockquote>
+                        <a href="#later">Why cities forget their rivers</a>
+                        <small>Idea · 3 December</small>
+                      </li>
+                      <li>
+                        <blockquote>“Fleet Street is named for a river nobody can see.”</blockquote>
+                        <a href="#later">The Hidden Thames</a>
+                        <small>Book · 12 November</small>
+                      </li>
+                      <li>
+                        <blockquote>“Gran still says ‘the baths’ when she means the car park.”</blockquote>
+                        <a href="#later">Gran and the baths</a>
+                        <small>Inbox · Private</small>
+                      </li>
+                    </ul>
+                    <p class="private">Compared on this computer only, because one note is private.</p>
+                    <div class="answers">
+                      <button type="button" class="tool lined" data-act="keep">Keep</button>
+                      <button type="button" class="tool lined" data-act="reject">Reject</button>
+                    </div>
+                  </article>
+
+                  <article class="link" data-in="new">
+                    <p class="about"><span class="ai">AI</span> Found 22 December · 2 notes</p>
+                    <h2>Both describe a decision made by putting it off.</h2>
+                    <ul class="sources">
+                      <li>
+                        <blockquote>“The minister never answers a question he can postpone.”</blockquote>
+                        <a href="#later">The minister</a>
+                        <small>Person · 18 November</small>
+                      </li>
+                      <li>
+                        <blockquote>“The council never voted on the culvert. It simply stayed shut.”</blockquote>
+                        <a href="#later">Culvert meeting</a>
+                        <small>Idea · 20 December</small>
+                      </li>
+                    </ul>
+                    <div class="answers">
+                      <button type="button" class="tool lined" data-act="keep">Keep</button>
+                      <button type="button" class="tool lined" data-act="reject">Reject</button>
+                    </div>
+                  </article>
+
+                  <article class="link" data-in="kept" hidden>
+                    <p class="about"><span class="ai">AI</span> Kept · found 18 December · 2 notes</p>
+                    <h2>Both follow water by its smell, not by sight.</h2>
+                    <ul class="sources">
+                      <li>
+                        <blockquote>“The smell of water, below the market.”</blockquote>
+                        <a href="#later">A walk by the canal</a>
+                        <small>No type · 6 December</small>
+                      </li>
+                      <li>
+                        <blockquote>“You could find the old stream by the damp in the cellars.”</blockquote>
+                        <a href="#later">Cellar survey</a>
+                        <small>Idea · 14 December</small>
+                      </li>
+                    </ul>
+                    <div class="answers">
+                      <button type="button" class="tool lined" data-act="reject">Remove</button>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="nothing" id="nothing" hidden>
+                  <h2 id="nothing-title"></h2>
+                  <p id="nothing-words"></p>
+                </div>
+              </div>
+
+              <div class="nothing" data-when="empty">
+                <h2>Nothing found yet</h2>
+                <p>Connections appear here once you have written a few notes and AI has compared them. Nothing is needed from you.</p>
+                <a class="primary" href="../writing/writing.html">New note</a>
+              </div>
+
+              <p class="left-out">Notes marked “No AI” and spaces kept as a separate world are left out.</p>
+            </div>
+            <div class="outline" data-when="loading" role="status">
+              <h1 class="unseen">Loading Me</h1>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div data-when="failed" role="alert">
+              <h1>Me did not open</h1>
+              <p>Sonder is not answering. Your notes and answers are unchanged.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="me.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>
