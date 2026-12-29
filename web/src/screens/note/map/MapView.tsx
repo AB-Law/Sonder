@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 import type { OutgoingLink } from "../../../api/client";
+import { AiMark } from "../../../shared/AiMark";
 import { useMediaQuery } from "../../../shared/useMediaQuery";
 import { AddLink } from "./AddLink";
 import { Board } from "./Board";
@@ -106,6 +107,19 @@ function Picked({ outgoing, changes, onClose }: PickedProps) {
   );
 }
 
+/** What the dashed lines are, when there are any. */
+function Key({ links }: { links: OutgoingLink[] }) {
+  if (!links.some(({ link }) => link.origin === "ai")) {
+    return null;
+  }
+  return (
+    <p className="map-key">
+      Solid line: a link you made. Dashed line marked <AiMark />: a link AI
+      found. Select it to remove it.
+    </p>
+  );
+}
+
 export function MapView(props: Props) {
   const { links } = props.data;
   const map = useMapState(props);
@@ -158,6 +172,7 @@ export function MapView(props: Props) {
             onMove={move}
             onPick={pick}
           />
+          <Key links={links} />
         </>
       )}
     </>

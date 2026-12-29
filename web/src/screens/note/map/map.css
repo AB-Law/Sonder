@@ -127,6 +127,17 @@
   stroke-width: 1.5;
 }
 
+.map-lines line.by-ai {
+  stroke: var(--color-accent);
+  stroke-dasharray: 3 4;
+}
+
+.map-key {
+  padding: 4px 20px 12px;
+  color: var(--color-quiet);
+  font-size: 14px;
+}
+
 .map-box,
 .map-kind {
   position: absolute;

@@ -1,5 +1,6 @@
 /** One link: what it says, the note it goes to, and removing it. */
 import type { LinkKind, OutgoingLink } from "../../../api/client";
+import { AiMark } from "../../../shared/AiMark";
 import { notePath, openNote } from "../../../shared/noteAddress";
 import { asKind, KINDS } from "./kinds";
 
@@ -40,7 +41,8 @@ interface RemovalProps {
 
 /** A link in the text would only be made again, so it is removed there. */
 function Removal({ link, name, changes }: RemovalProps) {
-  if (link.passage_id !== null) {
+  // An AI link was never in the text, whatever paragraph it came from.
+  if (link.passage_id !== null && link.origin !== "ai") {
     return (
       <span className="text-sm text-quiet">In the text: remove it there</span>
     );
@@ -64,6 +66,7 @@ export function LinkRow({ outgoing, changes, autoFocus = false }: Props) {
   const name = target_name ?? "a deleted note";
   return (
     <div className="map-row">
+      {link.origin === "ai" && <AiMark />}
       <span>This note</span>
       <select
         className="map-field"

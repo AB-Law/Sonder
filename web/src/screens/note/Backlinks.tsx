@@ -1,10 +1,17 @@
-import { useCallback, type MouseEvent } from "react";
+import { useCallback, useState, type MouseEvent } from "react";
 
+import { AiMark } from "../../shared/AiMark";
+import {
+  announceLinksChanged,
+  useLinksChanged,
+} from "../../shared/linksChanged";
 import { notePath, openNote } from "../../shared/noteAddress";
 import { editedWhen } from "../../shared/editedWhen";
 import { useLoad } from "../../shared/useLoad";
 import { readLinkedHere, type Source } from "./backlinkApi";
+import { putLinkBack, removeAiLink } from "./foundApi";
 import { linkedSentence } from "./linkedSentence";
+import "./found.css";
 
 /** A journal page is named by its day already, so it says what it is instead. */
 function About({ source }: { source: Source }) {
@@ -26,6 +33,43 @@ function Said({ text, name }: { text: string; name: string }) {
   );
 }
 
+/** Removes an AI link from here, with a way back. */
+function RemoveAi({ source }: { source: Source }) {
+  const [removed, setRemoved] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const { noteId, aiLink } = source;
+  if (!aiLink) {
+    return null;
+  }
+  const toggle = async () => {
+    const done = removed
+      ? await putLinkBack(noteId, aiLink)
+      : await removeAiLink(aiLink.id);
+    setFailed(!done);
+    if (done) {
+      setRemoved(!removed);
+      // Once it is back it has a new ID, so the list is read again.
+      if (removed) {
+        announceLinksChanged("panel");
+      }
+    }
+  };
+  return (
+    <div className="found-choices">
+      {removed && <span aria-live="polite">Link removed.</span>}
+      <button
+        type="button"
+        className={removed ? "found-undo" : "note-tool"}
+        aria-label={removed ? undefined : `Remove link from ${source.name}`}
+        onClick={() => void toggle()}
+      >
+        {removed ? "Undo" : "Remove link"}
+      </button>
+      {failed && <span role="alert">That was not saved. Try again.</span>}
+    </div>
+  );
+}
+
 function SourceRow({ source, name }: { source: Source; name: string }) {
   const { noteId, passage } = source;
 
@@ -38,7 +82,12 @@ function SourceRow({ source, name }: { source: Source; name: string }) {
   };
 
   return (
-    <li>
+    <li className={source.aiLink ? "by-ai" : undefined}>
+      {source.aiLink && (
+        <>
+          <AiMark />{" "}
+        </>
+      )}
       <a href={notePath(noteId, passage?.id)} onClick={open}>
         {source.name || "Untitled note"}
       </a>
@@ -50,13 +99,22 @@ function SourceRow({ source, name }: { source: Source; name: string }) {
         )}{" "}
         <About source={source} />
       </span>
+      <RemoveAi source={source} />
     </li>
   );
 }
 
 function Sources({ noteId }: { noteId: string }) {
   const load = useCallback(() => readLinkedHere(noteId), [noteId]);
-  const { state, retry } = useLoad(load);
+  const { state, retry, replace } = useLoad(load);
+  const reload = useCallback(() => {
+    void load().then((value) => {
+      if (value) {
+        replace(value);
+      }
+    });
+  }, [load, replace]);
+  useLinksChanged("panel", reload);
 
   if (state.kind === "loading") {
     return <p aria-live="polite">Loading links…</p>;
@@ -78,7 +136,11 @@ function Sources({ noteId }: { noteId: string }) {
   return (
     <ul className="backlinks">
       {sources.map((source) => (
-        <SourceRow key={source.noteId} source={source} name={name} />
+        <SourceRow
+          key={`${source.noteId}:${source.aiLink?.id ?? ""}`}
+          source={source}
+          name={name}
+        />
       ))}
     </ul>
   );
