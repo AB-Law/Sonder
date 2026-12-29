@@ -18,7 +18,8 @@ overview at `/#spaces/<id>`, in [overview](overview), with its timeline at
   by it.
 - "+ New" under a block makes a note of that type in the space and opens it.
 - "Space settings" renames, keeps separate, switches status labels and the
-  timeline, and removes the space. Shared notes are listed to be taken out.
+  timeline, and removes the space. Shared notes are listed, each to be copied
+  into the space or taken out of it, and then it is kept separate.
 - The timeline, shown as a tab while switched on, lists events earliest first.
   "Add event" and "Change" open one form: a date, or before or after another
   event. A circle is refused.
@@ -30,8 +31,9 @@ overview at `/#spaces/<id>`, in [overview](overview), with its timeline at
   again. A press while one is on its way does nothing.
 - Only the templates' types are headed in the plural. A type of the writer's own
   keeps its name.
-- Keep separate and Remove ask first. The design's choice to copy a shared note
-  is not built, as the server does not copy.
+- Keep separate and Remove ask first. Shared notes are all chosen for at once,
+  and nothing changes until every one is settled. A note in another space starts
+  on "Take out", and the others on "Copy".
 - A date is typed as "14 October 1912", "October 1912" or "1912".
 - From the design, not shown yet: when a space was last edited (the server does
   not say) and a copy of the list kept on the device.
@@ -45,5 +47,6 @@ offline and creating, and
 empty blocks. [SpaceSettings.test.tsx](overview/SpaceSettings.test.tsx) covers
 settings and new notes. [space-overview.spec.ts](../../../e2e/space-overview.spec.ts)
 arranges blocks by keyboard. [TimelineScreen.test.tsx](timeline/TimelineScreen.test.tsx)
-and [timeline.spec.ts](../../../e2e/timeline.spec.ts) cover the timeline. [spaces.spec.ts](../../../e2e/spaces.spec.ts) is SPCE-3
+and [timeline.spec.ts](../../../e2e/timeline.spec.ts) cover the timeline. [space-split.spec.ts](../../../e2e/space-split.spec.ts) copies a shared note
+by keyboard. [spaces.spec.ts](../../../e2e/spaces.spec.ts) is SPCE-3
 in a browser.

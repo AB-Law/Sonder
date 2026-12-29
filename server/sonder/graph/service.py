@@ -15,6 +15,7 @@ from sonder.graph.archive_schemas import (
     ArchivedSuggestion,
     GraphArchive,
 )
+from sonder.graph.copying import copy_links
 from sonder.graph.deletion import forget_note
 from sonder.graph.findings import Findings
 from sonder.graph.found_list import (
@@ -147,6 +148,7 @@ __all__ = [
     "SuggestionState",
     "UnknownEntityError",
     "UnknownParagraphError",
+    "copy_links",
     "forget_note",
     "linked_outside",
     "name_key",

@@ -112,13 +112,6 @@ def _add_space_routes(router: APIRouter, spaces: Spaces) -> None:
     async def switch(space_id: UUID, switches: Switches, owner: Owner) -> Space:
         return await spaces.switch(owner, space_id, switches)
 
-    @router.put(
-        "/spaces/{space_id}/separate",
-        responses={NOT_FOUND: {}, CONFLICT: {"model": SharedNotes}},
-    )
-    async def keep_separate(space_id: UUID, owner: Owner) -> Space:
-        return await spaces.keep_separate(owner, space_id)
-
     @router.delete(
         "/spaces/{space_id}",
         status_code=NO_CONTENT,
