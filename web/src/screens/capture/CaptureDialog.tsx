@@ -1,6 +1,7 @@
-import { useEffect, useRef, type SyntheticEvent } from "react";
+import { useEffect, type SyntheticEvent } from "react";
 
 import { PrimaryButton } from "../../shared/PrimaryButton";
+import { useModalDialog } from "../../shared/useModalDialog";
 import { LetterChoice } from "./LetterChoice";
 import { ThoughtBox } from "./ThoughtBox";
 import type { Status } from "./useCapture";
@@ -21,19 +22,19 @@ interface Props {
 export function CaptureDialog(props: Props) {
   const { words, status, letter, done } = props;
   const { onWrite, onSave, onLetter, onClose } = props;
-  const dialog = useRef<HTMLDialogElement>(null);
+  const { close, dialogProps } = useModalDialog(onClose);
+  const { ref } = dialogProps;
 
   useEffect(() => {
-    dialog.current?.showModal();
-    dialog.current?.querySelector("textarea")?.focus();
-  }, []);
+    ref.current?.querySelector("textarea")?.focus();
+  }, [ref]);
 
   // Closing the box, not just removing it, gives the focus back.
   useEffect(() => {
     if (done) {
-      dialog.current?.close();
+      close();
     }
-  }, [done]);
+  }, [done, close]);
 
   function submit(event: SyntheticEvent) {
     event.preventDefault();
@@ -42,9 +43,8 @@ export function CaptureDialog(props: Props) {
 
   return (
     <dialog
-      ref={dialog}
+      {...dialogProps}
       aria-labelledby="capture-name"
-      onClose={onClose}
       className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-xl border border-line bg-page p-5 text-ink backdrop:bg-black/50"
     >
       <form className="grid gap-4" onSubmit={submit}>
@@ -65,7 +65,7 @@ export function CaptureDialog(props: Props) {
           <button
             type="button"
             className="min-h-11 cursor-pointer rounded-lg border border-line px-3.5 text-sm font-medium"
-            onClick={() => dialog.current?.close()}
+            onClick={close}
           >
             Cancel
           </button>

@@ -1,9 +1,10 @@
 /** The form that adds an event, or changes or removes one. */
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { useRef, useState, type SyntheticEvent } from "react";
 
 import type { TimelineEvent } from "../../../api/client";
 import { BUTTON } from "../../../shared/controlStyles";
 import { PrimaryButton } from "../../../shared/PrimaryButton";
+import { useModalDialog } from "../../../shared/useModalDialog";
 import { EventFields } from "./EventFields";
 import { detailsOf, draftOf, type Draft } from "./eventForm";
 import { removeEvent, saveEvent, type Timeline } from "./timelineApi";
@@ -106,24 +107,19 @@ function Actions({ onRemove, onCancel }: ActionsProps) {
 /** It opens as soon as it is rendered. */
 export function EventDialog(props: Props) {
   const { shown, event, onClose } = props;
-  const dialog = useRef<HTMLDialogElement>(null);
+  const { close, dialogProps } = useModalDialog(onClose);
   const form = useEventForm(props);
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
 
   async function closeAfter(work: Promise<boolean>) {
     if (await work) {
-      dialog.current?.close();
+      close();
     }
   }
 
   return (
     <dialog
-      ref={dialog}
+      {...dialogProps}
       aria-labelledby="event-title"
-      onClose={onClose}
       className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-xl border border-line bg-page p-5 text-ink backdrop:bg-black/50"
     >
       <form
@@ -150,7 +146,7 @@ export function EventDialog(props: Props) {
         )}
         <Actions
           onRemove={event ? () => void closeAfter(form.remove()) : null}
-          onCancel={() => dialog.current?.close()}
+          onCancel={close}
         />
       </form>
     </dialog>
