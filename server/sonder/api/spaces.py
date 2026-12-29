@@ -27,6 +27,8 @@ from sonder.spaces.service import (
     SpaceNote,
     SpaceNotFoundError,
     Spaces,
+    Split,
+    Splitting,
     Switches,
     UnknownBlockTypeError,
 )
@@ -76,9 +78,10 @@ async def space_refused(_request: Request, error: Exception) -> JSONResponse:
     raise error
 
 
-def spaces_router(spaces: Spaces) -> APIRouter:
+def spaces_router(spaces: Spaces, splitting: Splitting) -> APIRouter:
     router = APIRouter(tags=["spaces"])
     _add_space_routes(router, spaces)
+    _add_separate_route(router, splitting)
     _add_overview_routes(router, spaces)
     _add_member_routes(router, spaces, "/spaces/{space_id}/notes")
 
@@ -112,13 +115,6 @@ def _add_space_routes(router: APIRouter, spaces: Spaces) -> None:
     async def switch(space_id: UUID, switches: Switches, owner: Owner) -> Space:
         return await spaces.switch(owner, space_id, switches)
 
-    @router.put(
-        "/spaces/{space_id}/separate",
-        responses={NOT_FOUND: {}, CONFLICT: {"model": SharedNotes}},
-    )
-    async def keep_separate(space_id: UUID, owner: Owner) -> Space:
-        return await spaces.keep_separate(owner, space_id)
-
     @router.delete(
         "/spaces/{space_id}",
         status_code=NO_CONTENT,
@@ -126,6 +122,17 @@ def _add_space_routes(router: APIRouter, spaces: Spaces) -> None:
     )
     async def remove(space_id: UUID, owner: Owner) -> None:
         await spaces.remove(owner, space_id)
+
+
+def _add_separate_route(router: APIRouter, splitting: Splitting) -> None:
+    @router.put(
+        "/spaces/{space_id}/separate",
+        responses={NOT_FOUND: {}, CONFLICT: {"model": SharedNotes}},
+    )
+    async def keep_separate(
+        space_id: UUID, owner: Owner, split: Split | None = None
+    ) -> Space:
+        return await splitting.split(owner, space_id, split or Split())
 
 
 def _add_overview_routes(router: APIRouter, spaces: Spaces) -> None:

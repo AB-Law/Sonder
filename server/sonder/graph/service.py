@@ -13,6 +13,7 @@ from sonder.graph.archive_schemas import (
     ArchivedMention,
     GraphArchive,
 )
+from sonder.graph.copying import copy_links
 from sonder.graph.deletion import forget_note
 from sonder.graph.findings import Findings
 from sonder.graph.found_schemas import (
@@ -93,6 +94,7 @@ __all__ = [
     "ReviewState",
     "UnknownEntityError",
     "UnknownParagraphError",
+    "copy_links",
     "forget_note",
     "linked_outside",
     "read_decisions",

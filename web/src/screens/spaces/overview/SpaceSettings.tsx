@@ -104,7 +104,7 @@ function Dialogs(props: DialogProps) {
       <SplitDialog
         spaceId={space.id}
         notes={view.notes}
-        onTaken={() => void settings.reread()}
+        onSplit={settings.reread}
         onClose={() => {
           shut("split");
         }}

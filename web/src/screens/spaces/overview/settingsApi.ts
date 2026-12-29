@@ -2,11 +2,11 @@
 import {
   spacesKeepSeparate,
   spacesRemove,
-  spacesRemoveNote,
   spacesRename,
   spacesSwitch,
   type SharedNote,
   type SharedNotes,
+  type SplitChoice,
   type Switches,
 } from "../../../api/client";
 
@@ -27,19 +27,24 @@ function isShared(error: unknown): error is SharedNotes {
   return typeof error === "object" && error !== null && "shared" in error;
 }
 
-/** The notes that are shared, none if it is now separate, or null if unsent. */
-export async function keepSeparate(id: string): Promise<SharedNote[] | null> {
-  const sent = await spacesKeepSeparate({ path: { space_id: id } });
+/**
+ * Keeps the space separate, first doing what was chosen for shared notes.
+ * Answers the notes still shared, none if it is now separate, or null if unsent.
+ * While any are shared, nothing has changed.
+ */
+export async function keepSeparate(
+  id: string,
+  choices: Record<string, SplitChoice> = {},
+): Promise<SharedNote[] | null> {
+  const sent = await spacesKeepSeparate({
+    path: { space_id: id },
+    body: { choices },
+  });
   if (sent.data) {
     return [];
   }
   const error: unknown = sent.error;
   return sent.response?.status === 409 && isShared(error) ? error.shared : null;
-}
-
-export async function takeOut(id: string, noteId: string): Promise<boolean> {
-  const path = { space_id: id, note_id: noteId };
-  return (await spacesRemoveNote({ path })).response?.ok === true;
 }
 
 /** Answers what stopped it, or "" when the space is gone. */

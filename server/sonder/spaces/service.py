@@ -47,6 +47,8 @@ from sonder.spaces.schemas import (
     UnknownBlockTypeError,
 )
 from sonder.spaces.separation import LinkedOutside, Worlds, require_empty_world
+from sonder.spaces.split_schemas import Split, SplitChoice
+from sonder.spaces.splitting import CopyLinks, Splitting
 from sonder.spaces.templates import from_template
 from sonder.spaces.timeline_schemas import (
     ArchivedTimelineSpace,
@@ -69,6 +71,7 @@ __all__ = [
     "Block",
     "BlockNote",
     "CircularOrderError",
+    "CopyLinks",
     "EventDetails",
     "EventNotFoundError",
     "EventPlacesOthersError",
@@ -92,6 +95,9 @@ __all__ = [
     "SpaceNotFoundError",
     "SpaceNote",
     "Spaces",
+    "Split",
+    "SplitChoice",
+    "Splitting",
     "Switches",
     "TemplateName",
     "Timeline",
@@ -183,13 +189,6 @@ class Spaces:
         notes = await self._note_list.summaries(owner, ids)
         types = await self._note_types.all(owner)
         return fill_blocks(space.blocks, types, ids, notes)
-
-    async def keep_separate(self, owner: AccountId, space_id: UUID) -> Space:
-        """Give the space its own world. Shared notes are listed, and it is refused."""
-        async with self._database.transaction() as session:
-            space = await _locked_space(session, owner, space_id)
-            await self._worlds.separate(session, owner, space)
-            return await _space(session, owner, space_id)
 
     async def remove(self, owner: AccountId, space_id: UUID) -> None:
         """The notes and note types stay. A separate space must hold no notes."""

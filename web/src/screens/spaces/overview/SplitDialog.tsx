@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
-import type { SharedNote, SharedReason } from "../../../api/client";
-import { BUTTON } from "../../../shared/controlStyles";
-import { takeOut } from "./settingsApi";
+import type {
+  SharedNote,
+  SharedReason,
+  SplitChoice,
+} from "../../../api/client";
+import { CONTROL } from "../../../shared/controlStyles";
+import { FormDialog } from "../../../shared/FormDialog";
+import { keepSeparate } from "./settingsApi";
 
 const REASONS: Record<SharedReason, string> = {
   other_space: "Also in another space",
@@ -10,32 +15,37 @@ const REASONS: Record<SharedReason, string> = {
   linked: "Linked to a note outside this space",
 };
 
-interface RowProps {
-  note: SharedNote;
-  onTake: (id: string) => void;
+/** A note that another space uses is usually left to it; others are copied. */
+function usual(note: SharedNote): SplitChoice {
+  return note.reasons.includes("other_space") ? "take_out" : "copy";
 }
 
-/** One shared note, why it is shared, and the way to take it out. */
-function Row({ note, onTake }: RowProps) {
+interface RowProps {
+  note: SharedNote;
+  choice: SplitChoice;
+  onChoose: (choice: SplitChoice) => void;
+}
+
+/** One shared note, why it is shared, and what will happen to it. */
+function Row({ note, choice, onChoose }: RowProps) {
   const name = note.name || "Untitled";
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-2">
-      <span className="grid min-w-0 wrap-anywhere">
-        <strong className="text-sm">{name}</strong>
-        <small className="text-[13px] text-quiet">
-          {note.reasons.map((reason) => REASONS[reason]).join(" · ")}
-        </small>
-      </span>
-      <button
-        type="button"
-        className={BUTTON}
-        aria-label={`Take ${name} out of this space`}
-        onClick={() => {
-          onTake(note.id);
+    <li className="grid gap-1.5 border-t border-line py-2 wrap-anywhere">
+      <strong className="text-sm">{name}</strong>
+      <small className="text-[13px] text-quiet">
+        {note.reasons.map((reason) => REASONS[reason]).join(" · ")}
+      </small>
+      <select
+        className={CONTROL}
+        aria-label={`What happens to ${name}`}
+        value={choice}
+        onChange={(event) => {
+          onChoose(event.target.value === "copy" ? "copy" : "take_out");
         }}
       >
-        Take out
-      </button>
+        <option value="copy">Copy into this space</option>
+        <option value="take_out">Take out of this space</option>
+      </select>
     </li>
   );
 }
@@ -43,68 +53,58 @@ function Row({ note, onTake }: RowProps) {
 interface Props {
   spaceId: string;
   notes: SharedNote[];
-  /** A note has left the space. */
-  onTaken: () => void;
+  /** The space is now separate. */
+  onSplit: () => Promise<void>;
   onClose: () => void;
 }
 
-/** Why the space cannot be kept separate yet: the notes it shares. */
-export function SplitDialog({ spaceId, notes, onTaken, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [left, setLeft] = useState(notes);
-  const [failed, setFailed] = useState(false);
+/** Asks what happens to each shared note, then keeps the space separate. */
+export function SplitDialog({ spaceId, notes, onSplit, onClose }: Props) {
+  const [listed, setListed] = useState(notes);
+  const [chosen, setChosen] = useState<Record<string, SplitChoice>>({});
+  const choiceFor = (note: SharedNote) => chosen[note.id] ?? usual(note);
 
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-
-  async function take(noteId: string) {
-    setFailed(false);
-    if (!(await takeOut(spaceId, noteId))) {
-      setFailed(true);
-      return;
+  async function split(): Promise<string> {
+    const choices = Object.fromEntries(
+      listed.map((note) => [note.id, choiceFor(note)]),
+    );
+    const shared = await keepSeparate(spaceId, choices);
+    if (shared === null) {
+      return "That was not saved. Try again.";
     }
-    setLeft((now) => now.filter((note) => note.id !== noteId));
-    // The pressed button has gone, so the keyboard stays in the dialog.
-    dialog.current?.focus();
-    onTaken();
+    if (shared.length > 0) {
+      const known = new Set(listed.map((note) => note.id));
+      setListed([...listed, ...shared.filter((note) => !known.has(note.id))]);
+      return "Nothing has changed yet. More notes need a choice: check the list and try again.";
+    }
+    await onSplit();
+    return "";
   }
 
   return (
-    <dialog
-      ref={dialog}
-      tabIndex={-1}
-      aria-labelledby="split-name"
+    <FormDialog
+      title={`Split ${String(listed.length)} ${listed.length === 1 ? "note" : "notes"} first`}
+      note="A copy is a new note that belongs only to this space. The original stays where it is."
+      action="Split and keep separate"
+      onSave={split}
       onClose={onClose}
-      className="m-auto w-[min(26rem,calc(100%-2rem))] rounded-xl border border-line bg-page p-5 text-ink backdrop:bg-black/50"
     >
-      <h2 id="split-name" className="font-writing text-2xl">
-        {left.length > 0 ? "Split these notes first" : "Nothing left to split"}
-      </h2>
       <p className="text-quiet">
-        {left.length > 0
-          ? "This space shares them with your other notes. Take each out of this space, or remove what shares it, then keep it separate. Nothing is copied or deleted."
-          : "Turn on Keep separate again in Space settings."}
+        This space shares these with your other notes. Choose what happens to
+        each, then it can be kept separate.
       </p>
-      <ul className="my-3">
-        {left.map((note) => (
-          <Row key={note.id} note={note} onTake={(id) => void take(id)} />
+      <ul className="max-h-[50vh] overflow-y-auto">
+        {listed.map((note) => (
+          <Row
+            key={note.id}
+            note={note}
+            choice={choiceFor(note)}
+            onChoose={(choice) => {
+              setChosen((now) => ({ ...now, [note.id]: choice }));
+            }}
+          />
         ))}
       </ul>
-      {failed && (
-        <p role="alert" className="text-sm font-medium text-danger">
-          That was not saved. Try again.
-        </p>
-      )}
-      <div className="flex justify-end">
-        <button
-          type="button"
-          className={BUTTON}
-          onClick={() => dialog.current?.close()}
-        >
-          Close
-        </button>
-      </div>
-    </dialog>
+    </FormDialog>
   );
 }
