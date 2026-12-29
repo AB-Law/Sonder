@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
-import type { Space } from "../../../api/client";
+import type { NoteType, Space } from "../../../api/client";
 
 import { BUTTON } from "../../../shared/controlStyles";
 import { Notice } from "../../../shared/Notice";
@@ -10,7 +10,9 @@ import { AddBlockDialog } from "./AddBlockDialog";
 import { BlockList } from "./BlockList";
 import { blockName } from "./blockNames";
 import type { Overview } from "./overviewApi";
+import { SpaceSettings } from "./SpaceSettings";
 import { useArranging, type Arranging } from "./useArranging";
+import { useNewNote } from "./useNewNote";
 
 const ACT = `${BUTTON} aria-disabled:cursor-default aria-disabled:opacity-55`;
 
@@ -20,12 +22,13 @@ interface TopProps {
   editing: boolean | null;
   online: boolean;
   onArrange: () => void;
+  settings: ReactNode;
 }
 
-function Top({ name, editing, online, onArrange }: TopProps) {
+function Top({ name, editing, online, onArrange, settings }: TopProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="min-w-0 text-sm wrap-anywhere text-quiet">
+      <p className="mr-auto min-w-0 text-sm wrap-anywhere text-quiet">
         <a href={SPACES_ADDRESS} className="hover:text-accent">
           Spaces
         </a>{" "}
@@ -42,6 +45,7 @@ function Top({ name, editing, online, onArrange }: TopProps) {
           {editing ? "Done" : "Arrange"}
         </button>
       )}
+      {settings}
     </div>
   );
 }
@@ -103,6 +107,43 @@ function Heading({ space, online }: { space: Space; online: boolean }) {
   );
 }
 
+interface AddBlockProps {
+  /** The types that have no block yet. */
+  types: NoteType[];
+  online: boolean;
+  onPick: (type: NoteType) => void;
+}
+
+function AddBlock({ types, online, onPick }: AddBlockProps) {
+  const [picking, setPicking] = useState(false);
+  return (
+    <>
+      <button
+        id="add-block"
+        type="button"
+        className={`${ACT} justify-self-start`}
+        aria-disabled={!online}
+        onClick={() => {
+          if (online) {
+            setPicking(true);
+          }
+        }}
+      >
+        + Add block
+      </button>
+      {picking && (
+        <AddBlockDialog
+          types={types}
+          onPick={onPick}
+          onClose={() => {
+            setPicking(false);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 interface Props {
   shown: Overview;
   onStored: (fresh: Overview) => void;
@@ -113,7 +154,7 @@ export function Blocks({ shown, onStored }: Props) {
   const { space, blocks, types } = shown;
   const arranging = useArranging(shown, onStored);
   const [arrange, setArrange] = useState(false);
-  const [picking, setPicking] = useState(false);
+  const newNote = useNewNote(space.id);
   const editing = arrange && blocks.length > 0;
   const used = new Set(blocks.map((block) => block.note_type_id));
 
@@ -127,36 +168,34 @@ export function Blocks({ shown, onStored }: Props) {
           arranging.forgetRemoved();
           setArrange(!editing);
         }}
+        settings={
+          <SpaceSettings
+            space={space}
+            online={arranging.online}
+            onStored={onStored}
+          />
+        }
       />
       <Heading space={space} online={arranging.online} />
       <Outcome arranging={arranging} />
-      <BlockList blocks={blocks} editing={editing} arranging={arranging} />
-      {blocks.length === 0 && <Bare />}
-      <button
-        id="add-block"
-        type="button"
-        className={`${ACT} justify-self-start`}
-        aria-disabled={!arranging.online}
-        onClick={() => {
-          if (arranging.online) {
-            setPicking(true);
-          }
-        }}
-      >
-        + Add block
-      </button>
-      {picking && (
-        <AddBlockDialog
-          types={types.filter((type) => !used.has(type.id))}
-          onPick={(type) => {
-            setArrange(false);
-            void arranging.add(type.id, blockName(type.name));
-          }}
-          onClose={() => {
-            setPicking(false);
-          }}
-        />
+      {newNote.failed && (
+        <Notice>The new note was not saved. Try again.</Notice>
       )}
+      <BlockList
+        blocks={blocks}
+        editing={editing}
+        arranging={arranging}
+        onNew={(type) => void newNote.make(type)}
+      />
+      {blocks.length === 0 && <Bare />}
+      <AddBlock
+        types={types.filter((type) => !used.has(type.id))}
+        online={arranging.online}
+        onPick={(type) => {
+          setArrange(false);
+          void arranging.add(type.id, blockName(type.name));
+        }}
+      />
     </>
   );
 }

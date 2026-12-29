@@ -32,6 +32,7 @@ from sonder.spaces.schemas import (
     NoteInAnotherWorldError,
     NoteStillLinkedError,
     OverviewBlock,
+    Renaming,
     SeparateSpaceHasNotesError,
     SharedNote,
     SharedNotesError,
@@ -78,6 +79,7 @@ __all__ = [
     "NoteStillLinkedError",
     "OverviewBlock",
     "Placement",
+    "Renaming",
     "SeparateSpaceHasNotesError",
     "SharedNote",
     "SharedNotesError",
@@ -137,6 +139,14 @@ class Spaces:
                 # Raising also undoes any type made above.
                 raise SpaceExistsError(new.id)
             return stored
+
+    async def rename(
+        self, owner: AccountId, space_id: UUID, renaming: Renaming
+    ) -> Space:
+        async with self._database.transaction() as session:
+            await _space(session, owner, space_id)
+            await repository.set_name(session, owner, space_id, renaming.name)
+            return await _space(session, owner, space_id)
 
     async def switch(
         self, owner: AccountId, space_id: UUID, switches: Switches
