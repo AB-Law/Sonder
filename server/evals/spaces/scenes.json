@@ -1,0 +1,34 @@
+{
+  "stories": {
+    "lighthouse": [
+      "Mara kept the lamp on Gull Rock for nineteen years, and the town of Saltmarsh never thanked her for it.",
+      "Aldous Finch, the harbourmaster, told the council the keeper had let the light go out the night the Ondine struck.",
+      "Tom rowed out to the rock with flour and lamp oil while the winter sea broke over the landing steps.",
+      "Under a loose stair Mara found the old keeper's logbook. The last page said the sea was owed a keeper."
+    ],
+    "space station": [
+      "Commander Osei watched the docking ring seal and counted the oxygen reserves again: eleven days.",
+      "The hydroponics bay on Kepler Station had gone brown overnight, and Ines blamed the water recycler.",
+      "Ground control stopped answering on the third orbit, so the crew voted on whether to take the shuttle.",
+      "Ines spliced a relay from the broken antenna and heard a voice reading out the station's own serial number."
+    ],
+    "palace": [
+      "The regent signed the grain decree by candlelight while the young queen pretended to sleep behind the screen.",
+      "Lord Vasile paid the chamberlain in silver to learn which ministers dined with the dowager.",
+      "At the coronation rehearsal the crown would not fit, and the court took it for an omen.",
+      "The queen's tutor was arrested for carrying letters to the exiled prince beyond the river."
+    ]
+  },
+  "new_scenes": [
+    {"text": "The lamp wick guttered as the storm rose over Gull Rock, and Mara would not go down to bed.", "story": "lighthouse"},
+    {"text": "Finch stood on the quay and told the fishermen that a woman could not be trusted with the light.", "story": "lighthouse"},
+    {"text": "The airlock alarm sounded twice before Osei realised the shuttle was leaving without them.", "story": "space station"},
+    {"text": "Ines rationed the last clean water while the recycler coughed and the station drifted into shadow.", "story": "space station"},
+    {"text": "The dowager smiled at the council table and asked who had counted the granaries.", "story": "palace"},
+    {"text": "Vasile burned the letter before the queen's guard reached his chamber door.", "story": "palace"},
+    {"text": "She opened the door and stood there for a long while without saying anything.", "story": null},
+    {"text": "It was raining, and he could not remember whether he had eaten.", "story": null},
+    {"text": "The two sisters argued about money in the back of a parked car.", "story": null},
+    {"text": "A boy taught himself to juggle three lemons in the school kitchen.", "story": null}
+  ]
+}
