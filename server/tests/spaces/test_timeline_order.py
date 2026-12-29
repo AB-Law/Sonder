@@ -58,15 +58,35 @@ def test_placed_events_move_with_their_anchor() -> None:
         "rumour",
         "plot",
         "coup",
+        "trial",
         "march",
         "gate",
-        "trial",
     ]
     assert names(dated("coup", "1910"), march, gate, early) == [
         "coup",
         "march",
         "gate",
         "riots",
+    ]
+
+
+def test_of_two_on_the_same_side_the_newest_sits_closest() -> None:
+    events = [
+        dated("coup", "1912"),
+        placed("old before", Side.BEFORE, "coup"),
+        placed("old after", Side.AFTER, "coup"),
+        placed("new before", Side.BEFORE, "coup"),
+        placed("new after", Side.AFTER, "coup"),
+        dated("same year", "1912"),
+    ]
+
+    assert names(*events) == [
+        "old before",
+        "new before",
+        "coup",
+        "new after",
+        "old after",
+        "same year",
     ]
 
 
