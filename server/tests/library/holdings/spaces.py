@@ -16,6 +16,8 @@ def write(client: TestClient, settings: Settings) -> None:
     assert client.put(f"/spaces/{space['id']}/notes/{note}").is_success
     switches = {"status": True, "timeline": False}
     assert client.put(f"/spaces/{space['id']}/switches", json=switches).is_success
+    path = f"/spaces/{space['id']}/notes/{note}/status"
+    assert client.put(path, json={"status": "canon"}).is_success
     _fill_timeline(client, space["id"], note)
     _fill_separate_space(client, note)
 

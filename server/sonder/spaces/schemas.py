@@ -8,6 +8,7 @@ from uuid import UUID
 from pydantic import AfterValidator, BaseModel, ConfigDict
 
 from sonder.notes.service import Label
+from sonder.spaces.status_schemas import NoteStatus
 
 
 class Frozen(BaseModel):
@@ -82,6 +83,8 @@ class BlockNote(Frozen):
     id: UUID
     name: str
     preview: str
+    # None while the space's labels are off.
+    status: NoteStatus | None = None
 
 
 class OverviewBlock(Frozen):
@@ -109,6 +112,8 @@ class SharedNote(Frozen):
 class ArchivedSpaceMember(Frozen):
     note_id: UUID
     added_at: datetime
+    # Older exports have none.
+    status: NoteStatus = NoteStatus.DRAFT
 
 
 class ArchivedSpace(Space):

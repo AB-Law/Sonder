@@ -155,3 +155,29 @@ test("tells a space that is not there from one that did not open", async () => {
     "did not open",
   );
 });
+
+test("shows and filters status only while labels are on", async () => {
+  const marked = {
+    ...PEOPLE,
+    notes: [{ id: ID, name: "Maya", preview: "", status: "canon" }],
+  };
+  const space = { ...SPACE, switches: { status: true, timeline: false } };
+  fakeApi({
+    ...answers([marked]),
+    [`GET /spaces/${ID}`]: { status: 200, body: space },
+  });
+  render(<SpaceScreen id={ID} />);
+  expect(await screen.findByRole("link", { name: "Maya" })).toBeTruthy();
+  const filter = screen.getByRole("combobox", { name: "Status" });
+
+  fireEvent.change(filter, { target: { value: "draft" } });
+
+  expect(screen.queryByRole("link", { name: "Maya" })).toBeNull();
+  expect(screen.getByText("No character has this status.")).toBeTruthy();
+  cleanup();
+
+  fakeApi(answers([PEOPLE]));
+  render(<SpaceScreen id={ID} />);
+  expect(await screen.findByRole("link", { name: "Maya" })).toBeTruthy();
+  expect(screen.queryByRole("combobox", { name: "Status" })).toBeNull();
+});

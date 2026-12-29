@@ -1,0 +1,44 @@
+/* The status row, after docs/design/screens/status. */
+/* Two classes, to win over the column's own margin. */
+.note-column.note-status {
+  display: grid;
+  gap: 8px;
+  margin: 0 auto 18px;
+  color: var(--color-quiet);
+  font-size: 14px;
+}
+
+.note-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.note-status-row label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.note-status-row select {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.note-status-failed {
+  color: var(--color-danger);
+}
+
+@media (max-width: 720px) {
+  .note-status-row select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

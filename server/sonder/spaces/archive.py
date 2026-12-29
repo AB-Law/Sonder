@@ -12,6 +12,7 @@ from sonder.spaces.schemas import (
     ArchivedSpaceMember,
     UnknownBlockTypeError,
 )
+from sonder.spaces.status_schemas import NoteStatus
 from sonder.spaces.tables import SpaceMemberRow, SpaceRow
 from sonder.spaces.timeline_order import in_order
 from sonder.spaces.timeline_schemas import ArchivedTimelineSpace, CircularOrderError
@@ -30,7 +31,9 @@ async def read_spaces_archive(
                 created_at=row.created_at,
                 members=tuple(
                     ArchivedSpaceMember(
-                        note_id=member.object_id, added_at=member.added_at
+                        note_id=member.object_id,
+                        added_at=member.added_at,
+                        status=NoteStatus(member.status),
                     )
                     for member in members
                 ),
@@ -72,6 +75,7 @@ async def restore_spaces_archive(
             object_id=member.note_id,
             owner_id=owner,
             added_at=member.added_at,
+            status=member.status.value,
         )
         for space in spaces
         for member in space.members
