@@ -14,6 +14,10 @@ uv run python -m evals.connections --model openai
 name there to `python -m evals`, `--model search` or
 `python -m evals.space_suggestion`. The app itself still runs it through Ollama.
 
+In LM Studio, thinking is turned off and each answer has a length limit, since a
+small model that thinks first can loop. Each run counts the empty and the cut-off
+answers.
+
 Add `--url http://localhost:PORT/v1` if LM Studio is not on port 1234. For
 OpenAI, put `OPENAI_API_KEY=...` in `.env` in the top folder; each run costs
 money and prints about how much. Related notes are only scored with `--related` or

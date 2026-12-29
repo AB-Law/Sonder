@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from pydantic import HttpUrl, SecretStr
+from pydantic import HttpUrl, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from sonder.ai_gateway.service import (
@@ -62,6 +62,8 @@ class Measured:
         self.input_tokens = 0
         self.output_tokens = 0
         self.seconds = 0.0
+        self.empty = 0
+        self.unreadable = 0
 
     @property
     def model(self) -> str:
@@ -80,12 +82,25 @@ class Measured:
         self.input_tokens += reply.usage.input_tokens
         self.output_tokens += reply.usage.output_tokens
         print(f"call {self.calls}: {took:.0f} s", file=sys.stderr, flush=True)
+        self._check(prompt, reply.answer)
         return reply
+
+    def _check(self, prompt: Prompt, answer: str) -> None:
+        """Counts answers that are no use, which the score cannot tell apart."""
+        if not answer.strip():
+            self.empty += 1
+            return
+        try:
+            prompt.shape.model_validate_json(answer)
+        except ValidationError:
+            self.unreadable += 1
 
     def used(self) -> str:
         line = (
             f"{self.model}: {self.calls} calls, {self.input_tokens} tokens in, "
-            f"{self.output_tokens} out, {self.seconds / 60:.1f} minutes"
+            f"{self.output_tokens} out, {self.seconds / 60:.1f} minutes "
+            f"({self.seconds / max(self.calls, 1):.1f} s a call), "
+            f"{self.empty} empty answers, {self.unreadable} cut off or malformed"
         )
         if self.price is None:
             return line

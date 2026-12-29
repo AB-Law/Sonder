@@ -51,6 +51,8 @@ def test_it_asks_for_the_shape_and_returns_the_answer() -> None:
     body = json.loads(sent[0].content)
     assert body["response_format"]["json_schema"]["schema"] == Names.model_json_schema()
     assert json.loads(body["messages"][-1]["content"]) == ["Lunch with Asha"]
+    assert body["reasoning_effort"] == "none"
+    assert body["max_tokens"] > 0
 
 
 def test_a_busy_server_means_try_later() -> None:

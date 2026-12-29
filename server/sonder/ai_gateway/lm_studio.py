@@ -18,6 +18,9 @@ from sonder.ai_gateway.providers import (
 )
 from sonder.ai_gateway.schemas import ModelUnavailableError, Usage
 
+# Without a limit, a model that starts repeating itself can go on for minutes.
+MAX_ANSWER_TOKENS = 4_000
+
 
 class _Format(BaseModel):
     type: str = "json_schema"
@@ -31,6 +34,9 @@ class _Request(BaseModel):
     messages: tuple[Message, ...]
     response_format: _Format
     temperature: float = 0
+    # Some models think at length first, and can loop without ever answering.
+    reasoning_effort: str = "none"
+    max_tokens: int = MAX_ANSWER_TOKENS
     stream: bool = False
 
 
