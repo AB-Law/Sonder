@@ -7,7 +7,7 @@ the two yourself, or say they are not related.
 
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,11 +17,18 @@ from sonder.database.service import Database
 from sonder.graph import connection_repository, decisions
 from sonder.graph.connection_leads import leads_of
 from sonder.graph.connection_repository import withdraw
+from sonder.graph.connection_rows import (
+    fill,
+    keys_of,
+    new_row,
+    other_end,
+    view_of,
+)
 from sonder.graph.connection_schemas import (
     REASON_LENGTH,
-    Choice,
     ConnectedNote,
     Connection,
+    ConnectionChoice,
     ConnectionNotFoundError,
     ConnectionState,
     Lead,
@@ -34,7 +41,6 @@ from sonder.graph.tables import LinkRow
 from sonder.notes.service import (
     MAIN_WORLD_ID,
     NoteReferences,
-    ParagraphKey,
     PrivacyLevel,
     lock_note,
     strictest,
@@ -43,9 +49,9 @@ from sonder.notes.service import (
 
 __all__ = [
     "REASON_LENGTH",
-    "Choice",
     "ConnectedNote",
     "Connection",
+    "ConnectionChoice",
     "ConnectionNotFoundError",
     "ConnectionState",
     "Connections",
@@ -81,27 +87,29 @@ class Connections:
         ]
         holding = await self._holding(owner, rows)
         names = await self._notes.names(
-            owner, {key[0] for row in rows for key in _keys(row)}
+            owner, {key[0] for row in rows for key in keys_of(row)}
         )
         levels = await self._notes.paragraph_privacy(
-            owner, {key for row in rows for key in _keys(row)}
+            owner, {key for row in rows for key in keys_of(row)}
         )
         worlds = await self._notes.worlds(owner, names.keys())
         real = {note for note, world in worlds.items() if world == MAIN_WORLD_ID}
         return tuple(
-            _view(row, names, level)
+            view_of(row, names, level)
             for row in rows
             if row.id in holding
             and {row.first_note_id, row.second_note_id} <= real
             and (
                 level := strictest(
-                    levels.get(k, PrivacyLevel.NO_AI) for k in _keys(row)
+                    levels.get(k, PrivacyLevel.NO_AI) for k in keys_of(row)
                 )
             )
             is not PrivacyLevel.NO_AI
         )
 
-    async def choose(self, owner: AccountId, connection_id: UUID, to: Choice) -> None:
+    async def choose(
+        self, owner: AccountId, connection_id: UUID, to: ConnectionChoice
+    ) -> None:
         """Keep, reject, or take either back. Raises ConnectionNotFoundError."""
         async with self._database.transaction() as session:
             row = await session.scalar(
@@ -114,10 +122,14 @@ class Connections:
                 .with_for_update()
             )
             # A rejected one whose words were removed has nothing to show again.
-            if row is None or (row.reason is None and to is not Choice.REJECTED):
+            if row is None or (
+                row.reason is None and to is not ConnectionChoice.REJECTED
+            ):
                 raise ConnectionNotFoundError(connection_id)
             row.state = to.value
-            row.decided_at = None if to is Choice.SUGGESTED else datetime.now(UTC)
+            row.decided_at = (
+                None if to is ConnectionChoice.SUGGESTED else datetime.now(UTC)
+            )
 
     async def leads(self, owner: AccountId, note_id: UUID) -> tuple[Lead, ...]:
         """The pairs with this note that are still worth asking about.
@@ -135,7 +147,7 @@ class Connections:
         for row in before:
             if row.id in stale:
                 continue
-            other = _other(row, note_id)
+            other = other_end(row, note_id)
             said_no = row.state == ConnectionState.NONE
             asked[other] = (
                 {row.first_passage_id, row.second_passage_id} if said_no else None
@@ -166,7 +178,7 @@ class Connections:
         stale = await self._stale(owner, before)
         await connection_repository.drop(session, owner, stale)
         rows = {
-            _other(row, note_id): row
+            other_end(row, note_id): row
             for row in await connection_repository.touching(session, owner, note_id)
         }
         ends = {note_id, *(new.other.note_id for new in found)}
@@ -178,9 +190,9 @@ class Connections:
             if worlds.get(other) != MAIN_WORLD_ID:
                 continue
             if row is None:
-                session.add(_row(owner, new))
+                session.add(new_row(owner, new))
             elif row.state == ConnectionState.NONE:
-                _fill(row, new)
+                fill(row, new)
 
     async def _stale(
         self, owner: AccountId, rows: Sequence[ConnectionRow]
@@ -195,7 +207,7 @@ class Connections:
     ) -> frozenset[UUID]:
         """The rows whose two quotes are both still in their paragraphs."""
         texts = await self._notes.paragraph_texts(
-            owner, {key for row in rows for key in _keys(row)}
+            owner, {key for row in rows for key in keys_of(row)}
         )
         return frozenset(
             row.id
@@ -203,7 +215,7 @@ class Connections:
             if all(
                 quote and quote in texts.get(key, "")
                 for key, quote in zip(
-                    _keys(row), (row.first_quote, row.second_quote), strict=True
+                    keys_of(row), (row.first_quote, row.second_quote), strict=True
                 )
             )
         )
@@ -241,56 +253,3 @@ def _worth_asking(asked: dict[UUID, set[UUID] | None], lead: Lead) -> bool:
         lead.here.passage_id,
         lead.there.passage_id,
     }
-
-
-def _keys(row: ConnectionRow) -> tuple[ParagraphKey, ParagraphKey]:
-    return (
-        (row.first_note_id, row.first_passage_id),
-        (row.second_note_id, row.second_passage_id),
-    )
-
-
-def _other(row: ConnectionRow, note_id: UUID) -> UUID:
-    return row.second_note_id if row.first_note_id == note_id else row.first_note_id
-
-
-def _view(
-    row: ConnectionRow, names: dict[UUID, str], level: PrivacyLevel
-) -> Connection:
-    quotes = (row.first_quote, row.second_quote)
-    return Connection(
-        connection_id=row.id,
-        state=ConnectionState(row.state),
-        reason=row.reason or "",
-        level=level,
-        found_at=row.created_at,
-        notes=tuple(
-            ConnectedNote(
-                note_id=note, name=names[note], passage_id=passage, quote=quote or ""
-            )
-            for (note, passage), quote in zip(_keys(row), quotes, strict=True)
-        ),
-    )
-
-
-def _row(owner: AccountId, new: NewConnection) -> ConnectionRow:
-    first, second = sorted((new.one, new.other), key=lambda side: side.note_id)
-    row = ConnectionRow(
-        id=uuid4(),
-        owner_id=owner,
-        first_note_id=first.note_id,
-        second_note_id=second.note_id,
-    )
-    _fill(row, new)
-    return row
-
-
-def _fill(row: ConnectionRow, new: NewConnection) -> None:
-    first, second = sorted((new.one, new.other), key=lambda side: side.note_id)
-    said_yes = bool(new.reason)
-    state = ConnectionState.SUGGESTED if said_yes else ConnectionState.NONE
-    row.state = state.value
-    row.reason = new.reason or None
-    row.first_passage_id, row.second_passage_id = first.passage_id, second.passage_id
-    row.first_quote = first.quote if said_yes else None
-    row.second_quote = second.quote if said_yes else None

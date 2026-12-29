@@ -18,7 +18,7 @@ class ConnectionState(StrEnum):
     NONE = "none"
 
 
-class Choice(StrEnum):
+class ConnectionChoice(StrEnum):
     """What you can say. "suggested" takes a Keep or a Reject back."""
 
     SUGGESTED = "suggested"

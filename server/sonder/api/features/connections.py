@@ -9,8 +9,8 @@ from sonder.api.session import Owner
 from sonder.database.service import Database
 from sonder.extraction.connection_state_service import ConnectionStates
 from sonder.graph.connection_service import (
-    Choice,
     Connection,
+    ConnectionChoice,
     ConnectionNotFoundError,
     Connections,
 )
@@ -26,7 +26,7 @@ class MeConnections(Frozen):
 
 
 class Chosen(Frozen):
-    state: Choice
+    state: ConnectionChoice
 
 
 class _Me:
@@ -42,7 +42,9 @@ class _Me:
             connections=await self._connections.listed(owner),
         )
 
-    async def choose(self, owner: AccountId, connection_id: UUID, to: Choice) -> None:
+    async def choose(
+        self, owner: AccountId, connection_id: UUID, to: ConnectionChoice
+    ) -> None:
         try:
             await self._connections.choose(owner, connection_id, to)
         except ConnectionNotFoundError:

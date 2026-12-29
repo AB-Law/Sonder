@@ -13,13 +13,13 @@ from sqlalchemy import text
 from sonder.ai_gateway.service import CloudSettings, Company, KeyVault
 from sonder.extraction.connection_state_service import ConnectionStates
 from sonder.extraction.rebuild_service import Choice
-from sonder.graph.connection_service import Choice as Answer
 from sonder.graph.connection_service import (
     Connection,
     ConnectionNotFoundError,
     Connections,
     ConnectionState,
 )
+from sonder.graph.connection_service import ConnectionChoice as Answer
 from sonder.graph.related_service import NewRelated, Quoted, RelatedNotes
 from sonder.graph.service import Links, NewLink, linked_outside, read_graph_archive
 from sonder.library.service import NoteDeletion
