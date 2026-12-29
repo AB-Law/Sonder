@@ -35,6 +35,13 @@ class LinkRow(Base):
             "review_state IN ('suggested', 'accepted', 'rejected')",
             name="known_review_state",
         ),
+        # A related note has all four, and only AI says two notes are related.
+        CheckConstraint(
+            "num_nonnulls(reason, quote, to_quote, to_passage_id) = 0 OR "
+            "(num_nonnulls(reason, quote, to_quote, to_passage_id, passage_id) = 5 "
+            "AND origin = 'ai')",
+            name="whole_reason",
+        ),
         Index(None, "owner_id", "from_id"),
         Index(None, "owner_id", "to_id"),
     )
@@ -45,6 +52,12 @@ class LinkRow(Base):
     # No foreign key: the link stays, and shows as removed, after its target goes.
     to_id: Mapped[UUID]
     passage_id: Mapped[UUID | None]
+    # Why AI thinks the two notes are related, with words from each. `quote` is
+    # from `passage_id`, and `to_quote` from the other note's `to_passage_id`.
+    reason: Mapped[str | None]
+    quote: Mapped[str | None]
+    to_quote: Mapped[str | None]
+    to_passage_id: Mapped[UUID | None]
     kind: Mapped[str]
     origin: Mapped[str]
     review_state: Mapped[str]

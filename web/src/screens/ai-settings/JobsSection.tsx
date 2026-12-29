@@ -11,6 +11,7 @@ import type { Change } from "./useAiSettings";
 
 // A note has a job for each task. This one is named, so two rows don't look alike.
 const PREPARING_SEARCH = "embed_note";
+const FINDING_RELATED = "relate_notes";
 
 // A first run over a whole library can queue thousands.
 const SHOWN = 20;
@@ -65,6 +66,7 @@ export function JobsSection({ jobs, waiting, change }: Props) {
                 </a>
                 <p className={job.status === "failed" ? TROUBLE : NOTE}>
                   {job.task === PREPARING_SEARCH && "Search by meaning: "}
+                  {job.task === FINDING_RELATED && "Related notes: "}
                   {job.status === "failed"
                     ? failureWords(job.attempts, job.failure)
                     : waiting}

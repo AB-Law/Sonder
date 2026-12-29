@@ -40,6 +40,8 @@ removes the copy of a note marked "no AI".
 - [linking.py](linking.py): the task `read_and_link`.
 - [embedding.py](embedding.py): the task `embed_note`, which fills
   [search by meaning](../search/meanings.md).
+- [relating.py](relating.py): the task `relate_notes`, which finds
+  [related notes](relating.md).
 - [copies.py](copies.py): what only a `CopyTask` needs.
 - [repository.py](repository.py), [tables.py](tables.py): the `ai_job` table,
   made by migration [issue148](../../migrations/versions/issue148_ai_jobs.py).
@@ -77,7 +79,7 @@ a lost job, [test_embedding.py](../../tests/extraction/test_embedding.py)
 what is kept for search by meaning, and [test_linking.py](../../tests/extraction/test_linking.py) the
 whole task against pretend models (SAVE-5, EXTR-3, EXTR-4).
 [Reading a note](reading.md#tests) covers EXTR-1, 2, 5 and 6.
-CONN-1 and REVW-3 come with later tasks.
+[Related notes](relating.md) covers CONN-1 and PRIV-2. REVW-3 comes later.
 
 ## Where to look next
 

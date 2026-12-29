@@ -1,0 +1,66 @@
+"""Scores related notes (CONN-1): are the notes that belong together connected?
+
+The sample notes, already saved and each given a type for its kind, are compared
+as your own would be.
+"""
+
+from collections.abc import Mapping
+from uuid import UUID
+
+from evals.schemas import NoteKind, SampleSet
+from sonder.accounts.service import AccountId
+from sonder.ai_gateway.service import AiGateway, AiRequest
+from sonder.database.service import Database
+from sonder.extraction.service import NoteRelater
+from sonder.notes.service import Notes, NoteTypes, ensure_note_types
+from sonder.search.service import Meanings
+
+
+async def related_pairs(
+    database: Database,
+    gateway: AiGateway,
+    owner: AccountId,
+    samples: SampleSet,
+    ids: Mapping[str, UUID],
+) -> tuple[tuple[str, str], ...]:
+    """The pairs of sample notes the model connects. Raises a GatewayError."""
+    await _set_types(database, owner, samples, ids)
+    notes, meanings = Notes(database), Meanings(database)
+    for note_id in ids.values():
+        note = await notes.latest(owner, note_id)
+        passages = tuple((note_id, p.id) for p in note.paragraphs)
+        made = await gateway.embed(
+            owner, AiRequest(task="embed_note", passages=passages)
+        )
+        async with database.transaction() as session:
+            await meanings.replace_in(session, owner, note_id, made)
+    relater = NoteRelater(database, gateway)
+    called = {note_id: sample for sample, note_id in ids.items()}
+    connected: set[frozenset[str]] = set()
+    pairs: list[tuple[str, str]] = []
+    for sample, note_id in ids.items():
+        known = frozenset(
+            ids[other] for pair in connected if sample in pair for other in pair
+        )
+        note = await notes.latest(owner, note_id)
+        for found in await relater.find(owner, note, known):
+            pair = (sample, called[found.to_note_id])
+            connected.add(frozenset(pair))
+            pairs.append(pair)
+    return tuple(pairs)
+
+
+async def _set_types(
+    database: Database,
+    owner: AccountId,
+    samples: SampleSet,
+    ids: Mapping[str, UUID],
+) -> None:
+    """Only notes of different kinds are compared, so each kind is a type."""
+    names = {kind: kind.value.title() for kind in NoteKind}
+    async with database.transaction() as session:
+        types = await ensure_note_types(session, owner, tuple(names.values()))
+    for sample in samples.notes:
+        await NoteTypes(database).set_type(
+            owner, ids[sample.id], types[names[sample.kind]]
+        )

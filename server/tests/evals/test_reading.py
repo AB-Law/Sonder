@@ -8,7 +8,7 @@ from evals.dataset import load
 from evals.reading import read_samples
 from evals.schemas import Answers, SampleSet
 from evals.scoring import score
-from sonder.ai_gateway.service import StandInProvider
+from sonder.ai_gateway.service import Embedder, StandInEmbedder, StandInProvider
 from sonder.database.service import Database
 from sonder.settings import Settings
 from tests.conftest import empty_database, migrate
@@ -16,7 +16,9 @@ from tests.conftest import empty_database, migrate
 pytestmark = pytest.mark.integration
 
 
-def answers_of(samples: SampleSet, answer: str) -> Answers:
+def answers_of(
+    samples: SampleSet, answer: str, embedder: Embedder | None = None
+) -> Answers:
     with empty_database() as settings:
         migrate(settings)
 
@@ -24,7 +26,7 @@ def answers_of(samples: SampleSet, answer: str) -> Answers:
             database = Database(database_settings.database_url)
             try:
                 model = StandInProvider("stand-in", answer)
-                return await read_samples(database, model, samples)
+                return await read_samples(database, model, samples, embedder)
             finally:
                 await database.close()
 
@@ -51,3 +53,18 @@ def test_a_model_that_cannot_answer_has_found_nothing() -> None:
     answers = answers_of(few, "not JSON")
 
     assert [note.items for note in answers.notes] == [(), ()]
+
+
+def test_conn_1_related_notes_are_answered_and_can_be_scored() -> None:
+    samples = load()
+    connected = (
+        '{"connected": true, "reason": "Both.", '
+        '"first_quote": "the", "second_quote": "the"}'
+    )
+
+    answers = answers_of(samples, connected, StandInEmbedder())
+
+    assert answers.related
+    assert score(samples, answers).related.found + score(
+        samples, answers
+    ).related.wrong == len(answers.related)

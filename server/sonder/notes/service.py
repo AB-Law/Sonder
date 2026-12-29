@@ -36,6 +36,7 @@ from sonder.notes.inbox_schemas import (
     WaitingThought,
 )
 from sonder.notes.inbox_service import Inbox
+from sonder.notes.kind_service import note_kinds
 from sonder.notes.link_choices import LinkChoices, NoteChoices
 from sonder.notes.list_schemas import (
     InvalidCursorError,
@@ -211,6 +212,7 @@ __all__ = [
     "lock_for_deletion",
     "lock_note",
     "move_to_world",
+    "note_kinds",
     "other_notes_holding",
     "paragraph_matches",
     "read_notes_archive",

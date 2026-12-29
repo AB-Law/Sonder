@@ -65,7 +65,8 @@ class PretendModel:
             await interruption()
         if self.scripted:
             return self.scripted.pop(0)
-        return _read(passages) if task == "read_note" else _compare(passages)
+        answers = {"read_note": _read, "relate_notes": _connect}
+        return answers.get(task, _compare)(passages)
 
 
 def _read(passages: tuple[str, ...]) -> str:
@@ -95,6 +96,21 @@ def _compare(passages: tuple[str, ...]) -> str:
         else:
             verdicts.append("different" if ours and theirs else "unsure")
     return json.dumps({"verdicts": verdicts})
+
+
+def _connect(passages: tuple[str, ...]) -> str:
+    """Two passages connect when both have the same clue or idea."""
+    here, there = passages
+    shared = [word for word in (*CLUES, *NAMES) if word in here and word in there]
+    word = shared[0] if shared else ""
+    return json.dumps(
+        {
+            "connected": bool(shared),
+            "reason": f"Both are about {word}." if shared else "",
+            "first_quote": word,
+            "second_quote": word,
+        }
+    )
 
 
 def one_connection(
