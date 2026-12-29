@@ -55,14 +55,14 @@ class OllamaProvider:
 
     async def complete(self, prompt: Prompt) -> Reply:
         async with self._client(TIMEOUT) as client:
-            await self._check_it_runs_here(client)
+            await check_runs_here(client, self._model)
             return await self._chat(client, prompt)
 
     async def state(self) -> LocalState:
         """Whether it can be used now. No text is sent."""
         try:
             async with self._client(STATUS_TIMEOUT) as client:
-                response = await _post(
+                response = await post(
                     client, "/api/show", ShowRequest(model=self._model)
                 )
         except (ModelUnavailableError, httpx2.TimeoutException):
@@ -77,27 +77,12 @@ class OllamaProvider:
         return LocalState.RUNNING
 
     def _client(self, timeout: httpx2.Timeout) -> httpx2.AsyncClient:
-        # trust_env is off so that a proxy setting cannot carry text elsewhere.
-        return httpx2.AsyncClient(
-            base_url=self._url,
-            timeout=timeout,
-            transport=self._transport,
-            trust_env=False,
-        )
-
-    async def _check_it_runs_here(self, client: httpx2.AsyncClient) -> None:
-        """A cloud model can be renamed to an approved name, so ask Ollama."""
-        response = await _post(client, "/api/show", ShowRequest(model=self._model))
-        if not response.is_success:
-            raise ModelUnavailableError
-        shown = ShowReply.model_validate_json(response.content)
-        if shown.remote_model or shown.remote_host:
-            raise NotLocalModelError
+        return ollama_client(self._url, timeout, self._transport)
 
     async def _chat(self, client: httpx2.AsyncClient, prompt: Prompt) -> Reply:
         # ":local" makes Ollama itself refuse to pass the text to its cloud.
         request = _chat_request(f"{self._model}:local", prompt)
-        response = await _post(client, "/api/chat", request)
+        response = await post(client, "/api/chat", request)
         if response.status_code in TRY_LATER:
             raise ModelUnavailableError
         response.raise_for_status()
@@ -108,7 +93,28 @@ class OllamaProvider:
         return Reply(answer=reply.message.content, usage=usage)
 
 
-async def _post(
+def ollama_client(
+    url: str,
+    timeout: httpx2.Timeout,
+    transport: httpx2.AsyncBaseTransport | None,
+) -> httpx2.AsyncClient:
+    # trust_env is off so that a proxy setting cannot carry text elsewhere.
+    return httpx2.AsyncClient(
+        base_url=url, timeout=timeout, transport=transport, trust_env=False
+    )
+
+
+async def check_runs_here(client: httpx2.AsyncClient, model: str) -> None:
+    """A cloud model can be renamed to an approved name, so ask Ollama."""
+    response = await post(client, "/api/show", ShowRequest(model=model))
+    if not response.is_success:
+        raise ModelUnavailableError
+    shown = ShowReply.model_validate_json(response.content)
+    if shown.remote_model or shown.remote_host:
+        raise NotLocalModelError
+
+
+async def post(
     client: httpx2.AsyncClient, path: str, body: BaseModel
 ) -> httpx2.Response:
     """Raises ModelUnavailableError when Ollama is off or stops part way."""

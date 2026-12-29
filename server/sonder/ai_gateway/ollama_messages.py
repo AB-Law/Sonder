@@ -42,6 +42,24 @@ class ChatRequest(BaseModel):
     shift: bool = False
 
 
+class EmbedOptions(BaseModel):
+    # The most bge-m3 reads at once.
+    num_ctx: int = 8_192
+
+
+class EmbedRequest(BaseModel):
+    model: str
+    input: tuple[str, ...]
+    options: EmbedOptions = EmbedOptions()
+    # Text that is too long is an error, as for a chat.
+    truncate: bool = False
+
+
+class EmbedReply(BaseModel):
+    embeddings: tuple[tuple[float, ...], ...]
+    prompt_eval_count: int = 0
+
+
 class ChatReply(BaseModel):
     message: Message
     prompt_eval_count: int = 0

@@ -5,10 +5,15 @@ from sonder.ai_gateway.cloud_models import DEFAULT_CLOUD_MODELS
 from sonder.ai_gateway.cloud_settings import CloudSettings
 from sonder.ai_gateway.gateway import AiGateway
 from sonder.ai_gateway.key_vault import KeyVault
-from sonder.ai_gateway.local_models import APPROVED_LOCAL_MODELS, DEFAULT_LOCAL_MODEL
+from sonder.ai_gateway.local_models import (
+    APPROVED_LOCAL_MODELS,
+    DEFAULT_LOCAL_MODEL,
+    EMBEDDING_MODEL,
+)
 from sonder.ai_gateway.local_settings import LocalSettings
 from sonder.ai_gateway.ollama import OllamaProvider
-from sonder.ai_gateway.providers import Prompt, Provider, Reply
+from sonder.ai_gateway.ollama_embedder import OllamaEmbedder
+from sonder.ai_gateway.providers import Embedder, Prompt, Provider, Reply, Vectors
 from sonder.ai_gateway.schemas import (
     AiCall,
     AiRequest,
@@ -16,6 +21,7 @@ from sonder.ai_gateway.schemas import (
     CallResult,
     CapReachedError,
     Company,
+    Embeddings,
     GatewayError,
     InvalidAnswerError,
     KeyCheckResult,
@@ -40,7 +46,7 @@ from sonder.ai_gateway.schemas import (
     UnreadablePassageError,
     Usage,
 )
-from sonder.ai_gateway.stand_in import StandInProvider
+from sonder.ai_gateway.stand_in import StandInEmbedder, StandInProvider
 from sonder.settings import Settings
 
 
@@ -54,6 +60,7 @@ __all__ = [
     "APPROVED_LOCAL_MODELS",
     "DEFAULT_CLOUD_MODELS",
     "DEFAULT_LOCAL_MODEL",
+    "EMBEDDING_MODEL",
     "AccountModels",
     "AiCall",
     "AiGateway",
@@ -63,6 +70,8 @@ __all__ = [
     "CapReachedError",
     "CloudSettings",
     "Company",
+    "Embedder",
+    "Embeddings",
     "GatewayError",
     "InvalidAnswerError",
     "KeyCheckResult",
@@ -80,6 +89,7 @@ __all__ = [
     "NoKeyError",
     "NotLocalAddressError",
     "NotLocalModelError",
+    "OllamaEmbedder",
     "OllamaProvider",
     "Place",
     "Prompt",
@@ -87,11 +97,13 @@ __all__ = [
     "Reply",
     "SavedKey",
     "Spending",
+    "StandInEmbedder",
     "StandInProvider",
     "TaskName",
     "UnknownModelError",
     "UnpricedModelError",
     "UnreadablePassageError",
     "Usage",
+    "Vectors",
     "local_model",
 ]
