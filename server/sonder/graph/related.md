@@ -15,6 +15,9 @@ The `RelatedNotes` class, from [related_service.py](related_service.py).
 | `store_in(session, owner, note_id, found, stale)` | Adds and removes links |
 
 `Links.remove` on such a link rejects the pair for good.
+`RelatedUndo.put_back`, in [related_undo_service.py](related_undo_service.py),
+takes that back and restores the link with its reason. The endpoints are in
+[api/features/related.py](../api/features/related.py).
 
 ## Rules that must stay true
 
@@ -32,9 +35,11 @@ The `RelatedNotes` class, from [related_service.py](related_service.py).
 - Notes with an "Is this your note?" between them are not compared.
 - If the text later names the other note, the link becomes an ordinary AI link.
   Renaming one makes it yours, and drops the reason.
-- There is no endpoint or screen yet, and no undo for a removed one: that is
-  issue 162.
+- They are not among a note's backlinks: the
+  [panel](../../../web/src/screens/note/related.md) lists them on their own.
 
 ## Tests
 
-[test_relating.py](../../tests/extraction/test_relating.py).
+[test_relating.py](../../tests/extraction/test_relating.py), and the endpoints
+with two accounts in
+[test_related_api.py](../../tests/graph/test_related_api.py).

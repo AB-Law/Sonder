@@ -11,6 +11,7 @@ one with a reason and a quote from both sides. The
 | --- | --- |
 | `RelateNotes.read(owner, note)` | The task the queue runs |
 | `NoteRelater.find(owner, note, known)` | The same, storing nothing |
+| `RelatedStates.of_note(owner, note_id)` | Where this task is with a note, from [related_state_service.py](related_state_service.py) |
 
 ## How it works
 

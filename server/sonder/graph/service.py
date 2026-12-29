@@ -221,10 +221,12 @@ class Links:
         )
 
     async def backlinks(self, owner: AccountId, note_id: UUID) -> tuple[Backlink, ...]:
-        """What links to this note."""
+        """What links to this note, but for related notes."""
         await self._check_note(owner, note_id)
         async with self._database.transaction() as session:
-            rows = await repository.accepted_to(session, owner, note_id)
+            to_here = await repository.accepted_to(session, owner, note_id)
+        # Related notes, which say why, are listed on their own.
+        rows = [row for row in to_here if row.reason is None]
         sources = {row.from_id for row in rows}
         names = await self._notes.names(owner, sources)
         journal = await self._notes.journal_notes(owner, sources)

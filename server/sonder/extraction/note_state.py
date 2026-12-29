@@ -34,10 +34,15 @@ class NoteStates:
     def __init__(self, database: Database) -> None:
         self._database = database
 
-    async def of_note(self, owner: AccountId, note_id: UUID) -> NoteState:
+    async def of_note(
+        self, owner: AccountId, note_id: UUID, task: str | None = None
+    ) -> NoteState:
+        """With a `task`, only that task's job is looked at."""
         query = select(AiJobRow.status).where(
             AiJobRow.owner_id == owner, AiJobRow.note_id == note_id
         )
+        if task is not None:
+            query = query.where(AiJobRow.task == task)
         async with self._database.transaction() as session:
             found = set(await session.scalars(query))
         return next(
