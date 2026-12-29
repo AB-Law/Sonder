@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder home</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="../ai/found.css" />
+    <link rel="stylesheet" href="home.css" />
+  </head>
+  <body data-page="home/home" data-place="home" data-states="started not-started new-writer no-connections loading failed offline">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Home</span>
+        <button class="tool lined new" type="button" data-later>New note</button>
+      </header>
+      <p class="banner" data-when="offline">Sonder is offline. This page may be out of date; today’s page still takes writing.</p>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <h1 class="unseen">Home</h1>
+
+            <section class="today" aria-labelledby="today-title" data-when="started not-started new-writer no-connections offline">
+              <div>
+                <h2 id="today-title">Tuesday, 29 December</h2>
+                <p data-when="started no-connections offline">Walked the long way past the covered river again.</p>
+                <p data-when="not-started new-writer">Nothing written today yet.</p>
+              </div>
+              <a class="primary" href="../today/today.html"><span data-when="started no-connections offline">Open today’s page</span><span data-when="not-started new-writer">Start today’s page</span></a>
+            </section>
+
+            <div class="nothing" data-when="new-writer">
+              <h2>This fills as you write</h2>
+              <p>Recent work and unfinished ideas appear here once there is something to show.</p>
+            </div>
+
+            <section data-when="started not-started no-connections offline" aria-labelledby="recent-title">
+              <h2 class="label" id="recent-title">Recent work</h2>
+              <ul class="rows">
+                <li><div class="words"><a href="../writing/writing.html">Why cities forget their rivers</a></div><p class="meta">Idea · yesterday</p></li>
+                <li><div class="words"><a href="../writing/writing.html">Chapter four</a></div><p class="meta">The Glass River · 27 December</p></li>
+                <li><div class="words"><a href="../today/today.html">Thursday, 24 December</a></div><p class="meta">Journal · 24 December</p></li>
+              </ul>
+            </section>
+
+            <section data-when="started not-started no-connections offline" aria-labelledby="unfinished-title">
+              <h2 class="label" id="unfinished-title">Unfinished ideas</h2>
+              <ul class="rows">
+                <li><div class="words"><a href="../inbox/inbox.html">The word for water under a road</a><p>In your Inbox for 7 days</p></div></li>
+                <li><div class="words"><a href="../writing/writing.html">The minister’s second letter</a><p>Draft in The Glass River, not touched for 3 weeks</p></div></li>
+                <li class="extra" hidden><div class="words"><a href="../writing/writing.html">Maya at the pumping station</a><p>Draft in The Glass River, not touched for 5 weeks</p></div></li>
+              </ul>
+              <button class="tool lined" type="button" id="more-ideas" aria-expanded="false">Show more</button>
+            </section>
+
+            <section data-when="started not-started" aria-labelledby="connections-title">
+              <h2 class="label" id="connections-title">Connections</h2>
+              <ul class="connections">
+                <li><p><span class="ai">AI</span> Both are about hiding what a place was built on.</p>
+                  <blockquote>“Spent a century hiding it.” <a href="../writing/writing.html">Why cities forget their rivers</a></blockquote>
+                  <blockquote>“I never told her the house was his.” <a href="../today/today.html">Journal, 3 October</a></blockquote></li>
+                <li><p><span class="ai">AI</span> Two notes return to wanting work to outlast you.</p>
+                  <blockquote>“Someone to find the work in fifty years.” <a href="../writing/writing.html">Why I keep the notebooks</a></blockquote>
+                  <blockquote>“A bridge is a signature nobody reads.” <a href="../writing/writing.html">On the engineer</a></blockquote></li>
+                <li><p><span class="ai">AI</span> The same walk appears as memory and as plan.</p>
+                  <blockquote>“The smell of water, below the market.” <a href="../writing/writing.html">A walk by the canal</a></blockquote>
+                  <blockquote>“Take them down past the market in spring.” <a href="../inbox/inbox.html">Captured thought</a></blockquote></li>
+              </ul>
+              <p><a href="../me/me.html">All connections on “Me”</a></p>
+            </section>
+
+            <div class="outline" data-when="loading" role="status"><h1 class="unseen">Loading Home</h1><span></span><span></span><span></span><span></span></div>
+            <div class="nothing" data-when="failed" role="alert">
+              <h2>Home did not load</h2>
+              <p>Sonder is not answering. Nothing you wrote is lost.</p>
+              <button class="primary" type="button">Try again</button>
+            </div>
+            <p class="out"><button class="tool lined" type="button" data-later>Sign out</button></p>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="home.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>
