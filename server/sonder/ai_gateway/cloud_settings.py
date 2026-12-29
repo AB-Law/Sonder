@@ -5,12 +5,14 @@ from pydantic import SecretStr
 
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway import setting_repository as repository
+from sonder.ai_gateway import spending
 from sonder.ai_gateway.cloud import CloudProvider
 from sonder.ai_gateway.cloud_models import (
     DEFAULT_CLOUD_MODELS,
     check_cloud_model,
 )
 from sonder.ai_gateway.key_vault import KeyVault
+from sonder.ai_gateway.prices import PRICES
 from sonder.ai_gateway.schemas import (
     AiSettings,
     Company,
@@ -19,6 +21,8 @@ from sonder.ai_gateway.schemas import (
     ModelChoice,
     NoKeyError,
     SavedKey,
+    Spending,
+    UnpricedModelError,
 )
 from sonder.database.service import Database
 
@@ -49,11 +53,17 @@ class CloudSettings:
         )
 
     async def choose(self, owner: AccountId, choice: ModelChoice) -> AiSettings:
-        """Raises UnknownModelError."""
+        """Raises UnknownModelError or UnpricedModelError."""
         check_cloud_model(choice.company, choice.model)
+        if choice.model and choice.model not in PRICES:
+            raise UnpricedModelError
         async with self._database.transaction() as session:
             await repository.choose(session, owner, choice)
         return await self.current(owner)
+
+    async def spending(self, owner: AccountId) -> Spending:
+        current = await self.current(owner)
+        return await spending.status(self._database, owner, current.model)
 
     async def save_key(
         self, owner: AccountId, company: Company, key: SecretStr

@@ -1,6 +1,6 @@
 """What goes into the gateway and comes out of it, and why it refuses."""
 
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
@@ -37,6 +37,8 @@ class Company(StrEnum):
 
 
 class CallResult(StrEnum):
+    # A cloud call being made, or one that never finished.
+    PENDING = "pending"
     ANSWERED = "answered"
     # The model replied, but not in the shape that was asked for.
     INVALID_ANSWER = "invalid_answer"
@@ -83,6 +85,16 @@ class AiSettings(Frozen):
     keys: tuple[SavedKey, ...]
 
 
+class Spending(Frozen):
+    """This month's cloud cost so far, and the most it may be."""
+
+    spent_microdollars: int
+    cap_microdollars: int
+    # The cap leaves no room for another call, so cloud work waits.
+    paused: bool
+    resets_on: date
+
+
 class KeyCheckResult(StrEnum):
     WORKS = "works"
     REJECTED = "rejected"
@@ -117,6 +129,17 @@ class ModelUnavailableError(GatewayError):
 
     def __init__(self) -> None:
         super().__init__("No model that may read this text is available.")
+
+
+class ModelTimeoutError(ModelUnavailableError):
+    """A company was too slow to answer. It may charge for the call."""
+
+
+class CapReachedError(ModelUnavailableError):
+    """The month's cloud spending cap leaves no room for this call."""
+
+    def __init__(self) -> None:
+        GatewayError.__init__(self, "This month's cloud spending cap is reached.")
 
 
 class NotLocalModelError(ModelUnavailableError):
@@ -158,6 +181,13 @@ class KeyUnreadableError(GatewayError):
 class UnknownModelError(GatewayError):
     def __init__(self) -> None:
         super().__init__("This is not a model name of this company.")
+
+
+class UnpricedModelError(GatewayError):
+    """A model whose cost is unknown cannot be held under the cap."""
+
+    def __init__(self) -> None:
+        super().__init__("There is no price for this model, so it cannot be used.")
 
 
 class InvalidAnswerError(GatewayError):

@@ -13,7 +13,9 @@ from sonder.ai_gateway.service import (
     ModelChoice,
     NoKeyError,
     SavedKey,
+    Spending,
     UnknownModelError,
+    UnpricedModelError,
 )
 from sonder.api.session import Owner
 
@@ -47,6 +49,7 @@ async def ai_refused(_request: Request, error: Exception) -> JSONResponse:
     codes: dict[type[GatewayError], int] = {
         NoKeyError: status.HTTP_404_NOT_FOUND,
         UnknownModelError: status.HTTP_422_UNPROCESSABLE_CONTENT,
+        UnpricedModelError: status.HTTP_422_UNPROCESSABLE_CONTENT,
     }
     code = codes.get(type(error), status.HTTP_409_CONFLICT)
     return JSONResponse({"detail": str(error)}, status_code=code)
@@ -58,6 +61,10 @@ def ai_router(cloud: CloudSettings) -> APIRouter:
     @router.get("/settings")
     async def current_settings(owner: Owner) -> AiSettings:
         return await cloud.current(owner)
+
+    @router.get("/spending")
+    async def spending(owner: Owner) -> Spending:
+        return await cloud.spending(owner)
 
     @router.put("/settings")
     async def choose_model(choice: ModelChoice, owner: Owner) -> AiSettings:
