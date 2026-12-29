@@ -10,7 +10,7 @@ from sonder.extraction.candidates import Candidate, Candidates, Place
 from sonder.extraction.comparing import compare
 from sonder.extraction.findings import Findings, FoundItem
 from sonder.extraction.match_answers import Verdict
-from sonder.extraction.matches import Matches, Suggestion
+from sonder.extraction.matches import Matches
 from sonder.extraction.name_rules import same_name
 from sonder.graph.service import (
     NAME_LENGTH,
@@ -21,6 +21,7 @@ from sonder.graph.service import (
     LinkKind,
     NewAiLink,
     NewMention,
+    NewSuggestion,
     NoteFindings,
     name_key,
 )
@@ -34,7 +35,7 @@ class _Match:
 
     entity_id: UUID | None = None
     note_id: UUID | None = None
-    suggestions: tuple[Suggestion, ...] = ()
+    suggestions: tuple[NewSuggestion, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -53,7 +54,8 @@ class _Note:
     def holds(self, item: FoundItem) -> bool:
         """It already has this item, which stays as it is."""
         return any(
-            m.kind.value == item.type.value and name_key(m.name) == name_key(item.name)
+            m.kind.value == item.type.value
+            and name_key(m.as_name) == name_key(item.name)
             for m in self.before.mentions
         )
 
@@ -101,10 +103,12 @@ class NameMatcher:
         # A link whose kind the text gave comes first, as one note gets one link.
         links.sort(key=lambda link: link.kind is LinkKind.RELATES_TO)
         found = NoteFindings(
-            note_id=findings.note_id, mentions=tuple(mentions), links=tuple(links)
+            note_id=findings.note_id,
+            mentions=tuple(mentions),
+            links=tuple(links),
+            suggestions=tuple(s for m in matched.values() for s in m.suggestions),
         )
-        suggestions = tuple(s for m in matched.values() for s in m.suggestions)
-        return Matches(found=found, suggestions=suggestions)
+        return Matches(found=found)
 
     async def _note(self, owner: AccountId, findings: Findings) -> _Note:
         note_id = findings.note_id
@@ -153,12 +157,13 @@ def _decide(item: FoundItem, judged: list[tuple[Candidate, Verdict]]) -> _Match:
     entity_id = items[0] if len(items) == 1 else None
     taken = {note_id, entity_id} - {None}
     suggestions = tuple(
-        Suggestion(
-            type=item.type,
+        NewSuggestion(
+            kind=FoundKind(item.type.value),
             name=item.name,
-            paragraph_id=item.paragraph_id,
-            note_id=c.note_id,
-            entity_id=c.entity_id,
+            passage_id=item.paragraph_id,
+            quote=item.quote,
+            target_note_id=c.note_id,
+            target_entity_id=c.entity_id,
         )
         for c, verdict in judged
         if verdict is not Verdict.DIFFERENT and (c.note_id or c.entity_id) not in taken

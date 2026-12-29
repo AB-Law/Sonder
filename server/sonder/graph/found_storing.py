@@ -8,7 +8,8 @@ from uuid import UUID, uuid4
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
-from sonder.graph import decisions, found_repository
+from sonder.graph import decisions, found_repository, suggestion_storing
+from sonder.graph.families import families
 from sonder.graph.found_rules import name_key
 from sonder.graph.found_schemas import (
     FoundAcrossWorldsError,
@@ -82,7 +83,8 @@ class NoteStore:
             raise UnknownEntityError(entity_id)
         if row.world_id != self._world:
             raise FoundAcrossWorldsError
-        return row.id
+        items = await families(self._session, self._owner)
+        return items.named(row.id, item.name).id
 
     def _add_mention(self, entity_id: UUID, item: NewMention) -> None:
         self._session.add(
@@ -116,6 +118,13 @@ class NoteStore:
         taken |= await decisions.rejected_links(
             self._session, self._owner, self._note_id
         )
+        taken |= await suggestion_storing.refused_notes(
+            self._session, self._owner, self._note_id
+        )
+        # A link you said yes to stays, whether or not AI finds it again.
+        kept = await suggestion_storing.confirmed_notes(
+            self._session, self._owner, self._note_id
+        )
         wanted: dict[UUID, NewAiLink] = {}
         for link in found:
             if link.to_note_id != self._note_id and link.to_note_id not in taken:
@@ -123,7 +132,7 @@ class NoteStore:
         for to_id, link in wanted.items():
             self._put_link(link, old.get(to_id))
         for to_id, row in old.items():
-            if to_id not in wanted:
+            if to_id not in wanted and to_id not in kept:
                 await self._session.delete(row)
 
     def _put_link(self, link: NewAiLink, row: LinkRow | None) -> None:

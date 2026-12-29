@@ -32,7 +32,6 @@ class ReadAndLink:
         matches = await NameMatcher(self._database, gateway).match(owner, reading)
 
         async def store(session: AsyncSession) -> None:
-            # The unsure matches are dropped until merging (issue 163) keeps them.
             await self._findings.store_in(session, owner, matches.found)
 
         return store

@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 
 import type { NoteFound } from "../../api/client";
 import { readAgain } from "./foundApi";
-import { AnsweredRow, ItemRow, LinkRow } from "./FoundRows";
+import { AnsweredRow, ItemRow, LinkRow, QuestionRow } from "./FoundRows";
 import { useFound, type Found } from "./useFound";
 import "./found.css";
 
@@ -18,7 +18,9 @@ function State({ found }: { found: NoteFound }) {
   if (found.state === "failed") {
     return null;
   }
-  const empty = found.links.length === 0 && found.items.length === 0;
+  const empty = [found.links, found.items, found.questions ?? []].every(
+    (list) => list.length === 0,
+  );
   const words =
     WORDS[found.state] ?? (empty ? "Nothing to link in this note." : "");
   return words ? <p aria-live="polite">{words}</p> : null;
@@ -45,6 +47,12 @@ function Failed({ noteId, onRead }: { noteId: string; onRead: () => void }) {
 function rows(noteId: string, data: NoteFound, found: Found) {
   const { answers, answer, undo } = found;
   const answered = new Set(answers.map((one) => one.key));
+  // The link a yes made has the question's ID. Its answer stands for it.
+  for (const { key } of answers) {
+    if (key.startsWith("question:")) {
+      answered.add(key.replace("question:", "link:"));
+    }
+  }
   const listed: ReactElement[] = [
     ...data.links
       .map((link) => ({ key: `link:${link.link_id}`, link }))
@@ -59,6 +67,19 @@ function rows(noteId: string, data: NoteFound, found: Found) {
         />
       )),
   ];
+  const questions = (data.questions ?? []).filter(
+    (one) => !answered.has(`question:${one.suggestion_id}`),
+  );
+  for (const question of questions) {
+    listed.push(
+      <QuestionRow
+        key={`question:${question.suggestion_id}`}
+        at={listed.length}
+        onAnswer={answer}
+        question={question}
+      />,
+    );
+  }
   const items = data.items.filter(
     (item) => !answered.has(`item:${item.entity_id}`),
   );

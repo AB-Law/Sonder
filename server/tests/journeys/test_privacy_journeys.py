@@ -73,7 +73,7 @@ def test_p3_a_no_ai_note_reaches_no_model_even_when_matching(journey: Run) -> No
         assert "stolen" not in sent
         assert await sonder.targets(story.note_id) == []
         suggested = await sonder.suggestions(story.note_id)
-        assert [s.note_id for s in suggested] == [hidden.note_id]
+        assert [s.target_note_id for s in suggested] == [hidden.note_id]
 
     journey(steps)
 

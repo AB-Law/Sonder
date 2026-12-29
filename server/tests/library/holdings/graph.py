@@ -22,6 +22,8 @@ def write(client: TestClient, settings: Settings) -> None:
 
 
 HOLDING = Holding(
-    exported=frozenset({"link", "map_position", "entity", "mention", "decision"}),
+    exported=frozenset(
+        {"link", "map_position", "entity", "mention", "decision", "suggestion"}
+    ),
     write=write,
 )
