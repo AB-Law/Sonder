@@ -85,3 +85,9 @@ systems | idea | feedback loops | feedback loop; loops
 reciprocity | idea | reciprocity | gift economy
 memory | idea | memory |
 newflat | idea | one-bed flat | new flat; one-bed; the move
+delhi | place | Delhi |
+k-mother | person | K's mother | his mother; the mother
+why-we-sleep | idea | Why We Sleep |
+the-years | idea | The Years |
+checklist-manifesto | idea | The Checklist Manifesto |
+braiding-sweetgrass | idea | Braiding Sweetgrass |
