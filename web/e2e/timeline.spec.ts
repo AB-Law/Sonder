@@ -13,12 +13,13 @@ async function addEvent(page: Page, name: string) {
 
 /** A new space with its timeline switched on, and nothing on it yet. */
 async function openEmptyTimeline(page: Page) {
+  const title = `Timeline story ${crypto.randomUUID()}`;
   await signIn(page);
   await page.getByRole("link", { name: "Spaces" }).press("Enter");
   await page.getByRole("button", { name: "New space" }).press("Enter");
-  await page.getByRole("dialog").getByLabel("Name").fill("Timeline story");
+  await page.getByRole("dialog").getByLabel("Name").fill(title);
   await page.keyboard.press("Enter");
-  await page.getByRole("link", { name: "Timeline story" }).press("Enter");
+  await page.getByRole("link", { name: title }).press("Enter");
   await page.getByRole("button", { name: "Space settings" }).press("Enter");
   const settings = page.getByRole("dialog", { name: "Space settings" });
   await settings.getByRole("switch", { name: "Timeline" }).press("Space");

@@ -22,6 +22,34 @@ function useFocusNext(shown: Timeline) {
   };
 }
 
+/** The event being changed, or null for one being added. */
+interface Form {
+  event: TimelineEvent | null;
+  /** A new one for every opening, so each gets a dialog of its own. */
+  turn: number;
+}
+
+/**
+ * A browser says a dialog closed a moment after it has. Without the turn, a
+ * form asked for in that moment would be shut by the last one's news.
+ */
+function useOpenForm(online: boolean) {
+  const [open, setOpen] = useState<Form | null>(null);
+  const turns = useRef(0);
+  return {
+    open,
+    show: (event: TimelineEvent | null) => {
+      if (online) {
+        turns.current += 1;
+        setOpen({ event, turn: turns.current });
+      }
+    },
+    shut: () => {
+      setOpen(null);
+    },
+  };
+}
+
 function AddEvent(props: { online: boolean; onPress: () => void }) {
   return (
     <div className="justify-self-start">
@@ -77,20 +105,13 @@ interface Props {
 export function Events({ shown, onStored }: Props) {
   const online = useOnline();
   const focus = useFocusNext(shown);
-  // The event being changed, "new" for one being added, or null for neither.
-  const [open, setOpen] = useState<TimelineEvent | "new" | null>(null);
-
-  function show(event: TimelineEvent | "new") {
-    if (online) {
-      setOpen(event);
-    }
-  }
+  const { open, show, shut } = useOpenForm(online);
 
   const add = (
     <AddEvent
       online={online}
       onPress={() => {
-        show("new");
+        show(null);
       }}
     />
   );
@@ -108,15 +129,14 @@ export function Events({ shown, onStored }: Props) {
       <Listed events={shown.events} online={online} add={add} onChange={show} />
       {open !== null && (
         <EventDialog
+          key={open.turn}
           shown={shown}
-          event={open === "new" ? null : open}
+          event={open.event}
           onStored={(events, next) => {
             focus(next);
             onStored({ ...shown, events });
           }}
-          onClose={() => {
-            setOpen(null);
-          }}
+          onClose={shut}
         />
       )}
     </>

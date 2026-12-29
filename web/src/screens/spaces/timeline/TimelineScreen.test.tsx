@@ -169,3 +169,32 @@ test("says when the timeline is off, or did not open", async () => {
     "did not open",
   );
 });
+
+test("opens a new form even before the last one has said it closed", async () => {
+  // A browser says a dialog closed a moment after it has.
+  const closing: HTMLDialogElement[] = [];
+  const atOnce = Object.getOwnPropertyDescriptor(
+    HTMLDialogElement.prototype,
+    "close",
+  );
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    closing.push(this);
+  };
+  fakeApi({
+    ...answers([COUP]),
+    [`DELETE /spaces/${ID}/timeline/${COUP.id}`]: { status: 204 },
+  });
+  render(<TimelineScreen id={ID} />);
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "Change when The coup happens",
+    }),
+  );
+  fireEvent.click(button("Cancel"));
+  fireEvent.click(button("Change when The coup happens"));
+  closing.forEach((dialog) => dialog.dispatchEvent(new Event("close")));
+
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  Object.defineProperty(HTMLDialogElement.prototype, "close", atOnce ?? {});
+});
