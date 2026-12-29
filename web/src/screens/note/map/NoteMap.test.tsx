@@ -200,6 +200,21 @@ test("a note found by name is linked, saying what was chosen", async () => {
   expect(link?.body).not.toContain("passage_id");
 });
 
+test("a real life note found from a separate space is linked as based on", async () => {
+  const real = [{ id: "n3", name: "Ashoka", type_name: null }];
+  const sent = await open({
+    [FIND]: ok({ notes: [], next: null, world_id: "s1", real_life: real }),
+    "POST /links": made("n3", "Ashoka"),
+  });
+
+  type("Ashoka");
+  fireEvent.click(await screen.findByRole("option", { name: /Based on/ }));
+
+  expect(await screen.findByRole("button", { name: "Ashoka" })).toBeDefined();
+  const link = sent.find(({ path }) => path === "/links");
+  expect(link?.body).toContain('"kind":"based_on"');
+});
+
 test("a new note is created from its name and linked", async () => {
   const sent = await open({
     [FIND]: found(),

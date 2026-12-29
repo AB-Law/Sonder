@@ -35,6 +35,7 @@ from sonder.notes.inbox_schemas import (
     WaitingThought,
 )
 from sonder.notes.inbox_service import Inbox
+from sonder.notes.link_choices import LinkChoices, NoteChoices
 from sonder.notes.list_schemas import (
     InvalidCursorError,
     ListedNote,
@@ -138,6 +139,7 @@ __all__ = [
     "InvalidCursorError",
     "InvalidValueError",
     "Label",
+    "LinkChoices",
     "ListOrder",
     "ListQuery",
     "ListedNote",
@@ -147,6 +149,7 @@ __all__ = [
     "NoTimeZoneError",
     "NotInInboxError",
     "Note",
+    "NoteChoices",
     "NoteDeleted",
     "NoteError",
     "NoteExistsError",

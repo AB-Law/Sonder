@@ -25,9 +25,9 @@ export function useAddLink({ noteId, onAdd, onFail }: Adding) {
   const index =
     chosen.words === words ? Math.min(chosen.index, choices.length - 1) : 0;
 
-  async function create(name: string) {
+  async function create(name: string, spaceId: string | null) {
     setWords("");
-    const made = await createTarget(name);
+    const made = await createTarget(name, spaceId);
     if (made) {
       onAdd({ noteId: made, name }, kind);
     } else {
@@ -39,10 +39,10 @@ export function useAddLink({ noteId, onAdd, onFail }: Adding) {
     if (choice?.kind === "retry") {
       retry();
     } else if (choice?.kind === "create") {
-      void create(choice.name);
+      void create(choice.name, choice.spaceId);
     } else if (choice) {
       setWords("");
-      onAdd(choice.target, kind);
+      onAdd(choice.target, choice.target.realLife ? "based_on" : kind);
     }
   }
 

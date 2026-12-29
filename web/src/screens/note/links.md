@@ -56,7 +56,11 @@ states, and [linkedSentence.test.ts](linkedSentence.test.ts) the sentence.
 - Search and the Library read the name the link was made with. A rename shows in
   the link at once, and reaches search when the link is made again.
 - Names are found by any part of them, with a POST so they are not logged.
-- A new note from the picker holds only its title.
+- A new note from the picker holds only its title. In a separate space it is
+  put in that space. Should that fail, the note is left in real life.
+- Only notes of the open note's world are offered. From a separate space, real
+  life notes follow as "Based on", and the server stores such a link as
+  "based on". The map's "Add a note" does the same, whatever kind is chosen.
 - Alt and Enter open the link beside the cursor, as a link inside editable text
   cannot take the focus.
 

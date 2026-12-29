@@ -27,7 +27,8 @@ The shortcut and the address are in
 ## Decisions
 
 - The date filter, and the date a result shows, are of the note's last edit.
-- A result of a note without a type shows the date alone.
+- A result names the note's spaces, then its type, then the date. One with
+  neither shows the date alone.
 - The API sends plain snippets, so the words are found again to mark them.
 - At most 50 results. There are no further pages yet.
 

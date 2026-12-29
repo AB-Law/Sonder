@@ -43,7 +43,8 @@ class NewLink(Frozen):
     link_id: UUID
     from_note_id: UUID
     to_note_id: UUID
-    kind: LinkKind = LinkKind.RELATES_TO
+    # Left out, it is "relates to", or "based on" from a separate world to real life.
+    kind: LinkKind | None = None
     # The paragraph of the first note that holds the link, if it is in the text.
     passage_id: UUID | None = None
 

@@ -116,6 +116,8 @@ def _filters(owner: AccountId, query: ListQuery) -> list[ColumnElement[bool]]:
         )
     )
     filters = [ObjectRow.owner_id == owner, ~journal, ~unsorted]
+    if query.world_id is not None:
+        filters.append(ObjectRow.world_id == query.world_id)
     if query.name:
         filters.append(_named(query.name))
     if query.untyped:

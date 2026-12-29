@@ -19,6 +19,7 @@ from sonder.notes.service import (
     DailyPages,
     GroupKind,
     Inbox,
+    NoteChoices,
     NoteError,
     NoteGroups,
     NoteList,
@@ -35,7 +36,7 @@ def add_writing_routes(app: FastAPI, database: Database) -> None:
     app.include_router(conflicts_router(Conflicts(database)))
     app.include_router(deletion_router(NoteDeletion(database)))
     app.include_router(privacy_router(NotePrivacy(database)))
-    app.include_router(note_list_router(NoteList(database)))
+    app.include_router(note_list_router(NoteList(database), NoteChoices(database)))
     app.include_router(note_types_router(NoteTypes(database)))
     app.include_router(daily_pages_router(DailyPages(database)))
     app.include_router(groups_router(NoteGroups(database, GroupKind.TAG), "tags"))

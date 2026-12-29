@@ -7,7 +7,14 @@ from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from sonder.api.session import Owner
-from sonder.notes.service import ListOrder, ListQuery, NoteList, NotePage
+from sonder.notes.service import (
+    LinkChoices,
+    ListOrder,
+    ListQuery,
+    NoteChoices,
+    NoteList,
+    NotePage,
+)
 
 
 class NameSearch(BaseModel):
@@ -16,6 +23,8 @@ class NameSearch(BaseModel):
     # Empty finds the notes edited last.
     name: Annotated[str, Field(max_length=200, pattern=r"^[^\x00]*$")] = ""
     limit: Annotated[int, Field(ge=1, le=20)] = 10
+    # The note being linked from. Only notes of its world are found.
+    from_note_id: UUID | None = None
 
 
 class ListParameters(BaseModel):
@@ -41,7 +50,7 @@ class ListParameters(BaseModel):
         )
 
 
-def note_list_router(notes: NoteList) -> APIRouter:
+def note_list_router(notes: NoteList, choices: NoteChoices) -> APIRouter:
     router = APIRouter(prefix="/notes", tags=["notes"])
 
     @router.get("", responses={status.HTTP_422_UNPROCESSABLE_CONTENT: {}})
@@ -52,8 +61,9 @@ def note_list_router(notes: NoteList) -> APIRouter:
 
     # POST, so that the words typed are not written into access logs.
     @router.post("/find-by-name")
-    async def find_by_name(search: NameSearch, owner: Owner) -> NotePage:
-        query = ListQuery(name=search.name, limit=search.limit)
-        return await notes.page(owner, query)
+    async def find_by_name(search: NameSearch, owner: Owner) -> LinkChoices:
+        return await choices.by_name(
+            owner, search.name, search.limit, search.from_note_id
+        )
 
     return router
