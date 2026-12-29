@@ -12,7 +12,7 @@ make db && make eval MODEL=local # your own model
 `MODEL=local` saves the sample notes in a database made for the run and dropped
 afterwards, then has [extraction](../sonder/extraction/README.md) read them. It
 needs [the local model](../sonder/ai_gateway/local-model.md), and takes a while.
-Related notes and matching names are not built. `make check` skips `make eval`.
+Neither related notes nor matching is scored. `make check` skips `make eval`.
 
 ## Targets
 

@@ -1,0 +1,185 @@
+"""Matches the names found in a note to what you already have. It stores nothing."""
+
+from dataclasses import dataclass
+from uuid import UUID
+
+from sonder.accounts.service import AccountId
+from sonder.ai_gateway.service import AiGateway
+from sonder.database.service import Database
+from sonder.extraction.candidates import Candidate, Candidates, Place
+from sonder.extraction.comparing import compare
+from sonder.extraction.findings import Findings, FoundItem
+from sonder.extraction.match_answers import Verdict
+from sonder.extraction.matches import Matches, Suggestion
+from sonder.extraction.name_rules import same_name
+from sonder.graph.service import (
+    NAME_LENGTH,
+    FoundInNote,
+    FoundKind,
+    KnownItem,
+    KnownItems,
+    LinkKind,
+    NewAiLink,
+    NewMention,
+    NoteFindings,
+    name_key,
+)
+from sonder.graph.service import Findings as StoredFindings
+from sonder.notes.service import NoteNotFoundError, NoteReferences
+
+
+@dataclass(frozen=True)
+class _Match:
+    """What one found name was surely matched to, and what is left to ask."""
+
+    entity_id: UUID | None = None
+    note_id: UUID | None = None
+    suggestions: tuple[Suggestion, ...] = ()
+
+
+@dataclass(frozen=True)
+class _Note:
+    """What matching needs to know of the note being read."""
+
+    place: Place
+    name: str
+    before: FoundInNote
+    known: tuple[KnownItem, ...]
+    rejected: frozenset[tuple[str, str]]
+    # Notes you removed an AI link to or from.
+    unwanted: frozenset[UUID]
+    reading: Findings
+
+    def holds(self, item: FoundItem) -> bool:
+        """It already has this item, which stays as it is."""
+        return any(
+            m.kind.value == item.type.value and name_key(m.name) == name_key(item.name)
+            for m in self.before.mentions
+        )
+
+    def linked(self) -> frozenset[UUID]:
+        return frozenset(x.link.to_note_id for x in self.before.links)
+
+    def kind_of_link(self, name: str) -> LinkKind:
+        """What the text said this note is to `name`, if it said so."""
+        return next(
+            (
+                link.kind
+                for link in self.reading.links
+                if same_name(link.source, self.name) and same_name(link.target, name)
+            ),
+            LinkKind.RELATES_TO,
+        )
+
+
+class NameMatcher:
+    """Never joins two things that exist: it only says which one a new name means."""
+
+    def __init__(self, database: Database, gateway: AiGateway) -> None:
+        self._references = NoteReferences(database)
+        self._stored = StoredFindings(database)
+        self._items = KnownItems(database)
+        self._candidates = Candidates(database)
+        self._gateway = gateway
+
+    async def match(self, owner: AccountId, findings: Findings) -> Matches:
+        """Raises NoteNotFoundError or a GatewayError."""
+        note = await self._note(owner, findings)
+        matched: dict[tuple[str, str], _Match] = {}
+        mentions: list[NewMention] = []
+        links: list[NewAiLink] = []
+        for item in findings.items:
+            key = (item.type.value, name_key(item.name))
+            if key in note.rejected or len(item.name) > NAME_LENGTH:
+                continue
+            if key not in matched:
+                matched[key] = await self._match(note, item)
+            match = matched[key]
+            mentions.append(_mention(item, match.entity_id))
+            if match.note_id is not None:
+                links.append(_link(note, item, match.note_id))
+        # A link whose kind the text gave comes first, as one note gets one link.
+        links.sort(key=lambda link: link.kind is LinkKind.RELATES_TO)
+        found = NoteFindings(
+            note_id=findings.note_id, mentions=tuple(mentions), links=tuple(links)
+        )
+        suggestions = tuple(s for m in matched.values() for s in m.suggestions)
+        return Matches(found=found, suggestions=suggestions)
+
+    async def _note(self, owner: AccountId, findings: Findings) -> _Note:
+        note_id = findings.note_id
+        worlds = await self._references.worlds(owner, [note_id])
+        if note_id not in worlds:
+            raise NoteNotFoundError(note_id)
+        place = Place(owner, note_id, worlds[note_id])
+        names = await self._references.names(owner, [note_id])
+        return _Note(
+            place=place,
+            name=names.get(note_id, ""),
+            before=await self._stored.of_note(owner, note_id),
+            known=await self._candidates.known_items(place),
+            rejected=await self._items.rejected_in(owner, note_id),
+            unwanted=await self._items.unwanted_links(owner, note_id),
+            reading=findings,
+        )
+
+    async def _match(self, note: _Note, item: FoundItem) -> _Match:
+        linked = note.linked()
+        notes = await self._candidates.notes(note.place, item)
+        # A link made before stands, without asking again.
+        kept = [c.note_id for c in notes if c.same_name and c.note_id in linked]
+        asked = [] if kept else [c for c in notes if c.note_id not in note.unwanted]
+        if not note.holds(item):
+            asked += await self._candidates.items(note.place, item, note.known)
+        if not asked:
+            return _Match(note_id=kept[0] if kept else None)
+        found = (note.place.note_id, item.paragraph_id)
+        verdicts = await compare(self._gateway, note.place.owner, found, asked)
+        match = _decide(item, list(zip(asked, verdicts, strict=True)))
+        if kept:
+            return _Match(match.entity_id, kept[0], match.suggestions)
+        return match
+
+
+def _decide(item: FoundItem, judged: list[tuple[Candidate, Verdict]]) -> _Match:
+    """Sure means one, with the same name, that the model called the same.
+
+    Two such of one sort, notes or items, are both left to you.
+    """
+    sure = [c for c, v in judged if v is Verdict.SAME and c.same_name]
+    notes = [c.note_id for c in sure if c.note_id]
+    items = [c.entity_id for c in sure if c.entity_id]
+    note_id = notes[0] if len(notes) == 1 else None
+    entity_id = items[0] if len(items) == 1 else None
+    taken = {note_id, entity_id} - {None}
+    suggestions = tuple(
+        Suggestion(
+            type=item.type,
+            name=item.name,
+            paragraph_id=item.paragraph_id,
+            note_id=c.note_id,
+            entity_id=c.entity_id,
+        )
+        for c, verdict in judged
+        if verdict is not Verdict.DIFFERENT and (c.note_id or c.entity_id) not in taken
+    )
+    return _Match(entity_id, note_id, suggestions)
+
+
+def _mention(item: FoundItem, entity_id: UUID | None) -> NewMention:
+    return NewMention(
+        kind=FoundKind(item.type.value),
+        name=item.name,
+        passage_id=item.paragraph_id,
+        quote=item.quote,
+        entity_id=entity_id,
+    )
+
+
+def _link(note: _Note, item: FoundItem, to_note_id: UUID) -> NewAiLink:
+    return NewAiLink(
+        to_note_id=to_note_id,
+        kind=note.kind_of_link(item.name),
+        passage_id=item.paragraph_id,
+        quote=item.quote,
+    )
