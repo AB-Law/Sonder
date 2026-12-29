@@ -1,5 +1,6 @@
 """Scores a real model: the sample notes are saved, then read like your own."""
 
+from collections.abc import Mapping
 from uuid import UUID, uuid4
 
 from pydantic import JsonValue, SecretStr
@@ -15,7 +16,9 @@ from sonder.ai_gateway.service import (
     Provider,
 )
 from sonder.database.service import Database
-from sonder.extraction.service import Findings, NoteReader
+from sonder.extraction.service import Findings as Reading
+from sonder.extraction.service import NameMatcher, NoteReader
+from sonder.graph.service import Findings, name_key
 from sonder.notes.service import NewNote, Notes
 
 
@@ -44,7 +47,8 @@ async def read_samples(
             # Broken twice: the note counts as one where nothing was found.
             answered.append(NoteAnswer(note_id=sample.id))
         else:
-            answered.append(_answer(sample.id, found))
+            entities = await _match_and_keep(database, gateway, owner, found)
+            answered.append(_answer(sample.id, found, entities))
     related: tuple[tuple[str, str], ...] = ()
     if embedder is not None:
         related = await related_pairs(database, gateway, owner, samples, ids)
@@ -85,14 +89,42 @@ async def save_sample(notes: Notes, owner: AccountId, sample: Note) -> UUID:
     return note.note_id
 
 
-def _answer(sample_id: str, found: Findings) -> NoteAnswer:
-    # One item quoted twice is one suggestion. Matching items across notes is a
-    # later task, so every item has a label of its own.
+async def _match_and_keep(
+    database: Database, gateway: AiGateway, owner: AccountId, found: Reading
+) -> dict[tuple[str, str], str]:
+    """Matches names to earlier notes' items and stores them, as the app does.
+
+    Gives the item each kind and name ended up as, so wrong merges show.
+    """
+    stored = Findings(database)
+    try:
+        matches = await NameMatcher(database, gateway).match(owner, found)
+    except InvalidAnswerError:
+        return {}
+    async with database.transaction() as session:
+        await stored.store_in(session, owner, matches.found)
+    kept = await stored.of_note(owner, found.note_id)
+    return {
+        (m.kind.value, name_key(m.as_name)): str(m.entity_id) for m in kept.mentions
+    }
+
+
+def _answer(
+    sample_id: str, found: Reading, entities: Mapping[tuple[str, str], str]
+) -> NoteAnswer:
+    # One item quoted twice is one suggestion. One that was not kept has a
+    # label of its own.
     items = dict.fromkeys((item.type, item.name) for item in found.items)
     return NoteAnswer(
         note_id=sample_id,
         items=tuple(
-            FoundItem(type=kind, name=name, entity=f"{sample_id}-{number}")
+            FoundItem(
+                type=kind,
+                name=name,
+                entity=entities.get(
+                    (kind.value, name_key(name)), f"{sample_id}-{number}"
+                ),
+            )
             for number, (kind, name) in enumerate(items)
         ),
         links=tuple(

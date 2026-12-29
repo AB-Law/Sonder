@@ -1,10 +1,10 @@
-"""Loads the sample notes, and reads names the same way everywhere."""
+"""Loads the 40 sample notes, and reads names the same way everywhere."""
 
 from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from evals.schemas import ExpectedItem, Note, NoteKind, SampleSet
+from evals.schemas import ExpectedItem, Note, NoteKind, SampleSet, SearchCase
 
 NOTES = Path(__file__).resolve().parent / "notes"
 
@@ -21,6 +21,7 @@ def names(item: ExpectedItem) -> frozenset[str]:
 def load(folder: Path = NOTES) -> SampleSet:
     notes = TypeAdapter(tuple[Note, ...])
     pairs = TypeAdapter(tuple[tuple[str, str], ...])
+    searches = TypeAdapter(tuple[SearchCase, ...])
     return SampleSet(
         notes=tuple(
             note
@@ -28,6 +29,7 @@ def load(folder: Path = NOTES) -> SampleSet:
             for note in notes.validate_json(_read(folder / f"{kind}.json"))
         ),
         related=pairs.validate_json(_read(folder / "related.json")),
+        searches=searches.validate_json(_read(folder / "searches.json")),
     )
 
 

@@ -4,7 +4,15 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from evals.dataset import names, normal
-from evals.schemas import Answers, Link, Note, NoteAnswer, SampleSet
+from evals.schemas import (
+    Answers,
+    ExpectedItem,
+    FoundItem,
+    Link,
+    Note,
+    NoteAnswer,
+    SampleSet,
+)
 from sonder.graph.service import LinkKind
 
 # These say the same thing read from either end.
@@ -39,6 +47,8 @@ class Score:
     wrong_merges: int
     # Of the links found, how many also say the right thing.
     right_kind: int
+    # False if some "wrong" links and related pairs may well be right.
+    complete: bool = True
 
 
 @dataclass(frozen=True)
@@ -54,7 +64,7 @@ class _Matched:
 def score(samples: SampleSet, answers: Answers) -> Score:
     answered = _by_note(samples, answers)
     matched = [
-        _match(note, answered.get(note.id, NoteAnswer(note_id=note.id)))
+        _match(samples, note, answered.get(note.id, NoteAnswer(note_id=note.id)))
         for note in samples.notes
     ]
     return Score(
@@ -63,6 +73,7 @@ def score(samples: SampleSet, answers: Answers) -> Score:
         related=_related(samples.related, answers.related),
         wrong_merges=_wrong_merges(label for one in matched for label in one.labels),
         right_kind=sum(one.right_kind for one in matched),
+        complete=samples.complete,
     )
 
 
@@ -77,19 +88,35 @@ def _by_note(samples: SampleSet, answers: Answers) -> dict[str, NoteAnswer]:
     return {answer.note_id: answer for answer in answers.notes}
 
 
-def _match(note: Note, answer: NoteAnswer) -> _Matched:
-    """Each expected item is found once; saying it again counts as wrong."""
+def _match(samples: SampleSet, note: Note, answer: NoteAnswer) -> _Matched:
+    """Each expected item is found once; saying it again counts as wrong.
+
+    What is only fine to mention, or of a sort the set does not mark, counts
+    neither way. It can still be wrongly merged.
+    """
     open_items = list(note.items)
+    fine = list(samples.fine.get(note.id, ()))
     labels: list[tuple[str, str]] = []
+    hits = wrong = 0
     for found in answer.items:
-        for item in open_items:
-            if item.type == found.type and normal(found.name) in names(item):
-                labels.append((found.entity, item.who))
-                open_items.remove(item)
-                break
-    items = Count(len(labels), len(open_items), len(answer.items) - len(labels))
+        if (item := _take(open_items, found)) is not None:
+            hits += 1
+        elif (item := _take(fine, found)) is None:
+            wrong += found.type not in samples.unmarked
+            continue
+        labels.append((found.entity, item.who))
+    items = Count(hits, len(open_items), wrong)
     links, right_kind = _links(note, answer.links)
     return _Matched(items, links, right_kind, tuple(labels))
+
+
+def _take(items: list[ExpectedItem], found: FoundItem) -> ExpectedItem | None:
+    """Removes and returns the first item that `found` names."""
+    for item in items:
+        if item.type == found.type and normal(found.name) in names(item):
+            items.remove(item)
+            return item
+    return None
 
 
 def _links(note: Note, suggested: Sequence[Link]) -> tuple[Count, int]:
