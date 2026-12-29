@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
@@ -140,9 +141,62 @@ test("the words are kept for coming back, and not put in the address", async () 
   expect(window.location.href).not.toContain("water");
 });
 
-test("matches by meaning are not shown until they can be labelled", async () => {
-  open(found({ ...MATCH, matched_by: "meaning" }));
+const BY_MEANING = {
+  ...MATCH,
+  note_id: "33333333-3333-4333-8333-333333333333",
+  name: "On ambition",
+  snippet: "Ambition is a room that gets smaller.",
+  matched_by: "meaning",
+};
+const OFF = /AI on this computer is not running/;
+
+function group(name: RegExp) {
+  return within(screen.getByRole("list", { name }));
+}
+
+test("matches are labelled by words or by meaning", async () => {
+  open(found(MATCH, BY_MEANING));
   type("Words to find", "water");
 
-  expect(await screen.findByText("Nothing matches")).toBeDefined();
+  expect(await screen.findByText("2 results")).toBeDefined();
+  const words = group(/^Has your words 1$/);
+  expect(words.getByRole("link", { name: "Hidden rivers" })).toBeDefined();
+  const close = group(/Close in meaning 1$/);
+  expect(close.getByRole("link", { name: "On ambition" })).toBeDefined();
+  expect(close.getByText(`“${BY_MEANING.snippet}”`)).toBeDefined();
+  expect(screen.getByText("AI")).toBeDefined();
+  expect(screen.queryByText(OFF)).toBeNull();
+});
+
+test("with only matches by meaning it says no note has the words", async () => {
+  open(found(BY_MEANING));
+  type("Words to find", "wanting power");
+
+  const none = "No note has the words “wanting power”.";
+  expect(await screen.findByText(none)).toBeDefined();
+  expect(screen.queryByRole("list", { name: /Has your words/ })).toBeNull();
+});
+
+test("with no match at all it says meaning was looked at too", async () => {
+  open(found());
+  type("Words to find", "lighthouse");
+
+  expect(await screen.findByText(/none is close in meaning/)).toBeDefined();
+});
+
+test("when meaning search is off it says the matches are by words", async () => {
+  open(ok({ notes: [MATCH], meaning: "unavailable" }));
+  type("Words to find", "water");
+
+  expect(await screen.findByText(OFF)).toBeDefined();
+  expect(group(/Has your words/).getByRole("link")).toBeDefined();
+});
+
+test("when exact words are asked for it says nothing about meaning", async () => {
+  open(ok({ notes: [], meaning: "not_used" }));
+  type("Words to find", '"water"');
+
+  expect(await screen.findByText(/these exact words/)).toBeDefined();
+  expect(screen.queryByText(OFF)).toBeNull();
+  expect(screen.queryByText(/close in meaning/)).toBeNull();
 });

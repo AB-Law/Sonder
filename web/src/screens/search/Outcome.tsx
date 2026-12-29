@@ -1,12 +1,11 @@
 /** Below the filters: the start, loading, failed or the results. */
-import type { FoundNote } from "../../api/client";
+import type { SearchReply } from "../../api/client";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import type { Loaded } from "../../shared/useLoad";
 import { Results } from "./Results";
 
-export interface Answer {
+export interface Answer extends SearchReply {
   words: string;
-  matches: FoundNote[];
 }
 
 function Start() {
@@ -44,6 +43,20 @@ function Failed({ onRetry }: { onRetry: () => void }) {
   );
 }
 
+/** Read out when it appears: these results are by words only. */
+export function MeaningOff({ state }: { state: Loaded<Answer> }) {
+  const off = state.kind === "ready" && state.value.meaning === "unavailable";
+  return (
+    <div aria-live="polite" className="empty:-mt-3">
+      {off && (
+        <p className="rounded-[10px] bg-panel px-3.5 py-2.5 text-sm">
+          AI on this computer is not running, so this shows matching words only.
+        </p>
+      )}
+    </div>
+  );
+}
+
 interface Props {
   typed: boolean;
   state: Loaded<Answer>;
@@ -61,5 +74,6 @@ export function Outcome({ typed, state, onRetry }: Props) {
   if (state.kind === "loading" || !state.value.words) {
     return <Loading />;
   }
-  return <Results matches={state.value.matches} query={state.value.words} />;
+  const { notes, meaning, words } = state.value;
+  return <Results matches={notes} meaning={meaning} query={words} />;
 }

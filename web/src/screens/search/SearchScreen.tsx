@@ -3,7 +3,7 @@ import { SEARCH_BOX_ID } from "../../shared/searchAddress";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { counted } from "./counted";
 import { FilterBar } from "./FilterBar";
-import { Outcome } from "./Outcome";
+import { MeaningOff, Outcome } from "./Outcome";
 import { useSearch } from "./useSearch";
 
 export function SearchScreen() {
@@ -32,7 +32,7 @@ export function SearchScreen() {
           id={SEARCH_BOX_ID}
           type="search"
           aria-label="Words to find"
-          placeholder="Find exact words"
+          placeholder="Words, or what it was about"
           autoComplete="off"
           autoFocus
           maxLength={200}
@@ -49,6 +49,7 @@ export function SearchScreen() {
           setAsked({ ...asked, filters });
         }}
       />
+      {typed && <MeaningOff state={state} />}
       <p role="status">{counted(typed, state)}</p>
       <Outcome typed={typed} state={state} onRetry={retry} />
     </main>
