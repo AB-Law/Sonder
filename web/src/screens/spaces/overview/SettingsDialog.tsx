@@ -38,7 +38,7 @@ function Switches({ space, settings, onSeparate }: Props) {
       />
       <SettingSwitch
         name="Timeline"
-        meaning="Put this space's events in order. Its screen is coming later."
+        meaning="Put this space's events in order. Turning it off keeps them."
         checked={on.timeline}
         stuck={false}
         onPress={() => void settings.flip({ ...on, timeline: !on.timeline })}

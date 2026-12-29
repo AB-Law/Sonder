@@ -5,6 +5,7 @@ import type { NoteType, Space } from "../../../api/client";
 import { BUTTON } from "../../../shared/controlStyles";
 import { Notice } from "../../../shared/Notice";
 import { SPACES_ADDRESS } from "../../../shared/spacesAddress";
+import { SpaceTabs } from "../SpaceTabs";
 import { TEMPLATES } from "../templates";
 import { AddBlockDialog } from "./AddBlockDialog";
 import { BlockList } from "./BlockList";
@@ -103,6 +104,7 @@ function Heading({ space, online }: { space: Space; online: boolean }) {
         {space.kept_separate &&
           " · Kept separate: its names never mix with your other notes."}
       </p>
+      {space.switches.timeline && <SpaceTabs space={space} on="overview" />}
     </>
   );
 }
