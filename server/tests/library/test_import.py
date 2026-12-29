@@ -128,7 +128,7 @@ def test_port_1_everything_matches_after_an_import(
     assert load(target, tmp_path, exported) == 0
 
     assert contents(download(me)) == before
-    assert me.post("/search", json={"words": "வணக்கம்"}).json() != []
+    assert me.post("/search", json={"words": "வணக்கம்"}).json()["notes"] != []
 
 
 def test_port_5_it_goes_only_into_an_empty_sonder(

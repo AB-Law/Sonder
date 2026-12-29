@@ -118,8 +118,8 @@ def test_search_names_each_results_spaces(me: TestClient, them: TestClient) -> N
     research = new_space(me, "research")
     assert add(me, research, outside).status_code == 204
 
-    found = me.post("/search", json={"words": "lighthouse"}).json()
+    found = me.post("/search", json={"words": "lighthouse"}).json()["notes"]
 
     spaces = {note["note_id"]: note["spaces"] for note in found}
     assert spaces == {inside: [story["name"]], outside: [research["name"]]}
-    assert them.post("/search", json={"words": "lighthouse"}).json() == []
+    assert them.post("/search", json={"words": "lighthouse"}).json()["notes"] == []

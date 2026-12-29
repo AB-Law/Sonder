@@ -117,7 +117,7 @@ def test_hist_2_nothing_of_a_deleted_note_remains(
     assert me.get(f"/notes/{note}").status_code == 404
     assert me.get(f"/images/{image}").status_code == 404
     assert [path.name for path in settings.files_dir.rglob(image)] == []
-    assert me.post("/search", json={"words": "Zebra"}).json() == []
+    assert me.post("/search", json={"words": "Zebra"}).json()["notes"] == []
     assert me.get(f"/notes/{other}").status_code == 200
 
 

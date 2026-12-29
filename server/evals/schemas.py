@@ -52,6 +52,13 @@ class SampleSet(Strict):
     related: tuple[tuple[str, str], ...]
 
 
+class SearchCase(Strict):
+    """Words to search for, and the note that should be found."""
+
+    words: str
+    finds: str
+
+
 class FoundItem(Strict):
     type: ItemType
     name: str

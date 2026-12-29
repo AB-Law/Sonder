@@ -14,12 +14,14 @@ from evals.reading import read_samples
 from evals.report import passed, report
 from evals.schemas import Answers, SampleSet
 from evals.scoring import UnknownNoteError, score
+from evals.searching import LEAST_FOUND, found_share, read_places, search_report
 from evals.throwaway import empty_database, migrate
 from sonder.ai_gateway.service import GatewayError, local_model
 from sonder.database.service import Database
 from sonder.settings import Settings
 
 LOCAL = "local"
+SEARCH = "search"
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -28,12 +30,15 @@ def main(arguments: Sequence[str] | None = None) -> int:
     chosen = parser.add_mutually_exclusive_group(required=True)
     chosen.add_argument(
         "--model",
-        choices=[*StandIn, LOCAL],
-        help=f"a pretend model, or {LOCAL!r} for yours (needs `make db`)",
+        choices=[*StandIn, LOCAL, SEARCH],
+        help=f"a pretend model, {LOCAL!r} for yours, or {SEARCH!r} to score "
+        "search by meaning (both need `make db`)",
     )
     chosen.add_argument("--answers", type=Path, help="a JSON file of answers")
     options = parser.parse_args(arguments)
     samples = load()
+    if options.model == SEARCH:
+        return _score_search(samples)
     try:
         result = score(samples, _answers(samples, options.model, options.answers))
     except (OSError, ValidationError, UnknownNoteError, GatewayError) as error:
@@ -41,6 +46,23 @@ def main(arguments: Sequence[str] | None = None) -> int:
         return 2
     print(report(result))
     return 0 if passed(result) else 1
+
+
+def _score_search(samples: SampleSet) -> int:
+    try:
+        with empty_database() as settings:
+            migrate(settings)
+            # The model's address comes from your own settings.
+            yours = Settings(database_url=settings.database_url)
+            # The database driver cannot use the loop Windows picks by itself.
+            found = asyncio.run(
+                read_places(yours, samples), loop_factory=asyncio.SelectorEventLoop
+            )
+    except GatewayError as error:
+        print(f"Could not score the search: {error}", file=sys.stderr)
+        return 2
+    print(search_report(found))
+    return 0 if found_share(found) >= LEAST_FOUND else 1
 
 
 def _answers(samples: SampleSet, model: str | None, file: Path | None) -> Answers:

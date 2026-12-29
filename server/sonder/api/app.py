@@ -54,7 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(accounts_router(accounts, cookie))
     app.include_router(preferences_router(accounts))
     add_writing_routes(app, database)
-    add_knowledge_routes(app, database)
+    add_knowledge_routes(app, database, settings)
     add_space_routes(app, database)
     add_library_routes(app, database, settings)
     add_ai_routes(app, database, settings)

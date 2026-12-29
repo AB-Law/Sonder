@@ -43,6 +43,13 @@ class Embeddings(Frozen):
     vectors: dict[tuple[UUID, UUID], tuple[float, ...]]
 
 
+class QueryEmbedding(Frozen):
+    """The numbers for words that are not in a note, such as a search."""
+
+    model: str
+    vector: tuple[float, ...]
+
+
 class CallResult(StrEnum):
     # A cloud call being made, or one that never finished.
     PENDING = "pending"
