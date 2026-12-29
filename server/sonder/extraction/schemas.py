@@ -72,6 +72,19 @@ class JobKey(BaseModel):
     ticket: int
 
 
+class UnfinishedJob(BaseModel):
+    """A waiting or failed job. It holds no text from the note."""
+
+    model_config = ConfigDict(frozen=True)
+
+    note_id: UUID
+    task: TaskName
+    status: Status
+    # The kind of the last error, or empty.
+    failure: str
+    attempts: int
+
+
 class FailedJob(BaseModel):
     """A job that was given up. It holds no text from the note."""
 

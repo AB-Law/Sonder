@@ -37,8 +37,9 @@ spending limit on the company's own site as well.
 ## Telling you
 
 `CloudSettings.spending(owner)`, at `GET /ai/spending`, gives the amount spent,
-the cap, whether cloud work is paused and the date it starts again. No screen
-shows it yet.
+the cap, whether cloud work is paused and the date it starts again. The AI
+settings screen shows it and changes the cap, up to 1,000 US dollars, with
+`PUT /ai/spending/cap`.
 
 ## Files and tests
 

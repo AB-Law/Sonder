@@ -14,12 +14,20 @@ from sonder.ai_gateway.ollama_messages import (
     ShowRequest,
 )
 from sonder.ai_gateway.providers import PASSAGES_ARE_DATA, Prompt, Reply
-from sonder.ai_gateway.schemas import ModelUnavailableError, NotLocalModelError, Usage
+from sonder.ai_gateway.schemas import (
+    LocalState,
+    ModelUnavailableError,
+    NotLocalModelError,
+    Usage,
+)
 
 # Loading a model for the first time, then reading a long note, takes minutes.
 TIMEOUT = httpx2.Timeout(600, connect=5)
+# A person is waiting for the answer.
+STATUS_TIMEOUT = httpx2.Timeout(5, connect=2)
 # Not downloaded yet, or busy. The job should wait rather than fail.
-TRY_LATER = frozenset({404, 502, 503})
+NOT_DOWNLOADED = 404
+TRY_LATER = frozenset({NOT_DOWNLOADED, 502, 503})
 
 _JSON_OBJECT = TypeAdapter(dict[str, JsonValue])
 
@@ -46,15 +54,36 @@ class OllamaProvider:
         return None
 
     async def complete(self, prompt: Prompt) -> Reply:
-        # trust_env is off so that a proxy setting cannot carry text elsewhere.
-        async with httpx2.AsyncClient(
-            base_url=self._url,
-            timeout=TIMEOUT,
-            transport=self._transport,
-            trust_env=False,
-        ) as client:
+        async with self._client(TIMEOUT) as client:
             await self._check_it_runs_here(client)
             return await self._chat(client, prompt)
+
+    async def state(self) -> LocalState:
+        """Whether it can be used now. No text is sent."""
+        try:
+            async with self._client(STATUS_TIMEOUT) as client:
+                response = await _post(
+                    client, "/api/show", ShowRequest(model=self._model)
+                )
+        except (ModelUnavailableError, httpx2.TimeoutException):
+            return LocalState.OFF
+        if response.status_code == NOT_DOWNLOADED:
+            return LocalState.NO_MODEL
+        if not response.is_success:
+            return LocalState.OFF
+        shown = ShowReply.model_validate_json(response.content)
+        if shown.remote_model or shown.remote_host:
+            return LocalState.NOT_LOCAL
+        return LocalState.RUNNING
+
+    def _client(self, timeout: httpx2.Timeout) -> httpx2.AsyncClient:
+        # trust_env is off so that a proxy setting cannot carry text elsewhere.
+        return httpx2.AsyncClient(
+            base_url=self._url,
+            timeout=timeout,
+            transport=self._transport,
+            trust_env=False,
+        )
 
     async def _check_it_runs_here(self, client: httpx2.AsyncClient) -> None:
         """A cloud model can be renamed to an approved name, so ask Ollama."""

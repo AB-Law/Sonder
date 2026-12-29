@@ -1,4 +1,4 @@
-"""Which cloud model each account chose, and its locked keys."""
+"""Which models each account chose, its spending limit and its locked keys."""
 
 from datetime import datetime
 
@@ -30,6 +30,8 @@ class AiSettingRow(Base):
     company: Mapped[str]
     # Empty means the company's default model.
     model: Mapped[str] = mapped_column(default="")
+    # Empty means the one the computer's settings name.
+    local_model: Mapped[str] = mapped_column(default="", server_default="")
     # One limit across both companies, in millionths of a US dollar.
     monthly_cap_microdollars: Mapped[int] = mapped_column(
         BigInteger, default=DEFAULT_CAP_MICRODOLLARS

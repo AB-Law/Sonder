@@ -38,7 +38,7 @@ its price. Its name must start like that company's names, so that a key pasted i
 
 ## Decisions
 
-- The company of the first key saved is the one used, until you choose another.
+- A key saved when no other is kept makes its company the one used.
 - No automatic retries: the job queue retries, and each try may cost money.
 - A company that is busy or unreachable counts as unavailable, so a job waits.
 - A [monthly cap](spending.md) of 5 US dollars stops cloud calls.

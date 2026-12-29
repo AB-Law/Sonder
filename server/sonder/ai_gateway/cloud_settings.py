@@ -8,6 +8,7 @@ from sonder.ai_gateway import setting_repository as repository
 from sonder.ai_gateway import spending
 from sonder.ai_gateway.cloud import CloudProvider
 from sonder.ai_gateway.cloud_models import (
+    CHOICES,
     DEFAULT_CLOUD_MODELS,
     check_cloud_model,
 )
@@ -50,7 +51,13 @@ class CloudSettings:
             company=choice.company,
             model=choice.model or DEFAULT_CLOUD_MODELS[choice.company],
             keys=keys,
+            models=CHOICES,
         )
+
+    async def set_cap(self, owner: AccountId, cap_microdollars: int) -> Spending:
+        async with self._database.transaction() as session:
+            await repository.set_cap(session, owner, cap_microdollars)
+        return await self.spending(owner)
 
     async def choose(self, owner: AccountId, choice: ModelChoice) -> AiSettings:
         """Raises UnknownModelError or UnpricedModelError."""
@@ -74,7 +81,7 @@ class CloudSettings:
         locked = self._vault.lock(key)
         async with self._database.transaction() as session:
             await repository.save_key(session, owner, saved, locked)
-            await repository.choose_if_none(session, owner, company)
+            await repository.choose_if_first(session, owner, company)
         return saved
 
     async def remove_key(self, owner: AccountId, company: Company) -> None:

@@ -33,12 +33,38 @@ async def choose(session: AsyncSession, owner: AccountId, new: ModelChoice) -> N
         row.company, row.model = new.company.value, new.model
 
 
-async def choose_if_none(
+async def choose_if_first(
     session: AsyncSession, owner: AccountId, company: Company
 ) -> None:
-    """The company of the first key saved is the one used."""
-    if await session.get(AiSettingRow, owner) is None:
+    """With no other key saved, the company of this one is the one used."""
+    others = {key.company for key in await saved_keys(session, owner)} - {company}
+    if not others and (await choice(session, owner)).company is not company:
         await choose(session, owner, ModelChoice(company=company))
+
+
+async def set_cap(session: AsyncSession, owner: AccountId, cap: int) -> None:
+    row = await _row(session, owner)
+    row.monthly_cap_microdollars = cap
+
+
+async def local_model(session: AsyncSession, owner: AccountId) -> str:
+    """Empty if none was chosen."""
+    row = await session.get(AiSettingRow, owner)
+    return "" if row is None else row.local_model
+
+
+async def choose_local(session: AsyncSession, owner: AccountId, model: str) -> None:
+    row = await _row(session, owner)
+    row.local_model = model
+
+
+async def _row(session: AsyncSession, owner: AccountId) -> AiSettingRow:
+    """The account's settings, made with the defaults if it has none."""
+    row = await session.get(AiSettingRow, owner)
+    if row is None:
+        row = AiSettingRow(owner_id=owner, company=DEFAULT_COMPANY.value)
+        session.add(row)
+    return row
 
 
 async def save_key(

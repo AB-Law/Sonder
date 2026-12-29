@@ -1,0 +1,182 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+
+import { fakeApi } from "../../test/fakeApi";
+import { AiSettingsScreen } from "./AiSettingsScreen";
+import { cloudModelName, monthWords } from "./aiWords";
+
+const KEY = "sk-ant-pretend-0123456789-abcdWXYZ";
+const SAVED = { company: "anthropic", last_four: "WXYZ" };
+const MODELS = [{ company: "anthropic", model: "claude-haiku-5-5" }];
+const NOTE = "11111111-1111-4111-8111-111111111111";
+
+afterEach(cleanup);
+
+interface Situation {
+  keys?: (typeof SAVED)[];
+  local?: string;
+  paused?: boolean;
+  jobs?: unknown[];
+}
+
+function answers(situation: Situation = {}) {
+  const { keys = [], local = "running", paused = false, jobs = [] } = situation;
+  const settings = {
+    company: "anthropic",
+    model: "claude-haiku-5-5",
+    keys,
+    models: MODELS,
+  };
+  const spending = {
+    spent_microdollars: paused ? 5_000_000 : 1_840_000,
+    cap_microdollars: 5_000_000,
+    paused,
+    resets_on: "2027-01-01",
+  };
+  const status = { model: "gemma4:12b", models: ["gemma4:12b"], state: local };
+  return {
+    "GET /ai/settings": { status: 200, body: settings },
+    "GET /ai/spending": { status: 200, body: spending },
+    "GET /ai/local": { status: 200, body: status },
+    "GET /ai/jobs": { status: 200, body: jobs },
+  };
+}
+
+test("without a key it says that is fine and offers no limit", async () => {
+  fakeApi(answers());
+  render(<AiSettingsScreen />);
+
+  expect(await screen.findByText(/No cloud AI is set up/)).toBeDefined();
+  expect(screen.getByRole("button", { name: "Add OpenAI key" })).toBeDefined();
+  expect(screen.queryByText("Monthly limit")).toBeNull();
+});
+
+test("says a saved key was refused, and never shows the key", async () => {
+  fakeApi(answers());
+  render(<AiSettingsScreen />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Add Anthropic key" }),
+  );
+  const box = screen.getByLabelText("Paste the key");
+  expect(box.getAttribute("type")).toBe("password");
+  fireEvent.change(box, { target: { value: KEY } });
+
+  fakeApi({
+    ...answers({ keys: [SAVED] }),
+    "PUT /ai/keys/anthropic": { status: 200, body: SAVED },
+    "POST /ai/keys/anthropic/test": {
+      status: 200,
+      body: { result: "rejected" },
+    },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save and test" }));
+
+  expect(
+    await screen.findByText(/refused the key that ends in WXYZ/),
+  ).toBeDefined();
+  expect(document.body.innerHTML).not.toContain(KEY);
+  expect(screen.queryByLabelText("Paste the key")).toBeNull();
+});
+
+test("says what a text that is not a key is", async () => {
+  fakeApi({ ...answers(), "PUT /ai/keys/openai": { status: 422 } });
+  render(<AiSettingsScreen />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Add OpenAI key" }),
+  );
+  fireEvent.change(screen.getByLabelText("Paste the key"), {
+    target: { value: "hello" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save and test" }));
+
+  expect(
+    await screen.findByText(/does not look like an API key/),
+  ).toBeDefined();
+});
+
+test("says the local model is off and that private notes wait", async () => {
+  const job = {
+    note_id: NOTE,
+    task: "find_things",
+    note_name: "Call the plumber",
+    status: "waiting",
+    failure: "",
+    attempts: 0,
+  };
+  fakeApi(answers({ local: "off", jobs: [job] }));
+  render(<AiSettingsScreen />);
+
+  expect(await screen.findByText("Not running")).toBeDefined();
+  expect(screen.getByText(/never sent to the cloud/)).toBeDefined();
+  expect(screen.getByText("Waiting for AI on this computer")).toBeDefined();
+});
+
+test("says the limit is reached and saves a higher one", async () => {
+  const sent = fakeApi({
+    ...answers({ keys: [SAVED], paused: true }),
+    "PUT /ai/spending/cap": { status: 200, body: {} },
+  });
+  render(<AiSettingsScreen />);
+  expect(
+    await screen.findByText(/paused until 1 January, or until you raise/),
+  ).toBeDefined();
+
+  fireEvent.change(screen.getByLabelText("Limit in US dollars"), {
+    target: { value: "7.5" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  await vi.waitFor(() => {
+    expect(screen.getByText("Limit saved.")).toBeDefined();
+  });
+  const put = sent.find((call) => call.path === "/ai/spending/cap");
+  expect(put?.body).toBe('{"cap_microdollars":7500000}');
+});
+
+test("offers to try a failed job again", async () => {
+  const job = {
+    note_id: NOTE,
+    task: "find_things",
+    note_name: "The lighthouse keeper",
+    status: "failed",
+    failure: "ModelFailedError",
+    attempts: 5,
+  };
+  const sent = fakeApi({
+    ...answers({ jobs: [job] }),
+    "POST /ai/jobs/retry": { status: 204 },
+  });
+  render(<AiSettingsScreen />);
+  expect(
+    await screen.findByText("Failed after 5 tries: the AI could not answer."),
+  ).toBeDefined();
+
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+  await vi.waitFor(() => {
+    expect(screen.getByText("Trying again.")).toBeDefined();
+  });
+  expect(sent.some((call) => call.path === "/ai/jobs/retry")).toBe(true);
+});
+
+test("offers to try again when the screen does not open", async () => {
+  fakeApi({});
+  render(<AiSettingsScreen />);
+
+  expect(await screen.findByText("AI settings did not open")).toBeDefined();
+});
+
+test("writes model names and months as people read them", () => {
+  expect(cloudModelName("claude-haiku-4-5")).toBe("Claude Haiku 4.5");
+  expect(cloudModelName("gpt-6-luna")).toBe("GPT-6 Luna (low cost)");
+  const spending = {
+    spent_microdollars: 0,
+    cap_microdollars: 0,
+    paused: false,
+    resets_on: "2027-01-01",
+  };
+  expect(monthWords(spending)).toEqual({
+    month: "December",
+    resets: "1 January",
+  });
+});

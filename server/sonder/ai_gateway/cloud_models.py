@@ -5,7 +5,8 @@ Names were checked on 2026-12-28; see cloud-models.md.
 
 import re
 
-from sonder.ai_gateway.schemas import Company, UnknownModelError
+from sonder.ai_gateway.prices import PRICES
+from sonder.ai_gateway.schemas import Company, ModelChoice, UnknownModelError
 
 DEFAULT_COMPANY = Company.ANTHROPIC
 DEFAULT_CLOUD_MODELS = {
@@ -26,3 +27,12 @@ def check_cloud_model(company: Company, model: str) -> str:
     if model and not _MODEL_NAMES[company].fullmatch(model):
         raise UnknownModelError
     return model
+
+
+# Every model that has a price, under its company. These are the ones offered.
+CHOICES = tuple(
+    ModelChoice(company=company, model=model)
+    for company, names in _MODEL_NAMES.items()
+    for model in PRICES
+    if names.fullmatch(model)
+)
