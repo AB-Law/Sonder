@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import UUID
 
 from sonder.accounts.service import AccountId
+from sonder.extraction.rebuild_service import RebuildSteps, StepKey
 from sonder.extraction.service import AiQueue, JobKey
 from sonder.library.service import remove_image_file
 from sonder.notes.service import NoteDeleted, NoteSaved, PrivacyChanged
@@ -63,3 +64,13 @@ def ai_job(queue: AiQueue) -> Callable[[str, str, str, str], Awaitable[None]]:
         await queue.run(JobKey.model_validate(key))
 
     return run_ai_job
+
+
+def rebuild_step(steps: RebuildSteps) -> Callable[[str, str, str], Awaitable[None]]:
+    """The job that reads the next note into a new set of AI results."""
+
+    async def run_rebuild_step(owner: str, set_id: str, ticket: str) -> None:
+        key = {"owner": owner, "set_id": set_id, "ticket": ticket}
+        await steps.run(StepKey.model_validate(key))
+
+    return run_rebuild_step

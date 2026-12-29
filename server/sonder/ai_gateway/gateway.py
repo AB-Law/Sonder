@@ -40,11 +40,15 @@ class AiGateway:
         database: Database,
         providers: Mapping[Place, Provider],
         embedder: Embedder | None = None,
+        *,
+        stays_in_cloud: bool = False,
     ) -> None:
         self._database = database
         self._providers = dict(providers)
         # Apart from the providers, so that no rule can send its text to a cloud.
         self._embedder = embedder
+        # Refuse, rather than read locally, what the cap leaves no room for.
+        self._stays_in_cloud = stays_in_cloud
 
     async def ask[Answer: BaseModel](
         self, owner: AccountId, request: AiRequest, shape: type[Answer]
@@ -180,7 +184,7 @@ class AiGateway:
             raise ModelFailedError from None
 
     def _instead_of_cloud(self) -> Place:
-        if Place.LOCAL in self._providers:
+        if Place.LOCAL in self._providers and not self._stays_in_cloud:
             return Place.LOCAL
         if self._providers[Place.CLOUD].price is None:
             raise UnpricedModelError

@@ -36,6 +36,13 @@ async def of_note(
     return rows.all()
 
 
+async def all_of(session: AsyncSession, owner: AccountId) -> Sequence[SuggestionRow]:
+    rows = await session.scalars(
+        select(SuggestionRow).where(SuggestionRow.owner_id == owner)
+    )
+    return rows.all()
+
+
 async def refused_notes(
     session: AsyncSession, owner: AccountId, note_id: UUID
 ) -> frozenset[UUID]:

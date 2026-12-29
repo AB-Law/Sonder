@@ -9,6 +9,8 @@ may cost at most 5 US dollars per account, across both companies.
    `pending`: one token for each byte sent, and the longest answer allowed.
 2. If that would pass the cap, nothing is sent. The local model answers if it
    is there. Otherwise the job waits, and runs when there is room again.
+   A [rebuild](../extraction/rebuild.md) with the cloud model never turns to
+   the local one here: it pauses.
 3. After the call, the figure is replaced by the cost of the tokens the company
    counted.
 

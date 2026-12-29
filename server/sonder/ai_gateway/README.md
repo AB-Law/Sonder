@@ -16,6 +16,7 @@ Other modules use only [service.py](service.py).
 | `CloudSettings.cloud_model(owner)` | The chosen cloud model, or nothing without its key |
 | `CloudSettings.spending(owner)` | This month's cost against the [cap](spending.md) |
 | `AccountModels.gateway(owner)` | A gateway to that account's own models |
+| `AccountModels.choosing(place)` | The same, kept to local or cloud, for a [rebuild](../extraction/rebuild.md) |
 | `LocalSettings` | Says whether the [local model](local-model.md) runs, and keeps the choice |
 
 An `AiRequest` is a task name and passage IDs. Every refusal is a `GatewayError`.

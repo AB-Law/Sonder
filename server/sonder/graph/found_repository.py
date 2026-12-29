@@ -100,3 +100,13 @@ async def all_mentions(session: AsyncSession, owner: AccountId) -> Sequence[Ment
         .order_by(MentionRow.created_at, MentionRow.id)
     )
     return rows.all()
+
+
+async def all_links(session: AsyncSession, owner: AccountId) -> Sequence[LinkRow]:
+    """Oldest first."""
+    rows = await session.scalars(
+        select(LinkRow)
+        .where(LinkRow.owner_id == owner)
+        .order_by(LinkRow.created_at, LinkRow.id)
+    )
+    return rows.all()

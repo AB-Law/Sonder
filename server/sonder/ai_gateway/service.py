@@ -13,6 +13,7 @@ from sonder.ai_gateway.local_models import (
 from sonder.ai_gateway.local_settings import LocalSettings
 from sonder.ai_gateway.ollama import OllamaProvider
 from sonder.ai_gateway.ollama_embedder import OllamaEmbedder
+from sonder.ai_gateway.prices import Price, prices_of
 from sonder.ai_gateway.providers import Embedder, Prompt, Provider, Reply, Vectors
 from sonder.ai_gateway.schemas import (
     AiCall,
@@ -93,6 +94,7 @@ __all__ = [
     "OllamaEmbedder",
     "OllamaProvider",
     "Place",
+    "Price",
     "Prompt",
     "Provider",
     "QueryEmbedding",
@@ -108,4 +110,5 @@ __all__ = [
     "Usage",
     "Vectors",
     "local_model",
+    "prices_of",
 ]

@@ -7,7 +7,7 @@ kept. The app shows only the current set.
 ## Public functions
 
 The `ResultSets` class and `working_in`, from
-[result_set_service.py](result_set_service.py). Each method takes the owner.
+[result_set_service.py](result_set_service.py), and `Comparisons`. Each method takes the owner.
 
 | Function | Does |
 | --- | --- |
@@ -15,6 +15,7 @@ The `ResultSets` class and `working_in`, from
 | `ResultSets.new_set(owner)` | The new set being filled, if there is one |
 | `ResultSets.discard(owner, set_id)` | Throws the new set away |
 | `ResultSets.make_current(owner, set_id)` | Replaces the current set with it |
+| `Comparisons.of(owner, set_id)` | What that would change |
 | `working_in(set_id)` | Graph reads and writes inside are of that set |
 
 ## What is in a set
@@ -38,10 +39,16 @@ Links you made, your rejections and the places of boxes on a map are in no set.
 - Queries are narrowed in one place, [result_sets.py](result_sets.py), not in
   each query. A new table of AI results only has to use `InResultSet`.
 - An SQL string or a trigger is not narrowed. It must look at `set_id` itself.
-- `make_current` drops your answers and merges with the old set. Whoever fills a
-  new set (issue 166) puts your decisions into it first.
-- A rejection made while a new set waits does not remove anything from that set.
-  Issue 166 also handles this before the switch.
+- `make_current` replays your decisions on the new set in its own transaction
+  ([replay.py](replay.py)), so none made while it was filled is lost. Writes
+  wait while it does.
+- Rejections are applied again. Answered questions and the links a yes made come
+  back as they were.
+- An item you merged or answered about stays the item it was, under the same ID.
+  It takes what the new set found under its name in its notes, and keeps what
+  the new set missed while the words are still there.
+- `Comparisons.of` ([comparison_service.py](comparison_service.py)) makes the
+  switch and rolls it back, so it shows exactly what accepting would give.
 - Links that came to join two worlds, or repeat one of yours, are dropped by the
   switch.
 - A new set is not exported. It is made by migration
