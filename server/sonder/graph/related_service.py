@@ -7,7 +7,7 @@ paragraphs. Removing one with `Links.remove` rejects the pair for good.
 from collections.abc import Sequence
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete
+from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
@@ -21,6 +21,7 @@ from sonder.graph.related_schemas import (
     RelatedNote,
 )
 from sonder.graph.schemas import LinkKind, Origin, ReviewState
+from sonder.graph.suggestion_tables import SuggestionRow
 from sonder.graph.tables import LinkRow
 from sonder.notes.service import (
     NoteReferences,
@@ -78,6 +79,7 @@ class RelatedNotes:
         async with self._database.transaction() as session:
             links = await found_repository.links_touching(session, owner, note_id)
             rejected = await decisions.rejected_links(session, owner, note_id)
+            asked = await _asked_about(session, owner, note_id)
         related = [row for row in links if row.reason is not None]
         holding = await self._holding(owner, related)
         stale = frozenset(row.id for row in related if row.id not in holding)
@@ -87,7 +89,9 @@ class RelatedNotes:
             if row.id not in stale
             for end in (row.from_id, row.to_id)
         }
-        return Compared(known=frozenset((linked | rejected) - {note_id}), stale=stale)
+        return Compared(
+            known=frozenset((linked | rejected | asked) - {note_id}), stale=stale
+        )
 
     async def store_in(
         self,
@@ -150,6 +154,26 @@ class RelatedNotes:
                 for note, passage, quote in ends
             )
         )
+
+
+async def _asked_about(
+    session: AsyncSession, owner: AccountId, note_id: UUID
+) -> set[UUID]:
+    """Notes with an "Is this your note?" to or from this one, however answered.
+
+    A yes makes a link of its own, so a related one would be a second.
+    """
+    rows = await session.execute(
+        select(SuggestionRow.note_id, SuggestionRow.target_note_id).where(
+            SuggestionRow.owner_id == owner,
+            SuggestionRow.target_note_id.is_not(None),
+            or_(
+                SuggestionRow.note_id == note_id,
+                SuggestionRow.target_note_id == note_id,
+            ),
+        )
+    )
+    return {end for one, other in rows for end in (one, other) if end is not None}
 
 
 def _from(row: LinkRow, note_id: UUID) -> tuple[LinkRow, UUID, Quoted, Quoted]:

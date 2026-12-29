@@ -29,6 +29,7 @@ The `RelatedNotes` class, from [related_service.py](related_service.py).
   [issue161](../../migrations/versions/issue161_keep_why_ai_thinks_two_notes_are_related.py).
   They are exported and restored with the other links.
 - They are not listed under what was found in a note.
+- Notes with an "Is this your note?" between them are not compared.
 - If the text later names the other note, the link becomes an ordinary AI link.
   Renaming one makes it yours, and drops the reason.
 - There is no endpoint or screen yet, and no undo for a removed one: that is
