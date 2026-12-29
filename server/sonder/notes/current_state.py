@@ -9,7 +9,7 @@ from sonder.accounts.service import AccountId
 from sonder.notes import privacy_levels, repository
 from sonder.notes.privacy_schemas import PrivacyLevel
 from sonder.notes.schemas import Frozen
-from sonder.notes.tables import ObjectRow
+from sonder.notes.tables import ObjectRow, ObjectVersionRow
 
 
 class CurrentNote(Frozen):
@@ -43,3 +43,20 @@ async def every_note_id(session: AsyncSession, owner: AccountId) -> tuple[UUID, 
         .order_by(ObjectRow.created_at, ObjectRow.id)
     )
     return tuple(found)
+
+
+async def current_versions(session: AsyncSession, owner: AccountId) -> dict[UUID, UUID]:
+    """The newest version of each of the owner's notes, oldest note first."""
+    newest = (
+        select(ObjectVersionRow.id)
+        .where(ObjectVersionRow.object_id == ObjectRow.id)
+        .order_by(ObjectVersionRow.number.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
+    rows = await session.execute(
+        select(ObjectRow.id, newest)
+        .where(ObjectRow.owner_id == owner)
+        .order_by(ObjectRow.created_at, ObjectRow.id)
+    )
+    return {note_id: version_id for note_id, version_id in rows}

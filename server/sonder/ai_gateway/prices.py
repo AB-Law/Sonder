@@ -79,3 +79,7 @@ def actual(price: Price, usage: Usage) -> int | None:
     if not usage.input_tokens and not usage.output_tokens:
         return None
     return price.cost(usage.input_tokens, usage.output_tokens)
+
+
+def prices_of(model: str) -> Price | None:
+    return PRICES.get(model)

@@ -1,8 +1,9 @@
 """The two sets of AI results: start a new one, throw it away, or switch to it."""
 
+from collections.abc import Awaitable, Callable
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -10,6 +11,7 @@ from sqlalchemy.orm import aliased
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph.found_tables import EntityRow, MentionRow
+from sonder.graph.replay import remember, replay
 from sonder.graph.result_sets import (
     InResultSet,
     ResultSetRow,
@@ -21,7 +23,15 @@ from sonder.graph.suggestion_tables import SuggestionRow
 from sonder.graph.tables import LinkRow
 from sonder.notes.service import worlds_of
 
-__all__ = ["NoSuchResultSetError", "ResultSets", "working_in"]
+__all__ = ["NoSuchResultSetError", "ResultSets", "switch", "working_in"]
+
+# Readers go on; your answers wait the moment the switch takes, so none is lost.
+_HOLD_WRITES = text(
+    "LOCK TABLE link, entity, mention, suggestion, decision IN EXCLUSIVE MODE"
+)
+
+# Runs in the switch's own transaction, before anything changes.
+First = Callable[[AsyncSession], Awaitable[None]]
 
 
 class NoSuchResultSetError(Exception):
@@ -63,26 +73,39 @@ class ResultSets:
                 )
             )
 
-    async def make_current(self, owner: AccountId, set_id: UUID) -> None:
+    async def make_current(
+        self, owner: AccountId, set_id: UUID, first: First | None = None
+    ) -> None:
         """Replace the current set with this one. Raises NoSuchResultSetError.
 
-        Everything AI left in the current set goes, your answers to its
-        questions and your merges with it: put them into the new set first.
-        Links you made are in no set, and stay.
+        Your approvals, rejections and merges are replayed on the new set, in
+        one transaction: see replay.py. Links you made are in no set, and stay.
         """
         async with self._database.transaction() as session:
-            locked = await session.scalar(
-                select(ResultSetRow.id)
-                .where(ResultSetRow.owner_id == owner, ResultSetRow.id == set_id)
-                .with_for_update()
-            )
-            if locked is None:
-                raise NoSuchResultSetError(set_id)
-            with in_every_set():
-                await _drop_current(session, owner)
-                await _drop_repeated_links(session, owner, set_id)
-                await _drop_links_across_worlds(session, owner, set_id)
-                await _promote(session, owner, set_id)
+            if first is not None:
+                await first(session)
+            await switch(session, self._database, owner, set_id)
+
+
+async def switch(
+    session: AsyncSession, database: Database, owner: AccountId, set_id: UUID
+) -> None:
+    """`make_current`, in a transaction the caller commits or rolls back."""
+    await session.execute(_HOLD_WRITES)
+    locked = await session.scalar(
+        select(ResultSetRow.id)
+        .where(ResultSetRow.owner_id == owner, ResultSetRow.id == set_id)
+        .with_for_update()
+    )
+    if locked is None:
+        raise NoSuchResultSetError(set_id)
+    with in_every_set():
+        yours = await remember(session, database, owner)
+        await _drop_current(session, owner)
+        await _drop_repeated_links(session, owner, set_id)
+        await _drop_links_across_worlds(session, owner, set_id)
+        await _promote(session, owner, set_id)
+        await replay(session, database, owner, yours)
 
 
 async def _drop_current(session: AsyncSession, owner: AccountId) -> None:

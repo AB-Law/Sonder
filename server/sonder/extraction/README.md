@@ -2,7 +2,8 @@
 
 Turns a note into suggested entities, links and claims. It is in the features
 layer. It holds the queue that AI work waits in, [reading a note](reading.md) and
-[matching names](matching.md). It also [suggests a space](space_suggestion.md).
+[matching names](matching.md) and
+[reading everything again](rebuild.md). It also [suggests a space](space_suggestion.md).
 After a save, the queue reads the note, matches
 its names and stores the result.
 
@@ -80,7 +81,8 @@ a lost job, [test_embedding.py](../../tests/extraction/test_embedding.py)
 what is kept for search by meaning, and [test_linking.py](../../tests/extraction/test_linking.py) the
 whole task against pretend models (SAVE-5, EXTR-3, EXTR-4).
 [Reading a note](reading.md#tests) covers EXTR-1, 2, 5 and 6.
-[Related notes](relating.md) covers CONN-1 and PRIV-2. REVW-3 comes later.
+[Related notes](relating.md) covers CONN-1 and PRIV-2, and
+[reading everything again](rebuild.md#tests) REVW-3 and REVW-4.
 
 ## Where to look next
 

@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 
 from sonder.ai_gateway.service import (
+    AccountModels,
     CloudSettings,
     GatewayError,
     KeyVault,
@@ -13,7 +14,13 @@ from sonder.api.ai_jobs import ai_jobs_router
 from sonder.api.ai_local import ai_local_router
 from sonder.api.found import found_refused, found_router
 from sonder.api.questions import questions_router
+from sonder.api.rebuild import rebuild_refused, rebuild_router
 from sonder.database.service import Database
+from sonder.extraction.rebuild_service import (
+    RebuildError,
+    RebuildEstimates,
+    Rebuilds,
+)
 from sonder.extraction.service import NoteStates, UnfinishedJobs
 from sonder.graph.service import (
     Answers,
@@ -44,3 +51,11 @@ def add_ai_routes(app: FastAPI, database: Database, settings: Settings) -> None:
     )
     app.include_router(found)
     app.include_router(questions_router(Answers(database)))
+    _add_rebuild(app, database, settings)
+
+
+def _add_rebuild(app: FastAPI, database: Database, settings: Settings) -> None:
+    models = AccountModels(database, settings)
+    app.add_exception_handler(RebuildError, rebuild_refused)
+    rebuilds = Rebuilds(database, models)
+    app.include_router(rebuild_router(rebuilds, RebuildEstimates(database, models)))

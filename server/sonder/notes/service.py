@@ -14,7 +14,12 @@ from sonder.notes.archive_service import read_notes_archive
 from sonder.notes.conflict_schemas import Choice, Conflict, ConflictChangedError
 from sonder.notes.conflict_service import Conflicts
 from sonder.notes.copying import copy_note
-from sonder.notes.current_state import CurrentNote, current_note, every_note_id
+from sonder.notes.current_state import (
+    CurrentNote,
+    current_note,
+    current_versions,
+    every_note_id,
+)
 from sonder.notes.daily_repository import journal_notes as journal_notes_in
 from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError, WrittenDays
 from sonder.notes.daily_service import DailyPages
@@ -203,6 +208,7 @@ __all__ = [
     "asks_for_exact_words",
     "copy_note",
     "current_note",
+    "current_versions",
     "delete_note",
     "ensure_note_types",
     "every_note_id",
