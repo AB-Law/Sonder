@@ -27,7 +27,7 @@ waiting or has failed.
   until you leave the screen.
 - Why a job waits is worked out from the local model and the limit. The job
   itself does not say which model it will use.
-- "Read everything again" from the design is left out until that screen exists.
+- "Read everything again" has a screen of its own: [rebuild](rebuild/README.md).
 
 ## Tests
 
