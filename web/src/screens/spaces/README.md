@@ -14,6 +14,8 @@ overview at `/#spaces/<id>`, in [overview](overview), with its timeline at
 - The overview lists each block's notes, in the space's order. "Arrange" shows
   Move up, Move down and Remove on each block; a removal can be undone.
 - "+ Add block" offers the note types that have no block yet.
+- While status labels are on, each note shows its status and a list filters
+  by it.
 - "+ New" under a block makes a note of that type in the space and opens it.
 - "Space settings" renames, keeps separate, switches status labels and the
   timeline, and removes the space. Shared notes are listed to be taken out.
@@ -31,7 +33,6 @@ overview at `/#spaces/<id>`, in [overview](overview), with its timeline at
 - Keep separate and Remove ask first. The design's choice to copy a shared note
   is not built, as the server does not copy.
 - A date is typed as "14 October 1912", "October 1912" or "1912".
-- Not shown yet: status labels.
 - From the design, not shown yet: when a space was last edited (the server does
   not say) and a copy of the list kept on the device.
 - The note count is one request per space. That is fine for one person's spaces.

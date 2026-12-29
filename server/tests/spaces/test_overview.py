@@ -93,8 +93,13 @@ def test_a_block_shows_only_its_spaces_notes_of_its_type(me: TestClient) -> None
     [block] = overview(me, space)
 
     assert block["notes"] == [
-        {"id": maya, "name": "Maya", "preview": "Keeps the salt ledger."},
-        {"id": minister, "name": "The minister", "preview": ""},
+        {
+            "id": maya,
+            "name": "Maya",
+            "preview": "Keeps the salt ledger.",
+            "status": None,
+        },
+        {"id": minister, "name": "The minister", "preview": "", "status": None},
     ]
 
 
@@ -109,7 +114,9 @@ def test_a_block_follows_its_notes(me: TestClient) -> None:
 
     characters, places, *_ = overview(me, space)
     assert characters["notes"] == []
-    assert places["notes"] == [{"id": note, "name": "Maya", "preview": ""}]
+    assert places["notes"] == [
+        {"id": note, "name": "Maya", "preview": "", "status": None}
+    ]
 
 
 def test_a_type_has_one_block_at_most(me: TestClient) -> None:

@@ -34,7 +34,8 @@ be imported again, so it also holds:
 - what you rejected, in `decisions`
 - map positions
 - who may read each note
-- spaces with their switches, blocks and whether each is kept separate, and
+- spaces with their switches, blocks and whether each is kept separate, their
+  notes with each one's status, and
   their timelines, which the Markdown export leaves out
 - the values of a note's earlier types
 

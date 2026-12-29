@@ -2,13 +2,13 @@
 
 Spaces, their templates, status and timelines. A story is one use of a space.
 It is in the knowledge layer. So far it holds spaces, the notes in them,
-their switches, [separate worlds](separate_worlds.md) and their
+their switches, [separate worlds](separate_worlds.md), [status labels](status.md) and their
 [timelines](timeline.md).
 
 ## Public functions
 
 Other modules use only [service.py](service.py): the `Spaces` and `Timeline`
-classes, and the data and errors in [schemas.py](schemas.py) and
+classes (and `Statuses`, see [status.md](status.md)), and the data and errors in [schemas.py](schemas.py) and
 [timeline_schemas.py](timeline_schemas.py).
 
 | Method | Does |

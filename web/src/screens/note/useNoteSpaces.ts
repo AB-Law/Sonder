@@ -9,6 +9,7 @@ import {
   type Filed,
   type Space,
 } from "../../shared/spaceApi";
+import { announceSpacesChanged } from "../../shared/spacesChanged";
 import { useLoad } from "../../shared/useLoad";
 
 export interface NoteSpacesState {
@@ -37,6 +38,7 @@ export function useNoteSpaces(noteId: string) {
     const result = await sent;
     if (result === "done" && state.kind === "ready") {
       replace({ all: state.value.all, joined });
+      announceSpacesChanged();
       setMessage({ words: "Saved", failed: false });
       return "";
     }

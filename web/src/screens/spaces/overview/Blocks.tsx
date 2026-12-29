@@ -12,8 +12,10 @@ import { BlockList } from "./BlockList";
 import { blockName } from "./blockNames";
 import type { Overview } from "./overviewApi";
 import { SpaceSettings } from "./SpaceSettings";
+import { StatusFilter } from "./StatusFilter";
 import { useArranging, type Arranging } from "./useArranging";
 import { useNewNote } from "./useNewNote";
+import { useStatusFilter } from "./useStatusFilter";
 
 const ACT = `${BUTTON} aria-disabled:cursor-default aria-disabled:opacity-55`;
 
@@ -157,6 +159,7 @@ export function Blocks({ shown, onStored }: Props) {
   const arranging = useArranging(shown, onStored);
   const [arrange, setArrange] = useState(false);
   const newNote = useNewNote(space.id);
+  const { labels, wanted, choose } = useStatusFilter(space);
   const editing = arrange && blocks.length > 0;
   const used = new Set(blocks.map((block) => block.note_type_id));
 
@@ -183,7 +186,11 @@ export function Blocks({ shown, onStored }: Props) {
       {newNote.failed && (
         <Notice>The new note was not saved. Try again.</Notice>
       )}
+      {labels && blocks.length > 0 && !editing && (
+        <StatusFilter wanted={wanted} onChange={choose} />
+      )}
       <BlockList
+        wanted={wanted}
         blocks={blocks}
         editing={editing}
         arranging={arranging}

@@ -3,7 +3,9 @@ import type { MouseEvent } from "react";
 import type { BlockNote, OverviewBlock } from "../../../api/client";
 import { BUTTON } from "../../../shared/controlStyles";
 import { notePath, openNote } from "../../../shared/noteAddress";
+import { StatusLabel } from "../../../shared/StatusLabel";
 import { blockName } from "./blockNames";
+import type { Wanted } from "./StatusFilter";
 import type { Arranging } from "./useArranging";
 
 const ACT = `${BUTTON} aria-disabled:cursor-default aria-disabled:opacity-55`;
@@ -17,30 +19,44 @@ function open(event: MouseEvent, id: string) {
   openNote(id);
 }
 
-function Notes({ block }: { block: OverviewBlock }) {
-  if (block.notes.length === 0) {
+interface NotesProps {
+  block: OverviewBlock;
+  wanted: Wanted;
+}
+
+function Notes({ block, wanted }: NotesProps) {
+  const notes = wanted
+    ? block.notes.filter((note) => note.status === wanted)
+    : block.notes;
+  if (notes.length === 0) {
+    const kind = block.type_name.toLowerCase();
     return (
       <p className="border-t border-line px-2.5 py-2 text-quiet">
-        No {block.type_name.toLowerCase()} yet.
+        {block.notes.length === 0
+          ? `No ${kind} yet.`
+          : `No ${kind} has this status.`}
       </p>
     );
   }
   return (
     <ul>
-      {block.notes.map((note: BlockNote) => (
+      {notes.map((note: BlockNote) => (
         <li
           key={note.id}
           className="border-t border-line px-2.5 py-2 wrap-anywhere"
         >
-          <a
-            href={notePath(note.id)}
-            className="flex min-h-11 items-center font-writing text-xl"
-            onClick={(event) => {
-              open(event, note.id);
-            }}
-          >
-            {note.name || "Untitled"}
-          </a>
+          <div className="flex items-center justify-between gap-3">
+            <a
+              href={notePath(note.id)}
+              className={`flex min-h-11 min-w-0 items-center font-writing text-xl ${note.status === "discarded" ? "text-quiet" : ""}`}
+              onClick={(event) => {
+                open(event, note.id);
+              }}
+            >
+              {note.name || "Untitled"}
+            </a>
+            {note.status && <StatusLabel status={note.status} />}
+          </div>
           {note.preview && <p className="line-clamp-1">{note.preview}</p>}
         </li>
       ))}
@@ -109,11 +125,14 @@ interface Props {
   /** While arranging, each block shows its buttons and not its notes. */
   editing: boolean;
   arranging: Arranging;
+  /** Only notes with this status are listed. */
+  wanted: Wanted;
   /** "+ New" was pressed under the block of this type. */
   onNew: (typeId: string) => void;
 }
 
-export function BlockList({ blocks, editing, arranging, onNew }: Props) {
+export function BlockList(props: Props) {
+  const { blocks, editing, arranging, wanted, onNew } = props;
   return (
     <div>
       {blocks.map((block, index) => (
@@ -137,7 +156,7 @@ export function BlockList({ blocks, editing, arranging, onNew }: Props) {
           </header>
           {!editing && (
             <>
-              <Notes block={block} />
+              <Notes block={block} wanted={wanted} />
               <button
                 type="button"
                 className="min-h-11 cursor-pointer px-2.5 text-sm font-medium text-accent wrap-anywhere aria-disabled:cursor-default aria-disabled:opacity-55"

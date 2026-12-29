@@ -11,7 +11,7 @@ what works today.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [DayEditor.tsx](DayEditor.tsx): the [daily page](../today/README.md)'s editor.
 - [Labels and type](labels-and-type.md): the Details panel. [Who may read](who-may-read.md).
-- [Write, Split and Map](views.md): the view switch.
+- [Write, Split and Map](views.md). [Status](NoteStatusRow.tsx) in spaces.
 - [Map](map/README.md): what the note links to, as boxes.
   [Links](links.md): the @ picker.
 - [extensions.ts](extensions.ts): what a note may hold;

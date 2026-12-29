@@ -31,7 +31,7 @@ function Switches({ space, settings, onSeparate }: Props) {
       />
       <SettingSwitch
         name="Status labels"
-        meaning="Mark each note draft, canon or discarded. The labels are coming later."
+        meaning="Mark each note draft, canon or discarded. Turning it off keeps them."
         checked={on.status}
         stuck={false}
         onPress={() => void settings.flip({ ...on, status: !on.status })}
