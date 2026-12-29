@@ -41,8 +41,8 @@ def journey(two_accounts: Settings) -> Callable[[Journey], None]:
                 async with database.transaction() as session:
                     await session.execute(
                         text(
-                            "TRUNCATE object, entity, ai_call, ai_key, ai_setting, "
-                            "procrastinate_jobs CASCADE"
+                            "TRUNCATE object, entity, decision, ai_set, ai_call, "
+                            "ai_key, ai_setting, procrastinate_jobs CASCADE"
                         )
                     )
                 await steps(Sonder(two_accounts, database))
