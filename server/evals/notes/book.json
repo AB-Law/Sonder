@@ -69,7 +69,8 @@
         "name": "cuts into deep sleep",
         "also": [
           "poor sleep",
-          "less deep sleep"
+          "less deep sleep",
+          "deep sleep"
         ]
       }
     ],
@@ -95,6 +96,16 @@
         "who": "person.john-williams",
         "type": "person",
         "name": "John Williams"
+      },
+      {
+        "who": "idea.quiet-life",
+        "type": "idea",
+        "name": "one quiet thing",
+        "also": [
+          "quiet life",
+          "a quiet life",
+          "mostly forgotten"
+        ]
       }
     ],
     "links": [
@@ -128,7 +139,10 @@
         "type": "idea",
         "name": "honorable harvest",
         "also": [
-          "the honorable harvest"
+          "the honorable harvest",
+          "take only what you need",
+          "leave seed for next year",
+          "take only what you need, and leave seed for next year"
         ]
       }
     ],
@@ -166,7 +180,17 @@
         "name": "lamp came before everything",
         "also": [
           "duty",
-          "a keeper's duty"
+          "a keeper's duty",
+          "keepers' rules",
+          "the keepers' rules"
+        ]
+      },
+      {
+        "who": "idea.lighthouses",
+        "type": "idea",
+        "name": "lighthouses",
+        "also": [
+          "Scotland's lighthouses"
         ]
       }
     ],

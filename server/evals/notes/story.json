@@ -102,6 +102,15 @@
         "who": "place.saltmarsh",
         "type": "place",
         "name": "Saltmarsh"
+      },
+      {
+        "who": "idea.being-noticed",
+        "type": "idea",
+        "name": "wonder what he was thinking",
+        "also": [
+          "being thought about",
+          "attention"
+        ]
       }
     ],
     "links": []
@@ -243,7 +252,8 @@
         "name": "chapel",
         "also": [
           "the chapel",
-          "Saltmarsh chapel"
+          "Saltmarsh chapel",
+          "chapel at Saltmarsh"
         ]
       },
       {
@@ -284,6 +294,15 @@
         "who": "person.wren",
         "type": "person",
         "name": "Wren"
+      },
+      {
+        "who": "idea.unknown-time",
+        "type": "idea",
+        "name": "illegal to know the time",
+        "also": [
+          "knowing the time",
+          "knowing the time is illegal"
+        ]
       }
     ],
     "links": [
