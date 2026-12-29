@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.graph import reason_service
 from sonder.graph.archive_schemas import GraphArchive
+from sonder.graph.connection_archive import restore_connections
 from sonder.graph.found_schemas import Decision
 from sonder.graph.found_tables import DecisionRow, EntityRow, MentionRow
 from sonder.graph.suggestion_tables import SuggestionRow
@@ -20,6 +21,7 @@ async def restore_graph_archive(
 ) -> None:
     """Restore the notes first: everything here belongs to one of them."""
     await _restore_found(session, owner, archive)
+    restore_connections(session, owner, archive.connections)
     session.add_all(
         DecisionRow(
             id=choice.id,

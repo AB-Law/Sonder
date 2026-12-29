@@ -37,18 +37,23 @@ class NoteTask(Protocol):
 
 
 @runtime_checkable
-class CopyTask(NoteTask, Protocol):
-    """A task that keeps a local, free copy of a note, such as its meaning.
-
-    It costs nothing to make again, so the worker fills in what is missing when
-    it starts, and the copy goes when the note is marked "no AI".
-    """
+class Withdraws(NoteTask, Protocol):
+    """A task that keeps words from a note, which go when it is marked "no AI"."""
 
     async def withdraw(
         self, session: AsyncSession, owner: AccountId, note_id: UUID
     ) -> None:
         """Remove what was kept from the note."""
         ...
+
+
+@runtime_checkable
+class CopyTask(Withdraws, Protocol):
+    """A task that keeps a local, free copy of a note, such as its meaning.
+
+    It costs nothing to make again, so the worker fills in what is missing when
+    it starts, and the copy goes when the note is marked "no AI".
+    """
 
     async def outdated(self, owner: AccountId) -> Collection[UUID]:
         """The notes whose copy must be made again, such as for a new model."""

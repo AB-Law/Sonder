@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.extraction import repository
-from sonder.extraction.schemas import CopyTask, NoteTask, Status
+from sonder.extraction.schemas import CopyTask, NoteTask, Status, Withdraws
 from sonder.extraction.wanting import Wish, want
 from sonder.notes.service import PrivacyLevel, current_note, every_note_id
 
@@ -20,12 +20,12 @@ async def withdraw_forbidden(
     note_id: UUID,
     tasks: Collection[NoteTask],
 ) -> None:
-    """Remove every copy of a note that is now marked "no AI"."""
+    """Remove what was kept of a note that is now marked "no AI"."""
     note = await current_note(session, owner, note_id)
     if note is None or note.level is not PrivacyLevel.NO_AI:
         return
     for task in tasks:
-        if not isinstance(task, CopyTask):
+        if not isinstance(task, Withdraws):
             continue
         await task.withdraw(session, owner, note_id)
         # So that the copy is made again if AI is allowed again.

@@ -3,6 +3,7 @@
 from datetime import datetime
 from uuid import UUID
 
+from sonder.graph.connection_schemas import ArchivedConnection
 from sonder.graph.found_schemas import FoundKind
 from sonder.graph.reason_service import Reason
 from sonder.graph.schemas import Frozen, Link, MapPosition
@@ -69,3 +70,5 @@ class GraphArchive(Frozen):
     entities: tuple[ArchivedEntity, ...] = ()
     mentions: tuple[ArchivedMention, ...] = ()
     suggestions: tuple[ArchivedSuggestion, ...] = ()
+    # Older exports have none.
+    connections: tuple[ArchivedConnection, ...] = ()
