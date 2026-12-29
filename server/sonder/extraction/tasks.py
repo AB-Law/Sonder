@@ -1,8 +1,18 @@
 """The AI tasks this copy of Sonder runs on notes."""
 
+import httpx2
+
+from sonder.ai_gateway.service import AccountModels
+from sonder.database.service import Database
+from sonder.extraction.linking import ReadAndLink
 from sonder.extraction.schemas import NoteTask
+from sonder.settings import Settings
 
 
-def note_tasks() -> tuple[NoteTask, ...]:
-    """None yet. A feature adds its task here."""
-    return ()
+def note_tasks(
+    database: Database,
+    settings: Settings,
+    transport: httpx2.AsyncBaseTransport | None = None,
+) -> tuple[NoteTask, ...]:
+    """A feature adds its task here. The transport is for tests."""
+    return (ReadAndLink(database, AccountModels(database, settings, transport)),)

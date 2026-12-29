@@ -51,7 +51,9 @@ async def run_worker(
 ) -> None:
     """Run queued jobs. With wait=False, stop as soon as none is ready."""
     database = Database(settings.database_url)
-    queue = AiQueue(database, note_tasks() if tasks is None else tasks, timing)
+    if tasks is None:
+        tasks = note_tasks(database, settings)
+    queue = AiQueue(database, tasks, timing)
     app = create_worker_app(settings, queue)
     try:
         async with app.open_async():

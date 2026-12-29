@@ -27,13 +27,14 @@ async def compare(
     unsure = (Verdict.UNSURE,) * len(candidates)
     if len(candidates) > MOST_COMPARED or not all(c.passages for c in candidates):
         return unsure
-    keys = [key for candidate in candidates for key in candidate.passages]
+    # A note and an item can be shown by one paragraph. The gateway sends it once.
+    keys = list(dict.fromkeys(key for c in candidates for key in c.passages))
     request = AiRequest(task=TASK, passages=(found, *keys))
     said = (await _ask(gateway, owner, request)).verdicts
     if len(said) != len(keys):
         return unsure
-    verdicts = iter(said)
-    return tuple(_one([next(verdicts) for _ in c.passages]) for c in candidates)
+    verdicts = dict(zip(keys, said, strict=True))
+    return tuple(_one([verdicts[key] for key in c.passages]) for c in candidates)
 
 
 def _one(said: list[Verdict]) -> Verdict:

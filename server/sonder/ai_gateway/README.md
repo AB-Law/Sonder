@@ -14,6 +14,7 @@ Other modules use only [service.py](service.py).
 | `CloudSettings` | Saves, tests and removes [keys](cloud-models.md), and chooses the model |
 | `CloudSettings.cloud_model(owner)` | The chosen cloud model, or nothing without its key |
 | `CloudSettings.spending(owner)` | This month's cost against the [cap](spending.md) |
+| `AccountModels.gateway(owner)` | A gateway to that account's own models |
 | `LocalSettings` | Says whether the [local model](local-model.md) runs, and keeps the choice |
 
 An `AiRequest` is a task name and passage IDs. Every refusal is a `GatewayError`.
@@ -25,6 +26,7 @@ one run by [Ollama](local-model.md), `cloud_model` one of a
 
 - [routing.py](routing.py): where a request may go, with no database.
 - [gateway.py](gateway.py): reading, calling and recording.
+- [account_models.py](account_models.py): which models an account can use.
 - [providers.py](providers.py) and [stand_in.py](stand_in.py): models.
 - [ollama.py](ollama.py), [ollama_messages.py](ollama_messages.py) and
   [local_models.py](local_models.py): the [local model](local-model.md).
@@ -54,8 +56,8 @@ one run by [Ollama](local-model.md), `cloud_model` one of a
 - A provider's own error is dropped, because it may quote the text sent.
 - `ai_call` names no note, so deleting a note does not lower the recorded spend.
   It is left out of the export.
-- [Extraction](../extraction/README.md) asks the gateway, but no job runs it yet.
-  The endpoints only manage [keys and the cloud model](../api/ai.py) and the
+- The worker's [AI jobs](../extraction/README.md) ask the gateway. The
+  endpoints only manage [keys and the cloud model](../api/ai.py) and the
   [local model](../api/ai_local.py).
 
 ## Tests

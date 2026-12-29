@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.ai_gateway.service import ModelUnavailableError, NoAiError
 from sonder.database.service import Database
 from sonder.extraction import repository
+from sonder.extraction.findings import NoteChangedError
 from sonder.extraction.schemas import JobKey, NoteTask, Status, Store, Timing
 from sonder.extraction.tables import AiJobRow
 from sonder.extraction.wanting import Wish, schedule, want
@@ -34,6 +35,9 @@ class JobRun:
         try:
             store = await self._task.read(self._key.owner, note)
             await self._keep(note.version.id, store)
+        except NoteChangedError:
+            # Saved while it was read. That is not a failure.
+            await self._read_newest()
         except NoAiError:
             await self._cancel()
         except ModelUnavailableError:
@@ -72,6 +76,11 @@ class JobRun:
             else:
                 await store(session)
                 row.status = Status.DONE.value
+
+    async def _read_newest(self) -> None:
+        async with self._database.transaction() as session:
+            if await self._row(session):
+                await self._queue_newest(session)
 
     async def _cancel(self) -> None:
         async with self._database.transaction() as session:

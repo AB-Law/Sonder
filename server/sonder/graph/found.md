@@ -10,6 +10,7 @@ The `Findings` class, from [service.py](service.py).
 | Method | Does |
 | --- | --- |
 | `store(owner, NoteFindings)` | Replaces what one note holds with this |
+| `store_in(session, owner, NoteFindings)` | The same, in the caller's transaction |
 | `of_note(owner, note_id)` | Found items and AI links, each with its privacy level |
 | `reject_mention(owner, mention_id)` | Removes an item from a note for good |
 
