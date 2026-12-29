@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import type { SharedNote, SharedReason } from "../../../api/client";
 import { BUTTON } from "../../../shared/controlStyles";
+import { useModalDialog } from "../../../shared/useModalDialog";
 import { takeOut } from "./settingsApi";
 
 const REASONS: Record<SharedReason, string> = {
@@ -50,13 +51,9 @@ interface Props {
 
 /** Why the space cannot be kept separate yet: the notes it shares. */
 export function SplitDialog({ spaceId, notes, onTaken, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const { close, dialogProps } = useModalDialog(onClose);
   const [left, setLeft] = useState(notes);
   const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
 
   async function take(noteId: string) {
     setFailed(false);
@@ -66,16 +63,15 @@ export function SplitDialog({ spaceId, notes, onTaken, onClose }: Props) {
     }
     setLeft((now) => now.filter((note) => note.id !== noteId));
     // The pressed button has gone, so the keyboard stays in the dialog.
-    dialog.current?.focus();
+    dialogProps.ref.current?.focus();
     onTaken();
   }
 
   return (
     <dialog
-      ref={dialog}
+      {...dialogProps}
       tabIndex={-1}
       aria-labelledby="split-name"
-      onClose={onClose}
       className="m-auto w-[min(26rem,calc(100%-2rem))] rounded-xl border border-line bg-page p-5 text-ink backdrop:bg-black/50"
     >
       <h2 id="split-name" className="font-writing text-2xl">
@@ -97,11 +93,7 @@ export function SplitDialog({ spaceId, notes, onTaken, onClose }: Props) {
         </p>
       )}
       <div className="flex justify-end">
-        <button
-          type="button"
-          className={BUTTON}
-          onClick={() => dialog.current?.close()}
-        >
+        <button type="button" className={BUTTON} onClick={close}>
           Close
         </button>
       </div>

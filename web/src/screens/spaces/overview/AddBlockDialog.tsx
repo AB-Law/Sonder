@@ -1,7 +1,6 @@
-import { useEffect, useRef } from "react";
-
 import type { NoteType } from "../../../api/client";
 import { BUTTON } from "../../../shared/controlStyles";
+import { useModalDialog } from "../../../shared/useModalDialog";
 import { blockName } from "./blockNames";
 
 interface Props {
@@ -13,17 +12,12 @@ interface Props {
 
 /** Which kind of note the new block lists. It opens as soon as it is rendered. */
 export function AddBlockDialog({ types, onPick, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
+  const { close, dialogProps } = useModalDialog(onClose);
 
   return (
     <dialog
-      ref={dialog}
+      {...dialogProps}
       aria-labelledby="add-block-name"
-      onClose={onClose}
       className="m-auto w-[min(26rem,calc(100%-2rem))] rounded-xl border border-line bg-page p-5 text-ink backdrop:bg-black/50"
     >
       <h2 id="add-block-name" className="font-writing text-2xl">
@@ -41,7 +35,7 @@ export function AddBlockDialog({ types, onPick, onClose }: Props) {
             type="button"
             className="min-h-11 cursor-pointer border-t border-line px-2 text-left wrap-anywhere hover:bg-panel"
             onClick={() => {
-              dialog.current?.close();
+              close();
               onPick(type);
             }}
           >
@@ -50,11 +44,7 @@ export function AddBlockDialog({ types, onPick, onClose }: Props) {
         ))}
       </div>
       <div className="flex justify-end">
-        <button
-          type="button"
-          className={BUTTON}
-          onClick={() => dialog.current?.close()}
-        >
+        <button type="button" className={BUTTON} onClick={close}>
           Cancel
         </button>
       </div>
