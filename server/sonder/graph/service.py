@@ -7,10 +7,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph import decisions, repository
+from sonder.graph.answering import Answers
 from sonder.graph.archive import read_decisions, read_graph_archive
 from sonder.graph.archive_schemas import (
     ArchivedEntity,
     ArchivedMention,
+    ArchivedSuggestion,
     GraphArchive,
 )
 from sonder.graph.copying import copy_links
@@ -37,6 +39,7 @@ from sonder.graph.found_schemas import (
     MentionNotFoundError,
     NewAiLink,
     NewMention,
+    NewSuggestion,
     NoteFindings,
     NothingRejectedError,
     QuoteNotInNoteError,
@@ -44,12 +47,14 @@ from sonder.graph.found_schemas import (
 )
 from sonder.graph.known_items import KnownItem, KnownItems
 from sonder.graph.maps import NoteMaps
+from sonder.graph.merging import Merging
 from sonder.graph.putting_back import (
     PuttingBack,
     RemovedItem,
     RemovedLink,
     RemovedPlace,
 )
+from sonder.graph.questions import Questions
 from sonder.graph.restore import restore_graph_archive
 from sonder.graph.schemas import (
     Backlink,
@@ -70,6 +75,14 @@ from sonder.graph.schemas import (
     UnknownParagraphError,
 )
 from sonder.graph.separation import linked_outside
+from sonder.graph.suggestion_schemas import (
+    CannotMergeError,
+    CannotSplitError,
+    EntityNotFoundError,
+    Question,
+    SuggestionNotFoundError,
+    SuggestionState,
+)
 from sonder.graph.tables import LinkRow
 from sonder.graph.views import to_link
 from sonder.notes.service import MAIN_WORLD_ID, NoteReferences
@@ -77,11 +90,16 @@ from sonder.notes.service import MAIN_WORLD_ID, NoteReferences
 __all__ = [
     "NAME_LENGTH",
     "AiLink",
+    "Answers",
     "ArchivedEntity",
     "ArchivedMention",
+    "ArchivedSuggestion",
     "Backlink",
     "BoxPosition",
+    "CannotMergeError",
+    "CannotSplitError",
     "Decision",
+    "EntityNotFoundError",
     "Findings",
     "FindingsError",
     "FoundAcrossWorldsError",
@@ -107,9 +125,11 @@ __all__ = [
     "ListedLink",
     "MapPosition",
     "MentionNotFoundError",
+    "Merging",
     "NewAiLink",
     "NewLink",
     "NewMention",
+    "NewSuggestion",
     "NoteFindings",
     "NoteMaps",
     "NothingRejectedError",
@@ -117,11 +137,15 @@ __all__ = [
     "OutgoingLink",
     "Place",
     "PuttingBack",
+    "Question",
+    "Questions",
     "QuoteNotInNoteError",
     "RemovedItem",
     "RemovedLink",
     "RemovedPlace",
     "ReviewState",
+    "SuggestionNotFoundError",
+    "SuggestionState",
     "UnknownEntityError",
     "UnknownParagraphError",
     "copy_links",

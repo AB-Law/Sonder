@@ -12,9 +12,16 @@ from sonder.api.ai import ai_refused, ai_router
 from sonder.api.ai_jobs import ai_jobs_router
 from sonder.api.ai_local import ai_local_router
 from sonder.api.found import found_refused, found_router
+from sonder.api.questions import questions_router
 from sonder.database.service import Database
 from sonder.extraction.service import NoteStates, UnfinishedJobs
-from sonder.graph.service import Findings, FindingsError, FoundLists, PuttingBack
+from sonder.graph.service import (
+    Answers,
+    Findings,
+    FindingsError,
+    FoundLists,
+    PuttingBack,
+)
 from sonder.notes.service import NotePrivacy, NoteReferences
 from sonder.settings import Settings
 
@@ -36,3 +43,4 @@ def add_ai_routes(app: FastAPI, database: Database, settings: Settings) -> None:
         PuttingBack(database),
     )
     app.include_router(found)
+    app.include_router(questions_router(Answers(database)))

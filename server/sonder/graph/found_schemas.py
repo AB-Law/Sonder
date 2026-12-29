@@ -39,12 +39,25 @@ class NewAiLink(Frozen):
     quote: str = Field(min_length=1)
 
 
+class NewSuggestion(Frozen):
+    """A name in a paragraph that may mean a note or an item you already have."""
+
+    kind: FoundKind
+    name: str = Field(min_length=1, max_length=NAME_LENGTH, pattern=r"\S")
+    passage_id: UUID
+    quote: str = Field(min_length=1)
+    target_note_id: UUID | None = None
+    target_entity_id: UUID | None = None
+
+
 class NoteFindings(Frozen):
     """Everything found in one note. It takes the place of what was there."""
 
     note_id: UUID
     mentions: tuple[NewMention, ...] = ()
     links: tuple[NewAiLink, ...] = ()
+    # What AI was not sure of. Unlike the rest, these add up.
+    suggestions: tuple[NewSuggestion, ...] = ()
 
 
 class FoundMention(Frozen):
@@ -54,6 +67,8 @@ class FoundMention(Frozen):
     entity_id: UUID
     kind: FoundKind
     name: str
+    # The name this note has it by, where that differs after a merge.
+    as_name: str
     passage_id: UUID
     quote: str
     level: PrivacyLevel

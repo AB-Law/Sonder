@@ -53,8 +53,11 @@ from [note_state.py](../extraction/note_state.py).
 
 - Storing the same findings again changes nothing, and keeps the IDs.
 - With no match given, a name is a new item, unless this note already had one
-  of that kind and name. Items are never merged here.
-- An item no note mentions is removed, with its name.
+  of that kind and name. Items are never merged here, only by
+  [an answer or by hand](merging.md).
+- A [merged](merging.md) item is shown as one, under the name of the one kept.
+- An item no note mentions is removed, with its name, unless one merged into it
+  is still mentioned.
 - Removing an AI link rejects the pair of notes, whichever way round and
   whatever kind. Renaming one makes it yours, and takes it off its paragraph, so
   the editor does not remove it as a link missing from the text.
@@ -62,7 +65,7 @@ from [note_state.py](../extraction/note_state.py).
   not matter.
 - When a note moves to another world its items move with it. One that other
   notes still mention is parted in two, by the database.
-- Deleting a note removes its mentions, links and rejections.
+- Deleting a note removes its mentions, links, rejections and questions.
 - An AI link whose paragraph is gone is not readable by any model.
 
 ## Tests

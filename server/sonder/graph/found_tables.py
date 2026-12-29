@@ -26,6 +26,10 @@ class EntityRow(Base):
     __table_args__ = (
         CheckConstraint("kind IN ('person', 'place', 'idea')", name="known_kind"),
         UniqueConstraint("owner_id", "id"),
+        ForeignKeyConstraint(
+            ["owner_id", "merged_into"], ["entity.owner_id", "entity.id"]
+        ),
+        Index(None, "merged_into"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
@@ -35,6 +39,9 @@ class EntityRow(Base):
     world_id: Mapped[UUID]
     # The one it was parted from, when its notes went to different worlds.
     split_from: Mapped[UUID | None]
+    # The item it is now part of, if you or an answer merged it.
+    merged_into: Mapped[UUID | None]
+    merged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
