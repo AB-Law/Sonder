@@ -6,7 +6,8 @@ from uuid import UUID
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
-from sonder.extraction import repository
+from sonder.extraction import copies, repository
+from sonder.extraction.embedding import EmbedNote
 from sonder.extraction.findings import (
     Findings,
     FoundItem,
@@ -21,6 +22,7 @@ from sonder.extraction.reader import NoteReader
 from sonder.extraction.running import JobRun
 from sonder.extraction.schemas import (
     AI_JOB,
+    CopyTask,
     FailedJob,
     JobKey,
     NoteTask,
@@ -50,8 +52,7 @@ class AiQueue:
 
     async def note_saved(self, owner: AccountId, note_id: UUID) -> None:
         """Start, or restart, the wait for a pause in writing."""
-        async with self._database.transaction() as session:
-            await want(session, self._paused(owner, note_id), self._tasks)
+        await self._bring_up_to_date(owner, note_id)
 
     async def privacy_changed(self, owner: AccountId, note_id: UUID) -> None:
         """Cancel the jobs of a note now marked "no AI", or bring them back.
@@ -59,8 +60,11 @@ class AiQueue:
         Other changes need nothing here: the gateway checks who may read the
         text when the model is called, not when the job is queued.
         """
-        async with self._database.transaction() as session:
-            await want(session, self._paused(owner, note_id), self._tasks)
+        await self._bring_up_to_date(owner, note_id)
+
+    async def catch_up(self, owner: AccountId) -> None:
+        """Queue copies that are missing or out of date. Costs no money."""
+        await copies.catch_up(self._database, owner, self._tasks.values())
 
     async def queue_all(self, owner: AccountId) -> int:
         """Queue every note that has not had each task, and failed ones again.
@@ -76,6 +80,12 @@ class AiQueue:
             async with self._database.transaction() as session:
                 await want(session, wish, self._tasks)
         return len(note_ids)
+
+    async def _bring_up_to_date(self, owner: AccountId, note_id: UUID) -> None:
+        async with self._database.transaction() as session:
+            await want(session, self._paused(owner, note_id), self._tasks)
+            tasks = self._tasks.values()
+            await copies.withdraw_forbidden(session, owner, note_id, tasks)
 
     def _paused(self, owner: AccountId, note_id: UUID) -> Wish:
         return Wish(owner, note_id, self._timing.pause)
@@ -99,6 +109,8 @@ class AiQueue:
 __all__ = [
     "AI_JOB",
     "AiQueue",
+    "CopyTask",
+    "EmbedNote",
     "FailedJob",
     "Findings",
     "FoundItem",

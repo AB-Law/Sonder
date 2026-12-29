@@ -93,8 +93,10 @@ class Sonder:
         return await Questions(self.database).open(OWNER, note_id)
 
     async def job(self, note_id: UUID) -> str:
-        """Where the note's AI job has got to."""
-        query = text("SELECT status FROM ai_job WHERE note_id = :note")
+        """Where the note's reading job has got to."""
+        query = text(
+            "SELECT status FROM ai_job WHERE note_id = :note AND task = 'read_and_link'"
+        )
         async with self.database.transaction() as session:
             return str(await session.scalar(query, {"note": note_id}))
 
