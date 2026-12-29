@@ -12,8 +12,9 @@ _Placed = dict[tuple[UUID, Side], list[StoredEvent]]
 def in_order(events: Sequence[StoredEvent]) -> list[StoredEvent]:
     """Earliest first. Give them oldest first: that settles every tie.
 
-    Dated events go by date. An event with none sits right before or after the
-    one it names, and moves with it. Events in a circle are left out.
+    Dated events go by date, ties as they were added. An event with none sits
+    right before or after the one it names, and moves with it. Of those on the
+    same side, the newest sits closest to it. Events in a circle are left out.
     """
     placed: _Placed = defaultdict(list)
     for event in events:
@@ -39,7 +40,8 @@ def _unfold(dated: list[StoredEvent], placed: _Placed) -> list[StoredEvent]:
             continue
         after = placed.get((event.id, Side.AFTER), [])
         before = placed.get((event.id, Side.BEFORE), [])
-        waiting.extend((other, False) for other in reversed(after))
+        # Oldest first here, so the newest comes out right after its anchor.
+        waiting.extend((other, False) for other in after)
         waiting.append((event, True))
         waiting.extend((other, False) for other in reversed(before))
     return ordered
