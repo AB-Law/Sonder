@@ -9,7 +9,10 @@
         "type": "idea",
         "name": "coffee",
         "also": [
-          "late coffee"
+          "late coffee",
+          "drinking coffee",
+          "stop drinking coffee",
+          "stop drinking coffee after two in the afternoon"
         ]
       },
       {
@@ -18,7 +21,8 @@
         "name": "app",
         "also": [
           "sleep app",
-          "coffee reminder app"
+          "coffee reminder app",
+          "an app"
         ]
       }
     ],
@@ -123,6 +127,15 @@
         "also": [
           "clay soil"
         ]
+      },
+      {
+        "who": "idea.waterlogging",
+        "type": "idea",
+        "name": "standing water",
+        "also": [
+          "waterlogging",
+          "water sits"
+        ]
       }
     ],
     "links": [
@@ -130,6 +143,11 @@
         "source": "compost",
         "kind": "contradicts",
         "target": "Raised beds"
+      },
+      {
+        "source": "Raised beds",
+        "kind": "relates_to",
+        "target": "standing water"
       }
     ]
   },
@@ -152,7 +170,11 @@
         "name": "Record",
         "also": [
           "recording stories",
-          "oral history"
+          "oral history",
+          "stories",
+          "her stories",
+          "Grandma Rose's stories",
+          "record Grandma Rose telling her stories"
         ]
       }
     ],
@@ -168,7 +190,9 @@
         "type": "idea",
         "name": "wait one day",
         "also": [
-          "one day rule"
+          "one day rule",
+          "wait one day before agreeing to anything new at work",
+          "waiting one day"
         ]
       }
     ],

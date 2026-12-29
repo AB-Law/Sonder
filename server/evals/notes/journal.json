@@ -25,7 +25,8 @@
         "type": "idea",
         "name": "coffee",
         "also": [
-          "late coffee"
+          "late coffee",
+          "coffee at nine"
         ]
       },
       {
@@ -72,7 +73,9 @@
         "type": "idea",
         "name": "clay",
         "also": [
-          "clay soil"
+          "clay soil",
+          "soil mostly clay",
+          "mostly clay"
         ]
       },
       {
@@ -81,7 +84,9 @@
         "name": "water sits",
         "also": [
           "waterlogging",
-          "standing water"
+          "standing water",
+          "water sits on it",
+          "water sits on it after rain"
         ]
       }
     ],
@@ -116,6 +121,11 @@
           "the bakery",
           "Kirkgate bakery"
         ]
+      },
+      {
+        "who": "place.kirkgate",
+        "type": "place",
+        "name": "Kirkgate"
       }
     ],
     "links": [
@@ -179,6 +189,14 @@
         "who": "place.whitby",
         "type": "place",
         "name": "Whitby"
+      },
+      {
+        "who": "idea.storm-1953",
+        "type": "idea",
+        "name": "storm of 1953",
+        "also": [
+          "the storm of 1953"
+        ]
       }
     ],
     "links": []
@@ -240,7 +258,19 @@
         "name": "resent",
         "also": [
           "resentment",
-          "resenting everyone"
+          "resenting everyone",
+          "resenting everyone by Thursday",
+          "resent everyone"
+        ]
+      },
+      {
+        "who": "idea.being-needed",
+        "type": "idea",
+        "name": "the one people cannot do without",
+        "also": [
+          "wanting to be the one people cannot do without",
+          "being indispensable",
+          "being needed"
         ]
       }
     ],
@@ -249,6 +279,11 @@
         "source": "saying yes to extra work",
         "kind": "causes",
         "target": "resent"
+      },
+      {
+        "source": "the one people cannot do without",
+        "kind": "causes",
+        "target": "saying yes to extra work"
       }
     ]
   },
@@ -280,7 +315,8 @@
         "name": "sleeping through the night",
         "also": [
           "better sleep",
-          "good sleep"
+          "good sleep",
+          "sleeping"
         ]
       }
     ],
@@ -379,6 +415,14 @@
         "also": [
           "the allotment"
         ]
+      },
+      {
+        "who": "idea.move-to-leeds",
+        "type": "idea",
+        "name": "move to Leeds",
+        "also": [
+          "moving to Leeds"
+        ]
       }
     ],
     "links": []
@@ -402,7 +446,9 @@
         "name": "never leave the lamp",
         "also": [
           "duty",
-          "a keeper's duty"
+          "a keeper's duty",
+          "a keeper would never leave the lamp",
+          "keeper would never leave the lamp"
         ]
       }
     ],

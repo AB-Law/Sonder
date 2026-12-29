@@ -41,7 +41,8 @@ with the [related pairs](notes/related.json). Every name, person and event in
 them is made up, except well-known books and their authors. Never add real notes.
 
 Some names are traps on purpose: Sam, Tom and Mara are each two different
-people. Some notes have nothing worth linking (EXTR-5).
+people. Some notes have nothing worth linking (EXTR-5). The answers follow
+[one marking rule](notes/marking.md).
 
 ## An answers file
 
