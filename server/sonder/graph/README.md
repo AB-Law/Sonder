@@ -3,7 +3,8 @@
 Mentions, links, claims, merges and your review decisions. It is in the knowledge layer.
 So far it holds links between notes, where their boxes sit on each map, and
 [what AI found](found.md) in notes with your rejections, and
-[merging](merging.md) of what was found, and [related notes](related.md).
+[merging](merging.md) of what was found, [related notes](related.md) and the
+[two sets of AI results](result_sets.md).
 
 ## Public functions
 

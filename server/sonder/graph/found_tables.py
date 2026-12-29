@@ -17,9 +17,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Base
+from sonder.graph.result_sets import InResultSet, in_a_set
 
 
-class EntityRow(Base):
+class EntityRow(InResultSet, Base):
     """A person, place or idea. It exists while some note mentions it."""
 
     __tablename__ = "entity"
@@ -29,6 +30,8 @@ class EntityRow(Base):
         ForeignKeyConstraint(
             ["owner_id", "merged_into"], ["entity.owner_id", "entity.id"]
         ),
+        in_a_set(),
+        Index(None, "set_id"),
         Index(None, "merged_into"),
     )
 
@@ -47,7 +50,7 @@ class EntityRow(Base):
     )
 
 
-class MentionRow(Base):
+class MentionRow(InResultSet, Base):
     """Where a found item appears: the note, the paragraph and the words."""
 
     __tablename__ = "mention"
@@ -60,6 +63,8 @@ class MentionRow(Base):
         ForeignKeyConstraint(
             ["note_id", "passage_id"], ["passage.object_id", "passage.id"]
         ),
+        in_a_set(),
+        Index(None, "set_id"),
         Index(None, "owner_id", "note_id"),
         Index(None, "entity_id"),
     )

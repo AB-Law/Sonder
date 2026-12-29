@@ -29,6 +29,9 @@ be imported again, so it holds everything each module keeps for you: every
 version, removed paragraphs, and links in every review state. What you rejected
 is in `decisions`. Timelines are in the JSON only, not in the Markdown.
 
+Only the current set of AI results is exported: a
+[new set](../graph/result_sets.md) is not finished.
+
 ## Load it again
 
 Into a Sonder that has an account and no writing yet. Create the account in the

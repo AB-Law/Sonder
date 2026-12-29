@@ -25,5 +25,7 @@ HOLDING = Holding(
     exported=frozenset(
         {"link", "map_position", "entity", "mention", "decision", "suggestion"}
     ),
+    # A new set of AI results is not finished. Only the current one is exported.
+    left_out=frozenset({"ai_set"}),
     write=write,
 )
