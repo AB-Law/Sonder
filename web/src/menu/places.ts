@@ -43,7 +43,7 @@ export const START_ADDRESS = "/";
 /** The place an address belongs to, or null on the start screen and a note. */
 export function placeOf(path: string, hash: string): PlaceId | null {
   // The same order as the screens are picked in, in Member.tsx.
-  if (hash === "#preferences") {
+  if (/^#preferences($|\/)/.test(hash)) {
     return "settings";
   }
   if (hash === "#search") {

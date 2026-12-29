@@ -1,8 +1,8 @@
 # Extraction
 
 Turns a note into suggested entities, links and claims. It is in the features
-layer. It holds the queue that AI work waits in, and [reading a note](reading.md).
-The queue does not run the reading yet.
+layer. It holds the queue that AI work waits in, [reading a note](reading.md) and
+[matching names](matching.md). The queue does not run either of them yet.
 
 ## Public functions
 
@@ -15,7 +15,9 @@ Other modules use only [service.py](service.py).
 | `AiQueue.queue_all(owner)` | Queues every note, and failed jobs again |
 | `AiQueue.resume()` | Queues waiting jobs again when the worker starts |
 | `AiQueue.run(JobKey)` | Runs one job |
-| `AiQueue.failed(owner)` | The jobs given up on. No screen shows them yet |
+| `AiQueue.failed(owner)` | The jobs given up on |
+| `UnfinishedJobs.all_of(owner)` | Failed and waiting jobs, for the settings screen |
+| `UnfinishedJobs.retry(owner, note_id, task)` | Queues one failed job again |
 
 ## Add a task
 

@@ -1,8 +1,8 @@
-"""Endpoints for the cloud model and its API keys. A key only goes in."""
+"""Endpoints for the cloud model, its keys and the limit. A key only goes in."""
 
 from fastapi import APIRouter, Request, status
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, SecretStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from sonder.ai_gateway.service import (
     AiSettings,
@@ -21,6 +21,8 @@ from sonder.api.session import Owner
 
 SHORTEST_KEY = 20
 LONGEST_KEY = 500
+# 1,000 US dollars, so that a slip of the finger cannot lift the limit away.
+HIGHEST_CAP = 1_000_000_000
 
 
 class NewKey(BaseModel):
@@ -43,6 +45,12 @@ class KeyCheck(BaseModel):
     result: KeyCheckResult
 
 
+class NewCap(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    cap_microdollars: int = Field(ge=0, le=HIGHEST_CAP)
+
+
 async def ai_refused(_request: Request, error: Exception) -> JSONResponse:
     if not isinstance(error, GatewayError):
         raise error
@@ -57,6 +65,10 @@ async def ai_refused(_request: Request, error: Exception) -> JSONResponse:
 
 def ai_router(cloud: CloudSettings) -> APIRouter:
     router = APIRouter(prefix="/ai", tags=["ai"])
+
+    @router.put("/spending/cap")
+    async def set_cap(new: NewCap, owner: Owner) -> Spending:
+        return await cloud.set_cap(owner, new.cap_microdollars)
 
     @router.get("/settings")
     async def current_settings(owner: Owner) -> AiSettings:

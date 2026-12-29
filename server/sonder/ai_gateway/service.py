@@ -5,6 +5,7 @@ from sonder.ai_gateway.cloud_settings import CloudSettings
 from sonder.ai_gateway.gateway import AiGateway
 from sonder.ai_gateway.key_vault import KeyVault
 from sonder.ai_gateway.local_models import APPROVED_LOCAL_MODELS, DEFAULT_LOCAL_MODEL
+from sonder.ai_gateway.local_settings import LocalSettings
 from sonder.ai_gateway.ollama import OllamaProvider
 from sonder.ai_gateway.providers import Prompt, Provider, Reply
 from sonder.ai_gateway.schemas import (
@@ -19,6 +20,8 @@ from sonder.ai_gateway.schemas import (
     KeyCheckResult,
     KeyRejectedError,
     KeyUnreadableError,
+    LocalState,
+    LocalStatus,
     ModelChoice,
     ModelFailedError,
     ModelTimeoutError,
@@ -64,6 +67,9 @@ __all__ = [
     "KeyRejectedError",
     "KeyUnreadableError",
     "KeyVault",
+    "LocalSettings",
+    "LocalState",
+    "LocalStatus",
     "ModelChoice",
     "ModelFailedError",
     "ModelTimeoutError",

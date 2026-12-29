@@ -83,6 +83,8 @@ class AiSettings(Frozen):
     company: Company
     model: str
     keys: tuple[SavedKey, ...]
+    # The models that can be chosen: those with a price.
+    models: tuple[ModelChoice, ...]
 
 
 class Spending(Frozen):
@@ -93,6 +95,23 @@ class Spending(Frozen):
     # The cap leaves no room for another call, so cloud work waits.
     paused: bool
     resets_on: date
+
+
+class LocalState(StrEnum):
+    RUNNING = "running"
+    # Ollama is not there, or did not answer.
+    OFF = "off"
+    # Ollama runs, but the chosen model is not downloaded.
+    NO_MODEL = "no_model"
+    # The address or the model is not on your own computer, so it is not used.
+    NOT_LOCAL = "not_local"
+
+
+class LocalStatus(Frozen):
+    model: str
+    # The models that can be chosen.
+    models: tuple[str, ...]
+    state: LocalState
 
 
 class KeyCheckResult(StrEnum):

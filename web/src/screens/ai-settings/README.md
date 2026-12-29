@@ -1,0 +1,35 @@
+# AI settings
+
+Settings, then AI, at `#preferences/ai`, after the
+[design](../../../../docs/design/screens/ai/settings.html): the local model, the
+cloud keys, which cloud model to use, the monthly limit, and the AI work that is
+waiting or has failed.
+
+## The files
+
+- [AiSettingsScreen.tsx](AiSettingsScreen.tsx): the screen and its states.
+- [LocalSection.tsx](LocalSection.tsx), [KeysSection.tsx](KeysSection.tsx),
+  [CloudChoice.tsx](CloudChoice.tsx), [LimitSection.tsx](LimitSection.tsx) and
+  [JobsSection.tsx](JobsSection.tsx): one section each.
+- [KeyRow.tsx](KeyRow.tsx) and [KeyDialog.tsx](KeyDialog.tsx): one company's key.
+- [aiSettingsApi.ts](aiSettingsApi.ts) and
+  [useAiSettings.ts](useAiSettings.ts): the calls and what is shown.
+- [aiWords.ts](aiWords.ts): names, money and reasons in words.
+
+## Rules that must stay true
+
+1. A key is typed in one password box and is never shown again.
+2. The cloud model and the limit are offered only once a key is saved.
+
+## Decisions
+
+- The result of a key test is not stored, so a refused key is said on its row
+  until you leave the screen.
+- Why a job waits is worked out from the local model and the limit. The job
+  itself does not say which model it will use.
+- "Read everything again" from the design is left out until that screen exists.
+
+## Tests
+
+[AiSettingsScreen.test.tsx](AiSettingsScreen.test.tsx), and
+[ai-settings.spec.ts](../../../e2e/ai-settings.spec.ts) in a real browser.

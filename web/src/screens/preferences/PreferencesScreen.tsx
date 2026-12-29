@@ -2,6 +2,7 @@ import { HOME_ADDRESS } from "../../session/address";
 import type { PreferencesControls } from "../../session/usePreferences";
 import { Notice } from "../../shared/Notice";
 import { PrimaryButton } from "../../shared/PrimaryButton";
+import { SettingsTabs } from "../../shared/SettingsTabs";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { PreferencesForm } from "./PreferencesForm";
 
@@ -42,6 +43,7 @@ export function PreferencesScreen({
       >
         Back to Sonder
       </a>
+      <SettingsTabs current="general" />
       <h1 className="font-display text-[44px] leading-none tracking-tight">
         Preferences
       </h1>

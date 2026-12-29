@@ -51,6 +51,14 @@ with Sonder yet, so their speed and quality here are unknown.
 A model is added to the list in [local_models.py](local_models.py), by its exact
 name, after checking that it runs on your own computer.
 
+## Which one is used
+
+The one chosen on the AI settings screen, else `SONDER_OLLAMA_MODEL`, else the
+default. A job must get it from `LocalSettings.local_model(owner)`;
+[local_settings.py](local_settings.py) keeps the choice, in `ai_setting`
+(migration [issue149](../../migrations/versions/issue149_local_model.py)).
+The screen's status check asks Ollama about the model and sends no text.
+
 ## How private text is kept here
 
 - A name that is not on the list is refused, including every `-cloud` model.

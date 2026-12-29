@@ -16,7 +16,9 @@ from sonder.graph.archive_schemas import (
 from sonder.graph.copying import copy_links
 from sonder.graph.deletion import forget_note
 from sonder.graph.findings import Findings
+from sonder.graph.found_rules import name_key
 from sonder.graph.found_schemas import (
+    NAME_LENGTH,
     AiLink,
     Decision,
     FindingsError,
@@ -32,6 +34,7 @@ from sonder.graph.found_schemas import (
     QuoteNotInNoteError,
     UnknownEntityError,
 )
+from sonder.graph.known_items import KnownItem, KnownItems
 from sonder.graph.maps import NoteMaps
 from sonder.graph.restore import restore_graph_archive
 from sonder.graph.schemas import (
@@ -58,6 +61,7 @@ from sonder.graph.views import to_link
 from sonder.notes.service import MAIN_WORLD_ID, NoteReferences
 
 __all__ = [
+    "NAME_LENGTH",
     "AiLink",
     "ArchivedEntity",
     "ArchivedMention",
@@ -72,6 +76,8 @@ __all__ = [
     "FoundMention",
     "FoundNoteNotFoundError",
     "GraphArchive",
+    "KnownItem",
+    "KnownItems",
     "Link",
     "LinkAcrossWorldsError",
     "LinkError",
@@ -97,6 +103,7 @@ __all__ = [
     "copy_links",
     "forget_note",
     "linked_outside",
+    "name_key",
     "read_decisions",
     "read_graph_archive",
     "restore_graph_archive",

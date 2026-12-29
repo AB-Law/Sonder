@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 
 import type { Account } from "./api/client";
+import { AiSettingsScreen } from "./screens/ai-settings/AiSettingsScreen";
 import { InboxScreen } from "./screens/inbox/InboxScreen";
+import { useAiSettingsRequested } from "./shared/aiSettingsAddress";
 import { useConflictAddress } from "./shared/conflictAddress";
 import { useHistoryAddress } from "./shared/historyAddress";
 import { useInboxRequested } from "./shared/inboxAddress";
@@ -144,11 +146,21 @@ function useSpacesPlace() {
   return all ? <SpacesScreen /> : null;
 }
 
+/** Either part of Settings, or null anywhere else. */
+function useSettingsPlace(preferences: ReturnType<typeof usePreferences>) {
+  const general = usePreferencesRequested();
+  const ai = useAiSettingsRequested();
+  if (general) {
+    return <PreferencesScreen controls={preferences} />;
+  }
+  return ai ? <AiSettingsScreen /> : null;
+}
+
 /** Someone signed in: their theme, and the screen they ask for. */
 export function Member({ account, onSignedOut }: Props) {
   useUnsent(account.email);
   const preferences = usePreferences();
-  const asked = usePreferencesRequested();
+  const settings = useSettingsPlace(preferences);
   const day = useDayAddress();
   const library = useLibraryPlace();
   const search = useSearchRequested();
@@ -158,8 +170,8 @@ export function Member({ account, onSignedOut }: Props) {
   const { state } = preferences;
   useTheme(state.kind === "ready" ? state.preferences.theme : "system");
 
-  if (asked) {
-    return <PreferencesScreen controls={preferences} />;
+  if (settings) {
+    return settings;
   }
   if (search) {
     return <SearchScreen />;
