@@ -14,6 +14,7 @@ Other modules use only [service.py](service.py).
 | `AiQueue.note_saved(owner, note_id)` | Starts or restarts the wait for a pause |
 | `AiQueue.privacy_changed(owner, note_id)` | Cancels "no AI" jobs, or brings them back |
 | `AiQueue.queue_all(owner)` | Queues every note, and failed jobs again |
+| `AiQueue.catch_up(owner)` | Queues copies that are missing or out of date |
 | `AiQueue.resume()` | Queues waiting jobs again when the worker starts |
 | `AiQueue.run(JobKey)` | Runs one job |
 | `AiQueue.failed(owner)` | The jobs given up on |
@@ -28,11 +29,18 @@ a function that saves the answer. That function must replace what an earlier run
 saved. Notes written before the task are queued by
 [the command](../cli/README.md).
 
+A `CopyTask` keeps something local and free that can be made again, such as what
+a note means. The worker queues what is missing or out of date as it starts, and
+removes the copy of a note marked "no AI".
+
 ## The files
 
 - [wanting.py](wanting.py): which jobs a note should have.
 - [running.py](running.py): running one job.
-- [linking.py](linking.py): the one task, `read_and_link`.
+- [linking.py](linking.py): the task `read_and_link`.
+- [embedding.py](embedding.py): the task `embed_note`, which fills
+  [search by meaning](../search/meanings.md).
+- [copies.py](copies.py): what only a `CopyTask` needs.
 - [repository.py](repository.py), [tables.py](tables.py): the `ai_job` table,
   made by migration [issue148](../../migrations/versions/issue148_ai_jobs.py).
 
@@ -65,7 +73,8 @@ saved. Notes written before the task are queued by
 
 [tests/extraction](../../tests/extraction/test_queue.py) covers EXTR-3, EXTR-4,
 PRIV-5 and two accounts; [test_restart.py](../../tests/extraction/test_restart.py)
-a lost job, and [test_linking.py](../../tests/extraction/test_linking.py) the
+a lost job, [test_embedding.py](../../tests/extraction/test_embedding.py)
+what is kept for search by meaning, and [test_linking.py](../../tests/extraction/test_linking.py) the
 whole task against pretend models (SAVE-5, EXTR-3, EXTR-4).
 [Reading a note](reading.md#tests) covers EXTR-1, 2, 5 and 6.
 CONN-1 and REVW-3 come with later tasks.

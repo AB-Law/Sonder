@@ -49,6 +49,9 @@ class PretendModels:
             raise httpx2.ConnectError("off", request=request)
         if request.url.path == "/api/show":
             return httpx2.Response(200, json={})
+        if request.url.path == "/api/embed":
+            texts = json.loads(request.content)["input"]
+            return httpx2.Response(200, json={"embeddings": [[1.0]] * len(texts)})
         task, passages = _asked(request)
         self.asked.append(task)
         if task == "read_note" and (interruption := self.meanwhile):
@@ -108,7 +111,10 @@ class Copy:
         return await Findings(self.database).of_note(OWNER, note_id)
 
     async def job(self, note_id: UUID) -> tuple[str, int]:
-        query = text("SELECT status, attempts FROM ai_job WHERE note_id = :note")
+        query = text(
+            "SELECT status, attempts FROM ai_job "
+            "WHERE note_id = :note AND task = 'read_and_link'"
+        )
         async with self.database.transaction() as session:
             row = (await session.execute(query, {"note": note_id})).one()
         return row[0], row[1]
@@ -195,7 +201,9 @@ def test_save_5_with_the_model_off_a_save_asks_nothing(tell: Tell) -> None:
         assert models.asked == []
 
         await copy.queue.note_saved(OWNER, note)
-        key_query = text("SELECT ticket FROM ai_job WHERE note_id = :note")
+        key_query = text(
+            "SELECT ticket FROM ai_job WHERE note_id = :note AND task = 'read_and_link'"
+        )
         async with copy.database.transaction() as session:
             assert await session.scalar(key_query, {"note": note}) == 1
 

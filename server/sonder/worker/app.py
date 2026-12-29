@@ -4,6 +4,7 @@ from collections.abc import Collection
 
 from procrastinate import App, PsycopgConnector, RetryStrategy
 
+from sonder.accounts.service import Accounts
 from sonder.database.service import Database
 from sonder.extraction.service import (
     AI_JOB,
@@ -58,6 +59,8 @@ async def run_worker(
     try:
         async with app.open_async():
             await queue.resume()
+            if owner := await Accounts(database).owner_id():
+                await queue.catch_up(owner)
             await app.run_worker_async(wait=wait)
     finally:
         await database.close()

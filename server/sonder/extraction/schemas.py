@@ -1,10 +1,10 @@
 """What goes into and out of the AI job queue."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Collection
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
@@ -33,6 +33,25 @@ class NoteTask(Protocol):
         The function returned saves the answer. It is called only if the note
         has not changed meanwhile, and must replace what an earlier run saved.
         """
+        ...
+
+
+@runtime_checkable
+class CopyTask(NoteTask, Protocol):
+    """A task that keeps a local, free copy of a note, such as its meaning.
+
+    It costs nothing to make again, so the worker fills in what is missing when
+    it starts, and the copy goes when the note is marked "no AI".
+    """
+
+    async def withdraw(
+        self, session: AsyncSession, owner: AccountId, note_id: UUID
+    ) -> None:
+        """Remove what was kept from the note."""
+        ...
+
+    async def outdated(self, owner: AccountId) -> Collection[UUID]:
+        """The notes whose copy must be made again, such as for a new model."""
         ...
 
 

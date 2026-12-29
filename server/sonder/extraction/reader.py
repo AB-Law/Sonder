@@ -8,12 +8,8 @@ from sonder.database.service import Database
 from sonder.extraction.answers import NoteReading
 from sonder.extraction.findings import Findings, NoteChangedError
 from sonder.extraction.quotes import kept
-from sonder.notes.service import (
-    NoteReferences,
-    Notes,
-    Paragraph,
-    PrivacyLevel,
-)
+from sonder.extraction.sendable import sendable
+from sonder.notes.service import NoteReferences, Notes
 
 TASK = "read_note"
 
@@ -29,7 +25,7 @@ class NoteReader:
     async def read(self, owner: AccountId, note_id: UUID) -> Findings:
         """Raises NoteNotFoundError, NoteChangedError or a GatewayError."""
         note = await self._notes.latest(owner, note_id)
-        paragraphs = await self._readable(owner, note_id, note.paragraphs)
+        paragraphs = await sendable(self._references, owner, note_id, note.paragraphs)
         empty = Findings(note_id=note_id, version_id=note.version.id)
         if not paragraphs:
             return empty
@@ -42,20 +38,6 @@ class NoteReader:
             raise NoteChangedError
         items, links = kept(reading, paragraphs)
         return empty.model_copy(update={"items": items, "links": links})
-
-    async def _readable(
-        self, owner: AccountId, note_id: UUID, paragraphs: tuple[Paragraph, ...]
-    ) -> tuple[Paragraph, ...]:
-        """Those with words that AI may read. "No AI" ones are never sent."""
-        written = [p for p in paragraphs if p.text.strip()]
-        levels = await self._references.paragraph_privacy(
-            owner, [(note_id, p.id) for p in written]
-        )
-        return tuple(
-            p
-            for p in written
-            if levels.get((note_id, p.id), PrivacyLevel.NO_AI) != PrivacyLevel.NO_AI
-        )
 
     async def _ask(self, owner: AccountId, request: AiRequest) -> NoteReading:
         """One retry for a broken answer. The gateway records both tries."""

@@ -4,6 +4,7 @@ import httpx2
 
 from sonder.ai_gateway.service import AccountModels
 from sonder.database.service import Database
+from sonder.extraction.embedding import EmbedNote
 from sonder.extraction.linking import ReadAndLink
 from sonder.extraction.schemas import NoteTask
 from sonder.settings import Settings
@@ -15,4 +16,5 @@ def note_tasks(
     transport: httpx2.AsyncBaseTransport | None = None,
 ) -> tuple[NoteTask, ...]:
     """A feature adds its task here. The transport is for tests."""
-    return (ReadAndLink(database, AccountModels(database, settings, transport)),)
+    models = AccountModels(database, settings, transport)
+    return (ReadAndLink(database, models), EmbedNote(database, models))
