@@ -31,6 +31,11 @@ class Place(StrEnum):
     CLOUD = "cloud"
 
 
+class Company(StrEnum):
+    ANTHROPIC = "anthropic"
+    OPENAI = "openai"
+
+
 class CallResult(StrEnum):
     ANSWERED = "answered"
     # The model replied, but not in the shape that was asked for.
@@ -55,6 +60,35 @@ class AiCall(Frozen):
     result: CallResult
     usage: Usage
     created_at: datetime
+
+
+class ModelChoice(Frozen):
+    """The cloud company to use, and its model."""
+
+    company: Company
+    # Empty means the company's default model.
+    model: str = Field(default="", max_length=64)
+
+
+class SavedKey(Frozen):
+    """All that is ever told about a saved key."""
+
+    company: Company
+    last_four: str
+
+
+class AiSettings(Frozen):
+    company: Company
+    model: str
+    keys: tuple[SavedKey, ...]
+
+
+class KeyCheckResult(StrEnum):
+    WORKS = "works"
+    REJECTED = "rejected"
+    NO_SUCH_MODEL = "no_such_model"
+    UNREACHABLE = "unreachable"
+    FAILED = "failed"
 
 
 class GatewayError(Exception):
@@ -102,6 +136,28 @@ class NotLocalAddressError(ModelUnavailableError):
 class ModelFailedError(GatewayError):
     def __init__(self) -> None:
         super().__init__("The model could not answer.")
+
+
+class KeyRejectedError(GatewayError):
+    def __init__(self) -> None:
+        super().__init__("The company did not accept the API key.")
+
+
+class NoKeyError(GatewayError):
+    def __init__(self) -> None:
+        super().__init__("No key is saved for this company.")
+
+
+class KeyUnreadableError(GatewayError):
+    """The secret file is missing or is not the one that locked the key."""
+
+    def __init__(self) -> None:
+        super().__init__("The saved key cannot be read. Enter it again.")
+
+
+class UnknownModelError(GatewayError):
+    def __init__(self) -> None:
+        super().__init__("This is not a model name of this company.")
 
 
 class InvalidAnswerError(GatewayError):

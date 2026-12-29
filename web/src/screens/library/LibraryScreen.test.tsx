@@ -4,6 +4,7 @@ import {
   render,
   screen,
   within,
+  waitFor,
 } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
@@ -176,7 +177,10 @@ test("the next page is added, and takes the keyboard", async () => {
   fireEvent.click(more);
 
   const added = await screen.findByRole("link", { name: "Markets" });
-  expect(document.activeElement).toBe(added);
+  // The row is drawn first, and takes the keyboard a moment later.
+  await waitFor(() => {
+    expect(document.activeElement).toBe(added);
+  });
   expect(screen.getByRole("link", { name: "Rivers" })).toBeDefined();
   expect(screen.queryByRole("button", { name: "Show more notes" })).toBeNull();
   expect(sent.filter(({ path }) => path === "/notes")).toHaveLength(3);

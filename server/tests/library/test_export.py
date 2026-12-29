@@ -208,7 +208,15 @@ EXPORTED = {
 # Deleted IDs guard against late saves here. A new Sonder has none to guard.
 # The record of AI calls is spending on this copy, and holds none of the writing.
 # AI jobs are queued again after an import, with `cli.queue_ai`.
-LEFT_OUT = {"account", "sign_in", "deleted_note", "ai_call", "ai_job"}
+LEFT_OUT = {
+    "account",
+    "sign_in",
+    "deleted_note",
+    "ai_call",
+    "ai_job",
+    "ai_setting",
+    "ai_key",
+}
 
 
 def test_a_new_table_is_not_left_out_by_mistake() -> None:

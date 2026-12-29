@@ -7,8 +7,8 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 - `create_app()` in [app.py](app.py) builds the application.
 - A route is added in its area's file, so that `app.py` rarely changes:
   [writing](routes_writing.py), [knowledge](routes_knowledge.py),
-  [spaces](routes_spaces.py) or [library](routes_library.py). A new area, such
-  as AI, gets its own file.
+  [spaces](routes_spaces.py), [library](routes_library.py) or
+  [AI](routes_ai.py).
 - `python -m sonder.api.openapi` in [openapi.py](openapi.py) prints the OpenAPI
   description. `make client` turns it into the [web client](../../../web/README.md).
 - `GET /health` says the server is running.
@@ -41,6 +41,9 @@ Answers web requests. It checks the input, calls a module and returns a typed re
   /spaces/{space_id}/notes/{note_id}`, and `GET /notes/{note_id}/spaces`.
 - Export ([export.py](export.py)): `GET /export/markdown` and `GET /export/json`
   download everything as a zip.
+- AI ([ai.py](ai.py)): `GET` and `PUT /ai/settings` choose the cloud model,
+  `PUT` and `DELETE /ai/keys/{company}` save and remove a key, and
+  `POST /ai/keys/{company}/test` tries it. A key is never sent back.
 - Search ([search.py](search.py)): `POST /search`. It is a POST so that the
   words are not written into access logs.
 - A route takes `owner: Owner` from [session.py](session.py) to learn who is

@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     # Where the images in notes are kept. A relative path starts at the folder
     # the program runs in.
     files_dir: Path = Path("data/files")
+    # Unlocks the saved API keys. Keep it out of the database and the backups.
+    secret_file: Path = Path("data/secret/ai-keys.key")
     # Ollama, which runs the local model. Only your own computer or network.
     ollama_url: HttpUrl = HttpUrl("http://localhost:11434")
     # Empty means the default local model.
