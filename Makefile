@@ -54,17 +54,20 @@ web:
 # Browser tests. Playwright itself starts the API and the web app.
 e2e: db migrate browser-tests
 
-# The same tests when the database is already running and migrated, as in CI.
+# The same tests when the database is already running and migrated, as in CI,
+# which runs them in parts: SHARD=1/2 is the first half.
 browser-tests:
-	cd web && npm run e2e
+	cd web && npm run e2e $(if $(SHARD),-- --shard=$(SHARD))
 
 format:
 	cd server && $(RUN) ruff format .
 	cd server && $(RUN) ruff check --fix .
 	cd web && npm run format
 
+# Four at a time, each with databases of its own. A file stays with one worker,
+# so what its tests share is made once.
 test-integration:
-	cd server && $(RUN) pytest -m integration
+	cd server && $(RUN) pytest -m integration -n 4 --dist loadfile
 
 db:
 	docker compose up -d --wait db
