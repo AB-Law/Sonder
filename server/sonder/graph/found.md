@@ -13,6 +13,9 @@ The `Findings` class, from [service.py](service.py).
 | `of_note(owner, note_id)` | Found items and AI links, each with its privacy level |
 | `reject_mention(owner, mention_id)` | Removes an item from a note for good |
 
+`KnownItems` lists one world's items for [matching](../extraction/matching.md),
+and what you rejected in a note.
+
 A found item (`entity`) is a person, place or idea. A `mention` says where it
 appears: the note, the paragraph and words copied from it. AI links are rows of
 the `link` table with origin `ai`.

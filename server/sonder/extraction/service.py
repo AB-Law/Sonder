@@ -14,6 +14,8 @@ from sonder.extraction.findings import (
     ItemType,
     NoteChangedError,
 )
+from sonder.extraction.matcher import NameMatcher
+from sonder.extraction.matches import Matches, Suggestion
 from sonder.extraction.reader import NoteReader
 from sonder.extraction.running import JobRun
 from sonder.extraction.schemas import (
@@ -100,11 +102,14 @@ __all__ = [
     "FoundLink",
     "ItemType",
     "JobKey",
+    "Matches",
+    "NameMatcher",
     "NoteChangedError",
     "NoteReader",
     "NoteTask",
     "Status",
     "Store",
+    "Suggestion",
     "Timing",
     "note_tasks",
 ]

@@ -1,8 +1,8 @@
 # Extraction
 
 Turns a note into suggested entities, links and claims. It is in the features
-layer. It holds the queue that AI work waits in, and [reading a note](reading.md).
-The queue does not run the reading yet.
+layer. It holds the queue that AI work waits in, [reading a note](reading.md) and
+[matching names](matching.md). The queue does not run either of them yet.
 
 ## Public functions
 
