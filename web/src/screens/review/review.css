@@ -1,0 +1,72 @@
+/* After docs/design/screens/ai/review.css: two sources side by side. */
+.review-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.review-side {
+  padding: 16px 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-panel);
+  overflow-wrap: anywhere;
+}
+
+.review-side h3 {
+  font: 500 20px var(--font-writing);
+}
+
+.review-side blockquote {
+  margin: 10px 0;
+  font: 400 18px/1.6 var(--font-writing);
+}
+
+.review-side a {
+  color: var(--color-accent);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+.review-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.review-answers kbd,
+.review-last kbd {
+  margin-left: 8px;
+  opacity: 0.75;
+}
+
+.review-last {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-quiet);
+}
+
+@media (max-width: 720px) {
+  .review-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Stays in reach of the thumb, above the phone's menu bar. */
+  .review-answers {
+    position: sticky;
+    bottom: 72px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 8px 0;
+    background: var(--color-page);
+  }
+
+  .review-answers kbd,
+  .review-last kbd {
+    display: none;
+  }
+}

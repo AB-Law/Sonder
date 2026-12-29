@@ -7,6 +7,8 @@ import { useAiSettingsRequested } from "./shared/aiSettingsAddress";
 import { useConflictAddress } from "./shared/conflictAddress";
 import { useHistoryAddress } from "./shared/historyAddress";
 import { useInboxRequested } from "./shared/inboxAddress";
+import { ReviewScreen } from "./screens/review/ReviewScreen";
+import { useReviewRequested } from "./shared/reviewAddress";
 // The daily page is styled like a note before the editor has arrived.
 import "./screens/note/note.css";
 import { OpeningScreen } from "./screens/opening/OpeningScreen";
@@ -156,6 +158,16 @@ function useSettingsPlace(preferences: ReturnType<typeof usePreferences>) {
   return ai ? <AiSettingsScreen /> : null;
 }
 
+/** The screens of what waits for you, or null anywhere else. */
+function useWaitingPlace() {
+  const inbox = useInboxRequested();
+  const review = useReviewRequested();
+  if (inbox) {
+    return <InboxScreen />;
+  }
+  return review ? <ReviewScreen /> : null;
+}
+
 /** Someone signed in: their theme, and the screen they ask for. */
 export function Member({ account, onSignedOut }: Props) {
   useUnsent(account.email);
@@ -164,7 +176,7 @@ export function Member({ account, onSignedOut }: Props) {
   const day = useDayAddress();
   const library = useLibraryPlace();
   const search = useSearchRequested();
-  const inbox = useInboxRequested();
+  const waiting = useWaitingPlace();
   const spaces = useSpacesPlace();
   useSearchShortcut();
   const { state } = preferences;
@@ -176,8 +188,8 @@ export function Member({ account, onSignedOut }: Props) {
   if (search) {
     return <SearchScreen />;
   }
-  if (inbox) {
-    return <InboxScreen />;
+  if (waiting) {
+    return waiting;
   }
   if (spaces) {
     return spaces;
