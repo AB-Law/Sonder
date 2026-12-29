@@ -15,7 +15,9 @@ Other modules use only [service.py](service.py).
 | `AiQueue.queue_all(owner)` | Queues every note, and failed jobs again |
 | `AiQueue.resume()` | Queues waiting jobs again when the worker starts |
 | `AiQueue.run(JobKey)` | Runs one job |
-| `AiQueue.failed(owner)` | The jobs given up on. No screen shows them yet |
+| `AiQueue.failed(owner)` | The jobs given up on |
+| `UnfinishedJobs.all_of(owner)` | Failed and waiting jobs, for the settings screen |
+| `UnfinishedJobs.retry(owner, note_id, task)` | Queues one failed job again |
 
 ## Add a task
 

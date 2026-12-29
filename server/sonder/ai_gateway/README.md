@@ -14,11 +14,12 @@ Other modules use only [service.py](service.py).
 | `CloudSettings` | Saves, tests and removes [keys](cloud-models.md), and chooses the model |
 | `CloudSettings.cloud_model(owner)` | The chosen cloud model, or nothing without its key |
 | `CloudSettings.spending(owner)` | This month's cost against the [cap](spending.md) |
+| `LocalSettings` | Says whether the [local model](local-model.md) runs, and keeps the choice |
 
 An `AiRequest` is a task name and passage IDs. Every refusal is a `GatewayError`.
-A `Provider` is one model: `local_model(settings)` gives the one run by
-[Ollama](local-model.md), `cloud_model` one of a [company](cloud-models.md), and
-`StandInProvider` is the pretend one for tests.
+A `Provider` is one model: `LocalSettings.local_model(owner)` gives the chosen
+one run by [Ollama](local-model.md), `cloud_model` one of a
+[company](cloud-models.md), and `StandInProvider` is the pretend one for tests.
 
 ## The files
 
@@ -54,8 +55,8 @@ A `Provider` is one model: `local_model(settings)` gives the one run by
 - `ai_call` names no note, so deleting a note does not lower the recorded spend.
   It is left out of the export.
 - [Extraction](../extraction/README.md) asks the gateway, but no job runs it yet.
-  The [endpoints](../api/ai.py) only manage keys and the choice of cloud model. A
-  job waiting for the local model comes with the AI job queue.
+  The endpoints only manage [keys and the cloud model](../api/ai.py) and the
+  [local model](../api/ai_local.py).
 
 ## Tests
 

@@ -24,8 +24,10 @@ from sonder.extraction.schemas import (
     Status,
     Store,
     Timing,
+    UnfinishedJob,
 )
 from sonder.extraction.tasks import note_tasks
+from sonder.extraction.unfinished import UnfinishedJobs
 from sonder.extraction.wanting import Wish, schedule, want
 from sonder.notes.service import every_note_id
 
@@ -106,5 +108,7 @@ __all__ = [
     "Status",
     "Store",
     "Timing",
+    "UnfinishedJob",
+    "UnfinishedJobs",
     "note_tasks",
 ]
