@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
-from sonder.graph import found_repository
+from sonder.graph import found_repository, reason_service
 from sonder.graph.families import families
 from sonder.graph.found_rules import name_key
 from sonder.graph.found_schemas import NewSuggestion
@@ -87,10 +87,13 @@ async def keep(
         if new.target_entity_id and items.get(new.target_entity_id) is None:
             continue
         if (row := stored.get(key)) is None:
-            stored[key] = _row(owner, note_id, new)
-            session.add(stored[key])
+            row = stored[key] = _row(owner, note_id, new)
+            session.add(row)
         elif row.state == SuggestionState.OPEN:
             row.passage_id, row.quote = new.passage_id, new.quote
+        else:
+            continue
+        reason_service.put(row, new.reason)
 
 
 def _row(owner: AccountId, note_id: UUID, new: NewSuggestion) -> SuggestionRow:

@@ -13,6 +13,7 @@ from pydantic import PostgresDsn
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database, sqlalchemy_url
+from sonder.graph.reason_service import stamp
 from sonder.graph.service import (
     Findings,
     FoundKind,
@@ -23,6 +24,8 @@ from sonder.graph.service import (
 from sonder.notes.service import Notes
 from sonder.settings import Settings
 from tests.e2e_api import DATABASE
+
+REASON = "Both are about the same walk."
 
 
 async def _store(
@@ -42,6 +45,7 @@ async def _store(
             passage_id=said.id,
             quote=said.text,
             target_entity_id=item,
+            reason=stamp(REASON, [(note_id, said.id)], {(note_id, said.id): said.text}),
         )
         if item
         else None

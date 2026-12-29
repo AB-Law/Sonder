@@ -6,6 +6,7 @@ from uuid import UUID
 
 from pydantic import Field
 
+from sonder.graph.reason_service import Reason
 from sonder.graph.schemas import Frozen, Link, LinkError, LinkKind
 from sonder.notes.service import PrivacyLevel
 
@@ -48,6 +49,8 @@ class NewSuggestion(Frozen):
     quote: str = Field(min_length=1)
     target_note_id: UUID | None = None
     target_entity_id: UUID | None = None
+    # Why AI asks, where a model said.
+    reason: Reason | None = None
 
 
 class NoteFindings(Frozen):

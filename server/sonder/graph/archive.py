@@ -4,7 +4,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
-from sonder.graph import decisions, found_repository, map_repository, repository
+from sonder.graph import (
+    decisions,
+    found_repository,
+    map_repository,
+    reason_service,
+    repository,
+)
 from sonder.graph.archive_schemas import (
     ArchivedEntity,
     ArchivedMention,
@@ -73,6 +79,7 @@ async def read_graph_archive(session: AsyncSession, owner: AccountId) -> GraphAr
                 merged_entity_id=s.merged_entity_id,
                 created_at=s.created_at,
                 decided_at=s.decided_at,
+                reason=reason_service.stored(s),
             )
             for s in suggestions
         ),

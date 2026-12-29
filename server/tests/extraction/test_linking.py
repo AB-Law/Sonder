@@ -63,7 +63,8 @@ class PretendModels:
 
     def _answer(self, task: str, passages: list[str]) -> object:
         if task == "match_name":
-            return {"verdicts": ["same"] * (len(passages) - 1)}
+            same = len(passages) - 1
+            return {"verdicts": ["same"] * same, "reasons": ["Why."] * same}
         items = [
             {"type": "person", "name": name, "quote": name}
             for name in self.people

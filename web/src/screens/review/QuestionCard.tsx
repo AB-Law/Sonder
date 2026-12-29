@@ -62,6 +62,7 @@ export function QuestionCard({ card }: { card: Waiting }) {
       >
         <Title card={card} />
       </h2>
+      {card.reason && <p className="text-quiet">{card.reason}</p>}
       <div className="review-sides">
         <Source
           heading={items ? card.first.name : "In this sentence"}

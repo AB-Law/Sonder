@@ -58,7 +58,8 @@ class Model:
     async def complete(self, prompt: Prompt) -> Reply:
         self.received.append(prompt)
         verdicts = [self.verdict] * (len(prompt.texts) - 1)
-        return Reply(answer=json.dumps({"verdicts": verdicts}), usage=Usage())
+        answer = {"verdicts": verdicts, "reasons": ["Why."] * len(verdicts)}
+        return Reply(answer=json.dumps(answer), usage=Usage())
 
 
 @dataclass(frozen=True)

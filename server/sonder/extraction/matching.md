@@ -18,7 +18,8 @@ Matching stores nothing: [linking.py](linking.py) does. It raises
 - [candidates.py](candidates.py): what a name could mean.
 - [name_rules.py](name_rules.py): when two names are alike, with no database.
 - [comparing.py](comparing.py): asking the model.
-- [match_answers.py](match_answers.py): the shape it answers in.
+- [match_answers.py](match_answers.py): the shape it answers in: a verdict and
+  a short reason for each paragraph. The reason is shown with a question.
 - [matches.py](matches.py): what comes out.
 
 ## Rules that must stay true

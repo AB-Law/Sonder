@@ -39,6 +39,8 @@ class Card(Frozen):
     world_id: UUID
     # A sentence shown is one that no cloud AI may read.
     private: bool
+    # Why AI asks, where that is known.
+    reason: str | None = None
     first: CardSide
     second: CardSide
     # All the mentions the two have between them. Empty for a note.

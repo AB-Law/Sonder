@@ -87,6 +87,11 @@ test("shows both sources and what a yes would do", async () => {
   ).toBeDefined();
 });
 
+test("says why AI asks, where that is known", async () => {
+  await open([{ ...ADA, reason: "Both are tied to the market road." }]);
+  expect(screen.getByText("Both are tied to the market road.")).toBeDefined();
+});
+
 test("A approves, and U takes it back", async () => {
   await open();
   press("a");

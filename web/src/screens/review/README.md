@@ -26,7 +26,8 @@ at a time, after the
 - "Skip for now" moves a question to the back on this screen only.
 - Undo covers the answers given since the screen opened. Older ones are under
   Decided.
-- Unlike the design, a card gives no reason for the question: none is stored.
+- The line saying why is the model's own. A question without one shows none:
+  asked before reasons were kept, never put to a model, or its words changed.
 
 ## Tests
 

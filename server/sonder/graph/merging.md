@@ -26,6 +26,7 @@ Questions about two items, and merging by hand, are on the
 - [merging.py](merging.py), [answering.py](answering.py) and
   [questions.py](questions.py): the three classes above.
 - [families.py](families.py): which items count as one.
+- [reason_service.py](reason_service.py): why AI asks, and when that is shown.
 - [suggestion_storing.py](suggestion_storing.py): keeping what AI was unsure of.
 - [suggestion_tables.py](suggestion_tables.py) and
   [suggestion_schemas.py](suggestion_schemas.py): the table and the data, made by
@@ -48,6 +49,9 @@ Questions about two items, and merging by hand, are on the
   note, and is hidden while its sentence is changed.
 - A yes to a note makes a link marked as AI's, so "Remove link" is offered, and
   reading the note again keeps it.
+- The model's sentence saying why is kept with the paragraphs it was sent and a
+  digest of each. It is shown only while they all read the same and are of the
+  note's world, and deleted with any of their notes. It is never logged.
 - Splitting by hand is remembered as "not the same", so it is not asked again.
 - When notes move to another world, a merge whose two sides part is undone, and
   stays undone if they come back.
