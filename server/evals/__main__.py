@@ -8,7 +8,13 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from evals.chosen_models import LOCAL, REAL, add_options, chosen
+from evals.chosen_models import (
+    LOCAL,
+    REAL,
+    add_options,
+    chosen,
+    embedder_for,
+)
 from evals.dataset import load
 from evals.models import MODELS, StandIn
 from evals.reading import read_samples
@@ -17,10 +23,7 @@ from evals.schemas import Answers, SampleSet
 from evals.scoring import UnknownNoteError, score
 from evals.searching import LEAST_FOUND, found_share, read_places, search_report
 from evals.throwaway import empty_database, migrate
-from sonder.ai_gateway.service import (
-    GatewayError,
-    OllamaEmbedder,
-)
+from sonder.ai_gateway.service import Embedder, GatewayError
 from sonder.database.service import Database
 from sonder.settings import Settings
 
@@ -47,7 +50,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = parser.parse_args(arguments)
     samples = load()
     if options.model == SEARCH:
-        return _score_search(samples)
+        named = options.embed_name
+        embedder = embedder_for(named, options.url) if named else None
+        return _score_search(samples, embedder)
     try:
         result = score(samples, _answers(samples, options))
     except (OSError, ValidationError, UnknownNoteError, GatewayError) as error:
@@ -57,7 +62,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     return 0 if passed(result) else 1
 
 
-def _score_search(samples: SampleSet) -> int:
+def _score_search(samples: SampleSet, embedder: Embedder | None) -> int:
     try:
         with empty_database() as settings:
             migrate(settings)
@@ -65,7 +70,8 @@ def _score_search(samples: SampleSet) -> int:
             yours = Settings(database_url=settings.database_url)
             # The database driver cannot use the loop Windows picks by itself.
             found = asyncio.run(
-                read_places(yours, samples), loop_factory=asyncio.SelectorEventLoop
+                read_places(yours, samples, embedder),
+                loop_factory=asyncio.SelectorEventLoop,
             )
     except GatewayError as error:
         print(f"Could not score the search: {error}", file=sys.stderr)
@@ -91,8 +97,8 @@ def _read_answers(
         migrate(settings)
         provider = chosen(choice, options.name, options.url)
         embedder = None
-        if choice == LOCAL or options.related:
-            embedder = OllamaEmbedder(Settings().ollama_url)
+        if choice == LOCAL or options.related or options.embed_name:
+            embedder = embedder_for(options.embed_name, options.url)
 
         async def read() -> Answers:
             database = Database(settings.database_url)

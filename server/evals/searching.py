@@ -10,7 +10,13 @@ from pydantic import TypeAdapter
 from evals.dataset import NOTES
 from evals.reading import save_sample, scoring_account
 from evals.schemas import SampleSet, SearchCase
-from sonder.ai_gateway.service import AccountModels, ModelUnavailableError
+from sonder.accounts.service import AccountId
+from sonder.ai_gateway.service import (
+    AccountModels,
+    AiGateway,
+    Embedder,
+    ModelUnavailableError,
+)
 from sonder.database.service import Database
 from sonder.extraction.service import EmbedNote
 from sonder.notes.service import Notes
@@ -55,10 +61,30 @@ async def places(
     return tuple(found)
 
 
-async def read_places(settings: Settings, samples: SampleSet) -> tuple[int | None, ...]:
+class _Chosen(AccountModels):
+    """Search with an embedder of your choosing."""
+
+    def __init__(
+        self, database: Database, settings: Settings, embedder: Embedder
+    ) -> None:
+        super().__init__(database, settings)
+        self._chosen = database, embedder
+
+    async def gateway(self, owner: AccountId) -> AiGateway:
+        database, embedder = self._chosen
+        return AiGateway(database, {}, embedder)
+
+
+async def read_places(
+    settings: Settings, samples: SampleSet, embedder: Embedder | None = None
+) -> tuple[int | None, ...]:
     database = Database(settings.database_url)
     try:
-        return await places(database, AccountModels(database, settings), samples)
+        if embedder is None:
+            models = AccountModels(database, settings)
+        else:
+            models = _Chosen(database, settings, embedder)
+        return await places(database, models, samples)
     finally:
         await database.close()
 

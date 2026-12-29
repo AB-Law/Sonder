@@ -6,6 +6,7 @@ one, when a scene goes to the wrong story, or when under half of the clear
 scenes are placed. It needs the embedding model in Ollama, not a database.
 """
 
+import argparse
 import asyncio
 import sys
 from collections.abc import Sequence
@@ -14,9 +15,9 @@ from uuid import UUID, uuid5
 
 from pydantic import BaseModel, ConfigDict
 
-from sonder.ai_gateway.service import Embedder, GatewayError, OllamaEmbedder
+from evals.chosen_models import add_options, embedder_for
+from sonder.ai_gateway.service import Embedder, GatewayError
 from sonder.extraction.space_fit import likeliest, note_numbers
-from sonder.settings import Settings
 
 SCENES = Path(__file__).parent / "spaces" / "scenes.json"
 _IDS = UUID(int=0)
@@ -63,11 +64,14 @@ def passed(scenes: SceneSet, answers: Sequence[str | None]) -> bool:
     return not wrong and 2 * sum(a is not None for a in clear) >= len(clear)
 
 
-def main() -> int:
+def main(arguments: Sequence[str] | None = None) -> int:
     """0 when it passes, 1 when not, 2 when the model cannot be asked."""
+    parser = argparse.ArgumentParser(prog="evals.space_suggestion", description=__doc__)
+    add_options(parser)
+    options = parser.parse_args(arguments)
     scenes = load()
     try:
-        embedder = OllamaEmbedder(Settings().ollama_url)
+        embedder = embedder_for(options.embed_name, options.url)
         answers = asyncio.run(suggest(scenes, embedder))
     except GatewayError as error:
         print(f"Could not score: {error}", file=sys.stderr)

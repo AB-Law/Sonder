@@ -1,4 +1,4 @@
-"""A model run by LM Studio on your own computer. Only the scoring uses it.
+"""Models run by LM Studio on your own computer. Only the scoring uses them.
 
 The app itself offers only approved Ollama models; see local-model.md.
 """
@@ -9,7 +9,13 @@ from pydantic import BaseModel, HttpUrl, JsonValue
 from sonder.ai_gateway.local_models import check_local_address
 from sonder.ai_gateway.ollama import TIMEOUT, TRY_LATER, ollama_client, post
 from sonder.ai_gateway.ollama_messages import Message
-from sonder.ai_gateway.providers import Prompt, Reply, instructions, json_shape
+from sonder.ai_gateway.providers import (
+    Prompt,
+    Reply,
+    Vectors,
+    instructions,
+    json_shape,
+)
 from sonder.ai_gateway.schemas import ModelUnavailableError, Usage
 
 
@@ -86,3 +92,50 @@ class LmStudioProvider:
             output_tokens=answer.usage.completion_tokens,
         )
         return Reply(answer=answer.choices[0].message.content, usage=usage)
+
+
+class _EmbedRequest(BaseModel):
+    model: str
+    input: tuple[str, ...]
+
+
+class _Vector(BaseModel):
+    index: int
+    embedding: tuple[float, ...]
+
+
+class _EmbedAnswer(BaseModel):
+    data: tuple[_Vector, ...]
+    usage: _Tokens = _Tokens()
+
+
+class LmStudioEmbedder:
+    """The address must be your own, as for the provider."""
+
+    def __init__(
+        self,
+        url: HttpUrl,
+        model: str,
+        transport: httpx2.AsyncBaseTransport | None = None,
+    ) -> None:
+        self._url = check_local_address(url)
+        self._model = model
+        self._transport = transport
+
+    @property
+    def model(self) -> str:
+        return self._model
+
+    async def embed(self, texts: tuple[str, ...]) -> Vectors:
+        request = _EmbedRequest(model=self._model, input=texts)
+        async with ollama_client(self._url, TIMEOUT, self._transport) as client:
+            response = await post(client, "embeddings", request)
+        if response.status_code in TRY_LATER:
+            raise ModelUnavailableError
+        response.raise_for_status()
+        answer = _EmbedAnswer.model_validate_json(response.content)
+        ordered = sorted(answer.data, key=lambda vector: vector.index)
+        return Vectors(
+            vectors=tuple(vector.embedding for vector in ordered),
+            usage=Usage(input_tokens=answer.usage.prompt_tokens),
+        )

@@ -8,6 +8,7 @@ import pytest
 from pydantic import BaseModel, HttpUrl
 
 from sonder.ai_gateway.service import (
+    LmStudioEmbedder,
     LmStudioProvider,
     ModelUnavailableError,
     NotLocalAddressError,
@@ -60,3 +61,23 @@ def test_a_busy_server_means_try_later() -> None:
 def test_an_address_elsewhere_is_refused() -> None:
     with pytest.raises(NotLocalAddressError):
         LmStudioProvider(HttpUrl("https://example.com/v1"), "a/model")
+
+
+def test_vectors_come_back_in_the_order_the_texts_were_sent() -> None:
+    answer = {
+        "data": [
+            {"index": 1, "embedding": [0.0, 1.0]},
+            {"index": 0, "embedding": [1.0, 0.0]},
+        ],
+        "usage": {"prompt_tokens": 4},
+    }
+    embedder = LmStudioEmbedder(
+        HttpUrl("http://localhost:1234/v1"),
+        "a/bge-m3",
+        httpx2.MockTransport(lambda _: httpx2.Response(200, json=answer)),
+    )
+
+    made = asyncio.run(embedder.embed(("one", "two")))
+
+    assert made.vectors == ((1.0, 0.0), (0.0, 1.0))
+    assert made.usage == Usage(input_tokens=4)

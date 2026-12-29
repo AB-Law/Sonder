@@ -16,8 +16,11 @@ from sonder.ai_gateway.service import (
     DEFAULT_CLOUD_MODELS,
     CloudProvider,
     Company,
+    Embedder,
+    LmStudioEmbedder,
     LmStudioProvider,
     NoKeyError,
+    OllamaEmbedder,
     Price,
     Prompt,
     Provider,
@@ -44,6 +47,9 @@ def add_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--name", help=f"the model, for {LMSTUDIO!r} or {OPENAI!r}")
     parser.add_argument(
         "--url", default=LMSTUDIO_URL, help="where LM Studio's server is"
+    )
+    parser.add_argument(
+        "--embed-name", help="bge-m3 in LM Studio, by its name there, not Ollama's"
     )
 
 
@@ -100,6 +106,13 @@ def chosen(choice: str, name: str | None, url: str) -> Measured:
         return Measured(CloudProvider(Company.OPENAI, model, openai_key()))
     # The model's name and address come from your own settings.
     return Measured(local_model(Settings()))
+
+
+def embedder_for(name: str | None, url: str) -> Embedder:
+    """Ollama's bge-m3, unless a model in LM Studio is named."""
+    if name:
+        return LmStudioEmbedder(HttpUrl(url), name)
+    return OllamaEmbedder(Settings().ollama_url)
 
 
 def openai_key(env_file: Path = ENV_FILE) -> SecretStr:
