@@ -17,6 +17,7 @@ Everything else is real life. A story starts separate; other templates do not.
 | --- | --- |
 | Turn on keep separate | Moves the space's notes to its world, or lists those shared |
 | Add a note to a separate space | Moves it to that world, or says why it is shared |
+| Add it with `?move=true` | First takes it out of its other spaces; refused, nothing changes |
 | Take a note out of one | Returns it to real life, if nothing in the world links to it |
 | Remove one | Refuses while it holds notes |
 
@@ -37,4 +38,5 @@ other space, or remove the link. Nothing is copied or removed for you.
 
 `PUT /spaces/{id}/separate` turns it on. A refusal for shared notes is a 409
 with `shared`: each note's ID, name and `reasons` (`other_space`, `journal`,
-`linked`). Adding a note answers the same way.
+`linked`). Adding a note answers the same way. `POST /inbox/{id}/sort` with a
+`space_id` does too, and then sorts nothing.

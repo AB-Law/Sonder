@@ -109,9 +109,11 @@ interface Props {
   /** While arranging, each block shows its buttons and not its notes. */
   editing: boolean;
   arranging: Arranging;
+  /** "+ New" was pressed under the block of this type. */
+  onNew: (typeId: string) => void;
 }
 
-export function BlockList({ blocks, editing, arranging }: Props) {
+export function BlockList({ blocks, editing, arranging, onNew }: Props) {
   return (
     <div>
       {blocks.map((block, index) => (
@@ -133,7 +135,23 @@ export function BlockList({ blocks, editing, arranging }: Props) {
               />
             )}
           </header>
-          {!editing && <Notes block={block} />}
+          {!editing && (
+            <>
+              <Notes block={block} />
+              <button
+                type="button"
+                className="min-h-11 cursor-pointer px-2.5 text-sm font-medium text-accent wrap-anywhere aria-disabled:cursor-default aria-disabled:opacity-55"
+                aria-disabled={!arranging.online}
+                onClick={() => {
+                  if (arranging.online) {
+                    onNew(block.note_type_id);
+                  }
+                }}
+              >
+                + New {block.type_name.toLowerCase()}
+              </button>
+            </>
+          )}
         </section>
       ))}
     </div>

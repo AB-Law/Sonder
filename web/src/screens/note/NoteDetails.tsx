@@ -4,6 +4,7 @@ import { openHistory } from "../../shared/historyAddress";
 import { Backlinks } from "./Backlinks";
 import { DeleteNote } from "./DeleteNote";
 import { DetailsBody } from "./DetailsBody";
+import { NoteSpaces } from "./NoteSpaces";
 import { Reader } from "./Reader";
 import { useDetailsPanel } from "./useDetailsPanel";
 import "./details.css";
@@ -17,17 +18,25 @@ interface Props {
   onOpen: (open: boolean) => void;
 }
 
+/** Where the note is filed: its spaces and type. */
+function Filing({ noteId, stored }: { noteId: string; stored: boolean }) {
+  if (!stored) {
+    return <p>Write something first, then give the note a type.</p>;
+  }
+  return (
+    <>
+      <NoteSpaces noteId={noteId} />
+      <DetailsBody noteId={noteId} />
+    </>
+  );
+}
+
 /** What the panel holds. */
 function Parts({ noteId, stored, journal = false }: Props) {
   return (
     <>
       {stored && <Reader noteId={noteId} />}
-      {!journal &&
-        (stored ? (
-          <DetailsBody noteId={noteId} />
-        ) : (
-          <p>Write something first, then give the note a type.</p>
-        ))}
+      {!journal && <Filing noteId={noteId} stored={stored} />}
       <Backlinks noteId={noteId} stored={stored} />
       {/* A note's screen has its History button in the bar instead. */}
       {journal && (

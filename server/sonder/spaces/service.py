@@ -1,5 +1,6 @@
 """The public side of the spaces module."""
 
+from collections.abc import Awaitable, Callable
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -32,6 +33,7 @@ from sonder.spaces.schemas import (
     NoteInAnotherWorldError,
     NoteStillLinkedError,
     OverviewBlock,
+    Renaming,
     SeparateSpaceHasNotesError,
     SharedNote,
     SharedNotesError,
@@ -71,6 +73,7 @@ __all__ = [
     "EventDetails",
     "EventNotFoundError",
     "EventPlacesOthersError",
+    "JoinsSpace",
     "LinkedOutside",
     "NewSpace",
     "NoteInAnotherWorldError",
@@ -78,6 +81,7 @@ __all__ = [
     "NoteStillLinkedError",
     "OverviewBlock",
     "Placement",
+    "Renaming",
     "SeparateSpaceHasNotesError",
     "SharedNote",
     "SharedNotesError",
@@ -99,6 +103,10 @@ __all__ = [
     "read_spaces_archive",
     "restore_spaces_archive",
 ]
+
+
+# Puts a note in a space, inside the caller's transaction.
+JoinsSpace = Callable[[AsyncSession, AccountId, UUID], Awaitable[None]]
 
 
 class Spaces:
@@ -137,6 +145,14 @@ class Spaces:
                 # Raising also undoes any type made above.
                 raise SpaceExistsError(new.id)
             return stored
+
+    async def rename(
+        self, owner: AccountId, space_id: UUID, renaming: Renaming
+    ) -> Space:
+        async with self._database.transaction() as session:
+            await _space(session, owner, space_id)
+            await repository.set_name(session, owner, space_id, renaming.name)
+            return await _space(session, owner, space_id)
 
     async def switch(
         self, owner: AccountId, space_id: UUID, switches: Switches
@@ -183,12 +199,39 @@ class Spaces:
             await require_empty_world(session, owner, space)
             await repository.remove_space(session, owner, space_id)
 
-    async def add_note(self, owner: AccountId, space_id: UUID, note_id: UUID) -> None:
-        """A note can be in several spaces. Adding it again changes nothing."""
+    async def add_note(
+        self, owner: AccountId, space_id: UUID, note_id: UUID, *, move: bool = False
+    ) -> None:
+        """A note can be in several shared spaces. Adding it again changes nothing.
+
+        With `move`, a separate space takes the note out of its other spaces first.
+        """
         async with self._database.transaction() as session:
-            space = await _space(session, owner, space_id)
-            await self._worlds.join(session, owner, space, note_id)
-            await repository.add_member_if_new(session, owner, space_id, note_id)
+            await self._add(session, owner, space_id, note_id, move=move)
+
+    def joining(self, space_id: UUID) -> JoinsSpace:
+        """`add_note` as a step of another module's transaction."""
+
+        async def join(session: AsyncSession, owner: AccountId, note_id: UUID) -> None:
+            await self._add(session, owner, space_id, note_id, move=False)
+
+        return join
+
+    async def _add(
+        self,
+        session: AsyncSession,
+        owner: AccountId,
+        space_id: UUID,
+        note_id: UUID,
+        *,
+        move: bool,
+    ) -> None:
+        space = await _space(session, owner, space_id)
+        if move and space.kept_separate:
+            await _require_note(session, owner, note_id)
+            await repository.leave_other_spaces(session, owner, space_id, note_id)
+        await self._worlds.join(session, owner, space, note_id)
+        await repository.add_member_if_new(session, owner, space_id, note_id)
 
     async def remove_note(
         self, owner: AccountId, space_id: UUID, note_id: UUID

@@ -1,5 +1,6 @@
 """Captures thoughts into the Inbox, lists them and sorts them out of it."""
 
+from collections.abc import Awaitable, Callable
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,6 +21,9 @@ from sonder.notes.privacy_service import announce_privacy
 from sonder.notes.schemas import NewNote, NoteExistsError, Version
 from sonder.notes.type_schemas import NoteTypeNotFoundError
 from sonder.notes.versions import create_in
+
+# What a layer above also does with a note as it is sorted.
+AlsoSorts = Callable[[AsyncSession, AccountId, UUID], Awaitable[None]]
 
 
 class Inbox:
@@ -58,7 +62,13 @@ class Inbox:
             for note_id, captured_at in listed
         ]
 
-    async def sort(self, owner: AccountId, note_id: UUID, sorting: Sorting) -> None:
+    async def sort(
+        self,
+        owner: AccountId,
+        note_id: UUID,
+        sorting: Sorting,
+        also: AlsoSorts | None = None,
+    ) -> None:
         """Take a thought out of the Inbox: all that is asked for, or nothing."""
         async with self._database.transaction() as session:
             locked = await repository.lock_note(session, owner, note_id)
@@ -79,6 +89,8 @@ class Inbox:
             for label_id in sorting.label_ids:
                 await _join(session, owner, note_id, GroupKind.TAG, label_id)
             await _leave(session, owner, note_id)
+            if also is not None:
+                await also(session, owner, note_id)
 
 
 async def _leave(session: AsyncSession, owner: AccountId, note_id: UUID) -> None:

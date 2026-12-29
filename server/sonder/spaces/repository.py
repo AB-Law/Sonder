@@ -136,6 +136,16 @@ async def spaces_of_note(
     return [to_space(row) for row in rows]
 
 
+async def set_name(
+    session: AsyncSession, owner: AccountId, space_id: UUID, name: str
+) -> None:
+    await session.execute(
+        update(SpaceRow)
+        .where(SpaceRow.id == space_id, SpaceRow.owner_id == owner)
+        .values(name=name)
+    )
+
+
 async def set_switches(
     session: AsyncSession, owner: AccountId, space_id: UUID, switches: Switches
 ) -> None:
@@ -187,6 +197,18 @@ async def remove_member(
         delete(SpaceMemberRow).where(
             SpaceMemberRow.owner_id == owner,
             SpaceMemberRow.space_id == space_id,
+            SpaceMemberRow.object_id == note_id,
+        )
+    )
+
+
+async def leave_other_spaces(
+    session: AsyncSession, owner: AccountId, space_id: UUID, note_id: UUID
+) -> None:
+    await session.execute(
+        delete(SpaceMemberRow).where(
+            SpaceMemberRow.owner_id == owner,
+            SpaceMemberRow.space_id != space_id,
             SpaceMemberRow.object_id == note_id,
         )
     )
