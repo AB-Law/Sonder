@@ -15,7 +15,7 @@ fonts come from Google here; the app should ship its own copies.
 | [Front page](screens/front-page/front-page.html) | [Ink](screens/front-page/pictures/ink.png) | [Paper](screens/front-page/pictures/paper.png) | [Phone](screens/front-page/pictures/phone.png) |
 | [Register](screens/account/register.html) | [Ink](screens/account/pictures/register-ink.png) | [Paper, errors](screens/account/pictures/register-paper.png) | [Phone](screens/account/pictures/register-phone.png) |
 | [Sign in](screens/account/sign-in.html) | [Ink](screens/account/pictures/sign-in-ink.png) | [Paper, refused](screens/account/pictures/sign-in-paper.png) | [Phone](screens/account/pictures/sign-in-phone.png) |
-| [Home](screens/home/README.md) (waiting for approval) | [Ink](screens/home/pictures/ink.png) | [Paper](screens/home/pictures/paper.png) | [Phone](screens/home/pictures/phone-ink.png) |
+| [Home](screens/home/README.md) | [Ink](screens/home/pictures/ink.png) | [Paper](screens/home/pictures/paper.png) | [Phone](screens/home/pictures/phone-ink.png) |
 | [Daily page](screens/today/today.html) | [Ink](screens/today/pictures/ink.png), [empty](screens/today/pictures/empty.png) | [Paper](screens/today/pictures/paper.png) | [Phone](screens/today/pictures/phone.png) |
 | [Writing](screens/writing/writing.html) | [Ink](screens/writing/pictures/ink.png), [split, offline](screens/writing/pictures/split.png) | [Paper](screens/writing/pictures/paper.png) | [Write](screens/writing/pictures/phone.png), [map](screens/writing/pictures/map-phone.png) |
 | [Inbox](screens/inbox/inbox.html) | [Ink](screens/inbox/pictures/ink.png), [capture](screens/inbox/pictures/capture.png), [sort](screens/inbox/pictures/sort.png) | [Paper](screens/inbox/pictures/paper.png) | [Phone](screens/inbox/pictures/phone.png) |
@@ -36,6 +36,7 @@ fonts come from Google here; the app should ship its own copies.
 | [Space notes](screens/status/status.html) | [Ink](screens/status/pictures/ink.png) | [Paper](screens/status/pictures/paper.png) | [Phone](screens/status/pictures/phone.png) |
 | [Note status](screens/status/note.html) | [Ink](screens/status/pictures/note-ink.png) | [Paper](screens/status/pictures/note-paper.png) | [Phone](screens/status/pictures/note-phone.png) |
 | [Timeline](screens/timeline/timeline.html) | [Ink](screens/timeline/pictures/ink.png), [circle refused](screens/timeline/pictures/circular.png) | [Paper](screens/timeline/pictures/paper.png) | [Phone](screens/timeline/pictures/phone.png) |
+| [Assistant](screens/assistant/README.md) (waiting for approval) | [Ink](screens/assistant/pictures/ink.png) | [Paper](screens/assistant/pictures/paper.png) | [Phone](screens/assistant/pictures/phone-ink.png) |
 
 ## Folders
 

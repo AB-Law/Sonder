@@ -25,6 +25,7 @@ const shapes = {
   divider: "M4 12h16",
   image: "M4 5h16v14H4zM8 10a1.5 1.5 0 100-.1M4 17l5-5 4 4 3-3 4 4",
   table: "M4 5h16v14H4zM4 10h16M4 15h16M10 5v14",
+  assistant: "M4 5h16v11H10l-5 4v-4H4z",
 };
 
 export const icon = (name) =>
@@ -39,6 +40,7 @@ const places = [
   { id: "explore", name: "Explore", key: "G E", href: "../graph/graph.html" },
   { id: "review", name: "Review", key: "G R", href: "../ai/review.html" },
   { id: "search", name: "Search", key: "Ctrl K", href: "../search/search.html" },
+  { id: "assistant", name: "Assistant", key: "G A", href: "../assistant/assistant.html" },
 ];
 const settings = { id: "settings", name: "Settings", href: "../ai/settings.html" };
 const current = document.body.dataset.place;
@@ -68,7 +70,7 @@ document.body.insertAdjacentHTML(
     ${link({ ...byId("inbox"), key: "" })}
     <button type="button" class="capture" aria-label="Capture a thought" data-capture>${icon("capture")}</button>
     ${link({ ...byId("search"), key: "" })}
-    <button type="button" data-opens="more" ${["home", "library", "spaces", "explore", "review", "settings"].includes(current) ? 'aria-current="true"' : ""}>${icon("more")}<span>More</span></button>
+    <button type="button" data-opens="more" ${["home", "library", "spaces", "explore", "review", "assistant", "settings"].includes(current) ? 'aria-current="true"' : ""}>${icon("more")}<span>More</span></button>
   </nav>
   <div class="sheet" id="more" hidden>
     ${link({ ...byId("home"), key: "" })}
@@ -76,6 +78,7 @@ document.body.insertAdjacentHTML(
     ${link({ ...byId("spaces"), key: "" })}
     ${link({ ...byId("explore"), key: "" })}
     ${link({ ...byId("review"), key: "" })}
+    ${link({ ...byId("assistant"), key: "" })}
     ${link(settings)}
   </div>
   <p class="toast" id="toast" role="status" hidden></p>`,

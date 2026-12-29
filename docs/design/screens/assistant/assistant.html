@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder assistant</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="../ai/found.css" />
+    <link rel="stylesheet" href="assistant.css" />
+  </head>
+  <body data-page="assistant/assistant" data-place="assistant" data-states="start answer cloud left-out nothing partial opened new-world working stopped failed no-model cap">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Assistant</span>
+        <label class="pick">Ask about<select id="world"><option>Real life</option><option>The Glass River (separate)</option></select></label>
+      </header>
+      <p class="banner" data-when="no-model">No model is available. Start AI on this computer, or add a key in <a href="../ai/settings.html">AI settings</a>.</p>
+      <p class="banner" data-when="cap">This month’s cloud limit is reached, so answers come from this computer.</p>
+      <div class="body">
+        <div class="writing">
+          <div class="listing talk">
+            <h1 class="unseen">Assistant</h1>
+
+            <div class="nothing" data-when="start no-model">
+              <h2>Ask what you have written</h2>
+              <p>Every point quotes your own words. The assistant reads and never changes a note. Nothing here is saved: closing the page clears it.</p>
+              <ul class="ideas" data-when="start">
+                <li><button type="button" class="tool lined">What have I written about ambition?</button></li>
+                <li><button type="button" class="tool lined">What did I decide about the canal walk?</button></li>
+              </ul>
+            </div>
+
+            <p class="notice" data-when="new-world" role="status">Now asking about The Glass River only. This is a new conversation: the last one was cleared and is not sent along.</p>
+
+            <section class="turn" data-when="answer cloud left-out cap" aria-label="Question and answer">
+              <h2 class="asked">What have I written about ambition?</h2>
+              <p class="from" data-when="answer cap"><span class="where">▣ This computer</span><span>Real life</span></p>
+              <p class="from" data-when="cloud left-out"><span class="where">☁ Cloud: Anthropic</span><span>Real life</span></p>
+              <p class="left-out" data-when="left-out" role="note">3 private paragraphs were left out. Ask with “This computer” to include them.</p>
+              <ol class="points">
+                <li>
+                  <p class="said"><span class="ai">AI</span> You tie ambition to being remembered more than to winning.</p>
+                  <figure><blockquote>“I don’t want the prize. I want someone to find the work in fifty years and know a person made it.”</blockquote>
+                  <figcaption><a href="#opened" data-open-quote>Why I keep the notebooks</a> · 12 March 2026</figcaption></figure>
+                </li>
+                <li>
+                  <p class="said"><span class="ai">AI</span> You doubt it when it costs you time with people.</p>
+                  <figure><blockquote>“Missed dinner again for a chapter nobody asked for.”</blockquote>
+                  <figcaption data-when="answer cap"><a href="#opened" data-open-quote>Journal, Thursday 24 December</a> · private</figcaption>
+                  <figcaption data-when="cloud left-out"><a href="#opened" data-open-quote>A walk by the canal</a> · 6 December 2026</figcaption></figure>
+                </li>
+              </ol>
+            </section>
+
+            <section class="turn" data-when="answer" aria-label="Follow-up question and answer">
+              <h2 class="asked">Has that changed this year?</h2>
+              <p class="from"><span class="where">▣ This computer</span><span>Real life</span></p>
+              <ol class="points">
+                <li>
+                  <p class="said"><span class="ai">AI</span> A later note treats it more kindly.</p>
+                  <figure><blockquote>“Wanting it badly is allowed. Hiding that I want it is what wore me out.”</blockquote>
+                  <figcaption><a href="#opened" data-open-quote>On ambition</a> · 2 October 2026</figcaption></figure>
+                </li>
+              </ol>
+            </section>
+
+            <section class="turn" data-when="new-world" aria-label="Question and answer">
+              <h2 class="asked">What does Maya want?</h2>
+              <p class="from"><span class="where">▣ This computer</span><span>The Glass River</span></p>
+              <ol class="points"><li>
+                <p class="said"><span class="ai">AI</span> She wants the river uncovered.</p>
+                <figure><blockquote>“Maya said she would dig the street up with her hands if she had to.”</blockquote>
+                <figcaption><a href="#opened" data-open-quote>Chapter four</a> · 19 November 2026</figcaption></figure>
+              </li></ol>
+            </section>
+
+            <section class="turn" data-when="nothing" aria-label="Question and answer">
+              <h2 class="asked">What have I written about sailing?</h2>
+              <p class="from"><span class="where">▣ This computer</span><span>Real life</span></p>
+              <div class="plain"><h3>Found nothing</h3><p>Nothing you wrote in real life answers this. Try other words, or ask about another world.</p></div>
+            </section>
+
+            <section class="turn" data-when="partial" aria-label="Question and answer">
+              <h2 class="asked">What themes keep coming back in my notes?</h2>
+              <p class="from"><span class="where">▣ This computer</span><span>Real life</span></p>
+              <div class="plain"><h3>This version can’t answer that fully</h3><p>It reads only the paragraphs closest to a question, not every note, so it will not guess at themes or compare everyone. Ask about one topic or one person instead.</p></div>
+            </section>
+
+            <section class="turn" data-when="working stopped failed" aria-label="Question and answer">
+              <h2 class="asked">What have I written about ambition?</h2>
+              <p class="from"><span class="where">▣ This computer</span><span>Real life</span></p>
+              <div data-when="working" role="status"><p>Reading your notes. On this computer this can take a minute.</p><div class="outline"><span></span><span></span><span></span></div></div>
+              <div class="plain" data-when="stopped" role="status"><p>You stopped this answer. <button type="button" class="tool lined">Ask again</button></p></div>
+              <div class="plain" data-when="failed" role="alert"><h3>No answer this time</h3><p>The model did not answer. Your notes are untouched. <button type="button" class="tool lined">Try again</button></p></div>
+            </section>
+
+            <section data-when="opened" aria-label="The quoted paragraph in its note">
+              <p><a class="tool lined" href="#answer" data-back>← Back to the answer</a></p>
+              <article class="note">
+                <h2>Why I keep the notebooks</h2>
+                <p class="meta">12 March 2026</p>
+                <p>I started the first one the winter the library closed.</p>
+                <p class="found-here" tabindex="-1">I don’t want the prize. I want someone to find the work in fifty years and know a person made it.</p>
+                <p>That is a large thing to want from a box of paper.</p>
+              </article>
+            </section>
+          </div>
+        </div>
+      </div>
+      <form class="ask" data-when="start answer cloud left-out nothing partial new-world working stopped failed no-model cap">
+        <label class="unseen" for="question">Your question</label>
+        <textarea class="field" id="question" rows="2" placeholder="Ask about what you wrote"></textarea>
+        <div class="send">
+          <label class="pick">Answer with<select id="model"><option value="here">This computer</option><option value="cloud">Claude, in the cloud</option></select></label>
+          <p class="goes" id="goes"></p>
+          <button class="primary" type="submit" id="go">Ask</button>
+        </div>
+      </form>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="assistant.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

@@ -12,7 +12,7 @@ Part of [Screen designs](README.md).
   kept for it. Leave it out of the app until it works.
 - **Only what exists:** a menu item, or a feature on the front page, appears when
   its feature ships. Spaces and Explore join the menu later.
-- **Home (proposed, #268):** see [its page](screens/home/README.md).
+- **Home (#268):** see [its page](screens/home/README.md).
 - **Daily page:** formatting and details stay closed until asked for. Days ahead
   cannot be opened. A dot marks a day with writing.
 - **Phone:** Write and Map, no Split. The toolbar sits above the keyboard.
@@ -72,3 +72,4 @@ Part of [Screen designs](README.md).
 - **Timeline:** a list, earliest first. An event has a date, or sits before or
   after another in your own words. No date is made up. Ordering uses a form,
   never dragging, and a circle is refused. Events placed by another move with it.
+- **Assistant (proposed, #262):** see [its page](screens/assistant/README.md).

@@ -1,6 +1,6 @@
 # Home
 
-Part of [Screen designs](../../README.md). **Waiting for approval.** Design for
+Part of [Screen designs](../../README.md). **Approved.** Design for
 issue #268; the feature is #32.
 
 ## Open it
@@ -19,7 +19,7 @@ Run `python3 -m http.server 4173` in `docs/design`, open
 | No connections | [Ink](pictures/no-connections-ink.png) | |
 | Loading, failed, offline | [loading](pictures/loading-ink.png), [failed](pictures/failed-ink.png), [offline](pictures/offline-ink.png) | |
 
-## Proposed
+## Decisions
 
 - **Today first:** the date, the first line if there is one, and "Open today's
   page" or "Start today's page". Looking at Home creates no page.
