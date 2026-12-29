@@ -46,6 +46,10 @@ from sonder.notes.list_schemas import (
     NoteSummary,
 )
 from sonder.notes.list_service import NoteList
+from sonder.notes.paragraph_match_service import (
+    asks_for_exact_words,
+    paragraph_matches,
+)
 from sonder.notes.paragraph_reading import ReadableParagraph, readable_paragraphs
 from sonder.notes.privacy_rules import strictest
 from sonder.notes.privacy_schemas import (
@@ -195,6 +199,7 @@ __all__ = [
     "VersionSummary",
     "WaitingThought",
     "WrittenDays",
+    "asks_for_exact_words",
     "copy_note",
     "current_note",
     "delete_note",
@@ -207,6 +212,7 @@ __all__ = [
     "lock_note",
     "move_to_world",
     "other_notes_holding",
+    "paragraph_matches",
     "read_notes_archive",
     "readable_paragraphs",
     "restore_notes_archive",

@@ -65,7 +65,7 @@ def test_it_reads_back_as_written(client: TestClient, note_id: str) -> None:
 def test_search_finds_it(
     client: TestClient, note_id: str, words: str, term: str
 ) -> None:
-    found = client.post("/search", json={"words": term}).json()
+    found = client.post("/search", json={"words": term}).json()["notes"]
 
     matches = [TextMatch.model_validate(one) for one in found]
     assert [(str(m.note_id), m.snippet) for m in matches] == [(note_id, words)]

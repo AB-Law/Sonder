@@ -7,12 +7,13 @@ score says what a model found, missed, got wrong and wrongly merged.
 make eval MODEL=perfect          # a pretend model, to see the report
 make eval ANSWERS=answers.json   # score a file of answers
 make db && make eval MODEL=local # your own model
+make db && make eval MODEL=search # score search by meaning
 ```
 
-`MODEL=local` saves the sample notes in a database made for the run and dropped
-afterwards, then has [extraction](../sonder/extraction/README.md) read them. It
-needs [the local model](../sonder/ai_gateway/local-model.md), and takes a while.
-Neither related notes nor matching is scored. `make check` skips `make eval`.
+`MODEL=local` has [extraction](../sonder/extraction/README.md) read the notes in
+a throwaway database, with [the local model](../sonder/ai_gateway/local-model.md).
+`MODEL=search` (SRCH-2) needs `bge-m3`: 80% of [the searches](notes/searches.json)
+must have their note in the first five results. `make check` skips `make eval`.
 
 ## Targets
 
@@ -21,8 +22,6 @@ Neither related notes nor matching is scored. `make check` skips `make eval`.
 | No wrong merges | No label holds two different people, places or ideas |
 | At least 80% of suggestions right | Items, links and related pairs together |
 | At least 60% of real links found | Links inside notes |
-
-`make eval` fails when a target is missed.
 
 ## Counting rules
 

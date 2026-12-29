@@ -18,8 +18,8 @@ All from [service.py](service.py). Each takes the owner.
 | `Merging.split(owner, item, notes)` | Those notes now mean someone else |
 
 The note screen asks about notes, through [api/questions.py](../api/questions.py).
-Questions about two items, and merging by hand, get their screen with the review
-queue (issue 164).
+Questions about two items, and merging by hand, are on the
+[review queue](review.md).
 
 ## The files
 

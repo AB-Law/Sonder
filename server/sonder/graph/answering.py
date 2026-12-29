@@ -33,7 +33,7 @@ class Answers:
         async with self._database.transaction() as session:
             row = await _in_state(session, owner, suggestion_id, SuggestionState.OPEN)
             if row.target_note_id:
-                _link(session, row, row.target_note_id)
+                link_to(session, row, row.target_note_id)
             elif row.target_entity_id:
                 source = await _source(session, row)
                 row.merged_entity_id = await merge_in(
@@ -62,7 +62,7 @@ def _decide(row: SuggestionRow, state: SuggestionState) -> None:
     row.decided_at = func.now()
 
 
-def _link(session: AsyncSession, row: SuggestionRow, target: UUID) -> None:
+def link_to(session: AsyncSession, row: SuggestionRow, target: UUID) -> None:
     """Marked as AI's, which found it, so that "Remove link" is offered."""
     session.add(
         LinkRow(

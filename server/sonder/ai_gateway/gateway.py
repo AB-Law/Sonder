@@ -22,6 +22,7 @@ from sonder.ai_gateway.schemas import (
     ModelTimeoutError,
     ModelUnavailableError,
     Place,
+    QueryEmbedding,
     UnpricedModelError,
     UnreadablePassageError,
     Usage,
@@ -75,6 +76,14 @@ class AiGateway:
             model=embedder.model,
             vectors=dict(zip(keys, reply.vectors, strict=True)),
         )
+
+    async def embed_query(self, owner: AccountId, words: str) -> QueryEmbedding:
+        """For words typed into search. They stay on your own computer too."""
+        embedder = self._embedder
+        if embedder is None:
+            raise ModelUnavailableError
+        reply = await self._vectors(owner, "search_notes", embedder, (words,))
+        return QueryEmbedding(model=embedder.model, vector=reply.vectors[0])
 
     async def _vectors(
         self,

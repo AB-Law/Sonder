@@ -8,6 +8,9 @@ similar numbers, so a search for "wanting power" can find "ambition".
 the numbers for each paragraph asked for. Storing and searching them is not
 part of the gateway.
 
+`AiGateway.embed_query(owner, words)` does the same for the words typed into
+[search](../search/by-meaning.md), which are not in any note.
+
 ## Rules that must stay true
 
 1. Embedding text never goes to a cloud company, whatever a note allows.
