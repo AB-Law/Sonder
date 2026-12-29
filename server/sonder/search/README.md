@@ -10,6 +10,9 @@ Other modules use only [service.py](service.py).
 | --- | --- |
 | `by_words(owner, SearchQuery)` | The owner's notes that have the words, best first |
 
+[Search by meaning](by-meaning.md) adds to these, and is what the
+[endpoint](../api/search.py) calls.
+
 [schemas.py](schemas.py) says what a query holds: the words, and optionally a note
 type and the dates the note was last edited between. Each result has the note's
 type name, if it has a type, and when it was last edited. The

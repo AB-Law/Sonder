@@ -16,13 +16,13 @@ async def read_samples(
     database: Database, provider: Provider, samples: SampleSet
 ) -> Answers:
     """Needs an empty database. Raises ModelUnavailableError if the model is off."""
-    owner = await _account(database)
+    owner = await scoring_account(database)
     # Only a local model is offered, so nothing here can reach a cloud one.
     reader = NoteReader(database, AiGateway(database, {Place.LOCAL: provider}))
     notes = Notes(database)
     answered: list[NoteAnswer] = []
     for sample in samples.notes:
-        note_id = await _save(notes, owner, sample)
+        note_id = await save_sample(notes, owner, sample)
         try:
             found = await reader.read(owner, note_id)
         except InvalidAnswerError:
@@ -33,7 +33,7 @@ async def read_samples(
     return Answers(notes=tuple(answered))
 
 
-async def _account(database: Database) -> AccountId:
+async def scoring_account(database: Database) -> AccountId:
     accounts = Accounts(database)
     await accounts.register(
         NewAccount(
@@ -48,7 +48,7 @@ async def _account(database: Database) -> AccountId:
     return owner
 
 
-async def _save(notes: Notes, owner: AccountId, sample: Note) -> UUID:
+async def save_sample(notes: Notes, owner: AccountId, sample: Note) -> UUID:
     paragraphs: list[JsonValue] = [
         {
             "type": "paragraph",

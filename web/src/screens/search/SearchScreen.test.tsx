@@ -20,6 +20,7 @@ const MATCH = {
   type_name: "Book",
   spaces: [],
   edited_at: "2020-12-24T10:00:00Z",
+  matched_by: "words",
 };
 
 afterEach(() => {
@@ -29,6 +30,10 @@ afterEach(() => {
 
 function ok(body: unknown) {
   return { status: 200, body };
+}
+
+function found(...notes: unknown[]) {
+  return ok({ notes, meaning: "used" });
 }
 
 function type(label: string, value: string) {
@@ -58,7 +63,7 @@ test("it says it is loading", () => {
 });
 
 test("with no matches it says what to try", async () => {
-  open(ok([]));
+  open(found());
   type("Words to find", "lighthouse");
 
   expect(await screen.findByText("Nothing matches")).toBeDefined();
@@ -70,14 +75,14 @@ test("when nothing answers it says so, and can try again", async () => {
   type("Words to find", "water");
   await screen.findByRole("alert");
 
-  all["/search"] = ok([MATCH]);
+  all["/search"] = found(MATCH);
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
   expect(await screen.findByText("1 result")).toBeDefined();
 });
 
 test("the chosen type is sent, and can be cleared", async () => {
-  const { sent } = open(ok([]));
+  const { sent } = open(found());
   await screen.findByRole("option", { name: "Book" });
   type("Type", "b1");
   type("Words to find", "water");
@@ -92,7 +97,7 @@ test("the chosen type is sent, and can be cleared", async () => {
 });
 
 test("opening a result goes to the matching paragraph", async () => {
-  open(ok([MATCH]));
+  open(found(MATCH));
   type("Words to find", "water");
 
   fireEvent.click(await screen.findByRole("link", { name: "Hidden rivers" }));
@@ -102,21 +107,21 @@ test("opening a result goes to the matching paragraph", async () => {
 });
 
 test("a result says its type and when it was edited", async () => {
-  open(ok([MATCH]));
+  open(found(MATCH));
   type("Words to find", "water");
 
   expect(await screen.findByText("Book · 24 December 2020")).toBeDefined();
 });
 
 test("a result without a type says only when it was edited", async () => {
-  open(ok([{ ...MATCH, type_name: null }]));
+  open(found({ ...MATCH, type_name: null }));
   type("Words to find", "water");
 
   expect(await screen.findByText("24 December 2020")).toBeDefined();
 });
 
 test("a result says which spaces its note is in", async () => {
-  open(ok([{ ...MATCH, spaces: ["River story"] }]));
+  open(found({ ...MATCH, spaces: ["River story"] }));
   type("Words to find", "water");
 
   const about = "River story · Book · 24 December 2020";
@@ -124,7 +129,7 @@ test("a result says which spaces its note is in", async () => {
 });
 
 test("the words are kept for coming back, and not put in the address", async () => {
-  open(ok([MATCH]));
+  open(found(MATCH));
   type("Words to find", "water");
   await screen.findByText("1 result");
   cleanup();
@@ -133,4 +138,11 @@ test("the words are kept for coming back, and not put in the address", async () 
 
   expect(screen.getByDisplayValue("water")).toBeDefined();
   expect(window.location.href).not.toContain("water");
+});
+
+test("matches by meaning are not shown until they can be labelled", async () => {
+  open(found({ ...MATCH, matched_by: "meaning" }));
+  type("Words to find", "water");
+
+  expect(await screen.findByText("Nothing matches")).toBeDefined();
 });

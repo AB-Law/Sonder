@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, HttpUrl
 from sqlalchemy import create_engine, text
 
 from sonder.database.service import sqlalchemy_url
@@ -26,13 +26,16 @@ class Hit(BaseModel):
     edited_at: datetime
 
 
-HITS = TypeAdapter(list[Hit])
+class Reply(BaseModel):
+    notes: list[Hit]
+    meaning: str
 
 
 @pytest.fixture(scope="module")
 def two_accounts() -> Iterator[Settings]:
     with two_signed_in_accounts() as settings:
-        yield settings
+        # An address nothing listens on: these tests are about words.
+        yield settings.model_copy(update={"ollama_url": HttpUrl("http://127.0.0.1:9")})
 
 
 @pytest.fixture
@@ -63,7 +66,7 @@ def write(client: TestClient, *paragraphs: str) -> UUID:
 def search(client: TestClient, words: str, **filters: object) -> list[Hit]:
     reply = client.post("/search", json={"words": words, **filters})
     assert reply.status_code == 200
-    return HITS.validate_json(reply.content)
+    return Reply.model_validate_json(reply.content).notes
 
 
 def found(client: TestClient, words: str, **filters: object) -> list[UUID]:
@@ -259,6 +262,17 @@ def test_another_account_finds_nothing(
     write(client, "my secret marmalade")
 
     assert found(stranger, "marmalade") == []
+
+
+def test_without_the_local_model_the_reply_says_so(client: TestClient) -> None:
+    note_id = write(client, "monsoon")
+
+    reply = client.post("/search", json={"words": "monsoon"}).json()
+
+    assert reply["meaning"] == "unavailable"
+    assert [(n["note_id"], n["matched_by"]) for n in reply["notes"]] == [
+        (str(note_id), "words")
+    ]
 
 
 def test_a_very_long_paragraph_is_still_saved(client: TestClient) -> None:

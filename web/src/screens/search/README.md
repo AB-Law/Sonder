@@ -31,6 +31,8 @@ The shortcut and the address are in
   neither shows the date alone.
 - The API sends plain snippets, so the words are found again to mark them.
 - At most 50 results. There are no further pages yet.
+- The API also sends matches by meaning, and whether that search worked. The
+  screen shows neither yet: that is issue 155.
 
 ## Tests
 
