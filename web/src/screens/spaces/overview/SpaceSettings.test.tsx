@@ -94,23 +94,41 @@ test("says when a change is not saved, and stays open", async () => {
   expect(screen.getByRole("dialog")).toBeTruthy();
 });
 
-test("asks before keeping separate, then lists what is shared", async () => {
-  const shared = [{ id: NOTE, name: "Jane Jacobs", reasons: ["journal"] }];
-  const sent = await openSettings({
-    [`/spaces/${ID}/separate`]: {
-      status: 409,
-      body: { detail: "Split these notes first.", shared },
-    },
-    [`/spaces/${ID}/notes/${NOTE}`]: ok(),
+test("asks before keeping separate, then splits what is shared", async () => {
+  const jane = { id: NOTE, name: "Jane Jacobs", reasons: ["journal"] };
+  const walk = { id: TYPE, name: "A walk", reasons: ["other_space"] };
+  const refused = (...shared: object[]) => ({
+    status: 409,
+    body: { detail: "Split these notes first.", shared },
   });
+  const path = `/spaces/${ID}/separate`;
+  const answers: Parameters<typeof fakeApi>[0] = { [path]: refused(jane) };
+  const sent = fakeApi(Object.assign(answers, ANSWERS));
+  render(<SpaceScreen id={ID} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Space settings" }),
+  );
   press("switch", "Keep separate");
   expect(changes(sent)).toEqual([]);
   press("button", "Keep separate");
-
   expect(await screen.findByText("A journal page")).toBeTruthy();
-  press("button", "Take Jane Jacobs out of this space");
-  expect(await screen.findByText("Nothing left to split")).toBeTruthy();
-  expect(changes(sent).map((each) => each.method)).toEqual(["PUT", "DELETE"]);
+
+  // A second note turns out to be shared: it is added, and nothing has changed.
+  answers[path] = refused(walk);
+  press("button", "Split and keep separate");
+  expect(await screen.findByText("Also in another space")).toBeTruthy();
+  expect(
+    screen.getByRole("heading", { name: "Split 2 notes first" }),
+  ).toBeTruthy();
+
+  answers[path] = ok(SPACE);
+  press("button", "Split and keep separate");
+  await waitFor(() => {
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+  expect(changes(sent).at(-1)?.body).toBe(
+    JSON.stringify({ choices: { [NOTE]: "copy", [TYPE]: "take_out" } }),
+  );
 });
 
 test("asks before removing, and says why it cannot", async () => {

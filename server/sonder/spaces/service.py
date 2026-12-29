@@ -195,13 +195,6 @@ class Spaces:
         )
         return fill_blocks(space.blocks, types, ids, notes, statuses)
 
-    async def keep_separate(self, owner: AccountId, space_id: UUID) -> Space:
-        """Give the space its own world. Shared notes are listed, and it is refused."""
-        async with self._database.transaction() as session:
-            space = await _locked_space(session, owner, space_id)
-            await self._worlds.separate(session, owner, space)
-            return await _space(session, owner, space_id)
-
     async def remove(self, owner: AccountId, space_id: UUID) -> None:
         """The notes and note types stay. A separate space must hold no notes."""
         async with self._database.transaction() as session:

@@ -5,8 +5,9 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 ## Public functions
 
 - `create_app()` in [app.py](app.py) builds the application.
-- A route is added in its area's `routes_*.py` file, so that `app.py` rarely
-  changes. A new area gets a new file.
+- A new feature's routes go in a file of its own in
+  [features](features/README.md), found by itself. The `routes_*.py` files hold
+  the routes added before that.
 - `python -m sonder.api.openapi` in [openapi.py](openapi.py) prints the OpenAPI
   description. `make client` turns it into the [web client](../../../web/README.md).
 - Each endpoint file's first lines say what it is for. The page at `/docs` on a
