@@ -35,6 +35,7 @@ fonts come from Google here; the app should ship its own copies.
 | [Space notes](screens/status/status.html) | [Ink](screens/status/pictures/ink.png) | [Paper](screens/status/pictures/paper.png) | [Phone](screens/status/pictures/phone.png) |
 | [Note status](screens/status/note.html) | [Ink](screens/status/pictures/note-ink.png) | [Paper](screens/status/pictures/note-paper.png) | [Phone](screens/status/pictures/note-phone.png) |
 | [Timeline](screens/timeline/timeline.html) | [Ink](screens/timeline/pictures/ink.png), [circle refused](screens/timeline/pictures/circular.png) | [Paper](screens/timeline/pictures/paper.png) | [Phone](screens/timeline/pictures/phone.png) |
+| [Assistant](screens/assistant/README.md) (waiting for approval) | [Ink](screens/assistant/pictures/ink.png) | [Paper](screens/assistant/pictures/paper.png) | [Phone](screens/assistant/pictures/phone-ink.png) |
 
 ## Folders
 

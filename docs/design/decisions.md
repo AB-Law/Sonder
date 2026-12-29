@@ -71,3 +71,4 @@ Part of [Screen designs](README.md).
 - **Timeline:** a list, earliest first. An event has a date, or sits before or
   after another in your own words. No date is made up. Ordering uses a form,
   never dragging, and a circle is refused. Events placed by another move with it.
+- **Assistant (proposed, #262):** see [its page](screens/assistant/README.md).

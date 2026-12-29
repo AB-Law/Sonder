@@ -1,0 +1,182 @@
+/* The assistant: questions, quoted answers and the box to ask in. */
+/* The page is a row of the shell’s grid; the answers scroll and the box stays. */
+.page {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.head .pick {
+  margin-left: auto;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.pick select {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.talk {
+  padding: 20px 20px 32px;
+}
+
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.turn {
+  padding: 8px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.asked {
+  margin: 8px 0 4px;
+  font: 500 24px/1.35 var(--writing);
+}
+
+.from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 12px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.from .where {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.left-out,
+.notice {
+  padding: 10px 14px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li {
+  margin-bottom: 18px;
+}
+
+.said {
+  margin: 0 0 6px;
+}
+
+.points figure {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--control);
+}
+
+.points blockquote {
+  margin: 0;
+  font: 400 19px/1.6 var(--writing);
+}
+
+.points figcaption {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.plain h3 {
+  margin: 0;
+  font: 500 22px var(--writing);
+}
+
+.note h2 {
+  margin-bottom: 0;
+  font: 500 30px var(--writing);
+}
+
+.note p {
+  font: 400 19px/1.7 var(--writing);
+}
+
+.note .meta {
+  font: 13px var(--ui);
+  color: var(--quiet);
+}
+
+.note .found-here {
+  padding: 4px 12px;
+  border-left: 3px solid var(--accent);
+  background: light-dark(#f0d9ae, #5c4826);
+}
+
+.ask {
+  width: min(800px, 100%);
+  margin: 0 auto;
+  padding: 10px 20px 16px;
+}
+
+.ask textarea {
+  resize: none;
+  font-size: 16px;
+}
+
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+
+.goes {
+  flex: 1 1 240px;
+  margin: 0;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.send .primary {
+  min-height: 44px;
+  margin-left: auto;
+}
+
+@media (max-width: 720px) {
+  .talk {
+    padding: 8px 14px 24px;
+  }
+
+  .pick select {
+    min-height: 44px;
+    max-width: 190px;
+    font-size: 16px;
+  }
+
+  .ask {
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.ask {
+  flex: none;
+}
+
+.writing {
+  overflow: auto;
+}
