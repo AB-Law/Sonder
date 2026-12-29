@@ -1,7 +1,7 @@
 # Related notes
 
 Part of the [extraction module](README.md). After a save, the task `relate_notes`
-looks for notes of another kind that are about the same thing, and keeps each
+looks for other notes that are about the same thing, and keeps each
 one with a reason and a quote from both sides. The
 [graph module](../graph/related.md) stores them.
 
@@ -29,10 +29,9 @@ one with a reason and a quote from both sides. The
 
 ## Decisions
 
-- A kind is a journal page, an Inbox thought, a note type, or a plain note. Two
-  notes of one kind are not compared, so two plain notes never are.
-- At most 5 notes are compared each time, closest first, and only paragraphs of
-  5 words or more.
+- At most 5 notes are compared each time, and only paragraphs of 5 words or more.
+- Notes of another kind come first, closest first, then those of the same kind.
+  A kind is a journal page, an Inbox thought, a note type, or a plain note.
 - A paragraph counts from a similarity of 0.45, the line search by meaning uses.
 - Notes already linked, either way, are not compared.
 - A link stays while both its quotes do, and the model is not asked again.

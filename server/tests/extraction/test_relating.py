@@ -11,6 +11,7 @@ from pydantic import SecretStr
 from sqlalchemy import text
 
 from sonder.ai_gateway.service import CloudSettings, Company, KeyVault
+from sonder.extraction.related_candidates import MOST_COMPARED
 from sonder.extraction.service import AiQueue, RelateNotes, note_tasks
 from sonder.graph.related_service import RelatedNote, RelatedNotes
 from sonder.graph.service import Findings, Links
@@ -103,8 +104,14 @@ async def _typed(setup: Setup, kind: str, words: str) -> UUID:
     return note.note_id
 
 
-async def _journal(setup: Setup, words: str) -> UUID:
-    page = await DailyPages(setup.database).page(OWNER, date(2026, 1, 1))
+async def _plain(setup: Setup, words: str) -> UUID:
+    note = new_note((uuid4(), words))
+    await Notes(setup.database).create(OWNER, note)
+    return note.note_id
+
+
+async def _journal(setup: Setup, words: str, day: int = 1) -> UUID:
+    page = await DailyPages(setup.database).page(OWNER, date(2026, 1, day))
     version = page.note.version
     await Notes(setup.database).save(OWNER, change(version, (uuid4(), words)))
     return version.note_id
@@ -253,15 +260,60 @@ def test_a_link_stays_while_its_words_do_and_goes_with_them(run: Run) -> None:
     run(work)
 
 
-def test_only_other_kinds_of_note_and_no_ai_is_left_out(run: Run) -> None:
+def test_two_journal_pages_are_connected(run: Run) -> None:
+    async def work(setup: Setup) -> None:
+        models = PretendModels()
+        first = await _journal(setup, JOURNAL, 1)
+        later = await _journal(setup, "Ambition again: my ambition will not rest.", 2)
+
+        await _queue_and_work(setup, models, first, later)
+
+        assert set(await _related(setup, first)) == {later}
+
+    run(work)
+
+
+def test_two_plain_notes_are_connected(run: Run) -> None:
+    async def work(setup: Setup) -> None:
+        models = PretendModels()
+        one = await _plain(setup, STORY)
+        other = await _plain(setup, BOOK)
+
+        await _queue_and_work(setup, models, one, other)
+
+        assert set(await _related(setup, one)) == {other}
+
+    run(work)
+
+
+def test_other_kinds_are_compared_first_when_there_are_too_many(run: Run) -> None:
+    async def work(setup: Setup) -> None:
+        models = PretendModels()
+        models.connects = False
+        stories = [
+            await _typed(setup, "Story", f"{STORY} Part {part}.") for part in range(6)
+        ]
+        book = await _typed(setup, "Book", BOOK)
+        await _queue_and_work(setup, models, *stories, book)
+        models.local.clear()
+
+        await _rewrite(setup, stories[0], STORY + " Again.")
+        await _queue_and_work(setup, models, stories[0])
+
+        assert len(models.local) == MOST_COMPARED
+        assert BOOK in models.local[0]
+
+    run(work)
+
+
+def test_a_no_ai_note_is_left_out(run: Run) -> None:
     async def work(setup: Setup) -> None:
         models = PretendModels()
         story = await _typed(setup, "Story", STORY)
-        other_story = await _typed(setup, "Story", STORY + " Or so she said.")
         secret = await _typed(setup, "Book", BOOK)
         await NotePrivacy(setup.database).choose(OWNER, secret, PrivacySetting.NO_AI)
 
-        await _queue_and_work(setup, models, story, other_story)
+        await _queue_and_work(setup, models, story, secret)
 
         assert models.local == []
         assert await _related(setup, story) == {}

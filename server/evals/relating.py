@@ -56,7 +56,7 @@ async def _set_types(
     samples: SampleSet,
     ids: Mapping[str, UUID],
 ) -> None:
-    """Only notes of different kinds are compared, so each kind is a type."""
+    """Notes of other kinds are compared first, so each kind is a type."""
     names = {kind: kind.value.title() for kind in NoteKind}
     async with database.transaction() as session:
         types = await ensure_note_types(session, owner, tuple(names.values()))

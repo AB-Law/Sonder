@@ -52,9 +52,10 @@ class Candidates:
         made: Embeddings,
         known: Collection[UUID],
     ) -> tuple[Candidate, ...]:
-        """The closest paragraph of each of the closest notes, closest first.
+        """The closest paragraph of each of the closest notes.
 
-        Only notes of another kind in the same world, and none in `known`.
+        Only notes in the same world, and none in `known`. Notes of another kind
+        come first, then those of the same kind, each closest first.
         """
         near = await self._near(owner, note_id, made)
         near = [x for x in near if x.there[0] not in known]
@@ -63,7 +64,11 @@ class Candidates:
         for candidate in sorted(near, key=lambda x: -x.similarity):
             if candidate.there in allowed:
                 best.setdefault(candidate.there[0], candidate)
-        return tuple(best.values())[:MOST_COMPARED]
+        kinds = await note_kinds(self._database, owner, {note_id, *best})
+        own = kinds.get(note_id)
+        # Sorting keeps the closest-first order within each of the two groups.
+        ordered = sorted(best.values(), key=lambda x: kinds.get(x.there[0]) == own)
+        return tuple(ordered[:MOST_COMPARED])
 
     async def _near(
         self, owner: AccountId, note_id: UUID, made: Embeddings
@@ -83,7 +88,6 @@ class Candidates:
         self, owner: AccountId, note_id: UUID, keys: Sequence[ParagraphKey]
     ) -> frozenset[ParagraphKey]:
         others = {note for note, _ in keys}
-        kinds = await note_kinds(self._database, owner, {note_id, *others})
         worlds = await self._notes.worlds(owner, {note_id, *others})
         # Privacy and words are asked now: both can change after the numbers.
         levels = await self._notes.paragraph_privacy(owner, set(keys))
@@ -91,9 +95,8 @@ class Candidates:
         return frozenset(
             key
             for key in keys
-            if key[0] in kinds
-            and kinds[key[0]] != kinds.get(note_id)
-            and worlds.get(key[0]) == worlds.get(note_id)
+            if key[0] in worlds
+            and worlds[key[0]] == worlds.get(note_id)
             and levels.get(key, PrivacyLevel.NO_AI) is not PrivacyLevel.NO_AI
             and long_enough(texts.get(key, ""))
         )
