@@ -50,6 +50,8 @@ class PretendModel:
     # Answers to give before the rules apply, such as a broken one.
     scripted: list[str] = field(default_factory=list[str])
     off: bool = False
+    # Names a "new model" no longer finds.
+    forgets: set[str] = field(default_factory=set[str])
     # Run once, while the model is "working".
     meanwhile: Callable[[], Awaitable[None]] | None = None
 
@@ -65,20 +67,21 @@ class PretendModel:
             await interruption()
         if self.scripted:
             return self.scripted.pop(0)
+        if task == "read_note":
+            return _read(passages, self.forgets)
         answers = {
-            "read_note": _read,
             "relate_notes": _connect,
             "find_connections": _connect,
         }
         return answers.get(task, _compare)(passages)
 
 
-def _read(passages: tuple[str, ...]) -> str:
+def _read(passages: tuple[str, ...], forgets: set[str]) -> str:
     items = [
         {"type": kind, "name": name, "quote": passage}
         for passage in passages
         for name, kind in NAMES.items()
-        if name in passage
+        if name in passage and name not in forgets
     ]
     links = [
         {"source": source, "kind": kind, "target": target, "quote": phrase}

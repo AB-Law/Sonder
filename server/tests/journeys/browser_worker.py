@@ -1,7 +1,7 @@
 """The real worker with a pretend model, for the browser tests' own database.
 
-`web/e2e/ai-links.spec.ts` runs this once it has written its notes, in place of
-the worker and Ollama that a real copy would have running.
+The AI journeys in `web/e2e` run this once they have written their notes, or
+asked for everything to be read again, in place of the worker and Ollama.
 """
 
 import asyncio
@@ -10,8 +10,7 @@ from tempfile import TemporaryDirectory
 
 from pydantic import PostgresDsn
 
-from sonder.database.service import Database, sqlalchemy_url
-from sonder.extraction.service import note_tasks
+from sonder.database.service import sqlalchemy_url
 from sonder.settings import Settings
 from sonder.worker.app import run_worker
 from tests.e2e_api import DATABASE
@@ -31,13 +30,8 @@ async def read_what_was_saved(files: Path) -> None:
         files_dir=files,
         secret_file=files / "ai-keys.key",
     )
-    database = Database(settings.database_url)
     connection = one_connection(PretendOllama(), PretendCompanies())
-    try:
-        tasks = note_tasks(database, settings, connection)
-        await run_worker(settings, wait=False, tasks=tasks, timing=AT_ONCE)
-    finally:
-        await database.close()
+    await run_worker(settings, wait=False, timing=AT_ONCE, transport=connection)
 
 
 if __name__ == "__main__":

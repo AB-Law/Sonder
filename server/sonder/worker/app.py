@@ -2,6 +2,7 @@
 
 from collections.abc import Collection
 
+import httpx2
 from procrastinate import App, PsycopgConnector, RetryStrategy
 
 from sonder.accounts.service import Accounts
@@ -53,13 +54,17 @@ async def run_worker(
     wait: bool = True,
     tasks: Collection[NoteTask] | None = None,
     timing: Timing | None = None,
+    transport: httpx2.AsyncBaseTransport | None = None,
 ) -> None:
-    """Run queued jobs. With wait=False, stop as soon as none is ready."""
+    """Run queued jobs. With wait=False, stop as soon as none is ready.
+
+    The transport is for tests, which talk to pretend models.
+    """
     database = Database(settings.database_url)
     if tasks is None:
-        tasks = note_tasks(database, settings)
+        tasks = note_tasks(database, settings, transport)
     queue = AiQueue(database, tasks, timing)
-    models = AccountModels(database, settings)
+    models = AccountModels(database, settings, transport)
     app = create_worker_app(settings, queue, RebuildSteps(database, models))
     try:
         async with app.open_async():

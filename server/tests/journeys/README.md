@@ -34,8 +34,15 @@ Each test is named by its number. Run them with `make db`, then
 - Q1 to Q4, [waiting](test_waiting.py): the queue between saving and reading.
 - D1 to D5, [decisions and data](test_decisions_and_data.py): removed links,
   your own links, deletion, export and a second account.
+- R1 to R5, [reading everything again](test_rebuilding.py): decisions, a new
+  model, privacy, a model that stops and a second account.
+- M1 to M4, [the "Me" page](test_me.py): Keep and Reject through edits, a
+  rebuild and export, private pages and a second account.
 
-One journey runs in a real browser:
-[ai-links.spec.ts](../../../web/e2e/ai-links.spec.ts) writes notes, runs the
-worker with a pretend model ([browser_worker.py](browser_worker.py)), edits one
-and checks that the AI link is still there. `make e2e` runs it.
+Two journeys run in a real browser, with `make e2e`. Each writes notes and runs
+the worker with a pretend model ([browser_worker.py](browser_worker.py)):
+
+- [ai-links.spec.ts](../../../web/e2e/ai-links.spec.ts): an AI link is still
+  there after the note is edited.
+- [ai-again.spec.ts](../../../web/e2e/ai-again.spec.ts): a connection you kept is
+  still on the "Me" page after everything is read again.

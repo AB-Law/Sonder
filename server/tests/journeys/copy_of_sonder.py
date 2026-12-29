@@ -19,7 +19,6 @@ from sonder.ai_gateway.service import (
     ModelChoice,
 )
 from sonder.database.service import Database
-from sonder.extraction.service import note_tasks
 from sonder.graph.service import Findings, FoundInNote, Links, Question, Questions
 from sonder.notes.service import (
     DailyPages,
@@ -63,8 +62,9 @@ class Sonder:
 
     async def work(self) -> None:
         """Run the real worker until no job is ready, with no wait after a save."""
-        tasks = note_tasks(self.database, self.settings, self.transport)
-        worker = run_worker(self.settings, wait=False, tasks=tasks, timing=AT_ONCE)
+        worker = run_worker(
+            self.settings, wait=False, timing=AT_ONCE, transport=self.transport
+        )
         await asyncio.wait_for(worker, 60)
 
     async def write(self, *lines: str, owner: AccountId = OWNER) -> NewNote:
