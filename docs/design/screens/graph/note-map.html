@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder: a note's map, with links both ways</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="graph.css" />
+  </head>
+  <body data-page="graph/note-map" data-place="library" data-states="map source no-source list limit">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Library / Ideas</span>
+        <span class="status" role="status">Saved</span>
+      </header>
+      <div class="body">
+        <div class="explore">
+          <h1>Why cities forget their rivers</h1>
+          <div class="bar">
+            <input type="search" aria-label="New note on the map" placeholder="Add a note" />
+            <select aria-label="Kind of link"><option>relates to</option><option>causes</option><option>part of</option><option>contradicts</option></select>
+            <button class="tool lined" type="button">Add</button>
+            <span class="zoom">
+              <button class="tool lined" type="button" id="list-toggle" aria-pressed="false">List</button>
+              <a class="tool lined" href="graph.html">Explore from here</a>
+            </span>
+          </div>
+          <div class="graph-part">
+            <div class="stage"><div class="board boxes" id="board"></div></div>
+            <div id="list" hidden></div>
+            <div class="more" data-when="limit" role="status">Showing 50 of 82 linked notes. The list shows them all.</div>
+            <div class="key">
+              <span>The arrow points the way the link reads.</span>
+              <span><i class="line"></i> Your link</span>
+              <span><i class="line by-ai"></i> <span class="ai">AI</span> AI’s link</span>
+            </div>
+          </div>
+        </div>
+        <aside class="details" id="details" aria-label="Link" hidden>
+          <button class="tool lined close" type="button" data-opens="details">Close</button>
+          <div id="picked"></div>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="note-map.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>
