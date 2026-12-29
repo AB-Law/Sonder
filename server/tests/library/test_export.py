@@ -11,11 +11,10 @@ from pydantic import JsonValue
 from sqlalchemy import create_engine, text
 
 from sonder.accounts.tokens import token_hash
-from sonder.ai_gateway import tables as ai_tables
 from sonder.database.service import Base, sqlalchemy_url
-from sonder.extraction import tables as job_tables
 from sonder.library.service import Export
 from sonder.settings import Settings
+from tests.library.holdings import holdings
 from tests.two_accounts import MINE, THEIRS, signed_in, two_signed_in_accounts
 
 pytestmark = pytest.mark.integration
@@ -183,47 +182,9 @@ def test_export_needs_a_sign_in(settings: Settings) -> None:
         assert client.get("/export/markdown").status_code == 401
 
 
-# The tables of what a person writes, all of which an export must read.
-EXPORTED = {
-    "object",
-    "object_version",
-    "passage",
-    "conflict_choice",
-    "note_type",
-    "field_definition",
-    "field_value",
-    "note_group",
-    "note_group_member",
-    "daily_page",
-    "inbox_note",
-    "note_privacy",
-    "link",
-    "map_position",
-    "entity",
-    "mention",
-    "decision",
-    "image",
-    "space",
-    "space_member",
-    "timeline_event",
-}
-# Who may sign in. Never exported.
-# Deleted IDs guard against late saves here. A new Sonder has none to guard.
-# The record of AI calls is spending on this copy, and holds none of the writing.
-# AI jobs are queued again after an import, with `cli.queue_ai`.
-LEFT_OUT = {
-    "account",
-    "sign_in",
-    "deleted_note",
-    "ai_call",
-    "ai_job",
-    "ai_setting",
-    "ai_key",
-}
-
-
 def test_a_new_table_is_not_left_out_by_mistake() -> None:
-    """Add a new table to the export, or say here why it is left out."""
-    assert ai_tables.AiCallRow.__tablename__ in LEFT_OUT
-    assert job_tables.AiJobRow.__tablename__ in LEFT_OUT
-    assert set(Base.metadata.tables) == EXPORTED | LEFT_OUT
+    """Add a new table to your module's file in `holdings`."""
+    listed = [
+        table for held in holdings() for table in (*held.exported, *held.left_out)
+    ]
+    assert sorted(listed) == sorted(Base.metadata.tables)

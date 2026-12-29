@@ -84,6 +84,8 @@ table.
   `test_findings.py`. Do not start a `schemas.py`, or fill in a module README's
   placeholder, that another task could be writing too. `service.py` only holds
   the few lines that make a feature public.
+- A new table goes in your module's file in
+  `server/tests/library/holdings`, with what writes a row in it.
 - Do not add to a list that every task edits, such as a list of files or routes
   in a README. Say it in the new file's first line instead.
 - Two tasks in the same module clash whoever runs them, including two of your
