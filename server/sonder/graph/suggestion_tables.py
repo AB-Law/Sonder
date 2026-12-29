@@ -16,9 +16,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Base
+from sonder.graph.result_sets import InResultSet, in_a_set
 
 
-class SuggestionRow(Base):
+class SuggestionRow(InResultSet, Base):
     """Does this name in this note mean that note, or that item?"""
 
     __tablename__ = "suggestion"
@@ -46,6 +47,8 @@ class SuggestionRow(Base):
             "state IN ('open', 'approved', 'rejected')", name="known_state"
         ),
         CheckConstraint("kind IN ('person', 'place', 'idea')", name="known_kind"),
+        in_a_set(),
+        Index(None, "set_id"),
         Index(None, "owner_id", "note_id"),
     )
 

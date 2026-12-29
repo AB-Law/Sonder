@@ -5,20 +5,24 @@ from uuid import UUID
 
 from sqlalchemy import (
     CheckConstraint,
+    ColumnElement,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
     Integer,
     func,
+    or_,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Base
+from sonder.graph.result_sets import InResultSet, in_a_set
+from sonder.graph.schemas import Origin
 
 
-class LinkRow(Base):
+class LinkRow(InResultSet, Base):
     __tablename__ = "link"
     __table_args__ = (
         # The database refuses a link from another account's note.
@@ -42,6 +46,10 @@ class LinkRow(Base):
             "AND origin = 'ai')",
             name="whole_reason",
         ),
+        in_a_set(),
+        # A link you made is in no set: it is there whichever set is current.
+        CheckConstraint("origin = 'ai' OR set_id IS NULL", name="yours_in_no_set"),
+        Index(None, "set_id"),
         Index(None, "owner_id", "from_id"),
         Index(None, "owner_id", "to_id"),
     )
@@ -64,6 +72,13 @@ class LinkRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+    @classmethod
+    def seen_in(cls, set_id: UUID | None) -> ColumnElement[bool]:
+        """A new set is seen with your own links, which AI must not repeat."""
+        if set_id is None:
+            return cls.set_id.is_(None)
+        return or_(cls.set_id == set_id, cls.origin == Origin.YOU)
 
 
 class MapPositionRow(Base):
