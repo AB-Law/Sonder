@@ -1,8 +1,9 @@
 # Search screen
 
-Finds notes by exact words, at `#search`. Ctrl K (Command K on a Mac) opens it
+Finds notes by words and by meaning, at `#search`. Ctrl K (Command K on a Mac) opens it
 from any signed-in screen. It follows the
-[search design](../../../../docs/design/screens/search/search.html).
+[search design](../../../../docs/design/screens/search/search.html) and
+the [search by meaning design](../../../../docs/design/screens/ai/meaning.html).
 
 ## The files
 
@@ -11,7 +12,9 @@ from any signed-in screen. It follows the
 - [FilterBar.tsx](FilterBar.tsx) and [filters.ts](filters.ts): type and date.
 - [Outcome.tsx](Outcome.tsx): start, loading, failed or results, and
   [counted.ts](counted.ts) says how many.
-- [Results.tsx](Results.tsx): the list. A result opens its note at the paragraph.
+- [Results.tsx](Results.tsx): the two groups, and
+  [ResultRow.tsx](ResultRow.tsx) one result, which opens its note at the
+  paragraph.
 - [highlight.ts](highlight.ts) and [Marked.tsx](Marked.tsx): marks the words.
 - [remembered.ts](remembered.ts): keeps the search for Back.
 - [searchApi.ts](searchApi.ts): the API call.
@@ -31,13 +34,17 @@ The shortcut and the address are in
   neither shows the date alone.
 - The API sends plain snippets, so the words are found again to mark them.
 - At most 50 results. There are no further pages yet.
-- The API also sends matches by meaning, and whether that search worked. The
-  screen shows neither yet: that is issue 155.
+- Matches with the words are listed first, under "Has your words". Matches by
+  meaning follow under "Close in meaning" with the AI mark, shown as quotes
+  with nothing marked.
+- When the model is off, missing or too slow, the screen says these are word
+  matches only.
 
 ## Tests
 
 [SearchScreen.test.tsx](SearchScreen.test.tsx) covers start, loading, empty and
-error states, filters and opening a result,
+error states, both labels, meaning search being off, filters and opening a
+result,
 [highlight.test.ts](highlight.test.ts) and [filters.test.ts](filters.test.ts)
 their two parts, and [search.spec.ts](../../../e2e/search.spec.ts) the keyboard
 path from the shortcut to the paragraph.

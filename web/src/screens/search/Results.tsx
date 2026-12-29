@@ -1,79 +1,77 @@
-import type { MouseEvent } from "react";
+/** The notes found: those with the words, then those close in meaning. */
+import { useId, type ReactNode } from "react";
 
-import type { FoundNote } from "../../api/client";
-import { notePath, openNote } from "../../shared/noteAddress";
-import { Marked } from "./Marked";
+import type { FoundNote, MeaningState } from "../../api/client";
+import { AiMark } from "../../shared/AiMark";
+import { Result } from "./ResultRow";
 
-function shortDay(when: string): string {
-  const day = new Date(when);
-  const thisYear = day.getFullYear() === new Date().getFullYear();
-  return day.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: thisYear ? undefined : "numeric",
-  });
+interface GroupProps {
+  mark?: ReactNode;
+  name: string;
+  matches: FoundNote[];
+  query: string;
 }
 
-/** A plain click stays in the app. Others, such as for a new tab, are left. */
-function open(event: MouseEvent, match: FoundNote): void {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
-    return;
+/** Nothing at all when the group is empty. */
+function Group({ mark, name, matches, query }: GroupProps) {
+  const heading = useId();
+  if (matches.length === 0) {
+    return null;
   }
-  event.preventDefault();
-  openNote(match.note_id, match.paragraph_id);
-}
-
-/** Such as "My story · Book · 24 December". Spaces and type only if it has any. */
-function aboutLine({ spaces, type_name, edited_at }: FoundNote): string {
-  return [...spaces, type_name, shortDay(edited_at)]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-function Result({ match, query }: { match: FoundNote; query: string }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-2.5 py-3.5 focus-within:bg-panel">
-      <div className="min-w-0 flex-[1_1_300px] wrap-anywhere">
-        <a
-          href={notePath(match.note_id, match.paragraph_id)}
-          onClick={(event) => {
-            open(event, match);
-          }}
-          className="block min-h-7 font-writing text-xl font-medium hover:text-accent"
-        >
-          <Marked text={match.name || "Untitled"} query={query} />
-        </a>
-        <p>
-          <Marked text={match.snippet} query={query} />
-        </p>
-      </div>
-      <p className="text-[13px] text-quiet">{aboutLine(match)}</p>
-    </li>
+    <section aria-labelledby={heading}>
+      <h2 id={heading} className="mt-3 mb-1.5 text-sm font-semibold">
+        {mark} {name}{" "}
+        <small className="ml-1.5 font-normal text-quiet">
+          {matches.length}
+        </small>
+      </h2>
+      <ul aria-labelledby={heading}>
+        {matches.map((match) => (
+          <Result key={match.note_id} match={match} query={query} />
+        ))}
+      </ul>
+    </section>
   );
 }
 
-export function Results({
-  matches,
-  query,
-}: {
-  matches: FoundNote[];
-  query: string;
-}) {
-  if (matches.length === 0) {
-    return (
-      <div className="border-t border-line py-10">
-        <h2 className="font-writing text-2xl font-medium">Nothing matches</h2>
-        <p>
-          Search finds the exact words. Try fewer of them, or clear the filters.
-        </p>
-      </div>
-    );
-  }
+function Nothing({ meaning }: { meaning: MeaningState }) {
   return (
-    <ul aria-label="Results">
-      {matches.map((match) => (
-        <Result key={match.note_id} match={match} query={query} />
-      ))}
-    </ul>
+    <div className="border-t border-line py-10">
+      <h2 className="font-writing text-2xl font-medium">Nothing matches</h2>
+      <p>
+        {meaning === "used"
+          ? "No note has these words, and none is close in meaning. Try saying it another way, or clear the filters."
+          : "No note has these exact words. Try fewer of them, or clear the filters."}
+      </p>
+    </div>
+  );
+}
+
+interface Props {
+  matches: FoundNote[];
+  meaning: MeaningState;
+  query: string;
+}
+
+export function Results({ matches, meaning, query }: Props) {
+  if (matches.length === 0) {
+    return <Nothing meaning={meaning} />;
+  }
+  const words = matches.filter((match) => match.matched_by === "words");
+  const close = matches.filter((match) => match.matched_by === "meaning");
+  return (
+    <>
+      {words.length === 0 && (
+        <p className="text-quiet">No note has the words “{query}”.</p>
+      )}
+      <Group name="Has your words" matches={words} query={query} />
+      <Group
+        mark={<AiMark />}
+        name="Close in meaning"
+        matches={close}
+        query={query}
+      />
+    </>
   );
 }

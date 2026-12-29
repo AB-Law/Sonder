@@ -24,8 +24,11 @@ export function useSearch() {
 
   const load = useCallback(async () => {
     const words = sent.words.trim();
-    const matches = words ? await findNotes(words, sent.filters) : [];
-    return matches && { words, matches };
+    if (!words) {
+      return { words, notes: [], meaning: "not_used" as const };
+    }
+    const reply = await findNotes(words, sent.filters);
+    return reply && { words, ...reply };
   }, [sent]);
   const { state, retry } = useLoad(load);
 

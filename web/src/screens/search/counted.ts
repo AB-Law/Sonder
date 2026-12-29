@@ -11,7 +11,7 @@ export function counted(typed: boolean, state: Loaded<Answer>): string {
   if (state.kind === "loading" || !state.value.words) {
     return "Loading results…";
   }
-  const { length } = state.value.matches;
+  const { length } = state.value.notes;
   if (length === MOST) {
     return `The first ${String(MOST)} results`;
   }
