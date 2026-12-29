@@ -36,6 +36,10 @@ example. Find things the way a user does (`getByRole`, `getByLabel`,
 `getByText`), and use `await expect(...)`, which waits for the page. Never add a
 fixed pause.
 
+GitHub runs the tests in two halves, each on an empty database, so a test must
+not need what another file made. Start with `signIn` from
+[signIn.ts](signIn.ts), which makes the account if there is none.
+
 ## Settings
 
 [playwright.config.ts](../playwright.config.ts) holds the addresses, the browser
