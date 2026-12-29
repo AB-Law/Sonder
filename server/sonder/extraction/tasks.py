@@ -4,6 +4,7 @@ import httpx2
 
 from sonder.ai_gateway.service import AccountModels
 from sonder.database.service import Database
+from sonder.extraction.connecting import FindConnections
 from sonder.extraction.embedding import EmbedNote
 from sonder.extraction.linking import ReadAndLink
 from sonder.extraction.relating import RelateNotes
@@ -23,4 +24,6 @@ def note_tasks(
         EmbedNote(database, models),
         # After the two above: it compares what they kept.
         RelateNotes(database, models),
+        # Last: it goes by what the others found.
+        FindConnections(database, models),
     )

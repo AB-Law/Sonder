@@ -5,6 +5,7 @@ from uuid import UUID
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
+from sonder.graph.connection_service import Connections, NewConnection, Side
 from sonder.graph.service import (
     Findings,
     FoundKind,
@@ -37,6 +38,27 @@ def add_found_items(settings: Settings, note: str, paragraph: str) -> None:
         shown = await findings.of_note(owner, UUID(note))
         (place,) = [x for x in shown.mentions if x.kind is FoundKind.PLACE]
         await findings.reject_mention(owner, place.mention_id)
+        await database.close()
+
+    asyncio.run(main())
+
+
+def add_connection(
+    settings: Settings, one: tuple[str, str], other: tuple[str, str]
+) -> None:
+    """A connection between two notes, each given with one of its paragraphs."""
+
+    async def main() -> None:
+        database = Database(settings.database_url)
+        first, second = (
+            Side(note_id=UUID(note), passage_id=UUID(paragraph), quote="note")
+            for note, paragraph in (one, other)
+        )
+        found = NewConnection(one=first, other=second, reason="Both are notes.")
+        async with database.transaction() as session:
+            await Connections(database).store_in(
+                session, AccountId(1), first.note_id, (found,)
+            )
         await database.close()
 
     asyncio.run(main())

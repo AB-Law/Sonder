@@ -65,7 +65,11 @@ class PretendModel:
             await interruption()
         if self.scripted:
             return self.scripted.pop(0)
-        answers = {"read_note": _read, "relate_notes": _connect}
+        answers = {
+            "read_note": _read,
+            "relate_notes": _connect,
+            "find_connections": _connect,
+        }
         return answers.get(task, _compare)(passages)
 
 

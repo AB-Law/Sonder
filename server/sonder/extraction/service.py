@@ -7,6 +7,7 @@ from uuid import UUID
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.extraction import copies, repository
+from sonder.extraction.connecting import ConnectionFinder
 from sonder.extraction.embedding import EmbedNote
 from sonder.extraction.findings import (
     Findings,
@@ -110,6 +111,7 @@ class AiQueue:
 __all__ = [
     "AI_JOB",
     "AiQueue",
+    "ConnectionFinder",
     "CopyTask",
     "EmbedNote",
     "FailedJob",
