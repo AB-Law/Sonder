@@ -28,7 +28,8 @@ def two_accounts() -> Iterator[Settings]:
         engine.dispose()
         add_account(settings, OWNER)
         add_account(settings, OTHER)
-        yield settings
+        secret = settings.files_dir / "secret" / "ai-keys.key"
+        yield settings.model_copy(update={"secret_file": secret})
 
 
 @pytest.fixture

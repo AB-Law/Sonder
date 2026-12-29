@@ -97,14 +97,23 @@ def _compare(passages: tuple[str, ...]) -> str:
     return json.dumps({"verdicts": verdicts})
 
 
+def one_connection(
+    ollama: "PretendOllama", companies: "PretendCompanies"
+) -> httpx2.MockTransport:
+    """The single way out that the worker is given. The address decides who hears."""
+
+    async def reply(request: httpx2.Request) -> httpx2.Response:
+        local = request.url.host == "localhost"
+        return await (ollama if local else companies).reply(request)
+
+    return httpx2.MockTransport(reply)
+
+
 @dataclass
 class PretendOllama:
     model: PretendModel = field(default_factory=PretendModel)
 
-    def transport(self) -> httpx2.MockTransport:
-        return httpx2.MockTransport(self._reply)
-
-    async def _reply(self, request: httpx2.Request) -> httpx2.Response:
+    async def reply(self, request: httpx2.Request) -> httpx2.Response:
         if self.model.off:
             raise httpx2.ConnectError("Ollama is not running", request=request)
         if request.url.path == "/api/show":
@@ -125,10 +134,7 @@ class PretendCompanies:
     model: PretendModel = field(default_factory=PretendModel)
     hosts: list[str] = field(default_factory=list[str])
 
-    def transport(self) -> httpx2.MockTransport:
-        return httpx2.MockTransport(self._reply)
-
-    async def _reply(self, request: httpx2.Request) -> httpx2.Response:
+    async def reply(self, request: httpx2.Request) -> httpx2.Response:
         self.hosts.append(request.url.host)
         sent = json.loads(request.content)
         if request.url.host == "api.anthropic.com":

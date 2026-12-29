@@ -31,7 +31,7 @@ def test_d1_what_you_removed_stays_removed_after_an_edit(journey: Run) -> None:
     async def steps(sonder: Sonder) -> None:
         await sonder.write(*PRIYA)
         lunch = await sonder.write(LUNCH)
-        await sonder.read(lunch.note_id)
+        await sonder.work()
         (link,) = (await sonder.found(lunch.note_id)).links
         await Links(sonder.database).remove(OWNER, link.link.id)
         (place,) = [
@@ -42,7 +42,7 @@ def test_d1_what_you_removed_stays_removed_after_an_edit(journey: Run) -> None:
         await Findings(sonder.database).reject_mention(OWNER, place.mention_id)
 
         await sonder.rewrite(lunch.note_id, LUNCH + " It rained.")
-        await sonder.read(lunch.note_id)
+        await sonder.work()
 
         assert await sonder.targets(lunch.note_id) == []
         assert await sonder.items(lunch.note_id) == ["Priya"]
@@ -65,7 +65,7 @@ def test_d2_a_link_you_made_is_never_changed_by_ai(journey: Run) -> None:
             ),
         )
 
-        await sonder.read(lunch.note_id)
+        await sonder.work()
 
         (only,) = await links.outgoing(OWNER, lunch.note_id)
         assert only.link == mine
@@ -77,7 +77,7 @@ def test_d3_deleting_a_note_leaves_nothing_found_in_it(journey: Run) -> None:
     async def steps(sonder: Sonder) -> None:
         priya = await sonder.write(*PRIYA)
         lunch = await sonder.write(LUNCH)
-        await sonder.read(lunch.note_id)
+        await sonder.work()
 
         await NoteDeletion(sonder.database).delete(OWNER, lunch.note_id)
 
@@ -94,7 +94,7 @@ def test_d4_findings_and_decisions_survive_export_and_import(
     async def steps(sonder: Sonder) -> None:
         await sonder.write(*PRIYA)
         lunch = await sonder.write(LUNCH)
-        await sonder.read(lunch.note_id)
+        await sonder.work()
         (link,) = (await sonder.found(lunch.note_id)).links
         await Links(sonder.database).remove(OWNER, link.link.id)
         before = await sonder.found(lunch.note_id)
@@ -112,7 +112,9 @@ def test_d4_findings_and_decisions_survive_export_and_import(
 
                 assert await restored.found(lunch.note_id) == before
                 # The "no" came across too: reading again does not link them.
-                await restored.read(lunch.note_id)
+                await restored.rewrite(lunch.note_id, LUNCH + " It rained.")
+                await restored.work()
+                assert await restored.job(lunch.note_id) == "done"
                 assert await restored.targets(lunch.note_id) == []
             finally:
                 await database.close()
@@ -122,15 +124,16 @@ def test_d4_findings_and_decisions_survive_export_and_import(
 
 def test_d5_another_account_sees_none_of_it(journey: Run) -> None:
     async def steps(sonder: Sonder) -> None:
-        await sonder.write(*PRIYA)
+        theirs = await sonder.write(*PRIYA, owner=OTHER)
         lunch = await sonder.write(LUNCH)
-        await sonder.read(lunch.note_id)
 
+        await sonder.work()
+
+        # Their note about Priya is never offered for mine.
+        assert await sonder.targets(lunch.note_id) == []
         with pytest.raises(FoundNoteNotFoundError):
             await Findings(sonder.database).of_note(OTHER, lunch.note_id)
-        theirs = await sonder.write("Priya's violin.", owner=OTHER)
-        gateway = await sonder.gateway(OTHER)
-        assert await gateway.calls(OTHER) == ()
-        assert theirs.note_id not in await sonder.targets(lunch.note_id)
+        with pytest.raises(FoundNoteNotFoundError):
+            await sonder.found(theirs.note_id)
 
     journey(steps)
