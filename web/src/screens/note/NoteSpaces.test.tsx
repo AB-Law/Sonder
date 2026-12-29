@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 
 import { fakeApi } from "../../test/fakeApi";
 import { NoteSpaces } from "./NoteSpaces";
@@ -93,4 +93,40 @@ test("says why a linked note cannot join", async () => {
   await pick(STORY.id);
 
   expect(await screen.findByText(/Remove those links first/)).toBeDefined();
+});
+
+const SUGGESTED = {
+  "GET /notes/n1/space-suggestion": ok({ space: CITY }),
+  "PUT /notes/n1/space-suggestion/c1/dismissed": { status: 204 },
+};
+
+test("accepting the suggested space adds the note to it", async () => {
+  const sent = fakeApi({ ...answers(), ...SUGGESTED });
+  render(<NoteSpaces noteId="n1" />);
+
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Accept City research" }),
+  );
+
+  await screen.findByRole("button", { name: "Remove from City research" });
+  expect(sent.some(({ path }) => path === "/spaces/c1/notes/n1")).toBe(true);
+  expect(screen.queryByText(/Suggested space/)).toBeNull();
+});
+
+test("a dismissed suggestion goes, and nothing is moved", async () => {
+  const sent = fakeApi({ ...answers(), ...SUGGESTED });
+  render(<NoteSpaces noteId="n1" />);
+
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Dismiss City research" }),
+  );
+
+  await vi.waitFor(() => {
+    expect(screen.queryByText(/Suggested space/)).toBeNull();
+  });
+  expect(sent.filter(({ method }) => method === "PUT")).toEqual([
+    expect.objectContaining({
+      path: "/notes/n1/space-suggestion/c1/dismissed",
+    }),
+  ]);
 });

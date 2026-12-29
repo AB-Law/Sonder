@@ -8,10 +8,13 @@ from collections.abc import Collection
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.extraction.space_fit import Numbers, likeliest, note_numbers
+from sonder.extraction.suggestion_tables import DismissedSuggestionRow
 from sonder.graph.service import linked_outside
 from sonder.notes.service import NoteReferences, PrivacyLevel
 from sonder.search.note_meanings_service import KeptMeaning, NoteMeanings
@@ -38,6 +41,7 @@ class SpaceSuggestion(BaseModel):
 
 class SpaceSuggestions:
     def __init__(self, database: Database) -> None:
+        self._database = database
         self._spaces = Spaces(database, linked_outside)
         self._references = NoteReferences(database)
         self._meanings = NoteMeanings(database)
@@ -53,7 +57,32 @@ class SpaceSuggestions:
         note = note_numbers([meaning.numbers for meaning in kept])
         if note is None:
             return SpaceSuggestion()
-        return await self._closest(owner, note, kept[0].model)
+        found = await self._closest(owner, note, kept[0].model)
+        # The next best is not offered instead: that would be a weaker guess.
+        if found.space and found.space.id in await self._dismissed(owner, note_id):
+            return SpaceSuggestion()
+        return found
+
+    async def dismiss(self, owner: AccountId, note_id: UUID, space_id: UUID) -> None:
+        """Never suggest this space for this note again.
+
+        Raises NoteNotFoundError or SpaceNotFoundError.
+        """
+        await self._spaces.of_note(owner, note_id)
+        await self._spaces.get(owner, space_id)
+        added = insert(DismissedSuggestionRow).values(
+            note_id=note_id, space_id=space_id, owner_id=owner
+        )
+        async with self._database.transaction() as session:
+            await session.execute(added.on_conflict_do_nothing())
+
+    async def _dismissed(self, owner: AccountId, note_id: UUID) -> set[UUID]:
+        row = DismissedSuggestionRow
+        query = select(row.space_id).where(
+            row.owner_id == owner, row.note_id == note_id
+        )
+        async with self._database.transaction() as session:
+            return set(await session.scalars(query))
 
     async def _closest(
         self, owner: AccountId, note: Numbers, model: str

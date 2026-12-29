@@ -9,6 +9,8 @@ Captured thoughts waiting to be sorted, at `/#inbox`. Follows the
   while the screen is open appears.
 - Sort gives an optional title, space, type, collection and labels, and moves
   the note to the Library. A separate space takes it into its world.
+- A [suggested space](../../shared/SpaceSuggestion.tsx) shows until one is
+  chosen. Accept only fills in the choice.
 - On a thought's Sort button, J, K and the arrows move and E sorts.
 
 ## Decisions

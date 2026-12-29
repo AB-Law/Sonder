@@ -11,19 +11,19 @@ what works today.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [DayEditor.tsx](DayEditor.tsx): the [daily page](../today/README.md)'s editor.
 - [Labels and type](labels-and-type.md): the Details panel. [Who may read](who-may-read.md). [Found](found.md).
-- [Write, Split and Map](views.md). [Status](NoteStatusRow.tsx) in spaces.
-- [Map](map/README.md): what the note links to, as boxes.
-  [Links](links.md): the @ picker.
+  [Write, Split and Map](views.md). [Status](NoteStatusRow.tsx) and
+  [suggestion](../../shared/SpaceSuggestion.tsx) for spaces.
+- [Map](map/README.md): what the note links to. [Links](links.md): the @ picker.
 - [extensions.ts](extensions.ts): what a note may hold;
   [blocks.ts](blocks.ts) is check lists and tables, [images.md](images.md) pictures.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
-- [tools.tsx](tools.tsx): its buttons, [icons.tsx](icons.tsx) their drawings and
-  [ToolbarSelect.tsx](ToolbarSelect.tsx) its drop-down lists.
+- [tools.tsx](tools.tsx): its buttons, [icons.tsx](icons.tsx) their drawings,
+  [ToolbarSelect.tsx](ToolbarSelect.tsx) its lists.
 - [paragraphStyle.ts](paragraphStyle.ts): text, title, headings and quote.
   [textMarks.ts](textMarks.ts) is font and size for chosen words.
 - [noteSaver.ts](noteSaver.ts): when to save ([doc.ts](doc.ts)); [noteApi.ts](noteApi.ts).
-- [SaveStatus.tsx](SaveStatus.tsx): "Saved". [Deleting](deleting.md) a note. [Offline](offline.md) writing.
-  [History](../history/README.md).
+- [SaveStatus.tsx](SaveStatus.tsx): "Saved". [Deleting](deleting.md) a note.
+  [Offline](offline.md) writing. [History](../history/README.md).
 
 ## Rules that must stay true
 

@@ -64,7 +64,7 @@ export function SortDialog({ thought, onSorted, onGone, onClose }: Props) {
       <p className="line-clamp-4 border-l-2 border-accent pl-3.5 font-writing text-[19px] whitespace-pre-wrap wrap-anywhere">
         {thought.words}
       </p>
-      <SortFields choice={choice} onChange={set} />
+      <SortFields noteId={thought.note_id} choice={choice} onChange={set} />
     </FormDialog>
   );
 }
