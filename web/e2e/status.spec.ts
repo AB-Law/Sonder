@@ -5,12 +5,13 @@ import { signIn } from "./signIn";
 test("a note is marked canon, and switching labels off keeps the mark", async ({
   page,
 }) => {
+  const title = `Status story ${crypto.randomUUID()}`;
   await signIn(page);
   await page.getByRole("link", { name: "Spaces" }).press("Enter");
   await page.getByRole("button", { name: "New space" }).press("Enter");
-  await page.getByRole("dialog").getByLabel("Name").fill("Status story");
+  await page.getByRole("dialog").getByLabel("Name").fill(title);
   await page.keyboard.press("Enter");
-  await page.getByRole("link", { name: "Status story" }).press("Enter");
+  await page.getByRole("link", { name: title }).press("Enter");
 
   const settings = page.getByRole("button", { name: "Space settings" });
   const labels = page.getByRole("switch", { name: /Status labels/ });
