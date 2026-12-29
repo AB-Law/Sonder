@@ -5,8 +5,8 @@ issue #195; the feature is #194.
 
 ## Open it
 
-Run `python3 -m http.server 4173` in `docs/design` and open
-<http://127.0.0.1:4173/screens/me/me.html>. Keep, Reject, Undo, New and Kept
+Run `python3 -m http.server 47315` in `docs/design` and open
+<http://127.0.0.1:47315/screens/me/me.html>. Keep, Reject, Undo, New and Kept
 work.
 
 ## Pictures

@@ -1,25 +1,36 @@
 # Sonder
 
 A private personal knowledge graph, journal and creative writing app. You write
-freely, and Sonder links what you write. So far you can
-see the front page, create your account and sign in. There is no writing screen yet.
+freely, and Sonder links what you write. You can write notes and
+a journal, link and search them, and arrange them in spaces.
 
 ## Start it
 
-You need Docker. This starts the database, the API and the worker:
+You need Docker. In this folder, run:
 
 ```sh
-make up
+docker compose up --build
 ```
 
-Then, in a second terminal, start the web app:
+This starts the database, the API, the worker and the web app. Open
+<http://127.0.0.1:47310> and choose "Create account". The API's own page is at
+<http://127.0.0.1:47311/docs>. Everything listens on this computer only. Press
+Ctrl+C to stop; your notes are kept.
+
+### Other ports
+
+If something else uses a port, make a file called `.env` in this folder and set
+the ones you want to change. These are the defaults:
 
 ```sh
-cd web && npm ci && npm run dev
+SONDER_WEB_PORT=47310
+SONDER_API_PORT=47311
+SONDER_DB_PORT=47312
 ```
 
-Open <http://127.0.0.1:5173> and choose "Create account". The API's own page is at
-<http://127.0.0.1:8000/docs>. Everything listens on this computer only.
+Docker, `make` and `npm run dev` all read it. A browser keeps what it saved for
+one address apart from another, so after changing the web port, sign in again.
+Text written offline and not yet saved stays with the old address.
 
 ## The local AI model
 
@@ -57,9 +68,9 @@ This writes your notes and images to one file in `backups/`. It is not
 encrypted. To restore it, see [backup](backup/README.md).
 ## Take your writing out
 
-While signed in, open <http://127.0.0.1:5173/api/export/markdown> to download
+While signed in, open <http://127.0.0.1:47310/api/export/markdown> to download
 your notes as Markdown files, or
-<http://127.0.0.1:5173/api/export/json> for [everything, as data](server/sonder/library/export.md).
+<http://127.0.0.1:47310/api/export/json> for [everything, as data](server/sonder/library/export.md).
 The files are not encrypted, and they include your journal.
 
 A JSON export can be [loaded into an empty Sonder](server/sonder/library/export.md#load-it-again).

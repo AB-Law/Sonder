@@ -37,7 +37,7 @@ jobs:
           POSTGRES_PASSWORD: sonder
           POSTGRES_DB: sonder
         ports:
-          - 5432:5432
+          - 47312:5432
         options: >-
           --health-cmd "pg_isready -U sonder"
           --health-interval 2s
@@ -66,7 +66,7 @@ jobs:
           POSTGRES_PASSWORD: sonder
           POSTGRES_DB: sonder
         ports:
-          - 5432:5432
+          - 47312:5432
         options: >-
           --health-cmd "pg_isready -U sonder"
           --health-interval 2s
@@ -101,5 +101,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: The container image builds
+      - name: The container images build
         run: docker compose build
+      - name: One command starts everything, and the web app reaches the server
+        run: |
+          docker compose up -d --wait db api web
+          curl --fail --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:47310/
+          # A screen's own address, as after reloading the page.
+          curl --fail http://127.0.0.1:47310/notes/any
+          curl --fail --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:47310/api/health/ready
+      - name: Show what went wrong
+        if: failure()
+        run: docker compose logs

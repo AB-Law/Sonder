@@ -1,8 +1,8 @@
 # Browser tests
 
 [Playwright](https://playwright.dev/) opens a real Chromium browser and uses the
-app the way a person would. It starts its own API and web app, on ports 8100 and
-5174, with its own database `sonder_e2e`, emptied before every run. Your account
+app the way a person would. It starts its own API and web app, on ports 47314 and
+47313, with its own database `sonder_e2e`, emptied before every run. Your account
 and notes are never touched.
 
 ## Run them

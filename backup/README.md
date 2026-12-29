@@ -50,4 +50,4 @@ to replace).
 [The round trip](../server/tests/backup/test_round_trip.py) (`BACK-1`) runs the
 real containers: `make restore-test`. A
 [weekly workflow](../.github/workflows/backup.yml) runs it too. It uses its own
-containers and data, never yours, but needs ports 5432 and 8000 free.
+containers and data, never yours, but needs ports 47321 and 47322 free.

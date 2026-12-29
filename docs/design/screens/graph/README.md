@@ -5,8 +5,8 @@ issue #238; the feature is #29.
 
 ## Open it
 
-Run `python3 -m http.server 4173` in `docs/design`, open
-<http://127.0.0.1:4173> and choose "Explore the graph" or "A note's map".
+Run `python3 -m http.server 47315` in `docs/design`, open
+<http://127.0.0.1:47315> and choose "Explore the graph" or "A note's map".
 
 ## Pictures
 
