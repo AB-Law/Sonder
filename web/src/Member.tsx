@@ -2,11 +2,13 @@ import { lazy, Suspense, useEffect, useState } from "react";
 
 import type { Account } from "./api/client";
 import { AiSettingsScreen } from "./screens/ai-settings/AiSettingsScreen";
+import { RebuildScreen } from "./screens/ai-settings/rebuild/RebuildScreen";
 import { InboxScreen } from "./screens/inbox/InboxScreen";
 import { useAiSettingsRequested } from "./shared/aiSettingsAddress";
 import { useConflictAddress } from "./shared/conflictAddress";
 import { useHistoryAddress } from "./shared/historyAddress";
 import { useInboxRequested } from "./shared/inboxAddress";
+import { useRebuildRequested } from "./shared/rebuildAddress";
 import { ReviewScreen } from "./screens/review/ReviewScreen";
 import { useReviewRequested } from "./shared/reviewAddress";
 // The daily page is styled like a note before the editor has arrived.
@@ -148,10 +150,14 @@ function useSpacesPlace() {
   return all ? <SpacesScreen /> : null;
 }
 
-/** Either part of Settings, or null anywhere else. */
+/** A screen of Settings, or null anywhere else. */
 function useSettingsPlace(preferences: ReturnType<typeof usePreferences>) {
   const general = usePreferencesRequested();
   const ai = useAiSettingsRequested();
+  const rebuild = useRebuildRequested();
+  if (rebuild) {
+    return <RebuildScreen />;
+  }
   if (general) {
     return <PreferencesScreen controls={preferences} />;
   }
