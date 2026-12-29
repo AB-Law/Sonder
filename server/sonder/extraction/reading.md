@@ -9,7 +9,7 @@ Part of the [extraction module](README.md).
 | `NoteReader(database, gateway).read(owner, note_id)` | The people, places, ideas and links in one note, as `Findings` |
 
 Each item and link has a quote and the ID of its paragraph. `Findings` names the
-version that was read. Nothing is stored, and nothing calls this yet.
+version that was read. Reading stores nothing: [linking.py](linking.py) does.
 It raises `NoteNotFoundError`, `NoteChangedError` or a `GatewayError`.
 
 ## The files

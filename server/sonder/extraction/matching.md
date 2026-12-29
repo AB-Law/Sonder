@@ -9,8 +9,8 @@ found items the names in a [reading](reading.md) mean.
 | --- | --- |
 | `NameMatcher(database, gateway).match(owner, Findings)` | `Matches`: findings ready to store, and suggestions |
 
-Nothing is stored, and nothing calls this yet. It raises `NoteNotFoundError` or a
-`GatewayError`.
+Matching stores nothing: [linking.py](linking.py) does. It raises
+`NoteNotFoundError` or a `GatewayError`.
 
 ## The files
 
@@ -38,6 +38,8 @@ Nothing is stored, and nothing calls this yet. It raises `NoteNotFoundError` or 
   and two sure answers of one sort. **Different** is dropped.
 - A first line of more than four words is a sentence, so only the same words
   match it.
+- A paragraph that shows two candidates, such as a note and an item in it, is
+  sent once, and its verdict counts for both.
 - A note is shown to the model by its first two paragraphs with words, and an
   item by its most private mention that AI may read.
 - If AI may not read a candidate, or more than five share a name, no model is

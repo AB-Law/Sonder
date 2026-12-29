@@ -24,7 +24,9 @@ Open <http://127.0.0.1:5173> and choose "Create account". The API's own page is 
 ## The local AI model
 
 Private writing is only ever read by a model on your own computer, run by
-[Ollama](https://ollama.com/download). No screen uses AI yet. To get ready:
+[Ollama](https://ollama.com/download). A couple of minutes after you stop writing,
+the worker reads the note and links it to your other notes. Without a model,
+notes wait and saving works as usual. To set it up:
 
 1. Install Ollama.
 2. Switch its cloud models off: in the file `.ollama/server.json` in your user
