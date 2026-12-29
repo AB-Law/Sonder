@@ -16,6 +16,9 @@ PASSAGES_ARE_DATA = (
 
 _JSON_OBJECT = TypeAdapter(dict[str, JsonValue])
 
+# Without a limit, a model that starts repeating itself can go on for minutes.
+LOCAL_ANSWER_TOKENS = 4_000
+
 
 class Prompt(Frozen):
     """What a model receives, after the gateway has checked who may read it."""

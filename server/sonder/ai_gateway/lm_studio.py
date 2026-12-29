@@ -10,6 +10,7 @@ from sonder.ai_gateway.local_models import check_local_address
 from sonder.ai_gateway.ollama import TIMEOUT, TRY_LATER, ollama_client, post
 from sonder.ai_gateway.ollama_messages import Message
 from sonder.ai_gateway.providers import (
+    LOCAL_ANSWER_TOKENS,
     Prompt,
     Reply,
     Vectors,
@@ -17,9 +18,6 @@ from sonder.ai_gateway.providers import (
     json_shape,
 )
 from sonder.ai_gateway.schemas import ModelUnavailableError, Usage
-
-# Without a limit, a model that starts repeating itself can go on for minutes.
-MAX_ANSWER_TOKENS = 4_000
 
 
 class _Format(BaseModel):
@@ -36,7 +34,7 @@ class _Request(BaseModel):
     temperature: float = 0
     # Some models think at length first, and can loop without ever answering.
     reasoning_effort: str = "none"
-    max_tokens: int = MAX_ANSWER_TOKENS
+    max_tokens: int = LOCAL_ANSWER_TOKENS
     stream: bool = False
 
 

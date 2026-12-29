@@ -77,5 +77,8 @@ The screen's status check asks Ollama about the model and sends no text.
 
 - Ollama's own API, not its OpenAI-style one, which cannot set how much text a
   model reads. Sonder asks for 16,384 tokens; longer text is an error, never cut.
+- Thinking is off, and an answer is at most 4,000 tokens, so that a model cannot
+  loop for minutes. A model that cannot switch thinking off, such as `gpt-oss`,
+  uses its lowest level. A cut-off answer counts as one the model got wrong.
 - If Ollama is off, busy, or lacks the model, the caller gets
   `ModelUnavailableError` and tries later. It is never sent to the cloud.
