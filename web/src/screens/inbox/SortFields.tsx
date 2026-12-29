@@ -1,5 +1,6 @@
 import { CONTROL } from "../../shared/controlStyles";
 import { allGroups, type Group } from "../../shared/groupApi";
+import { allSpaces, spaceChoiceName, type Space } from "../../shared/spaceApi";
 import { allTypes } from "../../shared/typeApi";
 import { useLoad } from "../../shared/useLoad";
 import type { Choice } from "./inboxApi";
@@ -7,12 +8,18 @@ import type { Choice } from "./inboxApi";
 const LABEL = "grid gap-1.5 text-sm font-semibold";
 
 async function readChoices() {
-  const [types, collections] = await Promise.all([
+  const [types, collections, spaces] = await Promise.all([
     allTypes(),
     allGroups("collections"),
+    allSpaces(),
   ]);
-  return types && collections ? { types, collections } : null;
+  return types && collections && spaces ? { types, collections, spaces } : null;
 }
+
+type Choices = NonNullable<Awaited<ReturnType<typeof readChoices>>>;
+
+/** What can be picked until the lists are read. */
+const NONE_YET: Choices = { types: [], collections: [], spaces: [] };
 
 interface PickProps {
   label: string;
@@ -44,6 +51,47 @@ function Choose({ label, none, options, value, onPick }: PickProps) {
   );
 }
 
+interface SpaceProps {
+  spaces: Space[];
+  value: string;
+  onPick: (id: string) => void;
+}
+
+/** The space, and what a separate one means for the thought. */
+function SpaceChoice({ spaces, value, onPick }: SpaceProps) {
+  const space = spaces.find((each) => each.id === value);
+  return (
+    <>
+      <Choose
+        label="Space"
+        none="None"
+        options={spaces.map((each) => ({
+          id: each.id,
+          name: spaceChoiceName(each),
+        }))}
+        value={value}
+        onPick={onPick}
+      />
+      {space?.kept_separate && (
+        <p className="text-sm text-quiet">
+          It will belong only to {space.name}.
+        </p>
+      )}
+    </>
+  );
+}
+
+function NotLoaded({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div role="alert" className="grid justify-items-start gap-1 text-sm">
+      <p>Your spaces, types and collections did not load.</p>
+      <button type="button" className="underline" onClick={onRetry}>
+        Try again
+      </button>
+    </div>
+  );
+}
+
 interface Props {
   choice: Choice;
   onChange: (change: Partial<Choice>) => void;
@@ -52,7 +100,7 @@ interface Props {
 /** What a thought can be given. All of it is optional. */
 export function SortFields({ choice, onChange: set }: Props) {
   const { state, retry } = useLoad(readChoices);
-  const choices = state.kind === "ready" ? state.value : null;
+  const choices = state.kind === "ready" ? state.value : NONE_YET;
 
   return (
     <>
@@ -67,10 +115,17 @@ export function SortFields({ choice, onChange: set }: Props) {
           }}
         />
       </label>
+      <SpaceChoice
+        spaces={choices.spaces}
+        value={choice.spaceId}
+        onPick={(spaceId) => {
+          set({ spaceId });
+        }}
+      />
       <Choose
         label="Type"
         none="No type"
-        options={choices?.types ?? []}
+        options={choices.types}
         value={choice.typeId}
         onPick={(typeId) => {
           set({ typeId });
@@ -79,20 +134,13 @@ export function SortFields({ choice, onChange: set }: Props) {
       <Choose
         label="Collection"
         none="None"
-        options={choices?.collections ?? []}
+        options={choices.collections}
         value={choice.collectionId}
         onPick={(collectionId) => {
           set({ collectionId });
         }}
       />
-      {state.kind === "failed" && (
-        <div role="alert" className="grid justify-items-start gap-1 text-sm">
-          <p>Your types and collections did not load.</p>
-          <button type="button" className="underline" onClick={retry}>
-            Try again
-          </button>
-        </div>
-      )}
+      {state.kind === "failed" && <NotLoaded onRetry={retry} />}
       <label className={LABEL}>
         Labels
         <input

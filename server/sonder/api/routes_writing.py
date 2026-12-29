@@ -12,6 +12,7 @@ from sonder.api.note_types import note_types_router
 from sonder.api.notes import note_refused, notes_router
 from sonder.api.privacy import privacy_router
 from sonder.database.service import Database
+from sonder.graph.service import linked_outside
 from sonder.library.service import NoteDeletion
 from sonder.notes.service import (
     Conflicts,
@@ -25,6 +26,7 @@ from sonder.notes.service import (
     Notes,
     NoteTypes,
 )
+from sonder.spaces.service import Spaces
 
 
 def add_writing_routes(app: FastAPI, database: Database) -> None:
@@ -39,4 +41,5 @@ def add_writing_routes(app: FastAPI, database: Database) -> None:
     app.include_router(groups_router(NoteGroups(database, GroupKind.TAG), "tags"))
     collections = NoteGroups(database, GroupKind.COLLECTION)
     app.include_router(groups_router(collections, "collections"))
-    app.include_router(inbox_router(Inbox(database)))
+    spaces = Spaces(database, linked_outside)
+    app.include_router(inbox_router(Inbox(database), spaces))

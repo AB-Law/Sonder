@@ -13,6 +13,8 @@ import { SortFields } from "./SortFields";
 const PROBLEMS: Record<Sorted, string> = {
   sorted: "",
   gone: "Sonder could not move it. It may already be sorted.",
+  linked:
+    "It is linked to other notes, so it cannot join that space. Choose another.",
   failed: "Sonder could not move it. Try again.",
 };
 
@@ -24,12 +26,13 @@ interface Props {
   onClose: () => void;
 }
 
-/** Gives a thought a title, type, collection and labels. All are optional. */
+/** Gives a thought a title, space, type, collection and labels, if wanted. */
 export function SortDialog({ thought, onSorted, onGone, onClose }: Props) {
   const [choice, setChoice] = useState<Choice>({
     title: "",
     typeId: "",
     collectionId: "",
+    spaceId: "",
     labels: "",
   });
   const [ids] = useState<TitleIds>(() => ({
