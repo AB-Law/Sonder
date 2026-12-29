@@ -2,7 +2,7 @@
 
 Clickable designs for the front page, register, sign in, the daily page, the
 writing screen, the Inbox, search, the Library, links, history, conflicts, spaces,
-note status, timeline and what AI finds. They are pictures you can press, not app code: nothing is saved
+note status, timeline, the graph and what AI finds. They are pictures you can press, not app code: nothing is saved
 
 ## Open them
 
@@ -23,6 +23,7 @@ fonts come from Google here; the app should ship its own copies.
 | [Note types](screens/library/types.html) | [Ink](screens/library/pictures/types-ink.png) | [Paper](screens/library/pictures/types-paper.png) | [Phone](screens/library/pictures/types-phone.png) |
 | [Links](screens/links/links.html) | [Ink](screens/links/pictures/ink.png), [@ picker](screens/links/pictures/picker.png) | [Paper](screens/links/pictures/paper.png) | [Phone](screens/links/pictures/phone.png), [@ picker](screens/links/pictures/picker-phone.png) |
 | [Spaces](screens/spaces/README.md) (waiting for approval) | [Ink](screens/spaces/pictures/overview-ink.png) | [Paper](screens/spaces/pictures/overview-paper.png) | [Phone](screens/spaces/pictures/overview-phone-ink.png) |
+| [Graph](screens/graph/README.md) (waiting for approval) | [Ink](screens/graph/pictures/item-ink.png) | [Paper](screens/graph/pictures/item-paper.png) | [Phone](screens/graph/pictures/item-phone-ink.png) |
 | [Version history](screens/history/history.html) | [Ink](screens/history/pictures/ink.png) | [Paper](screens/history/pictures/paper.png) | [Phone](screens/history/pictures/phone.png) |
 | [Two versions](screens/conflict/conflict.html) | [Ink](screens/conflict/pictures/ink.png) | [Paper](screens/conflict/pictures/paper.png) | [Phone](screens/conflict/pictures/phone.png) |
 | [AI settings](screens/ai/settings.html) | [Ink](screens/ai/pictures/settings-ink.png), [limit reached](screens/ai/pictures/settings-cap.png), [local AI off](screens/ai/pictures/settings-local-off.png), [no key](screens/ai/pictures/settings-no-key.png) | [Paper](screens/ai/pictures/settings-paper.png) | [Phone](screens/ai/pictures/settings-phone.png) |

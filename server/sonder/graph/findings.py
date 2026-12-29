@@ -7,7 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
-from sonder.graph import decisions, found_repository
+from sonder.graph import decisions, found_repository, suggestion_storing
+from sonder.graph.families import Families, families
 from sonder.graph.found_schemas import (
     AiLink,
     FoundAcrossWorldsError,
@@ -16,6 +17,7 @@ from sonder.graph.found_schemas import (
     FoundMention,
     FoundNoteNotFoundError,
     MentionNotFoundError,
+    NewSuggestion,
     NoteFindings,
     QuoteNotInNoteError,
 )
@@ -58,6 +60,9 @@ class Findings:
         note = NoteStore(session, owner, found.note_id, world)
         await note.mentions(found.mentions)
         await note.links(found.links)
+        await suggestion_storing.keep(
+            session, owner, found.note_id, await self._askable(owner, found)
+        )
 
     async def of_note(self, owner: AccountId, note_id: UUID) -> FoundInNote:
         """What was found in a note, leaving out quotes no longer in its text."""
@@ -66,8 +71,9 @@ class Findings:
         async with self._database.transaction() as session:
             mentions = await found_repository.mentions_in(session, owner, note_id)
             links = await found_repository.ai_links_from(session, owner, note_id)
+            items = await families(session, owner)
         return FoundInNote(
-            mentions=await self._shown(owner, note_id, mentions),
+            mentions=await self._shown(owner, note_id, mentions, items),
             links=await self._levelled(owner, note_id, links),
         )
 
@@ -78,18 +84,27 @@ class Findings:
             item = await found_repository.entity(session, owner, row.entity_id)
             if item is None:
                 raise MentionNotFoundError(mention_id)
-            kind, name = FoundKind(item.kind), item.name
-            decisions.reject_item(session, owner, row.note_id, kind, name)
+            members = await families(session, owner)
+            same = {x.id for x in members.members(item.id)}
+            removed: set[str] = set()
             for other, entity in await found_repository.mentions_in(
                 session, owner, row.note_id
             ):
-                if entity.id == item.id:
+                if entity.id in same:
+                    removed.add(entity.name)
                     await session.delete(other)
+            # Each name it goes by here, so that reading finds none of them again.
+            for name in removed:
+                kind = FoundKind(item.kind)
+                decisions.reject_item(session, owner, row.note_id, kind, name)
             await session.flush()
             await found_repository.drop_unmentioned(session, owner)
 
     async def _check_quotes(self, owner: AccountId, found: NoteFindings) -> None:
-        said = [(x.passage_id, x.quote) for x in (*found.mentions, *found.links)]
+        said = [
+            (x.passage_id, x.quote)
+            for x in (*found.mentions, *found.links, *found.suggestions)
+        ]
         texts = await self._notes.paragraph_texts(
             owner, {(found.note_id, passage) for passage, _ in said}
         )
@@ -106,11 +121,25 @@ class Findings:
             raise FoundAcrossWorldsError
         return worlds[found.note_id]
 
+    async def _askable(
+        self, owner: AccountId, found: NoteFindings
+    ) -> tuple[NewSuggestion, ...]:
+        """Those whose other note is in this one's world. Never another's."""
+        targets = {x.target_note_id for x in found.suggestions if x.target_note_id}
+        worlds = await self._notes.worlds(owner, {found.note_id, *targets})
+        here = worlds[found.note_id]
+        return tuple(
+            x
+            for x in found.suggestions
+            if x.target_note_id is None or worlds.get(x.target_note_id) == here
+        )
+
     async def _shown(
         self,
         owner: AccountId,
         note_id: UUID,
         rows: Sequence[tuple[MentionRow, EntityRow]],
+        items: Families,
     ) -> tuple[FoundMention, ...]:
         keys = {(note_id, mention.passage_id) for mention, _ in rows}
         texts = await self._notes.paragraph_texts(owner, keys)
@@ -118,9 +147,10 @@ class Findings:
         return tuple(
             FoundMention(
                 mention_id=mention.id,
-                entity_id=entity.id,
+                entity_id=items.head(entity.id).id,
                 kind=FoundKind(entity.kind),
-                name=entity.name,
+                name=items.head(entity.id).name,
+                as_name=entity.name,
                 passage_id=mention.passage_id,
                 quote=mention.quote,
                 level=levels[note_id, mention.passage_id],

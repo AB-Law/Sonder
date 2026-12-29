@@ -3,8 +3,11 @@ import {
   aiRetry,
   foundPutItemBack,
   foundPutLinkBack,
+  foundApproveQuestion,
   foundRead,
   foundRejectItem,
+  foundRejectQuestion,
+  foundTakeBackQuestion,
   linksCreate,
   linksRemove,
   privacyChoose,
@@ -105,6 +108,23 @@ export async function makeNote(
 export async function readAgain(noteId: string): Promise<boolean> {
   const { response } = await aiRetry({
     body: { note_id: noteId, task: "read_and_link" },
+  });
+  return response?.ok ?? false;
+}
+
+/** "Is this your note?" A yes links the sentence to it, a no is not asked again. */
+export async function answerQuestion(
+  suggestionId: string,
+  yes: boolean,
+): Promise<boolean> {
+  const send = yes ? foundApproveQuestion : foundRejectQuestion;
+  const { response } = await send({ path: { suggestion_id: suggestionId } });
+  return response?.ok ?? false;
+}
+
+export async function takeBackAnswer(suggestionId: string): Promise<boolean> {
+  const { response } = await foundTakeBackQuestion({
+    path: { suggestion_id: suggestionId },
   });
   return response?.ok ?? false;
 }

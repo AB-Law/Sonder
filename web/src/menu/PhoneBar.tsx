@@ -5,6 +5,7 @@ import { PlaceLink } from "./PlaceLink";
 import {
   INBOX,
   LIBRARY,
+  REVIEW,
   SEARCH,
   SETTINGS,
   SPACES,
@@ -46,7 +47,7 @@ export function PhoneBar({ current, capture }: Props) {
           type="button"
           aria-expanded={open}
           aria-current={
-            [LIBRARY, SPACES, SETTINGS].some(({ id }) => id === current)
+            [LIBRARY, SPACES, REVIEW, SETTINGS].some(({ id }) => id === current)
               ? "true"
               : undefined
           }
@@ -59,6 +60,7 @@ export function PhoneBar({ current, capture }: Props) {
           <div className="phone-sheet">
             <PlaceLink place={LIBRARY} current={current} onFollow={close} />
             <PlaceLink place={SPACES} current={current} onFollow={close} />
+            <PlaceLink place={REVIEW} current={current} onFollow={close} />
             <PlaceLink place={SETTINGS} current={current} onFollow={close} />
             <a
               href={START_ADDRESS}

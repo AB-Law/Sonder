@@ -15,5 +15,7 @@ export async function findNotes(
     ...editedBetween(filters, new Date()),
     limit: MOST,
   };
-  return (await searchFind({ body })).data ?? null;
+  const reply = (await searchFind({ body })).data;
+  // Matches by meaning are left out until the screen can label them (issue 155).
+  return reply?.notes.filter((note) => note.matched_by === "words") ?? null;
 }

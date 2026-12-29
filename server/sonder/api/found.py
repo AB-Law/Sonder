@@ -56,7 +56,12 @@ def _add_read_route(
             else await states.of_note(owner, note_id)
         )
         found = await lists.of_note(owner, note_id)
-        return NoteFound(state=state, links=found.links, items=found.items)
+        return NoteFound(
+            state=state,
+            links=found.links,
+            items=found.items,
+            questions=found.questions,
+        )
 
 
 def _add_answer_routes(

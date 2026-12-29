@@ -5,10 +5,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { signIn } from "./signIn";
 
 /** There is no model here, so what one would find is stored directly. */
-function read(note: string, target: string) {
+function read(...notes: string[]) {
   execFileSync(
     "uv",
-    ["run", "--frozen", "python", "-m", "tests.e2e_findings", note, target],
+    ["run", "--frozen", "python", "-m", "tests.e2e_findings", ...notes],
     { cwd: "../server" },
   );
 }
@@ -86,4 +86,35 @@ test("a found person becomes a note only when asked", async ({ page }) => {
   await expect(page.getByRole("textbox", { name: "Note text" })).toContainText(
     "Ada Okafor",
   );
+});
+
+test("a doubtful match is asked, answered by keyboard and undone", async ({
+  page,
+}) => {
+  await signIn(page);
+  const stamp = String(Date.now());
+  const target = await write(page, `Canal map ${stamp}`);
+  const person = `Ada ${stamp}`;
+  const asked = await write(page, person);
+  const note = await write(page, "Walks", "Ada Okafor went along the canal.");
+  read(note, target, asked);
+  await page.reload();
+
+  const details = page.getByRole("complementary", { name: "Details" });
+  const yes = details.getByRole("button", {
+    name: `Yes, link it to ${person}`,
+  });
+  await yes.press("Enter");
+  await expect(details.getByText(`Linked to ${person}.`)).toBeVisible();
+  const undo = details.getByRole("button", { name: "Undo" });
+  await expect(undo).toBeFocused();
+  await undo.press("Enter");
+  await details
+    .getByRole("button", { name: `No, this is not ${person}` })
+    .press("Enter");
+  await expect(details.getByText("Not linked.")).toBeVisible();
+  await page.reload();
+
+  await expect(details.getByText("Ada Okafor").first()).toBeVisible();
+  await expect(yes).toHaveCount(0);
 });
