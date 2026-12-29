@@ -1,4 +1,7 @@
-"""Splits a space from the rest as chosen, and keeps it separate. All or nothing."""
+"""The public side of splitting: keeps a space separate, copying as chosen.
+
+All of it happens, or none. See separate_worlds.md.
+"""
 
 from collections.abc import Awaitable, Callable, Collection, Mapping
 from uuid import UUID, uuid4
@@ -12,6 +15,8 @@ from sonder.spaces import repository, split_repository
 from sonder.spaces.schemas import Space, SpaceNotFoundError
 from sonder.spaces.separation import LinkedOutside, Worlds
 from sonder.spaces.split_schemas import Split, SplitChoice
+
+__all__ = ["CopyLinks", "Split", "SplitChoice", "Splitting"]
 
 # Copies the links of copied notes: owner, old ID to new, the notes that will be
 # together and the copies' paragraphs. The graph module does it, and is in this

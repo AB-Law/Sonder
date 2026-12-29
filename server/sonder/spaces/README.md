@@ -8,9 +8,7 @@ their switches, [separate worlds](separate_worlds.md), [status labels](status.md
 ## Public functions
 
 Other modules use only [service.py](service.py): the `Spaces` and `Timeline`
-classes (and `Statuses`, see [status.md](status.md)),
-`Splitting.split(owner, space_id, Split)`, which gives a space its own world,
-and the data and errors in [schemas.py](schemas.py) and
+classes (and `Statuses`, see [status.md](status.md)), and the data and errors in [schemas.py](schemas.py) and
 [timeline_schemas.py](timeline_schemas.py).
 
 | Method | Does |
@@ -38,7 +36,6 @@ and `holds_spaces` serve export and import, and `forget_note` serves deletion.
   migrations [issue170](../../migrations/versions/issue170_spaces.py) and
   [issue171](../../migrations/versions/issue171_separate_worlds.py).
 - [separation.py](separation.py): what goes into a separate world.
-- [splitting.py](splitting.py): copies and takes out shared notes first.
 - [overview.py](overview.py): what each block lists.
 - [repository.py](repository.py): the queries. [archive.py](archive.py):
   export, import and deletion.
@@ -82,8 +79,7 @@ and `holds_spaces` serve export and import, and `forget_note` serves deletion.
 the templates, removing a space and two accounts.
 [test_overview.py](../../tests/spaces/test_overview.py) covers the blocks.
 [test_worlds.py](../../tests/spaces/test_worlds.py) covers SPCE-1, SPCE-2,
-STOR-1 and STOR-2.
-[test_split.py](../../tests/spaces/test_split.py) covers copying. [test_timeline.py](../../tests/spaces/test_timeline.py)
+STOR-1 and STOR-2. [test_timeline.py](../../tests/spaces/test_timeline.py)
 and [test_timeline_order.py](../../tests/spaces/test_timeline_order.py) cover the
 timeline and STOR-7. Still to come: STOR-3 to STOR-6.
 

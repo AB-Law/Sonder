@@ -47,8 +47,6 @@ from sonder.spaces.schemas import (
     UnknownBlockTypeError,
 )
 from sonder.spaces.separation import LinkedOutside, Worlds, require_empty_world
-from sonder.spaces.split_schemas import Split, SplitChoice
-from sonder.spaces.splitting import CopyLinks, Splitting
 from sonder.spaces.status_schemas import NoteStatus
 from sonder.spaces.statuses import LabelledStatus, StatusChange, Statuses
 from sonder.spaces.templates import from_template
@@ -73,7 +71,6 @@ __all__ = [
     "Block",
     "BlockNote",
     "CircularOrderError",
-    "CopyLinks",
     "EventDetails",
     "EventNotFoundError",
     "EventPlacesOthersError",
@@ -99,9 +96,6 @@ __all__ = [
     "SpaceNotFoundError",
     "SpaceNote",
     "Spaces",
-    "Split",
-    "SplitChoice",
-    "Splitting",
     "StatusChange",
     "Statuses",
     "Switches",

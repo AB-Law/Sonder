@@ -54,7 +54,8 @@ or removed unless you choose it.
 
 ## Endpoints
 
-`PUT /spaces/{id}/separate` turns it on. It takes `choices`, by note ID, each
+`PUT /spaces/{id}/separate` turns it on, through
+[splitting_service.py](splitting_service.py). It takes `choices`, by note ID, each
 `copy` or `take_out`; all of them happen or none. A refusal for shared notes is a 409
 with `shared`: each note's ID, name and `reasons` (`other_space`, `journal`,
 `linked`). Adding a note answers the same way. `POST /inbox/{id}/sort` with a

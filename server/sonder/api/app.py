@@ -1,6 +1,7 @@
 """Builds the FastAPI application.
 
-A new route goes in the `routes_*` file of its area, not here.
+A new feature's routes go in a file of its own in `features`, which is found by
+itself, so that two features do not edit the same file.
 """
 
 from collections.abc import AsyncGenerator
@@ -13,6 +14,7 @@ from fastapi.routing import APIRoute
 from sonder.accounts.service import Accounts
 from sonder.api.accounts import accounts_router
 from sonder.api.errors import invalid_request
+from sonder.api.features import add_feature_routes
 from sonder.api.health import health_router
 from sonder.api.preferences import preferences_router
 from sonder.api.routes_ai import add_ai_routes
@@ -56,4 +58,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     add_space_routes(app, database)
     add_library_routes(app, database, settings)
     add_ai_routes(app, database, settings)
+    add_feature_routes(app, database)
     return app

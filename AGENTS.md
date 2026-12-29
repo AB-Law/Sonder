@@ -13,7 +13,8 @@ and read its rules and decisions before you edit.
 
 1. Journal and Inbox text never goes to a cloud AI without the user's opt-in.
 2. Only `ai_gateway` calls an AI model.
-3. A module uses only modules in the layers below it, through `service.py`.
+3. A module uses only modules in the layers below it, through `service.py` or a
+   `*_service.py` file.
 4. No `Any` and no `cast()`. Convert data to a type where it enters.
 5. No `utils.py` or `helpers.py`. Split files by responsibility.
 6. Update the module README in the same commit as a change to a rule, decision
@@ -82,8 +83,10 @@ table.
 
 - Put a new thing in new files named after it: `findings.py`, `reading.md`,
   `test_findings.py`. Do not start a `schemas.py`, or fill in a module README's
-  placeholder, that another task could be writing too. `service.py` only holds
-  the few lines that make a feature public.
+  placeholder, that another task could be writing too.
+- A new feature does not edit its module's `service.py`: it has a public file of
+  its own, `<feature>_service.py`, which other modules may import as they do
+  `service.py`. Its routes go in their own file in `server/sonder/api/features`.
 - A new table goes in your module's file in
   `server/tests/library/holdings`, with what writes a row in it.
 - Do not add to a list that every task edits, such as a list of files or routes
