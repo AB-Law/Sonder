@@ -1,0 +1,88 @@
+"""A model run by LM Studio on your own computer. Only the scoring uses it.
+
+The app itself offers only approved Ollama models; see local-model.md.
+"""
+
+import httpx2
+from pydantic import BaseModel, HttpUrl, JsonValue
+
+from sonder.ai_gateway.local_models import check_local_address
+from sonder.ai_gateway.ollama import TIMEOUT, TRY_LATER, ollama_client, post
+from sonder.ai_gateway.ollama_messages import Message
+from sonder.ai_gateway.providers import Prompt, Reply, instructions, json_shape
+from sonder.ai_gateway.schemas import ModelUnavailableError, Usage
+
+
+class _Format(BaseModel):
+    type: str = "json_schema"
+    json_schema: dict[str, JsonValue]
+
+
+class _Request(BaseModel):
+    """The parts of the OpenAI-style web API that are sent."""
+
+    model: str
+    messages: tuple[Message, ...]
+    response_format: _Format
+    temperature: float = 0
+    stream: bool = False
+
+
+class _Choice(BaseModel):
+    message: Message
+
+
+class _Tokens(BaseModel):
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+
+
+class _Answer(BaseModel):
+    choices: tuple[_Choice, ...]
+    usage: _Tokens = _Tokens()
+
+
+class LmStudioProvider:
+    """The address must be your own. Ends in /v1, as LM Studio shows it."""
+
+    def __init__(
+        self,
+        url: HttpUrl,
+        model: str,
+        transport: httpx2.AsyncBaseTransport | None = None,
+    ) -> None:
+        self._url = check_local_address(url)
+        self._model = model
+        self._transport = transport
+
+    @property
+    def model(self) -> str:
+        return self._model
+
+    @property
+    def price(self) -> None:
+        return None
+
+    async def complete(self, prompt: Prompt) -> Reply:
+        shape = json_shape(prompt)
+        request = _Request(
+            model=self._model,
+            messages=(
+                Message(role="system", content=instructions(prompt)),
+                Message(role="user", content=prompt.passages()),
+            ),
+            response_format=_Format(
+                json_schema={"name": "answer", "strict": True, "schema": shape}
+            ),
+        )
+        async with ollama_client(self._url, TIMEOUT, self._transport) as client:
+            response = await post(client, "chat/completions", request)
+        if response.status_code in TRY_LATER:
+            raise ModelUnavailableError
+        response.raise_for_status()
+        answer = _Answer.model_validate_json(response.content)
+        usage = Usage(
+            input_tokens=answer.usage.prompt_tokens,
+            output_tokens=answer.usage.completion_tokens,
+        )
+        return Reply(answer=answer.choices[0].message.content, usage=usage)

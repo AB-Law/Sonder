@@ -1,10 +1,12 @@
 """The public side of the AI gateway."""
 
 from sonder.ai_gateway.account_models import AccountModels
+from sonder.ai_gateway.cloud import CloudProvider
 from sonder.ai_gateway.cloud_models import DEFAULT_CLOUD_MODELS
 from sonder.ai_gateway.cloud_settings import CloudSettings
 from sonder.ai_gateway.gateway import AiGateway
 from sonder.ai_gateway.key_vault import KeyVault
+from sonder.ai_gateway.lm_studio import LmStudioProvider
 from sonder.ai_gateway.local_models import (
     APPROVED_LOCAL_MODELS,
     DEFAULT_LOCAL_MODEL,
@@ -70,6 +72,7 @@ __all__ = [
     "AiSettings",
     "CallResult",
     "CapReachedError",
+    "CloudProvider",
     "CloudSettings",
     "Company",
     "Embedder",
@@ -80,6 +83,7 @@ __all__ = [
     "KeyRejectedError",
     "KeyUnreadableError",
     "KeyVault",
+    "LmStudioProvider",
     "LocalSettings",
     "LocalState",
     "LocalStatus",

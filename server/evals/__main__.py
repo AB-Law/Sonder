@@ -8,6 +8,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from evals.chosen_models import LOCAL, REAL, add_options, chosen
 from evals.dataset import load
 from evals.models import MODELS, StandIn
 from evals.reading import read_samples
@@ -19,32 +20,36 @@ from evals.throwaway import empty_database, migrate
 from sonder.ai_gateway.service import (
     GatewayError,
     OllamaEmbedder,
-    local_model,
 )
 from sonder.database.service import Database
 from sonder.settings import Settings
 
-LOCAL = "local"
 SEARCH = "search"
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
     """0 when the targets are met, 1 when not, 2 when the answers are unusable."""
     parser = argparse.ArgumentParser(prog="evals", description=__doc__)
-    chosen = parser.add_mutually_exclusive_group(required=True)
-    chosen.add_argument(
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument(
         "--model",
-        choices=[*StandIn, LOCAL, SEARCH],
-        help=f"a pretend model, {LOCAL!r} for yours, or {SEARCH!r} to score "
-        "search by meaning (both need `make db`)",
+        choices=[*StandIn, *REAL, SEARCH],
+        help=f"a pretend model, {LOCAL!r} for yours, another real one, or "
+        f"{SEARCH!r} to score search by meaning (all but pretend need `make db`)",
     )
-    chosen.add_argument("--answers", type=Path, help="a JSON file of answers")
+    source.add_argument("--answers", type=Path, help="a JSON file of answers")
+    add_options(parser)
+    parser.add_argument(
+        "--related",
+        action="store_true",
+        help=f"also score related notes, which {LOCAL!r} always does",
+    )
     options = parser.parse_args(arguments)
     samples = load()
     if options.model == SEARCH:
         return _score_search(samples)
     try:
-        result = score(samples, _answers(samples, options.model, options.answers))
+        result = score(samples, _answers(samples, options))
     except (OSError, ValidationError, UnknownNoteError, GatewayError) as error:
         print(f"Could not score the answers: {error}", file=sys.stderr)
         return 2
@@ -69,20 +74,25 @@ def _score_search(samples: SampleSet) -> int:
     return 0 if found_share(found) >= LEAST_FOUND else 1
 
 
-def _answers(samples: SampleSet, model: str | None, file: Path | None) -> Answers:
+def _answers(samples: SampleSet, options: argparse.Namespace) -> Answers:
+    file: Path | None = options.answers
+    model: str | None = options.model
     if file is not None:
         return Answers.model_validate_json(file.read_text(encoding="utf-8"))
-    if model == LOCAL:
-        return _local_answers(samples)
+    if model in REAL:
+        return _read_answers(samples, model, options)
     return MODELS[StandIn(model)](samples)
 
 
-def _local_answers(samples: SampleSet) -> Answers:
+def _read_answers(
+    samples: SampleSet, choice: str, options: argparse.Namespace
+) -> Answers:
     with empty_database() as settings:
         migrate(settings)
-        # The model's name and address come from your own settings.
-        provider = local_model(Settings())
-        embedder = OllamaEmbedder(Settings().ollama_url)
+        provider = chosen(choice, options.name, options.url)
+        embedder = None
+        if choice == LOCAL or options.related:
+            embedder = OllamaEmbedder(Settings().ollama_url)
 
         async def read() -> Answers:
             database = Database(settings.database_url)
@@ -92,7 +102,11 @@ def _local_answers(samples: SampleSet) -> Answers:
                 await database.close()
 
         # The database driver cannot use the loop Windows picks by itself.
-        return asyncio.run(read(), loop_factory=asyncio.SelectorEventLoop)
+        answers = asyncio.run(read(), loop_factory=asyncio.SelectorEventLoop)
+        print(provider.used())
+        if embedder is None:
+            print("Related notes were not scored.")
+        return answers
 
 
 if __name__ == "__main__":

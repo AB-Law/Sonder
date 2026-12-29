@@ -29,7 +29,8 @@ async def read_samples(
 
     Needs an empty database. Raises ModelUnavailableError if the model is off."""
     owner = await scoring_account(database)
-    # Only a local model is offered, so nothing here can reach a cloud one.
+    # The notes are made up and the database is thrown away, so a cloud model
+    # being compared can stand where the local one does, with no spending cap.
     gateway = AiGateway(database, {Place.LOCAL: provider}, embedder)
     reader = NoteReader(database, gateway)
     notes = Notes(database)
