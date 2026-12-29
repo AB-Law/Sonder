@@ -111,6 +111,23 @@ test("says the local model is off and that private notes wait", async () => {
   expect(screen.getByText("Waiting for AI on this computer")).toBeDefined();
 });
 
+test("names a job that prepares search by meaning", async () => {
+  const job = {
+    note_id: NOTE,
+    task: "embed_note",
+    note_name: "Call the plumber",
+    status: "waiting",
+    failure: "",
+    attempts: 0,
+  };
+  fakeApi(answers({ jobs: [job] }));
+  render(<AiSettingsScreen />);
+
+  expect(
+    await screen.findByText("Search by meaning: Waiting its turn"),
+  ).toBeDefined();
+});
+
 test("says the limit is reached and saves a higher one", async () => {
   const sent = fakeApi({
     ...answers({ keys: [SAVED], paused: true }),

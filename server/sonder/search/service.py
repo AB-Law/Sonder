@@ -3,9 +3,10 @@
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.notes.service import NoteTextSearch, TextMatch, TextQuery
+from sonder.search.meanings import Meanings
 from sonder.search.schemas import SearchQuery
 
-__all__ = ["Search", "SearchQuery", "TextMatch"]
+__all__ = ["Meanings", "Search", "SearchQuery", "TextMatch"]
 
 
 class Search:

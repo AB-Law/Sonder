@@ -112,12 +112,19 @@ def one_connection(
 @dataclass
 class PretendOllama:
     model: PretendModel = field(default_factory=PretendModel)
+    # Every paragraph it was asked to turn into numbers.
+    embedded: list[str] = field(default_factory=list[str])
 
     async def reply(self, request: httpx2.Request) -> httpx2.Response:
         if self.model.off:
             raise httpx2.ConnectError("Ollama is not running", request=request)
         if request.url.path == "/api/show":
             return httpx2.Response(200, json={"details": {}})
+        if request.url.path == "/api/embed":
+            texts = [str(text) for text in json.loads(request.content)["input"]]
+            self.embedded.extend(texts)
+            numbers = [[float(len(text)), 1.0] for text in texts]
+            return httpx2.Response(200, json={"embeddings": numbers})
         system, user = json.loads(request.content)["messages"]
         answer = await self.model.answer(system["content"], user["content"])
         message = {"role": "assistant", "content": answer}

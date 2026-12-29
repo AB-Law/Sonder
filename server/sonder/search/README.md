@@ -16,6 +16,8 @@ type name, if it has a type, and when it was last edited. The
 [endpoint](../api/search.py) adds the names of the spaces each note is in, as
 search and spaces share a layer. Notes of separate spaces are found too.
 
+`Meanings` keeps [what each paragraph means](meanings.md), for search by meaning.
+
 The query of the text itself is in
 [notes/text_search.py](../notes/text_search.py), because only the notes module
 reads its tables.
@@ -51,8 +53,7 @@ half of SAVE-8, words across paragraphs, filters and a second account.
 [test_query_terms.py](../../tests/notes/test_query_terms.py) covers how what is
 typed is split.
 [test_search_migration.py](../../tests/search/test_search_migration.py) covers
-notes written before search. Export does not exist yet, and SRCH-2 comes with
-search by meaning.
+notes written before search. SRCH-2 comes with search by meaning.
 
 ## Where to look next
 

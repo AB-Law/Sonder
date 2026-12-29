@@ -29,7 +29,7 @@ Each test is named by its number. Run them with `make db`, then
 
 - J1 to J10, [connecting](test_connecting.py): links, shared names, broken
   answers, edits and separate worlds.
-- P1 to P7, [privacy](test_privacy_journeys.py): what reaches each model, the
+- P1 to P8, [privacy](test_privacy_journeys.py): what reaches each model, the
   spending cap and the logs.
 - Q1 to Q4, [waiting](test_waiting.py): the queue between saving and reading.
 - D1 to D5, [decisions and data](test_decisions_and_data.py): removed links,

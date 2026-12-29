@@ -110,7 +110,8 @@ def test_p5_withdrawing_the_cloud_opt_in_takes_effect_at_once(journey: Run) -> N
         await sonder.work()
 
         assert len(sonder.companies.hosts) == 1
-        places = [call.place for call in await sonder.calls()]
+        calls = await sonder.calls()
+        places = [call.place for call in calls if call.task == "read_note"]
         assert places == [Place.CLOUD, Place.LOCAL]
 
     journey(steps)
@@ -143,5 +144,23 @@ def test_p7_no_key_and_no_words_in_logs_or_the_record_of_calls(
         for secret in (KEYS[Company.ANTHROPIC], "violin"):
             assert secret not in caplog.text
             assert secret not in record
+
+    journey(steps)
+
+
+def test_p8_search_by_meaning_is_prepared_at_home_and_never_for_no_ai(
+    journey: Run,
+) -> None:
+    async def steps(sonder: Sonder) -> None:
+        await sonder.add_key()
+        hidden = await sonder.write("The violin is stolen.")
+        await sonder.who_may_read(hidden.note_id, PrivacySetting.NO_AI)
+        await sonder.write("An idea about Madurai.")
+
+        await sonder.work()
+
+        assert sonder.ollama.embedded == ["An idea about Madurai."]
+        places = {c.place for c in await sonder.calls() if c.task == "embed_note"}
+        assert places == {Place.LOCAL}
 
     journey(steps)
