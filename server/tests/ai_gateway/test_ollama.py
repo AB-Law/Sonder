@@ -9,6 +9,7 @@ import pytest
 from pydantic import BaseModel, HttpUrl
 
 from sonder.ai_gateway.ollama_messages import CONTEXT_TOKENS, ChatRequest
+from sonder.ai_gateway.providers import LOCAL_ANSWER_TOKENS
 from sonder.ai_gateway.service import (
     ModelUnavailableError,
     NotLocalModelError,
@@ -72,6 +73,7 @@ def test_it_asks_for_the_shape_without_cloud_or_silent_cutting() -> None:
     assert sent.model == "gemma4:12b:local"
     assert sent.format == Names.model_json_schema()
     assert sent.options.num_ctx == CONTEXT_TOKENS
+    assert (sent.think, sent.options.num_predict) == (False, LOCAL_ANSWER_TOKENS)
     assert (sent.stream, sent.truncate, sent.shift) == (False, False, False)
     assert json.loads(sent.messages[-1].content) == ["Lunch with Asha"]
     assert "Asha" not in sent.messages[0].content
