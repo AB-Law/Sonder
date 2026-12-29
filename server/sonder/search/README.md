@@ -19,6 +19,9 @@ type name, if it has a type, and when it was last edited. The
 [endpoint](../api/search.py) adds the names of the spaces each note is in, as
 search and spaces share a layer. Notes of separate spaces are found too.
 
+[Paragraphs for a question](questions.md) are what the assistant will answer
+from.
+
 `Meanings` keeps [what each paragraph means](meanings.md), for search by meaning.
 
 The query of the text itself is in
