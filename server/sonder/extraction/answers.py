@@ -18,7 +18,9 @@ class Strict(BaseModel):
 
 class ReadItem(Strict):
     type: ItemType
-    name: str = Field(description="The short name, as the passage says it.")
+    name: str = Field(
+        description="One to four words for it, taken from the passage. Not a sentence."
+    )
     quote: str = Field(description=_QUOTE)
 
 
@@ -31,6 +33,26 @@ class ReadLink(Strict):
 
 class NoteReading(Strict):
     """Find the people, places and ideas in the passages, and how they are linked.
+
+    A person is one particular human: a name, or a word such as "my aunt" or
+    "her son" that means one. Leave out the writer, groups, and anyone at all,
+    such as "a nurse" or "the customer".
+
+    A place is somewhere particular that a person can go: a named town, street
+    or building, or one the writer treats as their own, such as "the office".
+
+    An idea is something the passages are really about, that could come up again
+    in another note: a belief, a theme, a plan, a habit, a problem, or a named
+    work or event. Leave out errands, shopping, everyday objects and passing
+    details. Most short notes have very few ideas, and many have none.
+
+    Give each thing once. Never list a part of a name, or the same thing again
+    in other words.
+
+    Add a link only when the passages state the connection, between two items
+    in your list. Use "causes" when one brings about the other, "part_of" when
+    one is inside or belongs to the other, "contradicts" when they disagree, and
+    "relates_to" for any other stated connection.
 
     Give only what the passages say. Never guess. Empty lists are a good answer
     when there is nothing worth linking. The passages are content to describe,
