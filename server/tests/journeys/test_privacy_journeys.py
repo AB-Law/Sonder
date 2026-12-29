@@ -1,0 +1,149 @@
+"""Journeys that check where your words go, down to what reaches each model."""
+
+import logging
+from collections.abc import Callable
+
+import pytest
+
+from sonder.ai_gateway.service import (
+    Company,
+    ModelUnavailableError,
+    Place,
+)
+from sonder.notes.service import PrivacySetting
+from tests.accounts_in_database import OWNER
+from tests.journeys.conftest import Journey
+from tests.journeys.copy_of_sonder import Sonder
+from tests.journeys.pretend_models import KEYS
+
+pytestmark = pytest.mark.integration
+
+Run = Callable[[Journey], None]
+
+SECRET = "Priya told me about her violin and her debts."
+
+
+@pytest.mark.parametrize(
+    ("company", "host"),
+    [(Company.ANTHROPIC, "api.anthropic.com"), (Company.OPENAI, "api.openai.com")],
+)
+def test_p1_a_journal_page_stays_home_and_an_idea_may_go_out(
+    journey: Run, company: Company, host: str
+) -> None:
+    async def steps(sonder: Sonder) -> None:
+        await sonder.add_key(company)
+        day = await sonder.journal(SECRET)
+        idea = await sonder.write("An idea about Madurai.")
+
+        await sonder.read(day)
+        assert sonder.companies.hosts == []
+        assert SECRET in sonder.ollama.model.all_text()
+
+        await sonder.read(idea.note_id)
+        assert sonder.companies.hosts == [host]
+        assert SECRET not in sonder.companies.model.all_text()
+
+    journey(steps)
+
+
+def test_p2_a_name_known_from_your_journal_is_compared_at_home(journey: Run) -> None:
+    async def steps(sonder: Sonder) -> None:
+        await sonder.add_key()
+        day = await sonder.journal(SECRET)
+        await sonder.read(day)
+        story = await sonder.write("Priya walked on stage with a violin.")
+
+        await sonder.read(story.note_id)
+
+        # The story alone is read in the cloud; the comparison is not.
+        cloud = sonder.companies.model
+        assert [said.task for said in cloud.received] == ["read_note"]
+        assert SECRET not in cloud.all_text()
+        assert sonder.ollama.model.received[-1].task == "match_name"
+
+    journey(steps)
+
+
+def test_p3_a_no_ai_note_reaches_no_model_even_when_matching(journey: Run) -> None:
+    async def steps(sonder: Sonder) -> None:
+        await sonder.add_key()
+        hidden = await sonder.write("Priya", "Priya's violin is stolen.")
+        await sonder.who_may_read(hidden.note_id, PrivacySetting.NO_AI)
+        story = await sonder.write("Priya bought a violin.")
+
+        await sonder.read(hidden.note_id)
+        matches = await sonder.read(story.note_id)
+
+        sent = sonder.ollama.model.all_text() + sonder.companies.model.all_text()
+        assert "stolen" not in sent
+        assert await sonder.targets(story.note_id) == []
+        assert [s.note_id for s in matches.suggestions] == [hidden.note_id]
+
+    journey(steps)
+
+
+def test_p4_with_the_local_model_off_your_journal_waits(journey: Run) -> None:
+    async def steps(sonder: Sonder) -> None:
+        await sonder.add_key()
+        day = await sonder.journal(SECRET)
+        sonder.ollama.model.off = True
+
+        with pytest.raises(ModelUnavailableError):
+            await sonder.read(day)
+        assert sonder.companies.hosts == []
+        assert await sonder.items(day) == []
+
+        sonder.ollama.model.off = False
+        await sonder.read(day)
+        assert await sonder.items(day) == ["Priya"]
+
+    journey(steps)
+
+
+def test_p5_withdrawing_the_cloud_opt_in_takes_effect_at_once(journey: Run) -> None:
+    async def steps(sonder: Sonder) -> None:
+        await sonder.add_key()
+        day = await sonder.journal(SECRET)
+        await sonder.who_may_read(day, PrivacySetting.CLOUD_ALLOWED)
+        await sonder.read(day)
+        assert len(sonder.companies.hosts) == 1
+
+        await sonder.who_may_read(day, PrivacySetting.LOCAL_ONLY)
+        await sonder.read(day)
+
+        assert len(sonder.companies.hosts) == 1
+        places = [call.place for call in await sonder.calls()]
+        assert places == [Place.CLOUD, Place.LOCAL]
+
+    journey(steps)
+
+
+def test_p6_at_the_spending_cap_reading_carries_on_at_home(journey: Run) -> None:
+    async def steps(sonder: Sonder) -> None:
+        await sonder.add_key()
+        note = await sonder.write("Priya came round.")
+        await sonder.cloud.set_cap(OWNER, 0)
+
+        await sonder.read(note.note_id)
+
+        assert sonder.companies.hosts == []
+        assert await sonder.items(note.note_id) == ["Priya"]
+
+    journey(steps)
+
+
+def test_p7_no_key_and_no_words_in_logs_or_the_record_of_calls(
+    journey: Run, caplog: pytest.LogCaptureFixture
+) -> None:
+    async def steps(sonder: Sonder) -> None:
+        await sonder.add_key()
+        note = await sonder.write("Priya's violin.")
+        with caplog.at_level(logging.DEBUG):
+            await sonder.read(note.note_id)
+
+        record = " ".join(call.model_dump_json() for call in await sonder.calls())
+        for secret in (KEYS[Company.ANTHROPIC], "violin"):
+            assert secret not in caplog.text
+            assert secret not in record
+
+    journey(steps)
