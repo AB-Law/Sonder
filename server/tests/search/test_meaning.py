@@ -45,8 +45,8 @@ class Library:
     def __init__(self, setup: Setup) -> None:
         self.setup = setup
         self.off = False
-        transport = httpx2.MockTransport(self._reply)
-        models = AccountModels(setup.database, setup.settings, transport)
+        self.transport = httpx2.MockTransport(self._reply)
+        models = AccountModels(setup.database, setup.settings, self.transport)
         self.task = EmbedNote(setup.database, models)
         self.meaning = MeaningSearch(setup.database, models)
 

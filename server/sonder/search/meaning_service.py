@@ -1,12 +1,11 @@
 """Search by words and by meaning together. See by-meaning.md."""
 
-import asyncio
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
 
 from sonder.accounts.service import AccountId
-from sonder.ai_gateway.service import AccountModels, GatewayError, QueryEmbedding
+from sonder.ai_gateway.service import AccountModels, QueryEmbedding
 from sonder.database.service import Database
 from sonder.notes.service import (
     NoteReferences,
@@ -17,6 +16,7 @@ from sonder.notes.service import (
     paragraph_matches,
 )
 from sonder.search.nearest import nearest
+from sonder.search.query_numbers import query_numbers
 from sonder.search.schemas import SearchQuery
 from sonder.search.service import Search
 
@@ -24,8 +24,6 @@ from sonder.search.service import Search
 LEAST_SIMILARITY = 0.45
 # The most notes that meaning adds after those with the words.
 MOST_BY_MEANING = 10
-# A search never waits longer than this for the model.
-MODEL_SECONDS = 10.0
 
 
 class MatchedBy(StrEnum):
@@ -67,7 +65,7 @@ class MeaningSearch:
         first = _labelled(by_words, MatchedBy.WORDS)
         if asks_for_exact_words(query.words):
             return SearchResult(matches=first, meaning=MeaningState.NOT_USED)
-        wanted = await self._embed(owner, query.words)
+        wanted = await query_numbers(self._models, owner, query.words)
         if wanted is None:
             return SearchResult(matches=first, meaning=MeaningState.UNAVAILABLE)
         room = min(MOST_BY_MEANING, query.limit - len(first))
@@ -82,14 +80,6 @@ class MeaningSearch:
             matches=first + _labelled(added, MatchedBy.MEANING),
             meaning=MeaningState.USED,
         )
-
-    async def _embed(self, owner: AccountId, words: str) -> QueryEmbedding | None:
-        gateway = await self._models.gateway(owner)
-        try:
-            async with asyncio.timeout(MODEL_SECONDS):
-                return await gateway.embed_query(owner, words)
-        except (GatewayError, TimeoutError):
-            return None
 
     async def _close(
         self, owner: AccountId, query: SearchQuery, wanted: QueryEmbedding

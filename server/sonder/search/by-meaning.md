@@ -30,7 +30,7 @@ The words typed are turned into numbers by the
   least 0.45. On the sample notes with `bge-m3`, related text mostly scored
   above this and random letters below 0.35.
 - At most 10 notes are added by meaning, within the query's limit.
-- A search waits at most 10 seconds for the model.
+- A search waits at most 10 seconds for the model ([query_numbers.py](query_numbers.py)).
 - There is no index: every paragraph is compared, which is fast enough for one
   person's notes.
 
