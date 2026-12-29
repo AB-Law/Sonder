@@ -12,7 +12,7 @@ import {
   takeBackAnswer,
 } from "./foundApi";
 import { showParagraph } from "./showParagraph";
-import type { Answer, Answering } from "./useFound";
+import type { Answer, Answering } from "./useAnswers";
 
 const KINDS: Record<ListedItem["kind"], string> = {
   person: "Person",

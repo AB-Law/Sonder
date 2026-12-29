@@ -7,6 +7,7 @@ import { DetailsBody } from "./DetailsBody";
 import { FoundInNote } from "./FoundInNote";
 import { NoteSpaces } from "./NoteSpaces";
 import { Reader } from "./Reader";
+import { RelatedNotes } from "./RelatedNotes";
 import { useDetailsPanel } from "./useDetailsPanel";
 import "./details.css";
 
@@ -32,13 +33,22 @@ function Filing({ noteId, stored }: { noteId: string; stored: boolean }) {
   );
 }
 
+function FromAi({ noteId }: { noteId: string }) {
+  return (
+    <>
+      <FoundInNote noteId={noteId} />
+      <RelatedNotes noteId={noteId} />
+    </>
+  );
+}
+
 /** What the panel holds. */
 function Parts({ noteId, stored, journal = false }: Props) {
   return (
     <>
       {stored && <Reader noteId={noteId} />}
       {!journal && <Filing noteId={noteId} stored={stored} />}
-      {stored && <FoundInNote noteId={noteId} />}
+      {stored && <FromAi noteId={noteId} />}
       <Backlinks noteId={noteId} stored={stored} />
       {/* A note's screen has its History button in the bar instead. */}
       {journal && (

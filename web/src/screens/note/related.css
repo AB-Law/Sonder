@@ -1,0 +1,24 @@
+/* Related notes, after docs/design/screens/ai/found.css. */
+.related-why {
+  margin-bottom: 4px;
+}
+
+.related-quotes {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  margin: 0;
+}
+
+.related-quotes dt {
+  color: var(--color-quiet);
+}
+
+.related-quotes dd {
+  margin: 0;
+}
+
+.related-private,
+.found-what small {
+  color: var(--color-quiet);
+}
