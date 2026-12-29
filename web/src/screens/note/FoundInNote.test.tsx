@@ -35,8 +35,13 @@ function ok(body: unknown) {
 
 const DONE = { status: 204 };
 
-function found(state: string, links: object[] = [], items: object[] = []) {
-  return ok({ state, links, items });
+function found(
+  state: string,
+  links: object[] = [],
+  items: object[] = [],
+  questions: object[] = [],
+) {
+  return ok({ state, links, items, questions });
 }
 
 function show() {
@@ -164,4 +169,38 @@ test("a note made from private words is private, and linked", async () => {
   const privacy = sent.find((one) => one.path.endsWith("/privacy"));
   expect(privacy?.body).toBe('{"setting":"local_only"}');
   expect(sent.some((one) => one.path === "/links")).toBe(true);
+});
+
+const QUESTION = {
+  suggestion_id: "s1",
+  note_id: "n1",
+  passage_id: "p3",
+  kind: "person",
+  name: "the minister",
+  quote: "The minister signed the order.",
+  target_note_id: "n3",
+  target_entity_id: null,
+  target_name: "The minister",
+};
+
+test.each([
+  ["Yes, link it to The minister", "approve", "Linked to The minister."],
+  ["No, this is not The minister", "reject", "Not linked."],
+])("pressing %s answers, and can be undone", async (button, path, words) => {
+  const sent = fakeApi({
+    [FOUND]: found("read", [], [], [QUESTION]),
+    [`/found/questions/s1/${path}`]: DONE,
+    "/found/questions/s1/take-back": DONE,
+  });
+  show();
+  await screen.findByText(/Is this your note/);
+
+  press(button);
+  await screen.findByText(words);
+  press("Undo");
+
+  await screen.findByText(/Is this your note/);
+  expect(sent.map((one) => one.path)).toContain(
+    "/found/questions/s1/take-back",
+  );
 });

@@ -51,7 +51,7 @@ def test_j2_a_shared_name_alone_is_only_suggested(journey: Run) -> None:
         await sonder.work()
 
         assert await sonder.targets(note.note_id) == []
-        suggested = {s.note_id for s in await sonder.suggestions(note.note_id)}
+        suggested = {s.target_note_id for s in await sonder.suggestions(note.note_id)}
         assert sam.note_id in suggested
 
     journey(steps)
@@ -59,13 +59,22 @@ def test_j2_a_shared_name_alone_is_only_suggested(journey: Run) -> None:
 
 def test_j3_two_people_with_one_name_stay_apart(journey: Run) -> None:
     async def steps(sonder: Sonder) -> None:
-        await sonder.write("Sam", "Sam plays chess.")
+        first = await sonder.write("Sam", "Sam plays chess.")
         note = await sonder.write("Sam moved to Leeds.")
 
         await sonder.work()
 
         assert await sonder.targets(note.note_id) == []
-        assert await sonder.suggestions(note.note_id) == ()
+        # Two items, and at most a question about whether they are one.
+        theirs = {m.entity_id for m in (await sonder.found(first.note_id)).mentions}
+        ours = {m.entity_id for m in (await sonder.found(note.note_id)).mentions}
+        assert theirs
+        assert ours
+        assert not theirs & ours
+        # Nothing joins them: you are asked about the note and about the item.
+        asked = await sonder.suggestions(note.note_id)
+        assert {x.target_note_id for x in asked} <= {first.note_id, None}
+        assert {x.target_entity_id for x in asked} <= theirs | {None}
 
     journey(steps)
 

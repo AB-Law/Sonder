@@ -11,7 +11,6 @@ from sqlalchemy import text
 
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway.service import (
-    AccountModels,
     AiCall,
     AiGateway,
     CloudSettings,
@@ -20,13 +19,8 @@ from sonder.ai_gateway.service import (
     ModelChoice,
 )
 from sonder.database.service import Database
-from sonder.extraction.service import (
-    NameMatcher,
-    NoteReader,
-    Suggestion,
-    note_tasks,
-)
-from sonder.graph.service import Findings, FoundInNote, Links
+from sonder.extraction.service import note_tasks
+from sonder.graph.service import Findings, FoundInNote, Links, Question, Questions
 from sonder.notes.service import (
     DailyPages,
     NewNote,
@@ -94,13 +88,9 @@ class Sonder:
     async def who_may_read(self, note_id: UUID, setting: PrivacySetting) -> None:
         await NotePrivacy(self.database).choose(OWNER, note_id, setting)
 
-    async def suggestions(self, note_id: UUID) -> tuple[Suggestion, ...]:
-        """The doubtful matches. They are not stored yet (issue 163), so ask again."""
-        models = AccountModels(self.database, self.settings, self.transport)
-        gateway = await models.gateway(OWNER)
-        found = await NoteReader(self.database, gateway).read(OWNER, note_id)
-        matches = await NameMatcher(self.database, gateway).match(OWNER, found)
-        return matches.suggestions
+    async def suggestions(self, note_id: UUID) -> tuple[Question, ...]:
+        """The doubtful matches, waiting for your answer."""
+        return await Questions(self.database).open(OWNER, note_id)
 
     async def job(self, note_id: UUID) -> str:
         """Where the note's reading job has got to."""

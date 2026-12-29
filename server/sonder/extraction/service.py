@@ -16,7 +16,7 @@ from sonder.extraction.findings import (
     NoteChangedError,
 )
 from sonder.extraction.matcher import NameMatcher
-from sonder.extraction.matches import Matches, Suggestion
+from sonder.extraction.matches import Matches
 from sonder.extraction.note_state import NoteState, NoteStates
 from sonder.extraction.reader import NoteReader
 from sonder.extraction.running import JobRun
@@ -126,7 +126,6 @@ __all__ = [
     "NoteTask",
     "Status",
     "Store",
-    "Suggestion",
     "Timing",
     "UnfinishedJob",
     "UnfinishedJobs",

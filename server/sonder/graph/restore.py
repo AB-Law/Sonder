@@ -1,11 +1,13 @@
 """Puts back what an export holds of the graph, in the caller's transaction."""
 
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.graph.archive_schemas import GraphArchive
 from sonder.graph.found_schemas import Decision
 from sonder.graph.found_tables import DecisionRow, EntityRow, MentionRow
+from sonder.graph.suggestion_tables import SuggestionRow
 from sonder.graph.tables import LinkRow, MapPositionRow
 
 
@@ -83,4 +85,38 @@ async def _restore_found(
             created_at=mention.created_at,
         )
         for mention in archive.mentions
+    )
+    await session.flush()
+    await _restore_merges(session, owner, archive)
+
+
+async def _restore_merges(
+    session: AsyncSession, owner: AccountId, archive: GraphArchive
+) -> None:
+    """After every item is there, as one can point at a later one."""
+    for item in archive.entities:
+        if item.merged_into is None:
+            continue
+        await session.execute(
+            update(EntityRow)
+            .where(EntityRow.owner_id == owner, EntityRow.id == item.id)
+            .values(merged_into=item.merged_into, merged_at=item.merged_at)
+        )
+    session.add_all(
+        SuggestionRow(
+            id=x.id,
+            owner_id=owner,
+            note_id=x.note_id,
+            passage_id=x.passage_id,
+            kind=x.kind.value,
+            name=x.name,
+            quote=x.quote,
+            target_note_id=x.target_note_id,
+            target_entity_id=x.target_entity_id,
+            state=x.state.value,
+            merged_entity_id=x.merged_entity_id,
+            created_at=x.created_at,
+            decided_at=x.decided_at,
+        )
+        for x in archive.suggestions
     )

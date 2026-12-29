@@ -1,13 +1,15 @@
 /** One row of "Found in this note": a link, a found item, or your answer. */
-import type { ListedItem, ListedLink } from "../../api/client";
+import type { ListedItem, ListedLink, Question } from "../../api/client";
 import { AiMark } from "../../shared/AiMark";
 import { notePath, openNote } from "../../shared/noteAddress";
 import {
+  answerQuestion,
   makeNote,
   putItemBack,
   putLinkBack,
   rejectItem,
   removeAiLink,
+  takeBackAnswer,
 } from "./foundApi";
 import { showParagraph } from "./showParagraph";
 import type { Answer, Answering } from "./useFound";
@@ -86,6 +88,60 @@ export function LinkRow({
           }}
         >
           Remove link
+        </button>
+      </div>
+    </li>
+  );
+}
+
+/** A doubtful match with one of your notes. Nothing is joined until "Yes". */
+export function QuestionRow({
+  at,
+  onAnswer,
+  question,
+}: Omit<RowProps, "noteId"> & { question: Question }) {
+  const { suggestion_id: id, target_note_id: target } = question;
+  const name = question.target_name || "Untitled note";
+  const send = (yes: boolean) => {
+    onAnswer({
+      key: `question:${id}`,
+      at,
+      run: async () =>
+        (await answerQuestion(id, yes))
+          ? {
+              words: yes ? `Linked to ${name}.` : "Not linked.",
+              undo: () => takeBackAnswer(id),
+            }
+          : null,
+    });
+  };
+  return (
+    <li>
+      <p className="found-what">
+        <AiMark /> Is this your note{" "}
+        {target && <NoteAnchor id={target} name={name} />}?
+      </p>
+      <Quote text={question.quote} passage={question.passage_id} />
+      <div className="found-choices">
+        <button
+          type="button"
+          className="note-tool"
+          aria-label={`Yes, link it to ${name}`}
+          onClick={() => {
+            send(true);
+          }}
+        >
+          Yes, link it
+        </button>
+        <button
+          type="button"
+          className="note-tool"
+          aria-label={`No, this is not ${name}`}
+          onClick={() => {
+            send(false);
+          }}
+        >
+          No
         </button>
       </div>
     </li>

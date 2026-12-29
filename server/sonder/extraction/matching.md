@@ -7,7 +7,7 @@ found items the names in a [reading](reading.md) mean.
 
 | Function | Does |
 | --- | --- |
-| `NameMatcher(database, gateway).match(owner, Findings)` | `Matches`: findings ready to store, and suggestions |
+| `NameMatcher(database, gateway).match(owner, Findings)` | `Matches`: findings ready to store, suggestions included |
 
 Matching stores nothing: [linking.py](linking.py) does. It raises
 `NoteNotFoundError` or a `GatewayError`.
@@ -50,7 +50,8 @@ Matching stores nothing: [linking.py](linking.py) does. It raises
   such as "Priya" causes "ambition". Otherwise it is "relates to".
 - A link the text gives between two other things is not stored: a note's
   findings hold links from that note only.
-- Suggestions are not saved. Merging (issue 163) has to keep them.
+- Suggestions are stored with the findings, and answered in
+  [merging](../graph/merging.md). A merged item is matched by any of its names.
 
 ## Tests
 

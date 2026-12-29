@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder: explore the graph</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="graph.css" />
+  </head>
+  <body data-page="graph/graph" data-place="explore" data-states="item item-list your-link ai-link no-sentence paragraph-gone ai-found see-more filters no-matches space everything opened-group empty loading failed">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path" id="path">Explore</span>
+      </header>
+      <div class="body">
+        <div class="explore">
+          <div class="top">
+            <h1 id="title">Why cities forget their rivers</h1>
+            <button class="tool lined" type="button" id="close-group" hidden>Close group</button>
+          </div>
+          <nav class="tabs" id="tabs" aria-label="This space" hidden>
+            <a href="#later">Overview</a><a href="#later">Timeline</a><a href="#later" aria-current="page">Graph</a>
+          </nav>
+          <div class="graph-part" data-when="item item-list your-link ai-link no-sentence paragraph-gone ai-found see-more filters no-matches space everything opened-group">
+            <div class="bar">
+              <input type="search" id="find" aria-label="Find in this graph" placeholder="Find in this graph" />
+              <button class="tool lined" type="button" data-opens="filters" aria-expanded="false">Filters<span id="filter-count"></span></button>
+              <label class="found-switch"><input type="checkbox" role="switch" id="found" /> Show what AI found</label>
+              <span class="zoom">
+                <button class="tool lined" type="button" id="out" aria-label="Zoom out">−</button>
+                <button class="tool lined" type="button" id="in" aria-label="Zoom in">+</button>
+                <button class="tool lined" type="button" id="fit">Fit</button>
+                <button class="tool lined" type="button" id="list-toggle" aria-pressed="false">List</button>
+              </span>
+            </div>
+            <div class="filters" id="filters" hidden>
+              <label>Type<select id="type"><option value="">All types</option><option>Person</option><option>Place</option><option>Book</option><option>Idea</option><option>Question</option><option>No type</option></select></label>
+              <label>Tag<select id="tag"><option value="">All tags</option><option>water</option><option>research</option><option>main cast</option></select></label>
+              <label>Links<select id="by"><option value="">All links</option><option value="you">Mine</option><option value="ai">AI’s</option></select></label>
+              <button class="tool lined" type="button" id="clear">Clear</button>
+            </div>
+            <p class="none" id="none" role="status" hidden>Nothing here matches.</p>
+            <div class="stage"><div class="board" id="board"></div></div>
+            <ul class="rows" id="list" aria-label="Notes and links" hidden></ul>
+            <div class="more" data-when="see-more" role="status">
+              <span>Showing the 500 closest of 1,214.</span>
+              <button class="tool lined" type="button">Show the next 500</button>
+            </div>
+            <div class="key">
+              <span><i class="line"></i> Your link</span>
+              <span><i class="line by-ai"></i> <span class="ai">AI</span> AI’s link</span>
+              <span id="key"></span>
+            </div>
+          </div>
+          <div class="blank" data-when="empty">
+            <h2>Nothing to explore yet</h2>
+            <p>Type @ in a note to link it to another. Linked notes show up here.</p>
+            <a class="primary" href="#later">Go to the Library</a>
+          </div>
+          <div class="blank" data-when="loading" role="status"><p>Loading the graph…</p></div>
+          <div class="blank" data-when="failed" role="alert">
+            <h2>The graph did not open</h2>
+            <p>Sonder is not answering. Nothing you wrote is lost.</p>
+            <button class="primary" type="button">Try again</button>
+          </div>
+        </div>
+        <aside class="details" id="details" aria-label="Selected" hidden>
+          <button class="tool lined close" type="button" data-opens="details">Close</button>
+          <div id="picked"></div>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="graph.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>

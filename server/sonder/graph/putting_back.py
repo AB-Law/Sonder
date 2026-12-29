@@ -5,12 +5,12 @@ Only something you did reject can be put back, so this makes no new AI finding.
 
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, or_
+from sqlalchemy import delete, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
-from sonder.graph import found_repository
+from sonder.graph.families import families
 from sonder.graph.found_rules import name_key
 from sonder.graph.found_schemas import (
     NAME_LENGTH,
@@ -33,6 +33,8 @@ class RemovedLink(Frozen):
 class RemovedPlace(Frozen):
     passage_id: UUID
     quote: str
+    # As ListedItem's places have it: the name the note had it by.
+    as_name: str | None = None
 
 
 class RemovedItem(Frozen):
@@ -89,18 +91,22 @@ class PuttingBack:
             ]
             if not places:
                 return
-            entity_id = await _entity(session, owner, removed, worlds[note_id])
-            session.add_all(
-                MentionRow(
-                    id=uuid4(),
-                    owner_id=owner,
-                    entity_id=entity_id,
-                    note_id=note_id,
-                    passage_id=place.passage_id,
-                    quote=place.quote,
+            for name in dict.fromkeys(p.as_name or removed.name for p in places):
+                entity_id = await _entity(
+                    session, owner, removed, name, worlds[note_id]
                 )
-                for place in places
-            )
+                session.add_all(
+                    MentionRow(
+                        id=uuid4(),
+                        owner_id=owner,
+                        entity_id=entity_id,
+                        note_id=note_id,
+                        passage_id=place.passage_id,
+                        quote=place.quote,
+                    )
+                    for place in places
+                    if (place.as_name or removed.name) == name
+                )
 
 
 async def _lock(session: AsyncSession, owner: AccountId, note_id: UUID) -> None:
@@ -129,13 +135,14 @@ async def _take_back_link(
 async def _take_back_item(
     session: AsyncSession, owner: AccountId, note_id: UUID, removed: RemovedItem
 ) -> None:
+    names = {removed.name, *(p.as_name or removed.name for p in removed.places)}
     gone = await session.scalars(
         delete(DecisionRow)
         .where(
             DecisionRow.owner_id == owner,
             DecisionRow.note_id == note_id,
             DecisionRow.kind == removed.kind.value,
-            DecisionRow.name == name_key(removed.name),
+            DecisionRow.name.in_([name_key(name) for name in names]),
         )
         .returning(DecisionRow.id)
     )
@@ -144,23 +151,34 @@ async def _take_back_item(
 
 
 async def _entity(
-    session: AsyncSession, owner: AccountId, removed: RemovedItem, world: UUID
+    session: AsyncSession,
+    owner: AccountId,
+    removed: RemovedItem,
+    name: str,
+    world: UUID,
 ) -> UUID:
-    """The item it was, if other notes kept it alive, or a new one."""
-    row = await found_repository.entity(session, owner, removed.entity_id)
-    if (
-        row is not None
-        and row.kind == removed.kind
-        and row.world_id == world
-        and name_key(row.name) == name_key(removed.name)
+    """The one it was, if other notes kept it alive, or a new one.
+
+    A new one for another name of a merged item is merged into it again.
+    """
+    items = await families(session, owner)
+    head = None
+    if (row := items.get(removed.entity_id)) is not None and (
+        row.kind == removed.kind and row.world_id == world
     ):
-        return row.id
+        member = items.named(row.id, name)
+        if name_key(member.name) == name_key(name):
+            return member.id
+        if name_key(name) != name_key(removed.name):
+            head = items.head(row.id).id
     new = EntityRow(
         id=uuid4(),
         owner_id=owner,
         kind=removed.kind.value,
-        name=" ".join(removed.name.split())[:NAME_LENGTH],
+        name=" ".join(name.split())[:NAME_LENGTH],
         world_id=world,
+        merged_into=head,
+        merged_at=None if head is None else func.now(),
     )
     session.add(new)
     await session.flush()

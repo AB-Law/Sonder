@@ -2,7 +2,8 @@
 
 Mentions, links, claims, merges and your review decisions. It is in the knowledge layer.
 So far it holds links between notes, where their boxes sit on each map, and
-[what AI found](found.md) in notes with your rejections.
+[what AI found](found.md) in notes with your rejections, and
+[merging](merging.md) of what was found.
 
 ## Public functions
 
@@ -72,7 +73,8 @@ on. Only "based on" can join [two worlds](../spaces/separate_worlds.md).
 [tests/graph/test_links.py](../../tests/graph/test_links.py) covers LINK-1 to
 LINK-3 and two accounts.
 [test_maps.py](../../tests/graph/test_maps.py) covers map positions. [test_findings.py](../../tests/graph/test_findings.py)
-covers found items and REVW-1. Still to come: REVW-2 and GRPH-1 to GRPH-3.
+covers found items and REVW-1. [test_merging.py](../../tests/graph/test_merging.py) covers merging and
+splitting, REVW-2 and STOR-2. Still to come: GRPH-1 to GRPH-3.
 
 ## Where to look next
 

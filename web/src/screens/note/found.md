@@ -19,13 +19,14 @@ lists what AI found, following the
 
 1. A note is made only when you press "Make a note".
 2. A note named out of a private sentence is made just as private.
-3. Removing and rejecting can be undone while the panel stays open.
+3. Every answer can be undone while the panel stays open.
 
 ## Decisions
 
 - The list is read again every ten seconds, as nothing says when AI has read.
 - An item whose note this one already links to is not listed.
-- Nothing is asked about a doubtful match yet: merging (issue 163) keeps those.
+- "Is this your note?" is asked for a doubtful match with a note. One between
+  two found items waits for the review queue (issue 164).
 - "Linked here" offers "Remove link" only if AI made every link from that note.
 
 ## Tests
