@@ -35,7 +35,11 @@ function Level({
   current: PrivacyDetail;
   onChoose: (level: PrivacyLevel) => Promise<string>;
 }) {
-  const [changing, setChanging] = useState(false);
+  // Which press of Change opened the dialog, or 0 when it is shut. A dialog says
+  // it has closed a moment after it does: a new one for each press means that
+  // late word cannot shut a dialog opened in between.
+  const [opening, setOpening] = useState(0);
+  const presses = useRef(0);
   const change = useRef<HTMLButtonElement>(null);
   return (
     <>
@@ -47,17 +51,19 @@ function Level({
         type="button"
         className="note-tool"
         onClick={() => {
-          setChanging(true);
+          presses.current += 1;
+          setOpening(presses.current);
         }}
       >
         Change
       </button>
-      {changing && (
+      {opening > 0 && (
         <PrivacyDialogs
+          key={opening}
           current={current}
           onSave={onChoose}
           onClose={() => {
-            setChanging(false);
+            setOpening(0);
             change.current?.focus();
           }}
         />

@@ -9,144 +9,26 @@ from zipfile import ZipFile
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import JsonValue
 
 from sonder.api.app import create_app
 from sonder.cli import import_json
 from sonder.library.service import Export
 from sonder.settings import Settings
 from tests.conftest import empty_database, migrate
-from tests.library.found_items import add_found_items
+from tests.library.holdings import holdings
+from tests.library.holdings.notes import WORDS
+from tests.library.writing import new_note, paragraph
 from tests.two_accounts import MINE, THEIRS, signed_in, two_signed_in_accounts
 
 pytestmark = pytest.mark.integration
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"a picture"
-WORDS = "नमस्ते दुनिया வணக்கம் 👩🏽‍💻"
 PASSWORD = "correct horse battery"
-
-
-def paragraph(words: str, paragraph_id: str | None = None) -> dict[str, JsonValue]:
-    return {
-        "type": "paragraph",
-        "attrs": {"id": paragraph_id or str(uuid4())},
-        "content": [{"type": "text", "text": words}],
-    }
-
-
-def document(*blocks: JsonValue) -> dict[str, JsonValue]:
-    return {"type": "doc", "content": list(blocks)}
-
-
-def new_note(client: TestClient, *blocks: JsonValue, to: str = "/notes") -> str:
-    note_id = str(uuid4())
-    body = {
-        "note_id": note_id,
-        "version_id": str(uuid4()),
-        "content": document(*blocks),
-    }
-    assert client.post(to, json=body).is_success
-    return note_id
 
 
 def write_everything(client: TestClient, settings: Settings) -> None:
     """At least one row in every table that is exported."""
-    image, removed = str(uuid4()), str(uuid4())
-    picture: JsonValue = {"type": "noteImage", "attrs": {"imageId": image, "alt": "x"}}
-    note = new_note(client, paragraph(WORDS), paragraph("Gone", removed), picture)
-    assert client.put(f"/notes/{note}/images/{image}", content=PNG).is_success
-    first = client.get(f"/notes/{note}").json()["version"]["id"]
-    change = {
-        "version_id": str(uuid4()),
-        "based_on_id": first,
-        "content": document(paragraph(WORDS), picture),
-    }
-    assert client.post(f"/notes/{note}/versions", json=change).is_success
-    _choose_between_two(client, note, first, document(paragraph(WORDS), picture))
-    said = str(uuid4())
-    other = new_note(client, paragraph("Other note", said))
-    add_found_items(settings, other, said)
-    _link_and_close(client, note, other)
-    stars = str(uuid4())
-    field = {"id": stars, "name": "Stars", "kind": "choice", "choices": ["5"]}
-    kind = {"type_id": str(uuid4()), "name": "Book", "fields": [field]}
-    assert client.post("/note-types", json=kind).is_success
-    client.put(f"/notes/{note}/type", json={"type_id": kind["type_id"]})
-    values = {"values": {stars: "5"}}
-    assert client.patch(f"/notes/{note}/properties", json=values).is_success
-    # The value stays when the note goes back to being a plain one.
-    assert client.put(f"/notes/{note}/type", json={"type_id": None}).is_success
-    for group in ("tags", "collections"):
-        made = {"id": str(uuid4()), "name": "Ideas"}
-        assert client.post(f"/{group}", json=made).is_success
-        assert client.put(f"/{group}/{made['id']}/notes/{note}").is_success
-    preferences = {"time_zone": "UTC", "theme": "system"}
-    assert client.put("/preferences", json=preferences).is_success
-    assert client.put("/daily-pages/2026-12-01").is_success
-    new_note(client, paragraph("Buy milk"), to="/inbox")
-    _fill_spaces(client, note)
-
-
-def _fill_spaces(client: TestClient, note: str) -> None:
-    space = {"id": str(uuid4()), "name": "Reading", "template": "research"}
-    assert client.post("/spaces", json=space).is_success
-    assert client.put(f"/spaces/{space['id']}/notes/{note}").is_success
-    switches = {"status": True, "timeline": False}
-    assert client.put(f"/spaces/{space['id']}/switches", json=switches).is_success
-    canon = {"status": "canon"}
-    path = f"/spaces/{space['id']}/notes/{note}/status"
-    assert client.put(path, json=canon).is_success
-    _fill_timeline(client, space["id"], note)
-    _fill_separate_space(client, note)
-
-
-def _fill_timeline(client: TestClient, space: str, note: str) -> None:
-    coup, march = str(uuid4()), str(uuid4())
-    path = f"/spaces/{space}/timeline"
-    first = {"name": "Coup", "date": "1912", "note_id": note}
-    assert client.put(f"{path}/{coup}", json=first).is_success
-    place = {"side": "after", "anchor_id": coup, "words": "that winter"}
-    second = {"name": "March", "placement": place}
-    assert client.put(f"{path}/{march}", json=second).is_success
-
-
-def _fill_separate_space(client: TestClient, real: str) -> None:
-    """A story, with its own world and a character based on a real note."""
-    story = {"id": str(uuid4()), "name": "Novel", "template": "story"}
-    assert client.post("/spaces", json=story).is_success
-    character = new_note(client, paragraph("Maya"))
-    assert client.put(f"/spaces/{story['id']}/notes/{character}").is_success
-    link = {
-        "link_id": str(uuid4()),
-        "from_note_id": character,
-        "to_note_id": real,
-        "kind": "based_on",
-    }
-    assert client.post("/links", json=link).is_success
-
-
-def _link_and_close(client: TestClient, note: str, other: str) -> None:
-    """A link, a place on the map and a privacy setting."""
-    link = {"link_id": str(uuid4()), "from_note_id": note, "to_note_id": other}
-    assert client.post("/links", json=link).is_success
-    place = {"x": 1.5, "y": -2}
-    assert client.put(f"/notes/{note}/map/{other}", json=place).is_success
-    closed = {"setting": "no_ai"}
-    assert client.put(f"/notes/{note}/privacy", json=closed).is_success
-
-
-def _choose_between_two(
-    client: TestClient, note: str, stale: str, content: JsonValue
-) -> None:
-    second = {"version_id": str(uuid4()), "based_on_id": stale, "content": content}
-    saved = client.post(f"/notes/{note}/versions", json=second).json()
-    choice = {
-        "latest_id": saved["version"]["id"],
-        "other_id": saved["unseen"]["id"],
-        "keep_id": saved["version"]["id"],
-        "version_id": str(uuid4()),
-    }
-    assert client.post(f"/notes/{note}/conflict", json=choice).is_success
+    for holding in holdings():
+        holding.write(client, settings)
 
 
 def download(client: TestClient) -> bytes:

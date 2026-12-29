@@ -25,19 +25,9 @@ link made with @ reads as the name it was made with.
 
 `sonder.json`, plus `images/`. Its shape is
 [export_schemas.py](export_schemas.py), with `format_version` 1. It is meant to
-be imported again, so it also holds:
-
-- every version
-- removed paragraphs
-- links in every review state
-- what AI found: the people, places and ideas, and where each appears
-- what you rejected, in `decisions`
-- map positions
-- who may read each note
-- spaces with their switches, blocks and whether each is kept separate, their
-  notes with each one's status, and
-  their timelines, which the Markdown export leaves out
-- the values of a note's earlier types
+be imported again, so it holds everything each module keeps for you: every
+version, removed paragraphs, and links in every review state. What you rejected
+is in `decisions`. Timelines are in the JSON only, not in the Markdown.
 
 ## Load it again
 
@@ -56,18 +46,15 @@ and its preferences are not in an export, so set the time zone again.
 
 ## Decisions
 
-- Accounts, password hashes, sign-ins and preferences are never exported.
-- The record of AI calls (`ai_call`) is left out: it holds no writing.
-- API keys and the chosen cloud model (`ai_key`, `ai_setting`) are left out. A
-  key never leaves Sonder.
-- The AI work notes are waiting for (`ai_job`) is left out. After an import,
-  `python -m sonder.cli.queue_ai` queues it again.
+- Passwords, sign-ins, preferences and API keys are never exported. Every table
+  that stays behind, and why, is in
+  [holdings](../../tests/library/holdings/__init__.py).
 - Everything is read in one snapshot, so a save made during an export cannot
   leave it half in.
 - A picture whose file is missing is said to be missing, and the export goes on.
 - An older copy of Sonder cannot load an export that has decisions in it.
-- A test fails when a new table is added, until it is exported or listed as left
-  out. A table that is exported must be restored too: PORT-1 compares the two.
+- A test fails when a new table is added, until its module says whether it is
+  exported. A table that is exported must be restored too: PORT-1 compares the two.
 - An import is all or nothing: one database transaction, and new image files are
   removed if it fails.
 - A file is refused if its format version differs, a picture does not match its
