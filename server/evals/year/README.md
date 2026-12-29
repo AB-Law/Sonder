@@ -5,7 +5,7 @@ from one line to several hundred words. It is bigger and messier than
 [the 40 sample notes](../notes), which stay as the quick check. Every name and
 event is invented, apart from well-known books and authors. Never add real notes.
 
-Nothing scores it yet. [loading.py](loading.py) reads it.
+[loading.py](loading.py) reads it. See [scoring the bigger sets](../sets.md).
 
 ## The files
 

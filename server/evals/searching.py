@@ -5,9 +5,6 @@ The sample notes are saved and embedded as your own would be, then searched.
 
 from uuid import UUID
 
-from pydantic import TypeAdapter
-
-from evals.dataset import NOTES
 from evals.reading import save_sample, scoring_account
 from evals.schemas import SampleSet, SearchCase
 from sonder.accounts.service import AccountId
@@ -29,11 +26,6 @@ TOP = 5
 LEAST_FOUND = 0.8
 
 
-def cases() -> tuple[SearchCase, ...]:
-    text = (NOTES / "searches.json").read_text(encoding="utf-8")
-    return TypeAdapter(tuple[SearchCase, ...]).validate_json(text)
-
-
 async def places(
     database: Database, models: AccountModels, samples: SampleSet
 ) -> tuple[int | None, ...]:
@@ -51,7 +43,7 @@ async def places(
             await store(session)
     search = MeaningSearch(database, models)
     found: list[int | None] = []
-    for case in cases():
+    for case in samples.searches:
         result = await search.search(owner, SearchQuery(words=case.words))
         if result.meaning is MeaningState.UNAVAILABLE:
             raise ModelUnavailableError
@@ -93,10 +85,10 @@ def found_share(found: tuple[int | None, ...]) -> float:
     return sum(place is not None and place <= TOP for place in found) / len(found)
 
 
-def search_report(found: tuple[int | None, ...]) -> str:
+def search_report(cases: tuple[SearchCase, ...], found: tuple[int | None, ...]) -> str:
     rows = [
         f"{case.words:<40}{case.finds:<12}{'not found' if place is None else place}"
-        for case, place in zip(cases(), found, strict=True)
+        for case, place in zip(cases, found, strict=True)
     ]
     verdict = "PASS" if found_share(found) >= LEAST_FOUND else "FAIL"
     return "\n".join(

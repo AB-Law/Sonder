@@ -50,6 +50,13 @@ class SampleSet(Strict):
     notes: tuple[Note, ...]
     # Pairs of note IDs that a good reader would connect.
     related: tuple[tuple[str, str], ...]
+    # For each note ID, what is right to suggest but no fault to miss.
+    fine: dict[str, tuple[ExpectedItem, ...]] = {}
+    # Sorts of item this set does not mark, so suggesting one is no fault.
+    unmarked: frozenset[ItemType] = frozenset()
+    # False if there are right links and related pairs it does not list.
+    complete: bool = True
+    searches: tuple["SearchCase", ...] = ()
 
 
 class SearchCase(Strict):
