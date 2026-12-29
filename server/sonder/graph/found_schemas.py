@@ -104,3 +104,7 @@ class UnknownEntityError(FindingsError):
 
 class MentionNotFoundError(FindingsError):
     """There is no such found item."""
+
+
+class NothingRejectedError(FindingsError):
+    """There is no "no" of yours to take back."""

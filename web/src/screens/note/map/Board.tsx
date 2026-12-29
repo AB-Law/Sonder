@@ -1,5 +1,6 @@
 /** The boxes, the lines between them and what each line says. */
 import type { OutgoingLink, Place } from "../../../api/client";
+import { AiMark } from "../../../shared/AiMark";
 import { at, Box, type Move } from "./Box";
 import { KINDS } from "./kinds";
 import { boardSize, type MapBox, type Spread } from "./layout";
@@ -53,7 +54,14 @@ export function Board({ boxes, links, spread, onMove, onPick }: Props) {
           {/* Its own origin is the middle, so lines use the boxes' numbers. */}
           <svg x="50%" y="50%" overflow="visible">
             {lines.map(({ link, from, to }) => (
-              <line key={link.id} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
+              <line
+                key={link.id}
+                className={link.origin === "ai" ? "by-ai" : undefined}
+                x1={from.x}
+                y1={from.y}
+                x2={to.x}
+                y2={to.y}
+              />
             ))}
           </svg>
         </svg>
@@ -63,11 +71,16 @@ export function Board({ boxes, links, spread, onMove, onPick }: Props) {
             type="button"
             className="map-kind"
             style={at(middle(line))}
-            aria-label={`${KINDS[line.link.kind]} ${line.name}, change link`}
+            aria-label={`${line.link.origin === "ai" ? "AI link: " : ""}${KINDS[line.link.kind]} ${line.name}, change link`}
             onClick={(event) => {
               onPick(line.link.id, event.currentTarget);
             }}
           >
+            {line.link.origin === "ai" && (
+              <>
+                <AiMark />{" "}
+              </>
+            )}
             {KINDS[line.link.kind]}
           </button>
         ))}

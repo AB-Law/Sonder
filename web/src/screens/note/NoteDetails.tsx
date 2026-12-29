@@ -4,6 +4,7 @@ import { openHistory } from "../../shared/historyAddress";
 import { Backlinks } from "./Backlinks";
 import { DeleteNote } from "./DeleteNote";
 import { DetailsBody } from "./DetailsBody";
+import { FoundInNote } from "./FoundInNote";
 import { NoteSpaces } from "./NoteSpaces";
 import { Reader } from "./Reader";
 import { useDetailsPanel } from "./useDetailsPanel";
@@ -37,6 +38,7 @@ function Parts({ noteId, stored, journal = false }: Props) {
     <>
       {stored && <Reader noteId={noteId} />}
       {!journal && <Filing noteId={noteId} stored={stored} />}
+      {stored && <FoundInNote noteId={noteId} />}
       <Backlinks noteId={noteId} stored={stored} />
       {/* A note's screen has its History button in the bar instead. */}
       {journal && (

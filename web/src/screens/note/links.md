@@ -30,6 +30,7 @@ Each entry also says how long ago its note was edited. A journal page says
 - [linkedSentence.ts](linkedSentence.ts): picks the sentence by this note's name.
   A link made under an earlier name shows its whole paragraph.
 - A link made on a map has no sentence, and the list says so.
+- A link AI made is marked, and [can be removed](found.md) from here.
 - Each note is listed once, however many links it has here.
 - Still to come from the design: "Journal" and how long ago, which need the API
   to say more about each source.

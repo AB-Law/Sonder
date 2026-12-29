@@ -1,6 +1,7 @@
 /** A note and what it links to: loading, failed, not stored or the map. */
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useLinksChanged } from "../../../shared/linksChanged";
 import { PrimaryButton } from "../../../shared/PrimaryButton";
 import { useLoad } from "../../../shared/useLoad";
 import { readMap, type Read } from "./mapApi";
@@ -57,7 +58,13 @@ export function NoteMap({
 }) {
   const load = useCallback(() => readMap(noteId), [noteId]);
   const { state, retry, replace } = useLoad(load);
-  const changed = useReread(revision, load, replace);
+  // Also after a change made in the Details panel.
+  const [panelChanges, setPanelChanges] = useState(0);
+  const linksChanged = useCallback(() => {
+    setPanelChanges((count) => count + 1);
+  }, []);
+  useLinksChanged("map", linksChanged);
+  const changed = useReread(revision + panelChanges, load, replace);
 
   if (state.kind === "loading") {
     return (

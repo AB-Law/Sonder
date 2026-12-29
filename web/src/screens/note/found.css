@@ -1,0 +1,54 @@
+/* What AI found, after docs/design/screens/ai/found.css. */
+.found {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.found li,
+.details .backlinks li.by-ai {
+  padding: 10px 0 10px 10px;
+  border-top: 1px solid var(--color-line);
+  border-left: 2px dashed var(--color-control);
+  overflow-wrap: anywhere;
+}
+
+.found-what {
+  margin-bottom: 4px;
+}
+
+.found-quote {
+  display: block;
+  color: var(--color-quiet);
+  text-align: left;
+  cursor: pointer;
+}
+
+.found-quote:hover {
+  color: var(--color-ink);
+}
+
+.found-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.found-answered {
+  color: var(--color-quiet);
+}
+
+.found-undo {
+  color: var(--color-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .found-choices button,
+  .found-quote,
+  .found-undo {
+    min-height: 44px;
+  }
+}

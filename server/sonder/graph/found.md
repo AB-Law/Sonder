@@ -21,11 +21,18 @@ A found item (`entity`) is a person, place or idea. A `mention` says where it
 appears: the note, the paragraph and words copied from it. AI links are rows of
 the `link` table with origin `ai`.
 
+`FoundLists(database).of_note(owner, note_id)` is what the Details panel lists,
+and `PuttingBack` undoes a rejection: it restores only what you did reject. The
+routes are in [api/found.py](../api/found.py), and where AI is with a note comes
+from [note_state.py](../extraction/note_state.py).
+
 ## The files
 
 - [findings.py](findings.py): the `Findings` class.
 - [found_storing.py](found_storing.py): replacing one note's findings.
 - [decisions.py](decisions.py): your rejections.
+- [found_list.py](found_list.py): the panel's list.
+- [putting_back.py](putting_back.py): undoing a rejection.
 - [found_rules.py](found_rules.py): when two names are the same.
 - [found_repository.py](found_repository.py): the queries.
 - [found_tables.py](found_tables.py) and [found_schemas.py](found_schemas.py):
@@ -49,7 +56,8 @@ the `link` table with origin `ai`.
   of that kind and name. Items are never merged here.
 - An item no note mentions is removed, with its name.
 - Removing an AI link rejects the pair of notes, whichever way round and
-  whatever kind. Renaming one makes it yours.
+  whatever kind. Renaming one makes it yours, and takes it off its paragraph, so
+  the editor does not remove it as a link missing from the text.
 - A rejected item is that kind and name in that note. Capitals and spacing do
   not matter.
 - When a note moves to another world its items move with it. One that other
@@ -60,4 +68,5 @@ the `link` table with origin `ai`.
 ## Tests
 
 [test_findings.py](../../tests/graph/test_findings.py) covers REVW-1, all or
-nothing, two accounts, worlds, privacy and deletion.
+nothing, two accounts, worlds, privacy and deletion, and
+[test_found.py](../../tests/api/test_found.py) the panel's routes.

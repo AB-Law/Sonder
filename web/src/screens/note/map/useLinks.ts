@@ -2,6 +2,7 @@
 import { useRef } from "react";
 
 import type { LinkKind, OutgoingLink } from "../../../api/client";
+import { announceLinksChanged } from "../../../shared/linksChanged";
 import type { Target } from "../linkApi";
 import type { LinkChanges } from "./LinkRow";
 import { addLink, removeLink, renameLink } from "./mapApi";
@@ -46,6 +47,13 @@ async function added(
     : NOT_SAVED;
 }
 
+/** As the backend keeps a renamed link: AI's becomes yours, out of the text. */
+function asYours(link: OutgoingLink["link"], kind: LinkKind) {
+  return link.origin === "ai"
+    ? { ...link, kind, origin: "you" as const, passage_id: null }
+    : { ...link, kind };
+}
+
 async function renamed(linkId: string, kind: LinkKind): Promise<Outcome> {
   if (!(await renameLink(linkId, kind))) {
     return NOT_SAVED;
@@ -53,7 +61,7 @@ async function renamed(linkId: string, kind: LinkKind): Promise<Outcome> {
   return (links) =>
     links.map((each) =>
       each.link.id === linkId
-        ? { ...each, link: { ...each.link, kind } }
+        ? { ...each, link: asYours(each.link, kind) }
         : each,
     );
 }
@@ -77,6 +85,7 @@ export function useLinks(options: Options) {
       }
       options.apply(outcome);
       options.say(SAVED);
+      announceLinksChanged("map");
     });
   }
 
