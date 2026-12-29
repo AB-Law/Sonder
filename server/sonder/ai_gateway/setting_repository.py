@@ -6,7 +6,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway.cloud_models import DEFAULT_COMPANY
 from sonder.ai_gateway.schemas import Company, ModelChoice, SavedKey
-from sonder.ai_gateway.setting_tables import AiKeyRow, AiSettingRow
+from sonder.ai_gateway.setting_tables import (
+    DEFAULT_CAP_MICRODOLLARS,
+    AiKeyRow,
+    AiSettingRow,
+)
 
 
 async def choice(session: AsyncSession, owner: AccountId) -> ModelChoice:
@@ -14,6 +18,11 @@ async def choice(session: AsyncSession, owner: AccountId) -> ModelChoice:
     if row is None:
         return ModelChoice(company=DEFAULT_COMPANY)
     return ModelChoice(company=Company(row.company), model=row.model)
+
+
+async def monthly_cap(session: AsyncSession, owner: AccountId) -> int:
+    row = await session.get(AiSettingRow, owner)
+    return DEFAULT_CAP_MICRODOLLARS if row is None else row.monthly_cap_microdollars
 
 
 async def choose(session: AsyncSession, owner: AccountId, new: ModelChoice) -> None:

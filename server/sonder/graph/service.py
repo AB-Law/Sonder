@@ -54,7 +54,7 @@ from sonder.graph.schemas import (
 from sonder.graph.separation import linked_outside
 from sonder.graph.tables import LinkRow
 from sonder.graph.views import to_link
-from sonder.notes.service import NoteReferences
+from sonder.notes.service import MAIN_WORLD_ID, NoteReferences
 
 __all__ = [
     "AiLink",
@@ -114,7 +114,9 @@ class Links:
             stored = await repository.by_id(session, owner, new.link_id)
         if stored is not None:
             return _same(stored, new)
-        await self._check_ends(owner, new)
+        kind = new.kind or await self._usual_kind(owner, new)
+        await self._check_ends(owner, new, kind)
+        new = new.model_copy(update={"kind": kind})
         async with self._database.transaction() as session:
             await repository.add_if_new(session, owner, new)
             row = await repository.by_id(session, owner, new.link_id)
@@ -187,11 +189,20 @@ class Links:
         if not await self._notes.names(owner, [note_id]):
             raise LinkedNoteNotFoundError(note_id)
 
-    async def _check_ends(self, owner: AccountId, new: NewLink) -> None:
+    async def _usual_kind(self, owner: AccountId, new: NewLink) -> LinkKind:
+        ends = {new.from_note_id, new.to_note_id}
+        worlds = await self._notes.worlds(owner, ends)
+        source = worlds.get(new.from_note_id, MAIN_WORLD_ID)
+        target = worlds.get(new.to_note_id)
+        if source != MAIN_WORLD_ID and target == MAIN_WORLD_ID:
+            return LinkKind.BASED_ON
+        return LinkKind.RELATES_TO
+
+    async def _check_ends(self, owner: AccountId, new: NewLink, kind: LinkKind) -> None:
         ends = {new.from_note_id, new.to_note_id}
         if len(await self._notes.names(owner, ends)) != len(ends):
             raise LinkedNoteNotFoundError(new.link_id)
-        await self._check_worlds(owner, ends, new.kind)
+        await self._check_worlds(owner, ends, kind)
         if new.passage_id is None:
             return
         paragraph = (new.from_note_id, new.passage_id)

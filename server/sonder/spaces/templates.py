@@ -1,12 +1,21 @@
-"""Reads the built-in templates from their data files."""
+"""Reads the built-in templates from their data files, and makes spaces of them."""
 
 from pathlib import Path
 from typing import Self
 
 from pydantic import model_validator
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from sonder.notes.service import Label
-from sonder.spaces.schemas import Frozen, Switches, TemplateName
+from sonder.accounts.service import AccountId
+from sonder.notes.service import Label, ensure_note_types
+from sonder.spaces.schemas import (
+    Block,
+    Frozen,
+    NewSpace,
+    Space,
+    Switches,
+    TemplateName,
+)
 
 FOLDER = Path(__file__).with_name("template_files")
 
@@ -29,3 +38,20 @@ class Template(Frozen):
 def load_template(name: TemplateName) -> Template:
     text = (FOLDER / f"{name.value}.json").read_text(encoding="utf-8")
     return Template.model_validate_json(text)
+
+
+async def from_template(
+    session: AsyncSession, owner: AccountId, new: NewSpace
+) -> Space:
+    """The space to store, with the note types its template names made."""
+    template = load_template(new.template)
+    types = await ensure_note_types(session, owner, template.note_types)
+    separate = new.keep_separate
+    return Space(
+        kept_separate=template.keep_separate if separate is None else separate,
+        id=new.id,
+        name=new.name,
+        template=new.template,
+        switches=template.switches,
+        blocks=tuple(Block(note_type_id=types[name]) for name in template.blocks),
+    )

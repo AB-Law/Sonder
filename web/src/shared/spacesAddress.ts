@@ -1,4 +1,7 @@
-/** The addresses of Spaces: the list at /#spaces, one space at /#spaces/<id>. */
+/**
+ * The addresses of Spaces: the list at /#spaces, one space at /#spaces/<id>
+ * and its timeline at /#spaces/<id>/timeline.
+ */
 import { useSyncExternalStore } from "react";
 
 import { onAddressChange } from "./noteAddress";
@@ -26,4 +29,19 @@ function currentSpace(): string | null {
 /** The space the address names, or null anywhere else. */
 export function useSpaceRequested(): string | null {
   return useSyncExternalStore(onAddressChange, currentSpace);
+}
+
+const TIMELINE = /^#spaces\/([0-9a-f-]{36})\/timeline$/;
+
+export function timelineAddress(id: string): string {
+  return `${spaceAddress(id)}/timeline`;
+}
+
+function currentTimeline(): string | null {
+  return TIMELINE.exec(window.location.hash)?.[1] ?? null;
+}
+
+/** The space whose timeline the address names, or null anywhere else. */
+export function useTimelineRequested(): string | null {
+  return useSyncExternalStore(onAddressChange, currentTimeline);
 }

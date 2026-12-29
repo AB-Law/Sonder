@@ -1,22 +1,27 @@
 """Checks who may read the text, calls one model and records the call."""
 
 from collections.abc import Mapping
+from uuid import UUID
 
 from pydantic import BaseModel, ValidationError
 
 from sonder.accounts.service import AccountId
-from sonder.ai_gateway import repository
+from sonder.ai_gateway import prices, repository, spending
 from sonder.ai_gateway.providers import Prompt, Provider, Reply
 from sonder.ai_gateway.routing import place_for
 from sonder.ai_gateway.schemas import (
     AiCall,
     AiRequest,
     CallResult,
+    CapReachedError,
+    Frozen,
     InvalidAnswerError,
     KeyRejectedError,
     ModelFailedError,
+    ModelTimeoutError,
     ModelUnavailableError,
     Place,
+    UnpricedModelError,
     UnreadablePassageError,
     Usage,
 )
@@ -62,41 +67,91 @@ class AiGateway:
     async def _call[Answer: BaseModel](
         self, owner: AccountId, place: Place, prompt: Prompt, shape: type[Answer]
     ) -> Answer:
-        provider = self._providers[place]
-        try:
-            reply = await provider.complete(prompt)
-        except ModelUnavailableError:
-            raise
-        except KeyRejectedError:
-            await self._record(owner, place, prompt, CallResult.FAILED)
-            raise
-        except Exception:
-            await self._record(owner, place, prompt, CallResult.FAILED)
-            # The cause is dropped: it may quote the text that was sent.
-            raise ModelFailedError from None
+        call = await self._booked(_Call(owner=owner, place=place, prompt=prompt))
+        reply = await self._reply(call)
         try:
             answer = shape.model_validate_json(reply.answer)
         except ValidationError:
-            await self._record(owner, place, prompt, CallResult.INVALID_ANSWER, reply)
+            await self._record(
+                call, CallResult.INVALID_ANSWER, self._priced(call, reply)
+            )
             raise InvalidAnswerError from None
-        await self._record(owner, place, prompt, CallResult.ANSWERED, reply)
+        await self._record(call, CallResult.ANSWERED, self._priced(call, reply))
         return answer
 
+    async def _booked(self, call: "_Call") -> "_Call":
+        """A cloud call's cost is reserved first. Without room it stays local."""
+        if call.place is not Place.CLOUD:
+            return call
+        provider = self._providers[Place.CLOUD]
+        if provider.price is not None:
+            reserved = await spending.reserve(
+                self._database, call.owner, provider.model, provider.price, call.prompt
+            )
+            if reserved:
+                return call.model_copy(update={"reserved": reserved})
+        return call.model_copy(update={"place": self._instead_of_cloud()})
+
+    async def _reply(self, call: "_Call") -> Reply:
+        try:
+            return await self._providers[call.place].complete(call.prompt)
+        except ModelTimeoutError:
+            # It may be charged for, so the reserved cost stays.
+            await self._record(call, CallResult.FAILED)
+            raise
+        except ModelUnavailableError:
+            if call.reserved:
+                await spending.release(self._database, call.owner, call.reserved)
+            raise
+        except KeyRejectedError:
+            # A refused key is not charged for.
+            await self._record(call, CallResult.FAILED, Usage())
+            raise
+        except Exception:
+            await self._record(call, CallResult.FAILED)
+            # The cause is dropped: it may quote the text that was sent.
+            raise ModelFailedError from None
+
+    def _instead_of_cloud(self) -> Place:
+        if Place.LOCAL in self._providers:
+            return Place.LOCAL
+        if self._providers[Place.CLOUD].price is None:
+            raise UnpricedModelError
+        raise CapReachedError
+
+    def _priced(self, call: "_Call", reply: Reply) -> Usage | None:
+        """None if a company did not say what was used."""
+        price = self._providers[call.place].price
+        if call.reserved is None or price is None:
+            return reply.usage
+        cost = prices.actual(price, reply.usage)
+        if cost is None:
+            return None
+        return reply.usage.model_copy(update={"cost_microdollars": cost})
+
     async def _record(
-        self,
-        owner: AccountId,
-        place: Place,
-        prompt: Prompt,
-        result: CallResult,
-        reply: Reply | None = None,
+        self, call: "_Call", result: CallResult, usage: Usage | None = None
     ) -> None:
-        usage = reply.usage if reply else Usage()
+        """Without a usage, a cloud call keeps the cost that was reserved."""
+        if call.reserved:
+            await spending.settle(
+                self._database, call.owner, call.reserved, result, usage
+            )
+            return
         row = AiCallRow(
-            task=prompt.task,
-            model=self._providers[place].model,
-            place=place.value,
+            task=call.prompt.task,
+            model=self._providers[call.place].model,
+            place=call.place.value,
             result=result.value,
-            **usage.model_dump(),
+            **(usage or Usage()).model_dump(),
         )
         async with self._database.transaction() as session:
-            repository.add(session, owner, row)
+            repository.add(session, call.owner, row)
+
+
+class _Call(Frozen):
+    owner: AccountId
+    place: Place
+    prompt: Prompt
+    # The row written before a cloud call was made.
+    reserved: UUID | None = None

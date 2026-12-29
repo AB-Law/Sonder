@@ -1,7 +1,7 @@
 # AI gateway
 
 The only code allowed to call an AI model. It decides where text may go and
-records every call. A spending cap is not built yet.
+records every call. Cloud calls stop at a [monthly cap](spending.md).
 
 ## Public functions
 
@@ -13,6 +13,7 @@ Other modules use only [service.py](service.py).
 | `AiGateway.calls(owner)` | The record of the owner's calls |
 | `CloudSettings` | Saves, tests and removes [keys](cloud-models.md), and chooses the model |
 | `CloudSettings.cloud_model(owner)` | The chosen cloud model, or nothing without its key |
+| `CloudSettings.spending(owner)` | This month's cost against the [cap](spending.md) |
 
 An `AiRequest` is a task name and passage IDs. Every refusal is a `GatewayError`.
 A `Provider` is one model: `local_model(settings)` gives the one run by
@@ -62,11 +63,11 @@ A `Provider` is one model: `local_model(settings)` gives the one run by
 mixed private and public text and two accounts;
 [test_routing.py](../../tests/ai_gateway/test_routing.py) the routing rules.
 PRIV-4 is covered at the gateway.
+COST-1 is in [spending](spending.md#files-and-tests).
 KEYS-1 and the [cloud models](cloud-models.md) have tests of their own.
 [test_local_models.py](../../tests/ai_gateway/test_local_models.py) covers PRIV-7
 and [test_ollama.py](../../tests/ai_gateway/test_ollama.py) talks to a pretend
-Ollama. PRIV-5 is tested with the [AI queue](../extraction/README.md). COST-1
-comes with a later task.
+Ollama. PRIV-5 is tested with the [AI queue](../extraction/README.md).
 
 ## Where to look next
 

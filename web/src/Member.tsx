@@ -22,10 +22,15 @@ import { useLibraryPlace } from "./shared/libraryAddress";
 import { useNoteAddress } from "./shared/noteAddress";
 import { keepUntilSaved } from "./shared/pendingSaves";
 import { useSearchRequested, useSearchShortcut } from "./shared/searchAddress";
-import { useSpaceRequested, useSpacesRequested } from "./shared/spacesAddress";
+import {
+  useSpaceRequested,
+  useSpacesRequested,
+  useTimelineRequested,
+} from "./shared/spacesAddress";
 import { SearchScreen } from "./screens/search/SearchScreen";
 import { SpaceScreen } from "./screens/spaces/overview/SpaceScreen";
 import { SpacesScreen } from "./screens/spaces/SpacesScreen";
+import { TimelineScreen } from "./screens/spaces/timeline/TimelineScreen";
 import { useDayAddress } from "./shared/todayAddress";
 import { setOwner, unsentOf } from "./shared/unsentStore";
 import { useTheme } from "./theme/useTheme";
@@ -125,10 +130,14 @@ function useUnsent(email: string) {
   }, [email]);
 }
 
-/** One space, the list of them, or null anywhere else. */
+/** One space, its timeline, the list of spaces, or null anywhere else. */
 function useSpacesPlace() {
   const all = useSpacesRequested();
   const one = useSpaceRequested();
+  const timeline = useTimelineRequested();
+  if (timeline) {
+    return <TimelineScreen key={timeline} id={timeline} />;
+  }
   if (one) {
     return <SpaceScreen key={one} id={one} />;
   }

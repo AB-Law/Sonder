@@ -1,7 +1,7 @@
 /** The notes that fit what is typed after @. */
 import { useCallback, useEffect, useState } from "react";
 
-import { findTargets, type Target } from "./linkApi";
+import { findTargets, type Found } from "./linkApi";
 
 /** A pause in typing, so that each letter is not a request. */
 const PAUSE_MS = 150;
@@ -9,7 +9,7 @@ const PAUSE_MS = 150;
 export type Targets =
   | { kind: "loading" }
   | { kind: "failed" }
-  | { kind: "ready"; words: string; notes: Target[] };
+  | ({ kind: "ready"; words: string } & Found);
 
 export function useTargets(words: string | null, noteId: string) {
   const [targets, setTargets] = useState<Targets>({ kind: "loading" });
@@ -26,10 +26,10 @@ export function useTargets(words: string | null, noteId: string) {
     }
     let wanted = true;
     const timer = window.setTimeout(() => {
-      void findTargets(words.trim(), noteId).then((notes) => {
+      void findTargets(words.trim(), noteId).then((found) => {
         if (wanted) {
           setTargets(
-            notes ? { kind: "ready", words, notes } : { kind: "failed" },
+            found ? { kind: "ready", words, ...found } : { kind: "failed" },
           );
         }
       });

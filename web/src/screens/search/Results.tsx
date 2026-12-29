@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
 
-import type { TextMatch } from "../../api/client";
+import type { FoundNote } from "../../api/client";
 import { notePath, openNote } from "../../shared/noteAddress";
 import { Marked } from "./Marked";
 
@@ -15,7 +15,7 @@ function shortDay(when: string): string {
 }
 
 /** A plain click stays in the app. Others, such as for a new tab, are left. */
-function open(event: MouseEvent, match: TextMatch): void {
+function open(event: MouseEvent, match: FoundNote): void {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
     return;
   }
@@ -23,12 +23,14 @@ function open(event: MouseEvent, match: TextMatch): void {
   openNote(match.note_id, match.paragraph_id);
 }
 
-/** Such as "Book · 24 December", or only the day for a note without a type. */
-function aboutLine({ type_name, edited_at }: TextMatch): string {
-  return [type_name, shortDay(edited_at)].filter(Boolean).join(" · ");
+/** Such as "My story · Book · 24 December". Spaces and type only if it has any. */
+function aboutLine({ spaces, type_name, edited_at }: FoundNote): string {
+  return [...spaces, type_name, shortDay(edited_at)]
+    .filter(Boolean)
+    .join(" · ");
 }
 
-function Result({ match, query }: { match: TextMatch; query: string }) {
+function Result({ match, query }: { match: FoundNote; query: string }) {
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-2.5 py-3.5 focus-within:bg-panel">
       <div className="min-w-0 flex-[1_1_300px] wrap-anywhere">
@@ -54,7 +56,7 @@ export function Results({
   matches,
   query,
 }: {
-  matches: TextMatch[];
+  matches: FoundNote[];
   query: string;
 }) {
   if (matches.length === 0) {

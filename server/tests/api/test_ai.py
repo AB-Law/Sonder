@@ -79,3 +79,16 @@ def test_a_key_is_not_taken_for_a_model_name(client: TestClient) -> None:
 
     assert refused.status_code == 422
     assert KEY not in refused.text
+
+
+def test_you_are_told_what_was_spent_and_the_cap(client: TestClient) -> None:
+    spending = client.get("/ai/spending").json()
+
+    assert spending["cap_microdollars"] == 5_000_000
+    assert (spending["spent_microdollars"], spending["paused"]) == (0, False)
+
+
+def test_a_model_without_a_price_cannot_be_chosen(client: TestClient) -> None:
+    choice = {"company": "anthropic", "model": "claude-new-9"}
+
+    assert client.put("/ai/settings", json=choice).status_code == 422

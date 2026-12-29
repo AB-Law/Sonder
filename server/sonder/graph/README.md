@@ -48,6 +48,8 @@ on. Only "based on" can join [two worlds](../spaces/separate_worlds.md).
 
 ## Decisions
 
+- A link sent with no kind is "relates to". From a separate world to real life
+  it is "based on", the only kind that can join them.
 - Each link records its origin (you or AI) and review state. Links you make are
   accepted. Lists show accepted links only. AI links are accepted at once.
 - The target has no foreign key, so a link outlives its target and shows as

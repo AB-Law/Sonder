@@ -1,12 +1,12 @@
 /** Below the filters: the start, loading, failed or the results. */
-import type { TextMatch } from "../../api/client";
+import type { FoundNote } from "../../api/client";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import type { Loaded } from "../../shared/useLoad";
 import { Results } from "./Results";
 
 export interface Answer {
   words: string;
-  matches: TextMatch[];
+  matches: FoundNote[];
 }
 
 function Start() {
