@@ -55,7 +55,8 @@ def test_p2_a_name_known_from_your_journal_is_compared_at_home(journey: Run) -> 
         cloud = sonder.companies.model
         assert [said.task for said in cloud.received] == ["read_note"]
         assert SECRET not in cloud.all_text()
-        assert sonder.ollama.model.received[-1].task == "match_name"
+        local = [said.task for said in sonder.ollama.model.received]
+        assert "match_name" in local
 
     journey(steps)
 

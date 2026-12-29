@@ -16,7 +16,11 @@ from evals.schemas import Answers, SampleSet
 from evals.scoring import UnknownNoteError, score
 from evals.searching import LEAST_FOUND, found_share, read_places, search_report
 from evals.throwaway import empty_database, migrate
-from sonder.ai_gateway.service import GatewayError, local_model
+from sonder.ai_gateway.service import (
+    GatewayError,
+    OllamaEmbedder,
+    local_model,
+)
 from sonder.database.service import Database
 from sonder.settings import Settings
 
@@ -78,11 +82,12 @@ def _local_answers(samples: SampleSet) -> Answers:
         migrate(settings)
         # The model's name and address come from your own settings.
         provider = local_model(Settings())
+        embedder = OllamaEmbedder(Settings().ollama_url)
 
         async def read() -> Answers:
             database = Database(settings.database_url)
             try:
-                return await read_samples(database, provider, samples)
+                return await read_samples(database, provider, samples, embedder)
             finally:
                 await database.close()
 

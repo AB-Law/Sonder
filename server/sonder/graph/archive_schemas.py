@@ -9,6 +9,16 @@ from sonder.graph.schemas import Frozen, Link, MapPosition
 from sonder.graph.suggestion_schemas import SuggestionState
 
 
+class ArchivedLink(Link):
+    """A link, with why the two notes are related if AI said they are."""
+
+    # Older exports have none of these.
+    reason: str | None = None
+    quote: str | None = None
+    to_quote: str | None = None
+    to_passage_id: UUID | None = None
+
+
 class ArchivedEntity(Frozen):
     id: UUID
     kind: FoundKind
@@ -53,7 +63,7 @@ class GraphArchive(Frozen):
     """Everything the graph keeps for one owner, but for your choices."""
 
     # Also the links that are only suggested, or were rejected.
-    links: tuple[Link, ...]
+    links: tuple[ArchivedLink, ...]
     map_positions: tuple[MapPosition, ...]
     # What AI found. Older exports have none.
     entities: tuple[ArchivedEntity, ...] = ()

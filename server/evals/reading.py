@@ -4,25 +4,39 @@ from uuid import UUID, uuid4
 
 from pydantic import JsonValue, SecretStr
 
+from evals.relating import related_pairs
 from evals.schemas import Answers, FoundItem, Link, Note, NoteAnswer, SampleSet
 from sonder.accounts.service import AccountId, Accounts, NewAccount
-from sonder.ai_gateway.service import AiGateway, InvalidAnswerError, Place, Provider
+from sonder.ai_gateway.service import (
+    AiGateway,
+    Embedder,
+    InvalidAnswerError,
+    Place,
+    Provider,
+)
 from sonder.database.service import Database
 from sonder.extraction.service import Findings, NoteReader
 from sonder.notes.service import NewNote, Notes
 
 
 async def read_samples(
-    database: Database, provider: Provider, samples: SampleSet
+    database: Database,
+    provider: Provider,
+    samples: SampleSet,
+    embedder: Embedder | None = None,
 ) -> Answers:
-    """Needs an empty database. Raises ModelUnavailableError if the model is off."""
+    """Related notes are only looked for with an embedder.
+
+    Needs an empty database. Raises ModelUnavailableError if the model is off."""
     owner = await scoring_account(database)
     # Only a local model is offered, so nothing here can reach a cloud one.
-    reader = NoteReader(database, AiGateway(database, {Place.LOCAL: provider}))
+    gateway = AiGateway(database, {Place.LOCAL: provider}, embedder)
+    reader = NoteReader(database, gateway)
     notes = Notes(database)
     answered: list[NoteAnswer] = []
+    ids: dict[str, UUID] = {}
     for sample in samples.notes:
-        note_id = await save_sample(notes, owner, sample)
+        note_id = ids[sample.id] = await save_sample(notes, owner, sample)
         try:
             found = await reader.read(owner, note_id)
         except InvalidAnswerError:
@@ -30,7 +44,10 @@ async def read_samples(
             answered.append(NoteAnswer(note_id=sample.id))
         else:
             answered.append(_answer(sample.id, found))
-    return Answers(notes=tuple(answered))
+    related: tuple[tuple[str, str], ...] = ()
+    if embedder is not None:
+        related = await related_pairs(database, gateway, owner, samples, ids)
+    return Answers(notes=tuple(answered), related=related)
 
 
 async def scoring_account(database: Database) -> AccountId:

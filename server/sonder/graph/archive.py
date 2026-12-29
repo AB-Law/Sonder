@@ -13,6 +13,7 @@ from sonder.graph import (
 )
 from sonder.graph.archive_schemas import (
     ArchivedEntity,
+    ArchivedLink,
     ArchivedMention,
     ArchivedSuggestion,
     GraphArchive,
@@ -36,7 +37,16 @@ async def read_graph_archive(session: AsyncSession, owner: AccountId) -> GraphAr
         .order_by(SuggestionRow.created_at, SuggestionRow.id)
     )
     return GraphArchive(
-        links=tuple(to_link(row) for row in links),
+        links=tuple(
+            ArchivedLink(
+                **to_link(row).model_dump(),
+                reason=row.reason,
+                quote=row.quote,
+                to_quote=row.to_quote,
+                to_passage_id=row.to_passage_id,
+            )
+            for row in links
+        ),
         map_positions=tuple(
             MapPosition(map_note_id=b.map_note_id, note_id=b.note_id, x=b.x, y=b.y)
             for b in boxes

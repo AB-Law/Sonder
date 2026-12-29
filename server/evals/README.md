@@ -12,6 +12,7 @@ make db && make eval MODEL=search # score search by meaning
 
 `MODEL=local` has [extraction](../sonder/extraction/README.md) read the notes in
 a throwaway database, with [the local model](../sonder/ai_gateway/local-model.md).
+It also scores [related notes](../sonder/extraction/relating.md), with `bge-m3`.
 `MODEL=search` (SRCH-2) needs `bge-m3`: 80% of [the searches](notes/searches.json)
 must have their note in the first five results. `make check` skips `make eval`.
 

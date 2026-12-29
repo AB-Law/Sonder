@@ -74,7 +74,10 @@ class Findings:
             items = await families(session, owner)
         return FoundInNote(
             mentions=await self._shown(owner, note_id, mentions, items),
-            links=await self._levelled(owner, note_id, links),
+            # Related notes are listed apart, by `RelatedNotes`.
+            links=await self._levelled(
+                owner, note_id, [x for x in links if x.reason is None]
+            ),
         )
 
     async def reject_mention(self, owner: AccountId, mention_id: UUID) -> None:

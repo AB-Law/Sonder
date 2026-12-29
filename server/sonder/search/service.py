@@ -4,9 +4,17 @@ from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.notes.service import NoteTextSearch, TextMatch, TextQuery
 from sonder.search.meanings import Meanings
+from sonder.search.nearby_service import Near, nearby_paragraphs
 from sonder.search.schemas import SearchQuery
 
-__all__ = ["Meanings", "Search", "SearchQuery", "TextMatch"]
+__all__ = [
+    "Meanings",
+    "Near",
+    "Search",
+    "SearchQuery",
+    "TextMatch",
+    "nearby_paragraphs",
+]
 
 
 class Search:

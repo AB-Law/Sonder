@@ -132,12 +132,15 @@ class NoteStore:
         for to_id, link in wanted.items():
             self._put_link(link, old.get(to_id))
         for to_id, row in old.items():
-            if to_id not in wanted and to_id not in kept:
+            # A related note is not something reading finds, so it stays.
+            if to_id not in wanted and to_id not in kept and row.reason is None:
                 await self._session.delete(row)
 
     def _put_link(self, link: NewAiLink, row: LinkRow | None) -> None:
         if row is not None:
             row.kind, row.passage_id = link.kind.value, link.passage_id
+            # The text now names the other note, which says more than "related".
+            row.reason = row.quote = row.to_quote = row.to_passage_id = None
             return
         self._session.add(
             LinkRow(

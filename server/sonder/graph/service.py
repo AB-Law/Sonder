@@ -192,6 +192,7 @@ class Links:
             # AI's link was never in the text, so syncing must leave it too.
             if row.origin == Origin.AI:
                 row.passage_id = None
+            row.reason = row.quote = row.to_quote = row.to_passage_id = None
             row.origin = Origin.YOU
             return to_link(row)
 

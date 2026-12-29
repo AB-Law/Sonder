@@ -19,6 +19,7 @@ from sonder.extraction.matcher import NameMatcher
 from sonder.extraction.matches import Matches
 from sonder.extraction.note_state import NoteState, NoteStates
 from sonder.extraction.reader import NoteReader
+from sonder.extraction.relating import NoteRelater, RelateNotes
 from sonder.extraction.running import JobRun
 from sonder.extraction.schemas import (
     AI_JOB,
@@ -121,9 +122,11 @@ __all__ = [
     "NameMatcher",
     "NoteChangedError",
     "NoteReader",
+    "NoteRelater",
     "NoteState",
     "NoteStates",
     "NoteTask",
+    "RelateNotes",
     "Status",
     "Store",
     "Timing",
