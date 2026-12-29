@@ -5,48 +5,12 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 ## Public functions
 
 - `create_app()` in [app.py](app.py) builds the application.
-- A route is added in its area's file, so that `app.py` rarely changes:
-  [writing](routes_writing.py), [knowledge](routes_knowledge.py),
-  [spaces](routes_spaces.py), [library](routes_library.py) or
-  [AI](routes_ai.py).
+- A route is added in its area's `routes_*.py` file, so that `app.py` rarely
+  changes. A new area gets a new file.
 - `python -m sonder.api.openapi` in [openapi.py](openapi.py) prints the OpenAPI
   description. `make client` turns it into the [web client](../../../web/README.md).
-- `GET /health` says the server is running.
-- `GET /health/ready` says the database can be reached, or answers 503.
-- Under `/auth` ([accounts.py](accounts.py)): `GET /registration`,
-  `POST /register`, `POST /sign-in`, `POST /sign-out` and `GET /me`.
-- `GET` and `PUT /preferences` ([preferences.py](preferences.py)): the theme and
-  time zone of whoever is signed in.
-- Under `/notes` ([notes.py](notes.py)): `POST /notes` creates, `GET /{note_id}`
-  reads the newest text, `POST /{note_id}/versions` saves and
-  `GET /{note_id}/versions/{version_id}` reads an earlier text.
-- Two versions ([conflicts.py](conflicts.py)): `GET /notes/{note_id}/conflict`
-  gives the pair to choose between, or nothing, and `POST` records the choice.
-- Inbox ([inbox.py](inbox.py)): `POST /inbox` captures a thought, `GET /inbox`
-  lists those waiting and `POST /inbox/{note_id}/sort` moves one to the Library,
-  and into a space if `space_id` is sent.
-- Note types ([note_types.py](note_types.py)): `GET` and `POST /note-types`,
-  `POST /note-types/{type_id}/fields`, `GET` and `PATCH
-  /notes/{note_id}/properties`, and `PUT /notes/{note_id}/type`.
-- Daily pages ([daily_pages.py](daily_pages.py)): `PUT /daily-pages/today` and
-  `PUT /daily-pages/{date}` give that day's page, making it the first time.
-- Links ([links.py](links.py)): `POST /links`, `PATCH` and `DELETE
-  /links/{link_id}`, `GET /notes/{note_id}/links` and
-  `GET /notes/{note_id}/backlinks`.
-- Map positions ([maps.py](maps.py)): `GET /notes/{note_id}/map` and
-  `PUT /notes/{note_id}/map/{box_note_id}`.
-- Spaces ([spaces.py](spaces.py)): `GET` and `POST /spaces`, `GET` and `DELETE
-  /spaces/{space_id}`, `PUT /spaces/{space_id}/switches`,
-  `GET /spaces/{space_id}/overview`, `PUT /spaces/{space_id}/blocks`,
-  `GET /spaces/{space_id}/notes`, `PUT` and `DELETE
-  /spaces/{space_id}/notes/{note_id}`, and `GET /notes/{note_id}/spaces`.
-- Export ([export.py](export.py)): `GET /export/markdown` and `GET /export/json`
-  download everything as a zip.
-- AI ([ai.py](ai.py)): `GET` and `PUT /ai/settings` choose the cloud model,
-  `PUT` and `DELETE /ai/keys/{company}` save and remove a key, and
-  `POST /ai/keys/{company}/test` tries it. A key is never sent back.
-- Search ([search.py](search.py)): `POST /search`. It is a POST so that the
-  words are not written into access logs.
+- Each endpoint file's first lines say what it is for. The page at `/docs` on a
+  running Sonder lists every route. Do not list them here.
 - A route takes `owner: Owner` from [session.py](session.py) to learn who is
   signed in.
 

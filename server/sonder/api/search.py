@@ -1,4 +1,7 @@
-"""The endpoint to search the signed-in person's notes."""
+"""The endpoint to search the signed-in person's notes.
+
+It is a POST so that the words are not written into access logs.
+"""
 
 from fastapi import APIRouter
 
