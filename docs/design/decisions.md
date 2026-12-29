@@ -12,6 +12,7 @@ Part of [Screen designs](README.md).
   kept for it. Leave it out of the app until it works.
 - **Only what exists:** a menu item, or a feature on the front page, appears when
   its feature ships. Spaces and Explore join the menu later.
+- **Home (#268):** see [its page](screens/home/README.md).
 - **Daily page:** formatting and details stay closed until asked for. Days ahead
   cannot be opened. A dot marks a day with writing.
 - **Phone:** Write and Map, no Split. The toolbar sits above the keyboard.
