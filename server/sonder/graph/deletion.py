@@ -6,11 +6,16 @@ from sqlalchemy import delete, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
+from sonder.graph import decisions, found_repository
 from sonder.graph.tables import LinkRow, MapPositionRow
 
 
 async def forget_note(session: AsyncSession, owner: AccountId, note_id: UUID) -> None:
-    """Links from and to the note, its own map, and its box on other maps."""
+    """Links from and to the note, its own map, its box on other maps, what AI
+    found in it and your choices about it.
+    """
+    await found_repository.forget(session, owner, note_id)
+    await decisions.forget(session, owner, note_id)
     await session.execute(
         delete(LinkRow).where(
             LinkRow.owner_id == owner,

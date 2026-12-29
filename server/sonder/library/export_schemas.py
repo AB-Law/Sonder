@@ -6,7 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
-from sonder.graph.service import GraphArchive
+from sonder.graph.service import Decision, GraphArchive
 from sonder.library.schemas import ImageKind
 from sonder.notes.service import NotesArchive
 from sonder.spaces.service import ArchivedTimelineSpace
@@ -40,8 +40,8 @@ class Export(Frozen):
     worlds: tuple[World, ...]
     notes: NotesArchive
     graph: GraphArchive
-    # Sonder keeps no log of decisions yet. A link's review state is in `graph`.
-    decisions: tuple[()] = ()
+    # What you rejected, so that a rebuild does not bring it back.
+    decisions: tuple[Decision, ...] = ()
     images: tuple[ArchivedImage, ...]
     # Older exports have none.
     spaces: tuple[ArchivedTimelineSpace, ...] = ()

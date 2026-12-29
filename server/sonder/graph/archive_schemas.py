@@ -1,0 +1,36 @@
+"""What an export holds of the graph. Its names are part of the export format."""
+
+from datetime import datetime
+from uuid import UUID
+
+from sonder.graph.found_schemas import FoundKind
+from sonder.graph.schemas import Frozen, Link, MapPosition
+
+
+class ArchivedEntity(Frozen):
+    id: UUID
+    kind: FoundKind
+    name: str
+    world_id: UUID
+    split_from: UUID | None
+    created_at: datetime
+
+
+class ArchivedMention(Frozen):
+    id: UUID
+    entity_id: UUID
+    note_id: UUID
+    passage_id: UUID
+    quote: str
+    created_at: datetime
+
+
+class GraphArchive(Frozen):
+    """Everything the graph keeps for one owner, but for your choices."""
+
+    # Also the links that are only suggested, or were rejected.
+    links: tuple[Link, ...]
+    map_positions: tuple[MapPosition, ...]
+    # What AI found. Older exports have none.
+    entities: tuple[ArchivedEntity, ...] = ()
+    mentions: tuple[ArchivedMention, ...] = ()

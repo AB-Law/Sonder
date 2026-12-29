@@ -1,12 +1,14 @@
 # Graph
 
 Mentions, links, claims, merges and your review decisions. It is in the knowledge layer.
-So far it holds links between notes, and where their boxes sit on each map.
+So far it holds links between notes, where their boxes sit on each map, and
+[what AI found](found.md) in notes with your rejections.
 
 ## Public functions
 
 Other modules use only [service.py](service.py): the `Links` and `NoteMaps` classes,
-and the data and errors in [schemas.py](schemas.py).
+and the data and errors in [schemas.py](schemas.py). `Findings` is described
+in [found.md](found.md).
 
 | Method | Does |
 | --- | --- |
@@ -14,13 +16,14 @@ and the data and errors in [schemas.py](schemas.py).
 | `outgoing(owner, note_id)` | A note's links, with each target's name |
 | `backlinks(owner, note_id)` | What links to a note: paragraph, journal or not, last edit |
 | `rename(owner, link_id, kind)` | Changes what the link says |
-| `remove(owner, link_id)` | Deletes the link, not the notes |
-| `forget_note(session, owner, note_id)` | For deletion: its links and boxes |
+| `remove(owner, link_id)` | Deletes the link, not the notes. [AI links](found.md) |
+| `forget_note(session, owner, note_id)` | For deletion: all the graph holds of it |
 | `NoteMaps.place(owner, map_note_id, box)` | Remembers where a box is |
 | `NoteMaps.positions(owner, map_note_id)` | The boxes placed on that map |
 
 `read_graph_archive(session, owner)` gives an export every link, in any review
-state, and every map position. `restore_graph_archive` puts them back.
+state, map position and found item, and `read_decisions` your rejections.
+`restore_graph_archive` puts them back.
 
 A link's kind is relates to (the default), causes, part of, contradicts or based
 on. Only "based on" can join [two worlds](../spaces/separate_worlds.md).
@@ -46,7 +49,7 @@ on. Only "based on" can join [two worlds](../spaces/separate_worlds.md).
 ## Decisions
 
 - Each link records its origin (you or AI) and review state. Links you make are
-  accepted. Lists show accepted links only. Nothing makes AI links yet.
+  accepted. Lists show accepted links only. AI links are accepted at once.
 - The target has no foreign key, so a link outlives its target and shows as
   removed (`target_name` is null). An empty name means nothing is written yet.
 - A link may record the paragraph that holds it. Removing that paragraph does
@@ -65,7 +68,8 @@ on. Only "based on" can join [two worlds](../spaces/separate_worlds.md).
 
 [tests/graph/test_links.py](../../tests/graph/test_links.py) covers LINK-1 to
 LINK-3 and two accounts.
-[test_maps.py](../../tests/graph/test_maps.py) covers map positions. Still to come: REVW-1, REVW-2 and GRPH-1 to GRPH-3.
+[test_maps.py](../../tests/graph/test_maps.py) covers map positions. [test_findings.py](../../tests/graph/test_findings.py)
+covers found items and REVW-1. Still to come: REVW-2 and GRPH-1 to GRPH-3.
 
 ## Where to look next
 

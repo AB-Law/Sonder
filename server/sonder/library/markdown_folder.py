@@ -10,7 +10,7 @@ from posixpath import relpath
 from urllib.parse import quote
 from uuid import UUID
 
-from sonder.graph.service import Link, LinkKind, ReviewState
+from sonder.graph.service import Link, LinkKind, Origin, ReviewState
 from sonder.library.export_schemas import Export
 from sonder.library.file_names import Names
 from sonder.library.markdown import escape, to_markdown
@@ -129,12 +129,16 @@ def _group_lines(
 def _links(export: Export, page: _Page, pages: Mapping[UUID, _Page]) -> str:
     """Only the links you have accepted, as the app shows them."""
     lines = [
-        f"- {_LINK_WORDS[link.kind]}: {_link(page, link, pages)}"
+        f"- {_LINK_WORDS[link.kind]}: {_link(page, link, pages)}{_mark(link)}"
         for link in export.graph.links
         if link.from_note_id == page.note.id
         and link.review_state is ReviewState.ACCEPTED
     ]
     return "\n".join(["## Links", "", *lines]) if lines else ""
+
+
+def _mark(link: Link) -> str:
+    return " (found by AI)" if link.origin is Origin.AI else ""
 
 
 def _link(page: _Page, link: Link, pages: Mapping[UUID, _Page]) -> str:

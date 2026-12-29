@@ -47,7 +47,9 @@ class Imports:
             async with self._database.transaction() as session:
                 await _require_empty(session, owner)
                 await restore_notes_archive(session, owner, export.notes)
-                await restore_graph_archive(session, owner, export.graph)
+                await restore_graph_archive(
+                    session, owner, export.graph, export.decisions
+                )
                 await _add_image_rows(session, owner, export.images)
                 types = [kind.id for kind in export.notes.types]
                 await restore_spaces_archive(session, owner, export.spaces, types)

@@ -16,7 +16,8 @@ For reading in other apps.
 | `images/` | The pictures |
 
 A file starts with the note's ID, dates, type, fields, tags, collections and
-spaces, and ends with its accepted links as links to the other files. It holds the newest
+spaces, and ends with its accepted links as links to the other files, saying
+which AI found. It holds the newest
 text only. Font, size and alignment have no Markdown, so they are left out. A
 link made with @ reads as the name it was made with.
 
@@ -29,6 +30,8 @@ be imported again, so it also holds:
 - every version
 - removed paragraphs
 - links in every review state
+- what AI found: the people, places and ideas, and where each appears
+- what you rejected, in `decisions`
 - map positions
 - who may read each note
 - spaces with their switches, blocks and whether each is kept separate, and
@@ -61,7 +64,7 @@ and its preferences are not in an export, so set the time zone again.
 - Everything is read in one snapshot, so a save made during an export cannot
   leave it half in.
 - A picture whose file is missing is said to be missing, and the export goes on.
-- `decisions` is empty: there is no log of decisions yet.
+- An older copy of Sonder cannot load an export that has decisions in it.
 - A test fails when a new table is added, until it is exported or listed as left
   out. A table that is exported must be restored too: PORT-1 compares the two.
 - An import is all or nothing: one database transaction, and new image files are

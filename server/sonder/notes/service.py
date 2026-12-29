@@ -45,6 +45,7 @@ from sonder.notes.list_schemas import (
 )
 from sonder.notes.list_service import NoteList
 from sonder.notes.paragraph_reading import ReadableParagraph, readable_paragraphs
+from sonder.notes.privacy_rules import strictest
 from sonder.notes.privacy_schemas import (
     PRIVACY_CHANGED_JOB,
     NoteHome,
@@ -204,5 +205,6 @@ __all__ = [
     "read_notes_archive",
     "readable_paragraphs",
     "restore_notes_archive",
+    "strictest",
     "worlds_of",
 ]
