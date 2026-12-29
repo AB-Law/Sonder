@@ -31,3 +31,11 @@ class Comparison(Strict):
     verdicts: tuple[Verdict, ...] = Field(
         description="One for each passage after the first, in the same order."
     )
+    reasons: tuple[str, ...] = Field(
+        description=(
+            "For each verdict, in the same order, one short sentence telling the "
+            "owner of these passages why. Name what the two passages share or "
+            "lack. Use only the first passage and the one judged, and do not "
+            "call them passages."
+        )
+    )

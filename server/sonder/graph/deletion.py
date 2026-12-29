@@ -6,7 +6,7 @@ from sqlalchemy import delete, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
-from sonder.graph import decisions, found_repository
+from sonder.graph import decisions, found_repository, reason_service
 from sonder.graph.suggestion_tables import SuggestionRow
 from sonder.graph.tables import LinkRow, MapPositionRow
 
@@ -24,6 +24,7 @@ async def forget_note(session: AsyncSession, owner: AccountId, note_id: UUID) ->
             ),
         )
     )
+    await reason_service.forget_from(session, owner, note_id)
     await found_repository.forget(session, owner, note_id)
     await decisions.forget(session, owner, note_id)
     await session.execute(

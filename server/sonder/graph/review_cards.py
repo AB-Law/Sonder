@@ -98,6 +98,7 @@ class Cards:
             kind=question.kind,
             world_id=known.worlds[question.note_id],
             private=private,
+            reason=question.reason,
             first=_said(known, question, notes=None),
             second=CardSide(
                 name=question.target_name,
@@ -140,6 +141,7 @@ def _item_card(known: _Known, question: Question) -> Card | None:
         private=known.private(
             (best.note_id, best.passage_id), (question.note_id, question.passage_id)
         ),
+        reason=question.reason,
         first=CardSide(
             name=question.target_name,
             notes=len({m.note_id for m in theirs}),

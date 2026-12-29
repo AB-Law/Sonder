@@ -4,6 +4,7 @@ from datetime import datetime
 from uuid import UUID
 
 from sonder.graph.found_schemas import FoundKind
+from sonder.graph.reason_service import Reason
 from sonder.graph.schemas import Frozen, Link, MapPosition
 from sonder.graph.suggestion_schemas import SuggestionState
 
@@ -44,6 +45,8 @@ class ArchivedSuggestion(Frozen):
     merged_entity_id: UUID | None
     created_at: datetime
     decided_at: datetime | None
+    # Older exports have none.
+    reason: Reason | None = None
 
 
 class GraphArchive(Frozen):

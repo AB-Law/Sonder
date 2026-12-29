@@ -11,6 +11,7 @@ from sqlalchemy import (
     Integer,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from sonder.accounts.service import AccountId
@@ -58,6 +59,11 @@ class SuggestionRow(Base):
     target_note_id: Mapped[UUID | None]
     target_entity_id: Mapped[UUID | None]
     state: Mapped[str]
+    # Why AI asks, and the paragraphs that sentence was made from.
+    reason: Mapped[str | None]
+    reason_sources: Mapped[list[dict[str, str]] | None] = mapped_column(
+        JSONB(none_as_null=True)
+    )
     # What an approval merged into the target, so that it can be taken back.
     merged_entity_id: Mapped[UUID | None]
     created_at: Mapped[datetime] = mapped_column(

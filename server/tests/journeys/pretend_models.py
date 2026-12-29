@@ -88,13 +88,18 @@ def _compare(passages: tuple[str, ...]) -> str:
     found, *others = passages
     ours = {clue for clue in CLUES if clue in found}
     verdicts: list[str] = []
+    reasons: list[str] = []
     for other in others:
         theirs = {clue for clue in CLUES if clue in other}
         if ours & theirs:
             verdicts.append("same")
         else:
             verdicts.append("different" if ours and theirs else "unsure")
-    return json.dumps({"verdicts": verdicts})
+        shared = " and ".join(sorted(ours & theirs))
+        reasons.append(
+            f"Both mention {shared}." if shared else "Only the name matches."
+        )
+    return json.dumps({"verdicts": verdicts, "reasons": reasons})
 
 
 def one_connection(

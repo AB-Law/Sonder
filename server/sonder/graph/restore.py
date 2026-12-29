@@ -4,6 +4,7 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
+from sonder.graph import reason_service
 from sonder.graph.archive_schemas import GraphArchive
 from sonder.graph.found_schemas import Decision
 from sonder.graph.found_tables import DecisionRow, EntityRow, MentionRow
@@ -102,8 +103,8 @@ async def _restore_merges(
             .where(EntityRow.owner_id == owner, EntityRow.id == item.id)
             .values(merged_into=item.merged_into, merged_at=item.merged_at)
         )
-    session.add_all(
-        SuggestionRow(
+    for x in archive.suggestions:
+        row = SuggestionRow(
             id=x.id,
             owner_id=owner,
             note_id=x.note_id,
@@ -118,5 +119,5 @@ async def _restore_merges(
             created_at=x.created_at,
             decided_at=x.decided_at,
         )
-        for x in archive.suggestions
-    )
+        reason_service.put(row, x.reason)
+        session.add(row)

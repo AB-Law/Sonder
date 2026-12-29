@@ -51,6 +51,8 @@ test("two items are answered, undone and split apart by keyboard", async ({
     await page.getByRole("button", { name: "Skip for now" }).press("Enter");
   }
 
+  await expect(card).toContainText("Both are about the same walk.");
+
   await page.keyboard.press("a");
   await expect(page.getByText("Approved.")).toBeVisible();
   await expect(card).toBeHidden();

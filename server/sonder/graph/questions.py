@@ -11,7 +11,7 @@ from sqlalchemy import select
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
-from sonder.graph import found_repository, repository
+from sonder.graph import found_repository, reason_service, repository
 from sonder.graph.families import Families, families
 from sonder.graph.found_rules import name_key
 from sonder.graph.found_schemas import FoundKind
@@ -70,13 +70,16 @@ class Questions:
         items: Families,
         mentioned: dict[tuple[UUID, str, str], UUID],
     ) -> tuple[Question, ...]:
+        said = {x.id: reason_service.stored(x) for x in rows}
+        sources = {s.key for r in said.values() if r for s in r.sources}
         notes = {x.note_id for x in rows} | {
             x.target_note_id for x in rows if x.target_note_id
         }
+        notes |= {note_id for note_id, _ in sources}
         worlds = await self._notes.worlds(owner, notes)
         names = await self._notes.names(owner, notes)
         texts = await self._notes.paragraph_texts(
-            owner, {(x.note_id, x.passage_id) for x in rows}
+            owner, sources | {(x.note_id, x.passage_id) for x in rows}
         )
         found: list[Question] = []
         for row in rows:
@@ -105,6 +108,9 @@ class Questions:
                     target_note_id=row.target_note_id,
                     target_entity_id=target_entity,
                     target_name=target,
+                    reason=reason_service.still_said(
+                        said[row.id], texts, worlds, worlds[row.note_id]
+                    ),
                 )
             )
         return tuple(found)

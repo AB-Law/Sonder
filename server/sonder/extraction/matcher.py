@@ -7,11 +7,12 @@ from sonder.accounts.service import AccountId
 from sonder.ai_gateway.service import AiGateway
 from sonder.database.service import Database
 from sonder.extraction.candidates import Candidate, Candidates, Place
-from sonder.extraction.comparing import compare
+from sonder.extraction.comparing import Judgement, compare, paragraphs_read
 from sonder.extraction.findings import Findings, FoundItem
 from sonder.extraction.match_answers import Verdict
 from sonder.extraction.matches import Matches
 from sonder.extraction.name_rules import same_name
+from sonder.graph.reason_service import Reason, stamp
 from sonder.graph.service import (
     NAME_LENGTH,
     FoundInNote,
@@ -138,19 +139,25 @@ class NameMatcher:
         if not asked:
             return _Match(note_id=kept[0] if kept else None)
         found = (note.place.note_id, item.paragraph_id)
-        verdicts = await compare(self._gateway, note.place.owner, found, asked)
-        match = _decide(item, list(zip(asked, verdicts, strict=True)))
+        # Read before the model is asked, so a reason is stamped with what it saw.
+        read = paragraphs_read(found, asked)
+        texts = await self._references.paragraph_texts(note.place.owner, read)
+        judged = await compare(self._gateway, note.place.owner, found, asked)
+        reasons = [stamp(j.reason, read, texts) for j in judged]
+        match = _decide(item, list(zip(asked, judged, reasons, strict=True)))
         if kept:
             return _Match(match.entity_id, kept[0], match.suggestions)
         return match
 
 
-def _decide(item: FoundItem, judged: list[tuple[Candidate, Verdict]]) -> _Match:
+def _decide(
+    item: FoundItem, judged: list[tuple[Candidate, Judgement, Reason | None]]
+) -> _Match:
     """Sure means one, with the same name, that the model called the same.
 
     Two such of one sort, notes or items, are both left to you.
     """
-    sure = [c for c, v in judged if v is Verdict.SAME and c.same_name]
+    sure = [c for c, j, _ in judged if j.verdict is Verdict.SAME and c.same_name]
     notes = [c.note_id for c in sure if c.note_id]
     items = [c.entity_id for c in sure if c.entity_id]
     note_id = notes[0] if len(notes) == 1 else None
@@ -164,9 +171,11 @@ def _decide(item: FoundItem, judged: list[tuple[Candidate, Verdict]]) -> _Match:
             quote=item.quote,
             target_note_id=c.note_id,
             target_entity_id=c.entity_id,
+            reason=reason,
         )
-        for c, verdict in judged
-        if verdict is not Verdict.DIFFERENT and (c.note_id or c.entity_id) not in taken
+        for c, j, reason in judged
+        if j.verdict is not Verdict.DIFFERENT
+        and (c.note_id or c.entity_id) not in taken
     )
     return _Match(entity_id, note_id, suggestions)
 

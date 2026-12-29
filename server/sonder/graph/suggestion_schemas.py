@@ -25,6 +25,8 @@ class Question(Frozen):
     target_note_id: UUID | None
     target_entity_id: UUID | None
     target_name: str
+    # Why AI asks. None if nothing was saved, or its paragraphs have changed.
+    reason: str | None = None
 
 
 class SuggestionNotFoundError(FindingsError):
