@@ -25,7 +25,7 @@ someone signed in, after the [design](../../../docs/design/shared/shell.js).
   covers a page. The choice is kept in this browser.
 - Below 721px the bar is shown, whatever was chosen for the panel. As in the
   design it holds Today, Inbox, Capture and Search, so Library and
-  Spaces are under "More".
+  Spaces, and Review, are under "More".
 - Signing out and "New note" stay on the start screen, reached by "Sonder" on a
   computer and "More" on a phone.
 

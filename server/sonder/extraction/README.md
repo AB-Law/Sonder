@@ -2,7 +2,8 @@
 
 Turns a note into suggested entities, links and claims. It is in the features
 layer. It holds the queue that AI work waits in, [reading a note](reading.md) and
-[matching names](matching.md). After a save, the queue reads the note, matches
+[matching names](matching.md). It also [suggests a space](space_suggestion.md).
+After a save, the queue reads the note, matches
 its names and stores the result.
 
 ## Public functions

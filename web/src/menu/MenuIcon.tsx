@@ -4,6 +4,7 @@ const SHAPES = {
   inbox: "M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5",
   library: "M5 4v16M10 4v16M15 5l4 15",
   spaces: "M12 4l9 5-9 5-9-5zM3 14l9 5 9-5",
+  review: "M4 4h16v16H4zM8 12l3 3 5-6",
   search: "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4",
   settings: "M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4",
   capture: "M12 5v14M5 12h14",

@@ -5,6 +5,7 @@ import { PlaceLink } from "./PlaceLink";
 import {
   INBOX,
   LIBRARY,
+  REVIEW,
   SEARCH,
   SETTINGS,
   SPACES,
@@ -43,7 +44,7 @@ export function SideMenu({ id, shown, current, capture }: Props) {
         <span>Capture</span>
         {capture.letter && <kbd aria-hidden="true">C</kbd>}
       </button>
-      {[TODAY, INBOX, LIBRARY, SPACES, SEARCH].map((place) => (
+      {[TODAY, INBOX, LIBRARY, SPACES, REVIEW, SEARCH].map((place) => (
         <PlaceLink key={place.id} place={place} current={current} withKeys />
       ))}
       <PlaceLink
