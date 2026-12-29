@@ -1,6 +1,11 @@
 # Run `make check` before every commit. All targets work from this folder.
 RUN = uv run --frozen
 
+# The ports you set for Docker apply to these commands too.
+-include .env
+# Only those that are set: an empty one would not be a port.
+$(foreach port,SONDER_DB_PORT SONDER_API_PORT SONDER_WEB_PORT,$(if $($(port)),$(eval export $(port))))
+
 .PHONY: eval client check setup lint types layers lengths docs test format test-integration db migrate migrations api worker up \
 	web e2e browser-tests backup restore restore-test
 

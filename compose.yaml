@@ -1,4 +1,5 @@
-# Starts the database, the API and the worker on this computer only.
+# Starts the database, the API, the worker and the web app, on this computer only.
+# To use other ports, set them in a file called .env next to this one. See README.md.
 x-server: &server
   build: ./server
   environment:
@@ -36,7 +37,7 @@ services:
       POSTGRES_PASSWORD: sonder
       POSTGRES_DB: sonder
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${SONDER_DB_PORT:-47312}:5432"
     volumes:
       - database:/var/lib/postgresql
     healthcheck:
@@ -54,13 +55,25 @@ services:
   api:
     <<: *server
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${SONDER_API_PORT:-47311}:8000"
     volumes:
       - files:/data/files
       - secrets:/data/secret
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+  web:
+    build:
+      context: ./web
+      # The web app's API client is made from the server's code.
+      additional_contexts:
+        server: ./server
+    ports:
+      - "127.0.0.1:${SONDER_WEB_PORT:-47310}:8080"
+    depends_on:
+      api:
+        condition: service_started
 
   worker:
     <<: *server

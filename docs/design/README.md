@@ -6,8 +6,8 @@ note status, timeline, the graph and what AI finds. They are pictures you can pr
 
 ## Open them
 
-Run `python3 -m http.server 4173` in this folder and open
-<http://127.0.0.1:4173>. Choose a screen, state, theme and size at the top. The
+Run `python3 -m http.server 47315` in this folder and open
+<http://127.0.0.1:47315>. Choose a screen, state, theme and size at the top. The
 fonts come from Google here; the app should ship its own copies.
 
 | Screen | Ink | Paper | Phone |

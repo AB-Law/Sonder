@@ -2,8 +2,13 @@
 
 from pathlib import Path
 
-from pydantic import HttpUrl, PostgresDsn
+from pydantic import Field, HttpUrl, PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _local_database(settings: dict[str, object]) -> PostgresDsn:
+    port = settings["db_port"]
+    return PostgresDsn(f"postgresql://sonder:sonder@localhost:{port}/sonder")
 
 
 class Settings(BaseSettings):
@@ -11,10 +16,9 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="SONDER_", frozen=True)
 
-    # The default matches the database that compose.yaml starts on this computer.
-    database_url: PostgresDsn = PostgresDsn(
-        "postgresql://sonder:sonder@localhost:5432/sonder"
-    )
+    # Where compose.yaml puts its database on this computer.
+    db_port: int = Field(default=47312, ge=1, le=65535)
+    database_url: PostgresDsn = Field(default_factory=_local_database)
     # Turn on when the app is served over https. Some browsers drop a secure
     # cookie on a plain http address, even on this computer.
     secure_cookie: bool = False

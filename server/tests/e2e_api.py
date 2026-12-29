@@ -16,7 +16,7 @@ from sonder.settings import Settings
 from tests.conftest import SERVER
 
 DATABASE = "sonder_e2e"
-PORT = 8100
+PORT = 47314
 
 
 def main() -> None:

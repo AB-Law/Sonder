@@ -19,7 +19,10 @@ pytestmark = pytest.mark.restore
 
 REPOSITORY = Path(__file__).resolve().parents[3]
 PROJECT = "sonder-restore-test"
-API = "http://127.0.0.1:8000"
+# Ports of the test's own, so that it can run while your Sonder does.
+API_PORT = "47321"
+DB_PORT = "47322"
+API = f"http://127.0.0.1:{API_PORT}"
 ACCOUNT = {"name": "Test", "email": "test@example.com", "password": "a long test one"}
 # The smallest file the app takes for a PNG.
 PNG = b"\x89PNG\r\n\x1a\n" + bytes(32)
@@ -35,7 +38,12 @@ class Copy:
         done = subprocess.run(  # noqa: S603  (fixed words from this file)
             ["docker", "compose", "-p", PROJECT, *arguments],  # noqa: S607
             cwd=REPOSITORY,
-            env={**os.environ, "SONDER_BACKUP_DIR": str(self.backups)},
+            env={
+                **os.environ,
+                "SONDER_BACKUP_DIR": str(self.backups),
+                "SONDER_API_PORT": API_PORT,
+                "SONDER_DB_PORT": DB_PORT,
+            },
             capture_output=True,
             text=True,
             check=False,
