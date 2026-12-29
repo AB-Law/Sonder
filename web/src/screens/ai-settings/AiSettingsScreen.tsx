@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { SettingsTabs } from "../../shared/SettingsTabs";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
+import { AgainSection } from "./AgainSection";
 import type { Everything } from "./aiSettingsApi";
 import { Banners } from "./Banners";
 import { CloudChoice } from "./CloudChoice";
@@ -49,6 +50,7 @@ function Ready({ value, controls }: { value: Everything; controls: Controls }) {
           <LimitSection spending={spending} change={change} />
         </>
       )}
+      <AgainSection />
       <JobsSection
         jobs={jobs}
         waiting={waitingFor(local, spending)}
