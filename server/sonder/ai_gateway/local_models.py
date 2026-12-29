@@ -13,6 +13,8 @@ from sonder.ai_gateway.schemas import NotLocalAddressError, NotLocalModelError
 # Exact Ollama names. A name with another tag, such as "-cloud", is not on it.
 DEFAULT_LOCAL_MODEL = "gemma4:12b"
 APPROVED_LOCAL_MODELS = frozenset({DEFAULT_LOCAL_MODEL, "gpt-oss:20b"})
+# Turns text into numbers, for search by meaning. It cannot answer questions.
+EMBEDDING_MODEL = "bge-m3"
 
 # Names for this computer that do not look like a private address.
 THIS_COMPUTER = frozenset({"localhost", "host.docker.internal"})
@@ -20,9 +22,11 @@ THIS_COMPUTER = frozenset({"localhost", "host.docker.internal"})
 ONE_WORD = re.compile(r"(?!0x)[a-z][a-z0-9_-]*")
 
 
-def check_local_model(model: str) -> str:
+def check_local_model(
+    model: str, approved: frozenset[str] = APPROVED_LOCAL_MODELS
+) -> str:
     """The name, if it is an approved local model. Raises NotLocalModelError."""
-    if model not in APPROVED_LOCAL_MODELS:
+    if model not in approved:
         raise NotLocalModelError
     return model
 

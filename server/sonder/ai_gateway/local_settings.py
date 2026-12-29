@@ -6,6 +6,7 @@ from sonder.accounts.service import AccountId
 from sonder.ai_gateway import setting_repository as repository
 from sonder.ai_gateway.local_models import APPROVED_LOCAL_MODELS, DEFAULT_LOCAL_MODEL
 from sonder.ai_gateway.ollama import OllamaProvider
+from sonder.ai_gateway.ollama_embedder import OllamaEmbedder
 from sonder.ai_gateway.schemas import (
     LocalState,
     LocalStatus,
@@ -51,6 +52,10 @@ class LocalSettings:
     async def local_model(self, owner: AccountId) -> OllamaProvider:
         """The model to read with. Raises a NotLocal error if it is not yours."""
         return self._provider(await self._chosen(owner))
+
+    def embedder(self) -> OllamaEmbedder:
+        """The same for every account. Raises a NotLocal error."""
+        return OllamaEmbedder(self._settings.ollama_url, self._transport)
 
     async def _chosen(self, owner: AccountId) -> str:
         """The account's choice, else the computer's setting, else the default."""

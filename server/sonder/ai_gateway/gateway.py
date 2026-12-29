@@ -7,13 +7,14 @@ from pydantic import BaseModel, ValidationError
 
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway import prices, repository, spending
-from sonder.ai_gateway.providers import Prompt, Provider, Reply
+from sonder.ai_gateway.providers import Embedder, Prompt, Provider, Reply, Vectors
 from sonder.ai_gateway.routing import place_for
 from sonder.ai_gateway.schemas import (
     AiCall,
     AiRequest,
     CallResult,
     CapReachedError,
+    Embeddings,
     Frozen,
     InvalidAnswerError,
     KeyRejectedError,
@@ -33,9 +34,16 @@ from sonder.notes.service import ReadableParagraph, readable_paragraphs
 class AiGateway:
     """The one way to a model. A place with no provider is never used."""
 
-    def __init__(self, database: Database, providers: Mapping[Place, Provider]) -> None:
+    def __init__(
+        self,
+        database: Database,
+        providers: Mapping[Place, Provider],
+        embedder: Embedder | None = None,
+    ) -> None:
         self._database = database
         self._providers = dict(providers)
+        # Apart from the providers, so that no rule can send its text to a cloud.
+        self._embedder = embedder
 
     async def ask[Answer: BaseModel](
         self, owner: AccountId, request: AiRequest, shape: type[Answer]
@@ -49,6 +57,56 @@ class AiGateway:
             shape=shape,
         )
         return await self._call(owner, place, prompt, shape)
+
+    async def embed(self, owner: AccountId, request: AiRequest) -> Embeddings:
+        """Always on your own computer. Raises a GatewayError."""
+        paragraphs = await self._read(owner, request)
+        embedder = self._embedder
+        # Only "local" is ever offered, so this refuses "no AI" or a missing model.
+        place_for(
+            [p.level for p in paragraphs], () if embedder is None else (Place.LOCAL,)
+        )
+        if embedder is None:
+            raise ModelUnavailableError
+        texts = tuple(p.text for p in paragraphs)
+        reply = await self._vectors(owner, request.task, embedder, texts)
+        keys = dict.fromkeys(request.passages)
+        return Embeddings(
+            model=embedder.model,
+            vectors=dict(zip(keys, reply.vectors, strict=True)),
+        )
+
+    async def _vectors(
+        self,
+        owner: AccountId,
+        task: str,
+        embedder: Embedder,
+        texts: tuple[str, ...],
+    ) -> Vectors:
+        """Calls the model and records it. One vector per text, all one size."""
+        row = AiCallRow(
+            task=task,
+            model=embedder.model,
+            place=Place.LOCAL.value,
+            result=CallResult.FAILED.value,
+            **Usage().model_dump(),
+        )
+        try:
+            reply = await embedder.embed(texts)
+        except ModelUnavailableError:
+            raise
+        except Exception:
+            await self._add(owner, row)
+            raise ModelFailedError from None
+        sizes = {len(vector) for vector in reply.vectors}
+        usable = len(reply.vectors) == len(texts) and len(sizes) == 1 and 0 not in sizes
+        result = CallResult.ANSWERED if usable else CallResult.INVALID_ANSWER
+        row.result = result.value
+        row.input_tokens = reply.usage.input_tokens
+        await self._add(owner, row)
+        if not usable:
+            raise InvalidAnswerError
+        return reply
 
     async def calls(self, owner: AccountId) -> tuple[AiCall, ...]:
         """The record of the owner's calls, oldest first."""
@@ -145,8 +203,11 @@ class AiGateway:
             result=result.value,
             **(usage or Usage()).model_dump(),
         )
+        await self._add(call.owner, row)
+
+    async def _add(self, owner: AccountId, row: AiCallRow) -> None:
         async with self._database.transaction() as session:
-            repository.add(session, call.owner, row)
+            repository.add(session, owner, row)
 
 
 class _Call(Frozen):

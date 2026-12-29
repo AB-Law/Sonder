@@ -33,6 +33,24 @@ class Reply(Frozen):
     usage: Usage
 
 
+class Vectors(Frozen):
+    """One list of numbers for each text, in the order the texts were sent."""
+
+    vectors: tuple[tuple[float, ...], ...]
+    usage: Usage
+
+
+class Embedder(Protocol):
+    """A model on your own computer that turns text into numbers."""
+
+    @property
+    def model(self) -> str: ...
+
+    async def embed(self, texts: tuple[str, ...]) -> Vectors:
+        """Raises ModelUnavailableError when the model cannot be reached."""
+        ...
+
+
 class Provider(Protocol):
     @property
     def model(self) -> str:
