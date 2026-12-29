@@ -16,6 +16,7 @@ Part of [Screen designs](README.md).
   cannot be opened. A dot marks a day with writing.
 - **Phone:** Write and Map, no Split. The toolbar sits above the keyboard.
 - **Map:** everything also works from the keyboard, and as a list.
+- **Graph (proposed, #238):** see [its page](screens/graph/README.md).
 - **Capture:** opens over any screen. No title or type is asked for.
 - **Inbox:** local AI only until sorted. Sorting keeps the words and their
   history. Deleting can be undone at once.
