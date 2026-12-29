@@ -4,6 +4,11 @@ Part of [extraction](README.md). `SpaceSuggestions.for_note(owner, note_id)`
 in [space_suggestion_service.py](space_suggestion_service.py) names the space a
 note probably belongs to, or none, which means "not sure".
 
+`dismiss(owner, note_id, space_id)` says no: that space is not suggested for
+that note again. It is kept in `dismissed_space_suggestion`
+([suggestion_tables.py](suggestion_tables.py)), goes with its note or space, and
+is not exported.
+
 ## Rules that must stay true
 
 1. It never moves a note.
@@ -15,7 +20,8 @@ note probably belongs to, or none, which means "not sure".
 
 ## Decisions
 
-- Worked out each time it is asked for, so there is no table and it is never old.
+- Worked out each time it is asked for, so it is never old.
+- After a dismissal the next best space is not offered in its place.
 - None for a journal page, a note already in a space, or a note with no numbers
   yet. Numbers are made a little while after writing stops.
 - A space needs 2 readable notes. It is judged by the 3 closest of its newest 50.

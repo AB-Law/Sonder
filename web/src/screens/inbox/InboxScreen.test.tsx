@@ -108,6 +108,28 @@ test("sorts a thought into a space and says what keeping separate means", async 
   expect(sorting?.body).toContain(`"space_id":"${STORY.id}"`);
 });
 
+test("accepting the suggestion only fills in the space choice", async () => {
+  const sent = fakeApi({
+    ...answers(),
+    [`GET /notes/${RIVER.note_id}/space-suggestion`]: {
+      status: 200,
+      body: { space: STORY },
+    },
+  });
+  render(<InboxScreen />);
+  await screen.findByText(RIVER.words);
+  sortButtons()[0]?.click();
+
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Accept The Salt Road" }),
+  );
+
+  const list = screen.getByLabelText<HTMLSelectElement>("Space");
+  expect(list.value).toBe(STORY.id);
+  expect(document.activeElement).toBe(list);
+  expect(sent.filter(({ method }) => method !== "GET")).toEqual([]);
+});
+
 test("keeps the thought and says so when it cannot be moved", async () => {
   fakeApi({ ...answers(), [SORT_RIVER]: "down" });
   render(<InboxScreen />);

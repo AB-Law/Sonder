@@ -1,4 +1,4 @@
-"""`GET /notes/{note_id}/space-suggestion`: the likely space, or "not sure"."""
+"""The likely space for a note, or "not sure", and saying no to it."""
 
 from uuid import UUID
 
@@ -25,5 +25,13 @@ def _router(suggestions: SpaceSuggestions) -> APIRouter:
     )
     async def suggest_space(note_id: UUID, owner: Owner) -> SpaceSuggestion:
         return await suggestions.for_note(owner, note_id)
+
+    @router.put(
+        "/notes/{note_id}/space-suggestion/{space_id}/dismissed",
+        status_code=status.HTTP_204_NO_CONTENT,
+        responses={status.HTTP_404_NOT_FOUND: {}},
+    )
+    async def dismiss_suggestion(note_id: UUID, space_id: UUID, owner: Owner) -> None:
+        await suggestions.dismiss(owner, note_id, space_id)
 
     return router

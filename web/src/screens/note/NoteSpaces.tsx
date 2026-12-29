@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 
 import { FormDialog } from "../../shared/FormDialog";
 import { spaceChoiceName, type Space } from "../../shared/spaceApi";
+import { SpaceSuggestion } from "../../shared/SpaceSuggestion";
 import { SPACES_ADDRESS } from "../../shared/spacesAddress";
 import { useNoteSpaces, type NoteSpacesState } from "./useNoteSpaces";
 
@@ -115,6 +116,50 @@ function MoveDialog({ to, from, onMove, onClose }: MoveProps) {
   );
 }
 
+/** What shows until the spaces are read. */
+function Unread({ kind, onRetry }: { kind: string; onRetry: () => void }) {
+  if (kind === "loading") {
+    return <p aria-live="polite">Loading spaces…</p>;
+  }
+  if (kind !== "failed") {
+    return null;
+  }
+  return (
+    <div role="alert">
+      <p>Spaces did not load.</p>
+      <button type="button" className="note-tool" onClick={onRetry}>
+        Try again
+      </button>
+    </div>
+  );
+}
+
+interface SuggestedProps extends NoteSpacesState {
+  noteId: string;
+  onAdd: (space: Space) => void;
+  onGone: () => void;
+}
+
+/** Only while the note is in no space. */
+function Suggested({ noteId, all, joined, onAdd, onGone }: SuggestedProps) {
+  if (joined.length > 0) {
+    return null;
+  }
+  return (
+    <SpaceSuggestion
+      noteId={noteId}
+      buttonClass="note-tool"
+      onAccept={(id) => {
+        const space = all.find((each) => each.id === id);
+        if (space) {
+          onAdd(space);
+        }
+      }}
+      onGone={onGone}
+    />
+  );
+}
+
 export function NoteSpaces({ noteId }: { noteId: string }) {
   const { state, retry, message, add, move, remove } = useNoteSpaces(noteId);
   const [moving, setMoving] = useState<Space | null>(null);
@@ -138,15 +183,7 @@ export function NoteSpaces({ noteId }: { noteId: string }) {
       <h3 id="note-spaces-name" ref={heading} tabIndex={-1}>
         Space
       </h3>
-      {state.kind === "loading" && <p aria-live="polite">Loading spaces…</p>}
-      {state.kind === "failed" && (
-        <div role="alert">
-          <p>Spaces did not load.</p>
-          <button type="button" className="note-tool" onClick={retry}>
-            Try again
-          </button>
-        </div>
-      )}
+      <Unread kind={state.kind} onRetry={retry} />
       {state.kind === "ready" && (
         <Membership
           {...state.value}
@@ -155,6 +192,14 @@ export function NoteSpaces({ noteId }: { noteId: string }) {
             keepFocus();
             void remove(space);
           }}
+        />
+      )}
+      {state.kind === "ready" && (
+        <Suggested
+          noteId={noteId}
+          {...state.value}
+          onAdd={choose}
+          onGone={keepFocus}
         />
       )}
       <p aria-live="polite" className={message.failed ? "details-failed" : ""}>

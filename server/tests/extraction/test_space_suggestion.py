@@ -144,3 +144,35 @@ def test_another_account_sees_neither_the_note_nor_the_spaces(
 
     assert them.get(f"/notes/{mine}/space-suggestion").status_code == 404
     assert suggested(them, theirs) is None
+
+
+def dismiss(client: TestClient, note: str, space: dict[str, JsonValue]) -> int:
+    path = f"/notes/{note}/space-suggestion/{space['id']}/dismissed"
+    return client.put(path).status_code
+
+
+def test_a_dismissed_suggestion_does_not_return(
+    settings: Settings, me: TestClient
+) -> None:
+    sea = story(settings, me, "The Sea", SEA)
+    note = written(settings, me, SEA)
+    other = written(settings, me, SEA)
+
+    assert dismiss(me, note, sea) == 204
+    assert dismiss(me, note, sea) == 204
+
+    assert suggested(me, note) is None
+    assert suggested(me, other) == "The Sea"
+    assert me.delete(f"/notes/{note}").is_success
+
+
+def test_another_account_cannot_dismiss(
+    settings: Settings, me: TestClient, them: TestClient
+) -> None:
+    sea = story(settings, me, "The Sea", SEA)
+    mine = written(settings, me, SEA)
+    theirs = written(settings, them, SEA)
+
+    assert dismiss(them, mine, sea) == 404
+    assert dismiss(them, theirs, sea) == 404
+    assert suggested(me, mine) == "The Sea"
