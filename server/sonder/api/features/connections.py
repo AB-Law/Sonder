@@ -1,5 +1,8 @@
 """The connections of the "Me" page: list them, and keep or reject one."""
 
+from collections.abc import Collection
+from datetime import datetime
+from enum import StrEnum
 from uuid import UUID
 
 from fastapi import APIRouter, FastAPI, HTTPException, status
@@ -15,6 +18,27 @@ from sonder.graph.connection_service import (
     Connections,
 )
 from sonder.graph.schemas import Frozen
+from sonder.notes.service import (
+    NoteReferences,
+    NoteTypes,
+    note_kinds,
+)
+
+
+class SourceKind(StrEnum):
+    JOURNAL = "journal"
+    INBOX = "inbox"
+    # Any other note, whatever its type.
+    NOTE = "note"
+
+
+class Source(Frozen):
+    """What the page says under a quote, besides the note's name."""
+
+    note_id: UUID
+    kind: SourceKind
+    type_name: str | None
+    edited_at: datetime
 
 
 class MeConnections(Frozen):
@@ -23,6 +47,7 @@ class MeConnections(Frozen):
     waiting: bool
     failed: bool
     connections: tuple[Connection, ...]
+    sources: tuple[Source, ...]
 
 
 class Chosen(Frozen):
@@ -31,15 +56,41 @@ class Chosen(Frozen):
 
 class _Me:
     def __init__(self, database: Database) -> None:
+        self._database = database
+        self._notes = NoteReferences(database)
+        self._types = NoteTypes(database)
         self._connections = Connections(database)
         self._states = ConnectionStates(database)
 
     async def listed(self, owner: AccountId) -> MeConnections:
         jobs = await self._states.of(owner)
+        listed = await self._connections.listed(owner)
         return MeConnections(
             waiting=jobs.waiting,
             failed=jobs.failed,
-            connections=await self._connections.listed(owner),
+            connections=listed,
+            sources=await self._sources(
+                owner, {note.note_id for one in listed for note in one.notes}
+            ),
+        )
+
+    async def _sources(
+        self, owner: AccountId, note_ids: Collection[UUID]
+    ) -> tuple[Source, ...]:
+        kinds = await note_kinds(self._database, owner, note_ids)
+        edited = await self._notes.edit_times(owner, note_ids)
+        # A typed note's kind is the ID of its type.
+        types = {str(kind.id): kind.name for kind in await self._types.all(owner)}
+        return tuple(
+            Source(
+                note_id=note_id,
+                kind=SourceKind(kind) if kind in SourceKind else SourceKind.NOTE,
+                type_name=types.get(kind),
+                edited_at=edited[note_id],
+            )
+            for note_id, kind in kinds.items()
+            # A note can be deleted between the two reads.
+            if note_id in edited
         )
 
     async def choose(

@@ -41,8 +41,13 @@ def test_list_keep_reject_and_take_back(
     assert found["state"] == "suggested"
     assert {x["note_id"] for x in found["notes"]} == {note for note, _ in notes}
     address = f"/connections/{found['connection_id']}"
+    sources = client.get("/connections").json()["sources"]
+    assert {(x["note_id"], x["kind"], x["type_name"]) for x in sources} == {
+        (note, "note", None) for note, _ in notes
+    }
 
     assert stranger.get("/connections").json()["connections"] == []
+    assert stranger.get("/connections").json()["sources"] == []
     assert stranger.put(address, json={"state": "kept"}).status_code == 404
 
     assert client.put(address, json={"state": "kept"}).status_code == 204

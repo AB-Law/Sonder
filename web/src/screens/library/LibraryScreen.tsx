@@ -1,18 +1,32 @@
 import {
   LIBRARY_ADDRESS,
+  ME_ADDRESS,
   TYPES_ADDRESS,
   type LibraryPlace,
 } from "../../shared/libraryAddress";
 import { openHome } from "../../shared/noteAddress";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
+import { MeTab } from "./me/MeTab";
 import { NotesTab } from "./NotesTab";
 import { BUTTON, CHOSEN } from "../../shared/controlStyles";
 import { TypesTab } from "./TypesTab";
 
 const TABS = [
+  ["me", "Me", ME_ADDRESS],
   ["notes", "Notes", LIBRARY_ADDRESS],
   ["types", "Types", TYPES_ADDRESS],
 ] as const;
+
+function Tab({ place }: { place: LibraryPlace }) {
+  if (place.tab === "me") {
+    return <MeTab />;
+  }
+  return place.tab === "types" ? (
+    <TypesTab />
+  ) : (
+    <NotesTab chosen={place.chosen} />
+  );
+}
 
 export function LibraryScreen({ place }: { place: LibraryPlace }) {
   useDocumentTitle("Library · Sonder");
@@ -38,11 +52,7 @@ export function LibraryScreen({ place }: { place: LibraryPlace }) {
           </a>
         ))}
       </nav>
-      {place.tab === "types" ? (
-        <TypesTab />
-      ) : (
-        <NotesTab chosen={place.chosen} />
-      )}
+      <Tab place={place} />
     </main>
   );
 }

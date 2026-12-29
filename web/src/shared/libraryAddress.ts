@@ -8,6 +8,7 @@ import { onAddressChange } from "./noteAddress";
 
 export const LIBRARY_ADDRESS = "#library";
 export const TYPES_ADDRESS = "#library/types";
+export const ME_ADDRESS = "#library/me";
 
 export type NoteOrder = "recent" | "title";
 
@@ -20,7 +21,8 @@ export interface Chosen {
   order: NoteOrder;
 }
 
-export type LibraryPlace = { tab: "types" } | { tab: "notes"; chosen: Chosen };
+export type LibraryPlace =
+  { tab: "me" } | { tab: "types" } | { tab: "notes"; chosen: Chosen };
 
 export function notesAddress(chosen: Partial<Chosen>): string {
   const query = new URLSearchParams();
@@ -38,6 +40,9 @@ export function notesAddress(chosen: Partial<Chosen>): string {
 }
 
 export function placeAt(hash: string): LibraryPlace | null {
+  if (hash === ME_ADDRESS) {
+    return { tab: "me" };
+  }
   if (hash === TYPES_ADDRESS) {
     return { tab: "types" };
   }
