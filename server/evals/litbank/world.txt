@@ -1,0 +1,156 @@
+# Made by build.py from LitBank (CC BY 4.0). Do not edit by hand.
+b1342-bennet-daughters-16 | person | our girls |
+b1342-bennet-home-10 | place | here |
+b1342-bingley-11 | person | Bingley |
+b1342-england-13 | place | England |
+b1342-mr-bennet-6 | person | Mr. Bennet |
+b1342-mr-morris-14 | person | Mr. Morris |
+b1342-mrs-bennet-7 | person | his wife |
+b1342-mrs-long-9 | person | Mrs. Long |
+b1342-netherfield-park-8 | place | Netherfield Park |
+b1342-a-neighbourhood-3 | place | a neighbourhood |
+b1342-a-single-man-in-possession-of-a-good-fortune-0 | person | a single man in possession of a good fortune |
+b1342-a-wife-1 | person | a wife |
+b1342-other-of-their-daughters-5 | person | some one or other of their daughters |
+b1342-some-of-his-servants-15 | person | some of his servants |
+b1342-such-a-man-2 | person | such a man |
+b1342-the-surrounding-families-4 | person | the surrounding families |
+b11-alice-1 | person | Alice |
+b11-the-white-rabbit-4 | person | a White Rabbit with pink eyes |
+b11-a-rabbit-with-either-a-waistcoat-pocket-or-a-watch-to-take-out-of-it-5 | person | a rabbit with either a waistcoat-pocket , or a watch to take out of it |
+b11-a-tunnel-8 | place | a tunnel |
+b11-a-very-deep-well-9 | place | a very deep well |
+b11-her-sister-2 | person | her sister |
+b11-the-rabbit-hole-0 | place | a large rabbit-hole under the hedge |
+b11-the-bank-3 | place | the bank |
+b11-the-field-6 | place | the field |
+b11-the-world-7 | place | the world |
+b120-dr-livesey-3 | person | Dr. Livesey |
+b120-squire-trelawney-2 | person | SQUIRE TRELAWNEY |
+b120-t61 | place | the berth |
+b120-t64 | place | a handy cove |
+b120-the-old-buccaneer-100000 | person | The Old Buccaneer |
+b120-the-old-sea-dog-0 | person | a tall , strong , heavy , nut-brown man |
+b120-treasure-island-6 | place | Treasure Island |
+b120-company-14 | person | company |
+b120-company-15 | person | company |
+b120-grogshop-803 | place | a pleasant sittyated grog-shop |
+b120-men-10 | person | men |
+b120-my-father-7 | person | my father |
+b120-the-admiral-benbow-1 | place | the Admiral Benbow inn |
+b120-the-capstan-bars-12 | place | the capstan bars |
+b120-the-cliffs-13 | place | the cliffs |
+b120-the-cove-22 | place | This |
+b120-the-cover-9 | place | the cover |
+b120-the-dead-man-11 | person | the dead man |
+b120-the-rest-of-these-gentlemen-4 | person | the rest of these gentlemen |
+b1400-my-father-0 | person | My father |
+b1400-pip-1 | person | Philip |
+b1400-pip-s-mother-5 | person | Georgiana |
+b1400-pirrip-family-2 | person | Pirrip |
+b1400-t15 | person | a square , stout , dark man , with curly black hair |
+b1400-t3 | person | Mrs. Joe Gargery , who married the blacksmith |
+b1400-five-little-brothers-of-mine-7 | person | five little brothers of mine |
+b1400-my-sister-3 | person | my sister |
+b1400-the-marsh-country-8 | place | the marsh country |
+b1400-the-river-9 | place | the river |
+b1400-the-sea-10 | place | the sea |
+b158-emma-woodhouse-handsome-clever-and-rich-with-a-comfortable-home-and-happy-disposition-0 | person | Emma |
+b158-emma-and-isabelle-3 | person | both daughters |
+b158-her-mother-5 | person | Her mother |
+b158-miss-taylor-6 | person | Miss Taylor |
+b158-mr-woodhouse-4 | person | Mr. Woodhouse |
+b158-t15 | person | a friend |
+b158-t3 | person | the youngest of the two daughters of a most affectionate , indulgent father |
+b158-t6 | person | mistress of his house |
+b158-a-governess-700 | person | a governess |
+b158-a-mother-100000 | person | a mother |
+b158-friend-100003 | person | friend |
+b158-friend-100004 | person | friend |
+b158-governess-100002 | person | governess |
+b158-sisters-100001 | person | sisters |
+b158-the-world-2 | place | the world |
+b1260-a-breakfast-room-15 | place | A breakfast-room |
+b1260-bessie-4 | person | Bessie |
+b1260-eliza-reed-5 | person | Eliza |
+b1260-georgiana-reed-7 | person | Georgiana Reed |
+b1260-gateshead-hall-3 | place | home |
+b1260-jane-eyre-2 | person | Jane |
+b1260-john-reed-6 | person | John |
+b1260-mrs-reed-1 | person | Mrs. Reed |
+b1260-t3 | person | the nurse |
+b1260-the-reed-children-8 | person | her darlings |
+b1260-the-reed-family-10 | person | the group |
+b1260-a-child-9000 | person | a child |
+b1260-cavillers-12 | person | cavillers |
+b1260-contented-happy-little-children-11 | person | contented , happy , little children |
+b1260-her-elders-14 | person | her elders |
+b1260-no-company-700 | person | no company |
+b1260-questioners-13 | person | questioners |
+b1260-the-drawing-room-9 | place | the drawing-room |
+b113-india-4 | place | India |
+b113-mary-lennox-0 | person | Mary Lennox |
+b113-mrs-lennox-7 | person | the Mem Sahib |
+b113-mr-lennox-5 | person | Her father |
+b113-misselthwaite-manor-1 | place | Misselthwaite Manor |
+b113-native-servants-10 | person | the other native servants |
+b113-t1 | person | the most disagreeable-looking child ever seen |
+b113-t88 | person | a sickly , fretful , ugly little baby |
+b113-t89 | person | a sickly , fretful , toddling thing |
+b113-t90 | person | as tyrannical and selfish a little pig as ever lived |
+b113-the-ayah-9 | person | an Ayah , who was made to understand that if she wished to please the Mem Sahib she must keep the child out of sight as much as possible |
+b113-the-young-english-governess-who-came-to-teach-her-to-read-and-write-11 | person | The young English governess who came to teach her to read and write |
+b113-a-little-girl-803 | person | a little girl |
+b113-everybody-3 | person | everybody |
+b113-gay-people-8 | person | gay people |
+b113-her-uncle-2 | person | her uncle |
+b113-new-801 | person | NO ONE |
+b113-other-governesses-12 | person | other governesses |
+b155-england-4 | place | England |
+b155-general-baird-9 | person | General Baird |
+b155-india-2 | place | India |
+b155-john-herncastle-5 | person | John Herncastle |
+b155-seringapatam-0 | place | SERINGAPATAM |
+b155-t3 | person | my cousin |
+b155-members-of-my-family-whose-good-opinion-i-can-not-consent-to-forfeit-6 | person | members of my family whose good opinion I can not consent to forfeit |
+b155-moon-god-13 | person | the four-handed Indian god who typifies the Moon |
+b155-our-camp-10 | place | our camp |
+b155-the-palace-of-seringapatam-12 | place | the Palace of Seringapatam |
+b145-beaumont-4 | person | BEAUMONT |
+b145-brooke-family-13 | person | Brooke |
+b145-brooke-sisters-19 | person | Young women of such birth |
+b145-celia-10 | person | Celia |
+b145-cromwell-18 | person | Cromwell |
+b145-dorothea-0 | person | Miss Brooke |
+b145-fletcher-5 | person | FLETCHER |
+b145-italian-painters-7 | person | Italian painters |
+b145-the-maid-3 | person | The Maid |
+b145-a-huckster-s-daughter-24 | person | a huckster 's daughter |
+b145-a-parlor-22 | place | a parlor |
+b145-a-quiet-country-house-20 | place | a quiet country-house |
+b145-a-village-church-21 | place | a village church |
+b145-a-woman-2 | person | a woman |
+b145-an-admiral-15 | person | an admiral |
+b145-an-ancestor-17 | person | the proprietor of a respectable family estate |
+b145-clergyman-16 | person | clergyman |
+b145-close-observers-11 | person | close observers |
+b145-forefathers-14 | person | forefathers |
+b145-ladies-12 | person | ladies |
+b145-our-elder-poets-8 | person | our elder poets |
+b145-the-blessed-virgin-6 | person | the Blessed Virgin |
+b105-anne-8 | person | Anne |
+b105-charles-13 | person | Charles |
+b105-elizabeth-3 | person | Elizabeth |
+b105-elizabeth-daughter-7 | person | Elizabeth |
+b105-kellynch-hall-1 | place | Kellynch Hall |
+b105-mary-10 | person | Mary |
+b105-sir-walter-elliot-0 | person | Sir Walter Elliot |
+b105-somersetshire-2 | place | Somersetshire |
+b105-south-park-5 | place | South Park |
+b105-t122 | person | a man who , for his own amusement , never took up any book but the Baronetage |
+b105-uppercross-15 | place | Uppercross |
+b105-a-still-born-son-9 | person | a still-born son |
+b105-his-family-12 | person | his family |
+b105-the-county-of-gloucester-6 | place | the county of Gloucester |
+b105-the-county-of-somerset-16 | place | the county of Somerset |
+b105-the-printer-11 | person | the printer |
