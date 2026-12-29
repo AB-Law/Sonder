@@ -5,12 +5,15 @@ fails when under half are connected, or when any reason says how the writer
 feels or what they are like. It needs `make db` and a chat model in Ollama.
 """
 
+import argparse
 import asyncio
 import re
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from uuid import UUID
 
+from evals.chosen_models import LOCAL, REAL, add_options, chosen
 from evals.dataset import load
 from evals.reading import save_sample, scoring_account
 from evals.schemas import SampleSet
@@ -20,7 +23,6 @@ from sonder.ai_gateway.service import (
     GatewayError,
     Place,
     Provider,
-    local_model,
 )
 from sonder.database.service import Database
 from sonder.extraction.service import ConnectionFinder
@@ -80,14 +82,19 @@ async def _score(provider: Provider, settings: Settings) -> list[Asked]:
         await database.close()
 
 
-def main() -> int:
+def main(arguments: Sequence[str] | None = None) -> int:
     """0 when it passes, 1 when not, 2 when the model cannot be asked."""
+    parser = argparse.ArgumentParser(prog="evals.connections", description=__doc__)
+    parser.add_argument("--model", choices=REAL, default=LOCAL)
+    add_options(parser)
+    options = parser.parse_args(arguments)
     try:
         with empty_database() as settings:
             migrate(settings)
+            provider = chosen(options.model, options.name, options.url)
             # The database driver cannot use the loop Windows picks by itself.
             asked = asyncio.run(
-                _score(local_model(Settings()), settings),
+                _score(provider, settings),
                 loop_factory=asyncio.SelectorEventLoop,
             )
     except GatewayError as error:
@@ -95,6 +102,7 @@ def main() -> int:
         return 2
     for one in asked:
         print(f"{' + '.join(one.pair)}: {one.reason or 'not connected'}")
+    print(provider.used())
     good = passed(asked)
     print("PASS" if good else "FAIL")
     return 0 if good else 1

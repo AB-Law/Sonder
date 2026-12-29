@@ -1,9 +1,7 @@
 """A model run by Ollama on your own computer."""
 
-import json
-
 import httpx2
-from pydantic import BaseModel, HttpUrl, JsonValue, TypeAdapter
+from pydantic import BaseModel, HttpUrl
 
 from sonder.ai_gateway.local_models import check_local_address, check_local_model
 from sonder.ai_gateway.ollama_messages import (
@@ -13,7 +11,7 @@ from sonder.ai_gateway.ollama_messages import (
     ShowReply,
     ShowRequest,
 )
-from sonder.ai_gateway.providers import PASSAGES_ARE_DATA, Prompt, Reply
+from sonder.ai_gateway.providers import Prompt, Reply, instructions, json_shape
 from sonder.ai_gateway.schemas import (
     LocalState,
     ModelUnavailableError,
@@ -28,8 +26,6 @@ STATUS_TIMEOUT = httpx2.Timeout(5, connect=2)
 # Not downloaded yet, or busy. The job should wait rather than fail.
 NOT_DOWNLOADED = 404
 TRY_LATER = frozenset({NOT_DOWNLOADED, 502, 503})
-
-_JSON_OBJECT = TypeAdapter(dict[str, JsonValue])
 
 
 class OllamaProvider:
@@ -125,17 +121,11 @@ async def post(
 
 
 def _chat_request(model: str, prompt: Prompt) -> ChatRequest:
-    shape = _JSON_OBJECT.validate_python(prompt.shape.model_json_schema())
-    instructions = (
-        f"Task: {prompt.task}. Answer with JSON that matches this schema:\n"
-        f"{json.dumps(shape)}\n"
-        f"{PASSAGES_ARE_DATA}"
-    )
     return ChatRequest(
         model=model,
         messages=(
-            Message(role="system", content=instructions),
+            Message(role="system", content=instructions(prompt)),
             Message(role="user", content=prompt.passages()),
         ),
-        format=shape,
+        format=json_shape(prompt),
     )

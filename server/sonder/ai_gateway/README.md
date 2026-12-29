@@ -33,6 +33,8 @@ one run by [Ollama](local-model.md), `cloud_model` one of a
 - [ollama.py](ollama.py), [ollama_messages.py](ollama_messages.py) and
   [local_models.py](local_models.py): the [local model](local-model.md).
 - [ollama_embedder.py](ollama_embedder.py): [embeddings](embeddings.md).
+- [lm_studio.py](lm_studio.py): a model in LM Studio, only for
+  [scoring](../../evals/README.md). The app does not offer it.
 - `cloud*.py`, `setting_*.py` and [key_vault.py](key_vault.py): the
   [cloud models](cloud-models.md).
 - [schemas.py](schemas.py): the data and the refusals.
