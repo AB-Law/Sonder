@@ -2,6 +2,7 @@
 import { addCapture } from "./capture.js";
 
 const shapes = {
+  home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
   today: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   inbox: "M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5",
   library: "M5 4v16M10 4v16M15 5l4 15",
@@ -30,6 +31,7 @@ export const icon = (name) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${shapes[name]}"/></svg>`;
 
 const places = [
+  { id: "home", name: "Home", key: "G H", href: "../home/home.html" },
   { id: "today", name: "Today", key: "G T", href: "../today/today.html" },
   { id: "inbox", name: "Inbox", key: "G I", href: "../inbox/inbox.html" },
   { id: "library", name: "Library", key: "G L", href: "../library/library.html" },
@@ -66,9 +68,10 @@ document.body.insertAdjacentHTML(
     ${link({ ...byId("inbox"), key: "" })}
     <button type="button" class="capture" aria-label="Capture a thought" data-capture>${icon("capture")}</button>
     ${link({ ...byId("search"), key: "" })}
-    <button type="button" data-opens="more" ${["library", "spaces", "explore", "review", "settings"].includes(current) ? 'aria-current="true"' : ""}>${icon("more")}<span>More</span></button>
+    <button type="button" data-opens="more" ${["home", "library", "spaces", "explore", "review", "settings"].includes(current) ? 'aria-current="true"' : ""}>${icon("more")}<span>More</span></button>
   </nav>
   <div class="sheet" id="more" hidden>
+    ${link({ ...byId("home"), key: "" })}
     ${link({ ...byId("library"), key: "" })}
     ${link({ ...byId("spaces"), key: "" })}
     ${link({ ...byId("explore"), key: "" })}
