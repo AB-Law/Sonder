@@ -10,6 +10,7 @@ Other modules use only [service.py](service.py).
 | Method | Does |
 | --- | --- |
 | `AiGateway.ask(owner, AiRequest, shape)` | Checks, calls one model, returns its answer as `shape` |
+| `AiGateway.embed(owner, AiRequest)` | [Embeddings](embeddings.md), only ever on your own computer |
 | `AiGateway.calls(owner)` | The record of the owner's calls |
 | `CloudSettings` | Saves, tests and removes [keys](cloud-models.md), and chooses the model |
 | `CloudSettings.cloud_model(owner)` | The chosen cloud model, or nothing without its key |
@@ -30,6 +31,7 @@ one run by [Ollama](local-model.md), `cloud_model` one of a
 - [providers.py](providers.py) and [stand_in.py](stand_in.py): models.
 - [ollama.py](ollama.py), [ollama_messages.py](ollama_messages.py) and
   [local_models.py](local_models.py): the [local model](local-model.md).
+- [ollama_embedder.py](ollama_embedder.py): [embeddings](embeddings.md).
 - `cloud*.py`, `setting_*.py` and [key_vault.py](key_vault.py): the
   [cloud models](cloud-models.md).
 - [schemas.py](schemas.py): the data and the refusals.

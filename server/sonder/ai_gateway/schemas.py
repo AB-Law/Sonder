@@ -36,6 +36,13 @@ class Company(StrEnum):
     OPENAI = "openai"
 
 
+class Embeddings(Frozen):
+    """The numbers for each paragraph asked for, and the model that made them."""
+
+    model: str
+    vectors: dict[tuple[UUID, UUID], tuple[float, ...]]
+
+
 class CallResult(StrEnum):
     # A cloud call being made, or one that never finished.
     PENDING = "pending"

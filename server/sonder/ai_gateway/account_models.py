@@ -9,6 +9,7 @@ from sonder.ai_gateway.cloud_settings import CloudSettings
 from sonder.ai_gateway.gateway import AiGateway
 from sonder.ai_gateway.key_vault import KeyVault
 from sonder.ai_gateway.local_settings import LocalSettings
+from sonder.ai_gateway.ollama_embedder import OllamaEmbedder
 from sonder.ai_gateway.providers import Provider
 from sonder.ai_gateway.schemas import ModelUnavailableError, Place
 from sonder.database.service import Database
@@ -37,4 +38,7 @@ class AccountModels:
             providers[Place.LOCAL] = await self._local.local_model(owner)
         if cloud := await self._cloud.cloud_model(owner):
             providers[Place.CLOUD] = cloud
-        return AiGateway(self._database, providers)
+        embedder: OllamaEmbedder | None = None
+        with suppress(ModelUnavailableError):
+            embedder = self._local.embedder()
+        return AiGateway(self._database, providers, embedder)

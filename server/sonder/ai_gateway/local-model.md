@@ -16,6 +16,8 @@ your own computer. Sonder sends it the text that must stay private.
    or set the environment variable `OLLAMA_NO_CLOUD=1`. Restart Ollama. Its log
    then says `Ollama cloud disabled: true`.
 3. Download the model: `ollama pull gemma4:12b`.
+4. Download the one for [search by meaning](embeddings.md):
+   `ollama pull bge-m3`.
 
 ## Docker on Linux
 
@@ -30,7 +32,8 @@ Ollama listens only to the computer itself, so containers cannot reach it.
    ```
 
 2. Run `systemctl daemon-reload` and `systemctl restart ollama`.
-3. From now on, type `OLLAMA_HOST=172.17.0.1:11434 ollama pull gemma4:12b`.
+3. From now on, type `OLLAMA_HOST=172.17.0.1:11434 ollama pull gemma4:12b`, and the same for
+   `bge-m3`.
 
 `172.17.0.1` is Docker's usual address for the computer; check yours with
 `ip addr show docker0`. A firewall may also need to allow port 11434 from Docker.
