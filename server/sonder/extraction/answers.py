@@ -41,10 +41,12 @@ class NoteReading(Strict):
     A place is somewhere particular that a person can go: a named town, street
     or building, or one the writer treats as their own, such as "the office".
 
-    An idea is something the passages are really about, that could come up again
-    in another note: a belief, a theme, a plan, a habit, a problem, or a named
-    work or event. Leave out errands, shopping, everyday objects and passing
-    details. Most short notes have very few ideas, and many have none.
+    An idea is a subject you would file notes under: a topic, a belief, a theme,
+    a lasting habit or problem, a project, or a named work. Name it with a noun,
+    such as "gardening" or "trust". Something that happened, was said, was done
+    or is about to be done is not an idea, and neither is a feeling of the
+    moment, an errand or an everyday object. Most short notes have one idea or
+    none.
 
     Give each thing once. Never list a part of a name, or the same thing again
     in other words.
