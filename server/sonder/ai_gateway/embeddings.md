@@ -15,13 +15,15 @@ part of the gateway.
 
 1. Embedding text never goes to a cloud company, whatever a note allows.
 2. One paragraph marked "no AI" refuses the whole request.
-3. The model is checked as the [local model](local-model.md) is: an approved
-   name, your own address, and Ollama saying that it runs here.
+3. The server is checked as the [local model](local-model.md) is: your own
+   address, and Ollama saying that it runs here, or your tick that it does.
 4. While Ollama or the model is missing, the caller gets
    `ModelUnavailableError` and tries later.
 
 ## Decisions
 
+- The server you chose is used if it has `bge-m3` under any name, else the
+  Ollama that the computer's settings name.
 - One model, `bge-m3`, for every account and every note. Numbers from two
   models cannot be compared, and stricter notes must stay local anyway.
 - It was picked for handling many languages. It has not been run on the sample

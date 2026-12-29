@@ -6,7 +6,6 @@ from pydantic import HttpUrl
 from sonder.ai_gateway.local_models import (
     EMBEDDING_MODEL,
     check_local_address,
-    check_local_model,
 )
 from sonder.ai_gateway.ollama import (
     TIMEOUT,
@@ -17,7 +16,11 @@ from sonder.ai_gateway.ollama import (
 )
 from sonder.ai_gateway.ollama_messages import EmbedReply, EmbedRequest
 from sonder.ai_gateway.providers import Vectors
-from sonder.ai_gateway.schemas import ModelUnavailableError, Usage
+from sonder.ai_gateway.schemas import (
+    ModelUnavailableError,
+    NotLocalModelError,
+    Usage,
+)
 
 
 class OllamaEmbedder:
@@ -30,7 +33,9 @@ class OllamaEmbedder:
         model: str = EMBEDDING_MODEL,
     ) -> None:
         self._url = check_local_address(url)
-        self._model = check_local_model(model, frozenset({EMBEDDING_MODEL}))
+        if model != EMBEDDING_MODEL:
+            raise NotLocalModelError
+        self._model = model
         self._transport = transport
 
     @property

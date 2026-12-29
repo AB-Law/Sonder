@@ -3,6 +3,7 @@ import {
   aiChooseLocalModel,
   aiChooseModel,
   aiCurrentSettings,
+  aiLocalModels,
   aiLocalStatus,
   aiRemoveKey,
   aiRetry,
@@ -10,12 +11,14 @@ import {
   aiSetCap,
   aiSpending,
   aiTestKey,
+  aiTestLocalModel,
   aiUnfinished,
   type AiJob,
   type AiSettings,
   type Company,
   type KeyCheckResult,
   type LocalStatus,
+  type ServerChoice,
   type Spending,
 } from "../../api/client";
 
@@ -82,9 +85,28 @@ export async function chooseModel(
   return response?.ok ?? false;
 }
 
-export async function chooseLocalModel(model: string): Promise<boolean> {
-  const { response } = await aiChooseLocalModel({ body: { model } });
+export async function chooseLocalModel(body: ServerChoice): Promise<boolean> {
+  const { response } = await aiChooseLocalModel({ body });
   return response?.ok ?? false;
+}
+
+/** Null when the address gave no list. */
+export async function findModels(
+  address: string,
+  key: string,
+): Promise<string[] | null> {
+  const { data } = await aiLocalModels({
+    body: { address, key: key || null },
+  });
+  return data?.models ?? null;
+}
+
+/** Null when the server would not try it. No note text is sent. */
+export async function testModel(
+  body: ServerChoice,
+): Promise<KeyCheckResult | null> {
+  const { data } = await aiTestLocalModel({ body });
+  return data?.result ?? null;
 }
 
 export async function setCap(cap: number): Promise<boolean> {

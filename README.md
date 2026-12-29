@@ -35,16 +35,17 @@ Text written offline and not yet saved stays with the old address.
 ## The local AI model
 
 Private writing is only ever read by a model on your own computer, run by
-[Ollama](https://ollama.com/download). A couple of minutes after you stop writing,
+[LM Studio](https://lmstudio.ai), [Ollama](https://ollama.com/download) or
+similar. You choose it under Settings, then AI. A couple of minutes after you stop writing,
 the worker reads the note and links it to your other notes. Without a model,
-notes wait and saving works as usual. To set it up:
+notes wait and saving works as usual. To set it up with Ollama:
 
 1. Install Ollama.
 2. Switch its cloud models off: in the file `.ollama/server.json` in your user
    folder, put `{"disable_ollama_cloud": true}`, then restart Ollama.
 3. Download the model, about 8 GB: `ollama pull gemma4:12b`.
 
-On Linux with Docker, and for other models, see
+On Linux with Docker, and for other programs and models, see
 [the local model](server/sonder/ai_gateway/local-model.md).
 
 ## Forgot your password?

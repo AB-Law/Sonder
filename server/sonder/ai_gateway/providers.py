@@ -20,6 +20,14 @@ _JSON_OBJECT = TypeAdapter(dict[str, JsonValue])
 LOCAL_ANSWER_TOKENS = 4_000
 
 
+def without_fences(answer: str) -> str:
+    """The JSON alone, when a model wraps it in a Markdown code block."""
+    text = answer.strip()
+    if text.startswith("```") and text.endswith("```"):
+        return text.removeprefix("```json").removeprefix("```").removesuffix("```")
+    return answer
+
+
 class Prompt(Frozen):
     """What a model receives, after the gateway has checked who may read it."""
 

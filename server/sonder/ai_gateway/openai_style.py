@@ -1,13 +1,8 @@
-"""Models run by LM Studio on your own computer. Only the scoring uses them.
-
-The app itself offers only approved Ollama models; see local-model.md.
-"""
+"""A server that takes OpenAI-style messages: LM Studio and many others."""
 
 import httpx2
-from pydantic import BaseModel, HttpUrl, JsonValue
+from pydantic import BaseModel, HttpUrl, JsonValue, SecretStr
 
-from sonder.ai_gateway.local_models import check_local_address
-from sonder.ai_gateway.ollama import TIMEOUT, TRY_LATER, ollama_client, post
 from sonder.ai_gateway.ollama_messages import Message
 from sonder.ai_gateway.providers import (
     LOCAL_ANSWER_TOKENS,
@@ -16,8 +11,11 @@ from sonder.ai_gateway.providers import (
     Vectors,
     instructions,
     json_shape,
+    without_fences,
 )
-from sonder.ai_gateway.schemas import ModelUnavailableError, Usage
+from sonder.ai_gateway.schemas import THINKING_OFF, Usage
+from sonder.ai_gateway.server_calls import bearer, checked, send
+from sonder.ai_gateway.servers import Access
 
 
 class _Format(BaseModel):
@@ -32,7 +30,7 @@ class _Request(BaseModel):
     messages: tuple[Message, ...]
     response_format: _Format
     temperature: float = 0
-    # Some models think at length first, and can loop without ever answering.
+    # "none" stops a model thinking at length, or looping without an answer.
     reasoning_effort: str = "none"
     max_tokens: int = LOCAL_ANSWER_TOKENS
     stream: bool = False
@@ -52,17 +50,20 @@ class _Answer(BaseModel):
     usage: _Tokens = _Tokens()
 
 
-class LmStudioProvider:
-    """The address must be your own. Ends in /v1, as LM Studio shows it."""
+class OpenAiStyleProvider:
+    """A server outside your own computer must be named as one."""
 
     def __init__(
         self,
         url: HttpUrl,
         model: str,
         transport: httpx2.AsyncBaseTransport | None = None,
+        access: Access | None = None,
     ) -> None:
-        self._url = check_local_address(url)
-        self._model = model
+        access = access or Access()
+        self._url, self._model = checked(url, model, outside=access.outside)
+        self._key = access.key
+        self._effort = "none" if access.thinking == THINKING_OFF else access.thinking
         self._transport = transport
 
     @property
@@ -84,18 +85,22 @@ class LmStudioProvider:
             response_format=_Format(
                 json_schema={"name": "answer", "strict": True, "schema": shape}
             ),
+            reasoning_effort=self._effort,
         )
-        async with ollama_client(self._url, TIMEOUT, self._transport) as client:
-            response = await post(client, "chat/completions", request)
-        if response.status_code in TRY_LATER:
-            raise ModelUnavailableError
-        response.raise_for_status()
-        answer = _Answer.model_validate_json(response.content)
+        content = await send(
+            self._url,
+            "v1/chat/completions",
+            request,
+            bearer(self._key),
+            self._transport,
+        )
+        answer = _Answer.model_validate_json(content)
         usage = Usage(
             input_tokens=answer.usage.prompt_tokens,
             output_tokens=answer.usage.completion_tokens,
         )
-        return Reply(answer=answer.choices[0].message.content, usage=usage)
+        text = without_fences(answer.choices[0].message.content)
+        return Reply(answer=text, usage=usage)
 
 
 class _EmbedRequest(BaseModel):
@@ -113,31 +118,33 @@ class _EmbedAnswer(BaseModel):
     usage: _Tokens = _Tokens()
 
 
-class LmStudioEmbedder:
-    """The address must be your own, as for the provider."""
+class OpenAiStyleEmbedder:
+    """Only ever on your own computer. `name` is what the numbers are kept as."""
 
     def __init__(
         self,
         url: HttpUrl,
         model: str,
         transport: httpx2.AsyncBaseTransport | None = None,
+        *,
+        key: SecretStr | None = None,
+        name: str = "",
     ) -> None:
-        self._url = check_local_address(url)
-        self._model = model
+        self._url, self._model = checked(url, model, outside=False)
+        self._name = name or model
+        self._key = key
         self._transport = transport
 
     @property
     def model(self) -> str:
-        return self._model
+        return self._name
 
     async def embed(self, texts: tuple[str, ...]) -> Vectors:
         request = _EmbedRequest(model=self._model, input=texts)
-        async with ollama_client(self._url, TIMEOUT, self._transport) as client:
-            response = await post(client, "embeddings", request)
-        if response.status_code in TRY_LATER:
-            raise ModelUnavailableError
-        response.raise_for_status()
-        answer = _EmbedAnswer.model_validate_json(response.content)
+        content = await send(
+            self._url, "v1/embeddings", request, bearer(self._key), self._transport
+        )
+        answer = _EmbedAnswer.model_validate_json(content)
         ordered = sorted(answer.data, key=lambda vector: vector.index)
         return Vectors(
             vectors=tuple(vector.embedding for vector in ordered),

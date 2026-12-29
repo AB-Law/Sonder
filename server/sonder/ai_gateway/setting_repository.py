@@ -53,11 +53,6 @@ async def local_model(session: AsyncSession, owner: AccountId) -> str:
     return "" if row is None else row.local_model
 
 
-async def choose_local(session: AsyncSession, owner: AccountId, model: str) -> None:
-    row = await _row(session, owner)
-    row.local_model = model
-
-
 async def _row(session: AsyncSession, owner: AccountId) -> AiSettingRow:
     """The account's settings, made with the defaults if it has none."""
     row = await session.get(AiSettingRow, owner)

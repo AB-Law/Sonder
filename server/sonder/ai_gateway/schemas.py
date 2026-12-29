@@ -5,7 +5,14 @@ from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    StringConstraints,
+    WithJsonSchema,
+)
 
 # A short name for the job, such as "find_people". Its shape keeps note text
 # from being passed in, or recorded, under this name.
@@ -48,6 +55,18 @@ class QueryEmbedding(Frozen):
 
     model: str
     vector: tuple[float, ...]
+
+
+class MessageType(StrEnum):
+    """The shape of the messages a model server takes."""
+
+    OPENAI = "openai"
+    ANTHROPIC = "anthropic"
+
+
+THINKING_OFF = "off"
+# "off", "low", "medium", "high", or the word a model expects.
+Thinking = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,32}$")]
 
 
 class CallResult(StrEnum):
@@ -113,19 +132,59 @@ class Spending(Frozen):
 
 class LocalState(StrEnum):
     RUNNING = "running"
-    # Ollama is not there, or did not answer.
+    # The server is not there, or did not answer.
     OFF = "off"
-    # Ollama runs, but the chosen model is not downloaded.
+    # The server runs, but does not have the chosen model.
     NO_MODEL = "no_model"
-    # The address or the model is not on your own computer, so it is not used.
+    # The model says it runs elsewhere, so it is not used.
     NOT_LOCAL = "not_local"
+    # Sonder cannot check where it runs, and you have not said it is yours.
+    NOT_CONFIRMED = "not_confirmed"
+    # The address is outside your computer and network, so it counts as cloud.
+    OUTSIDE = "outside"
+
+
+class ServerAddress(Frozen):
+    """Where a model server is, and its key if it asks for one."""
+
+    address: str = Field(min_length=1, max_length=300)
+    # None keeps the saved key of the same address. Empty removes it. The schema
+    # is written out because the web client drops a write-only value otherwise.
+    key: Annotated[
+        SecretStr | None,
+        WithJsonSchema(
+            {"anyOf": [{"type": "string", "format": "password"}, {"type": "null"}]}
+        ),
+    ] = Field(default=None, max_length=500)
+
+
+class ServerChoice(ServerAddress):
+    """The model someone chose to run themselves."""
+
+    message_type: MessageType
+    model: str = Field(min_length=1, max_length=200)
+    thinking: Thinking = THINKING_OFF
+    # "This model runs on my own computer."
+    confirmed: bool = False
 
 
 class LocalStatus(Frozen):
+    """The chosen server and whether it can be used now. The key stays in."""
+
+    address: str
+    message_type: MessageType
     model: str
-    # The models that can be chosen.
-    models: tuple[str, ...]
+    thinking: str
+    key_last_four: str
+    confirmed: bool
     state: LocalState
+    is_ollama: bool = False
+    # The model at this address that search by meaning uses. Empty if none.
+    search_model: str = ""
+
+
+class ServerModels(Frozen):
+    models: tuple[str, ...]
 
 
 class KeyCheckResult(StrEnum):
@@ -176,7 +235,7 @@ class CapReachedError(ModelUnavailableError):
 
 
 class NotLocalModelError(ModelUnavailableError):
-    """The model is not an approved local one, so it counts as cloud."""
+    """The model does not run here, so it counts as cloud."""
 
     def __init__(self) -> None:
         GatewayError.__init__(self, "This model is not local.")
@@ -187,6 +246,14 @@ class NotLocalAddressError(ModelUnavailableError):
 
     def __init__(self) -> None:
         GatewayError.__init__(self, "This address is not local.")
+
+
+class BadAddressError(GatewayError):
+    def __init__(self) -> None:
+        super().__init__(
+            "This is not an address Sonder can use. One outside your own "
+            "network must start with https."
+        )
 
 
 class ModelFailedError(GatewayError):

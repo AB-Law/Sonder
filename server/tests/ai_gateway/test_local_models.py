@@ -4,7 +4,6 @@ import pytest
 from pydantic import HttpUrl
 
 from sonder.ai_gateway.service import (
-    APPROVED_LOCAL_MODELS,
     DEFAULT_LOCAL_MODEL,
     NotLocalAddressError,
     NotLocalModelError,
@@ -17,25 +16,16 @@ HERE = HttpUrl("http://localhost:11434")
 
 
 @pytest.mark.parametrize(
-    "model",
-    [
-        "gpt-oss:120b-cloud",
-        "gpt-oss:20b-cloud",
-        "gemma4:cloud",
-        "gemma4:12b-cloud",
-        "gemma4",
-        "gemma4:latest",
-        "someone/gemma4:12b",
-    ],
+    "model", ["gpt-oss:120b-cloud", "gemma4:cloud", "gemma4:12b-CLOUD"]
 )
-def test_priv_7_a_model_not_on_the_list_is_refused_as_not_local(model: str) -> None:
+def test_priv_7_a_cloud_model_is_refused_as_not_local(model: str) -> None:
     with pytest.raises(NotLocalModelError, match="not local"):
         OllamaProvider(HERE, model)
 
 
-def test_no_approved_model_is_a_cloud_one() -> None:
-    assert DEFAULT_LOCAL_MODEL in APPROVED_LOCAL_MODELS
-    assert not any(name.endswith("cloud") for name in APPROVED_LOCAL_MODELS)
+@pytest.mark.parametrize("model", ["gemma4", "qwen3:8b", "someone/cloud-model"])
+def test_any_other_name_is_allowed(model: str) -> None:
+    assert OllamaProvider(HERE, model).model == model
 
 
 @pytest.mark.parametrize(

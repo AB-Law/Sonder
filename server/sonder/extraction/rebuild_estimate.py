@@ -47,13 +47,16 @@ class RebuildEstimates:
     async def options(self, owner: AccountId) -> RebuildOptions:
         sizes = await self._sizes(owner)
         every = len(sizes.cloud) + len(sizes.private)
-        local = await self._models.local.status(owner)
+        model = await self._models.local.model_name(owner)
         return RebuildOptions(
-            local=LocalOption(model=local.model, notes=every, minutes=_minutes(every)),
+            local=LocalOption(model=model, notes=every, minutes=_minutes(every)),
             cloud=await self._cloud(owner, sizes),
         )
 
     async def _cloud(self, owner: AccountId, sizes: _Sizes) -> CloudOption | None:
+        # A server you chose outside your network has no price to show.
+        if await self._models.local.outside_model(owner) is not None:
+            return None
         if await self._models.cloud.cloud_model(owner) is None:
             return None
         chosen = await self._models.cloud.current(owner)

@@ -23,3 +23,20 @@ test("AI settings open from Settings and take a key by keyboard", async ({
   await page.keyboard.press("Escape");
   await expect(add).toBeFocused();
 });
+
+// Nothing listens on port 1, so no model is ever called.
+test("your own model is chosen and kept", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/#preferences/ai");
+  const own = page.getByRole("region", { name: "Your own model" });
+  await own.getByLabel("Server address").fill("http://127.0.0.1:1");
+  await own.getByLabel("Model name").fill("qwen/qwen3.5-9b");
+  await own.getByLabel("Thinking").selectOption("low");
+  await own.getByRole("checkbox").check();
+  await own.getByRole("button", { name: "Save" }).press("Enter");
+
+  await expect(page.getByText("Your model is saved.")).toBeVisible();
+  await page.reload();
+  await expect(own.getByLabel("Model name")).toHaveValue("qwen/qwen3.5-9b");
+  await expect(own.getByText("Not running")).toBeVisible();
+});

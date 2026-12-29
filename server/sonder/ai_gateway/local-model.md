@@ -1,9 +1,15 @@
 # The local model
 
-[Ollama](https://ollama.com/download) is a free program that runs AI models on
-your own computer. Sonder sends it the text that must stay private.
+A program on your own computer, such as [LM Studio](https://lmstudio.ai) or
+[Ollama](https://ollama.com/download), runs the model that reads the text that
+must stay private. You choose it under Settings, then AI: the server's address,
+the message type (OpenAI or Anthropic style), the model's name, a key if the
+server asks for one, and how much it thinks.
 
-## Set it up
+With nothing chosen, Sonder uses `gemma4:12b` in Ollama, or what
+`SONDER_OLLAMA_URL` and `SONDER_OLLAMA_MODEL` name.
+
+## Set up Ollama
 
 1. Install Ollama from <https://ollama.com/download>.
 2. Switch its cloud models off. Either put this in `~/.ollama/server.json`
@@ -39,46 +45,41 @@ Ollama listens only to the computer itself, so containers cannot reach it.
 `ip addr show docker0`. A firewall may also need to allow port 11434 from Docker.
 Do not use `0.0.0.0`: it opens Ollama to your whole network.
 
-If you run Sonder without Docker, set `SONDER_OLLAMA_URL` to the same address.
-
-## Approved models
-
-| Name | Download | |
-| --- | --- | --- |
-| `gemma4:12b` | about 8 GB | The default. Leaves room on a 16 GB graphics card |
-| `gpt-oss:20b` | about 14 GB | Set `SONDER_OLLAMA_MODEL` to use it |
-
-Sizes come from Ollama's library in December 2026. Neither model has been tried
-with Sonder yet, so their speed and quality here are unknown.
-
-A model is added to the list in [local_models.py](local_models.py), by its exact
-name, after checking that it runs on your own computer.
-
-## Which one is used
-
-The one chosen on the AI settings screen, else `SONDER_OLLAMA_MODEL`, else the
-default. A job must get it from `LocalSettings.local_model(owner)`;
-[local_settings.py](local_settings.py) keeps the choice, in `ai_setting`
-(migration [issue149](../../migrations/versions/issue149_local_model.py)).
-The screen's status check asks Ollama about the model and sends no text.
+From Docker, an address typed as `localhost` is read as this computer
+(`SONDER_HOST_ALIAS`). If you run Sonder without Docker, set `SONDER_OLLAMA_URL` to the same address.
 
 ## How private text is kept here
 
-- A name that is not on the list is refused, including every `-cloud` model.
-- The address must be your own computer or network: `localhost`, a private
-  number such as `192.168.1.20`, or a one-word name such as a Docker service.
-- Before any text is sent, Ollama is asked where the model runs, because a cloud
-  model can be copied under another name. If it cannot say, nothing is sent.
-- The request names the model as `gemma4:12b:local`, so Ollama itself refuses to
-  pass it on.
+- An address outside your computer and network counts as cloud. It must use
+  https. Its model takes the place of a company's, only for text a cloud may
+  read, and the [monthly limit](spending.md) does not cover it.
+- Your own computer or network is `localhost`, a private number such as
+  `192.168.1.20`, or a one-word name such as a Docker service.
+- Ollama says where a model runs, so it is asked before any text is sent. Cloud
+  names (`-cloud`) are refused, and `:local` makes Ollama refuse to pass it on.
+- Other programs cannot say. LM Studio's LM Link serves another computer's model
+  on `localhost`. So private text goes to them only once you tick that the model
+  runs on your own computer.
+- A saved key is locked like a [company's](cloud-models.md), and is dropped when
+  the address changes.
 - Proxy settings are ignored and redirects are not followed.
 
 ## Decisions
 
-- Ollama's own API, not its OpenAI-style one, which cannot set how much text a
-  model reads. Sonder asks for 16,384 tokens; longer text is an error, never cut.
-- Thinking is off, and an answer is at most 4,000 tokens, so that a model cannot
-  loop for minutes. A model that cannot switch thinking off, such as `gpt-oss`,
-  uses its lowest level. A cut-off answer counts as one the model got wrong.
-- If Ollama is off, busy, or lacks the model, the caller gets
+- Ollama is used through its own API whatever the message type, because its
+  OpenAI-style one cannot set how much text a model reads. Sonder asks for
+  16,384 tokens; longer text is an error, never cut.
+- Thinking is off unless you turn it on, and an answer is at most 4,000 tokens,
+  so that a model cannot loop for minutes. A model that cannot switch thinking
+  off uses its lowest level. A cut-off answer counts as one the model got wrong.
+- If the server is off, busy, or lacks the model, the caller gets
   `ModelUnavailableError` and tries later. It is never sent to the cloud.
+
+## The files
+
+- [local_settings.py](local_settings.py): the choice, in `ai_server`
+  (migration [issue290](../../migrations/versions/issue290_keep_the_model_server_each_account_chose.py)).
+- [own_server.py](own_server.py): what a server is and the models it gives.
+- [openai_style.py](openai_style.py), [anthropic_style.py](anthropic_style.py)
+  and [ollama.py](ollama.py): the message types.
+- [server_address.py](server_address.py): reading a typed address.

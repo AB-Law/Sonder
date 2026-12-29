@@ -10,7 +10,7 @@ export function Banners({ settings, spending, local }: Everything) {
       spending.paused &&
       `You have reached this month's limit. Cloud AI is paused until ${monthWords(spending).resets}, or until you raise the limit. AI on this computer still works.`,
     local.state !== "running" &&
-      "AI on this computer is not running. Private notes wait for it. They are never sent to the cloud instead.",
+      "No model on this computer can be used now. Private notes wait for one. They are never sent to the cloud instead.",
   ].filter((words) => words !== false);
 
   return banners.map((words) => (
