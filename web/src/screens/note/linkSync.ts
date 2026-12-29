@@ -1,6 +1,7 @@
 /**
  * Keeps the stored links in step with the links in the text: one for each note
- * the text links to. Links made elsewhere, with no paragraph, are left alone.
+ * the text links to. Links made elsewhere, with no paragraph, are left alone,
+ * and so are links that AI made: the text never held them.
  */
 import {
   linksCreate,
@@ -45,6 +46,10 @@ async function dropStale(links: OutgoingLink[], mentions: Mentions) {
   const kinds = new Map<string, OutgoingLink["link"]["kind"]>();
   let done = true;
   for (const { link } of links) {
+    // Removing one would reject it for good.
+    if (link.origin === "ai") {
+      continue;
+    }
     const { to_note_id: target, passage_id: passage } = link;
     const paragraphs = mentions.get(target);
     if (passage === null || paragraphs?.includes(passage)) {

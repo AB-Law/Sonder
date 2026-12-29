@@ -8,3 +8,5 @@ Each file says what it is in its first comment. Do not list the files here.
 ## Rules
 
 - A busy button uses `aria-disabled`, not `disabled`, so it keeps focus.
+- A dialog takes its opening and closing from `useModalDialog`. The browser's
+  own "closed" news comes late, and can shut the next dialog.

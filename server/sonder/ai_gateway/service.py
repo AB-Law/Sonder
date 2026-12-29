@@ -1,5 +1,6 @@
 """The public side of the AI gateway."""
 
+from sonder.ai_gateway.account_models import AccountModels
 from sonder.ai_gateway.cloud_models import DEFAULT_CLOUD_MODELS
 from sonder.ai_gateway.cloud_settings import CloudSettings
 from sonder.ai_gateway.gateway import AiGateway
@@ -53,6 +54,7 @@ __all__ = [
     "APPROVED_LOCAL_MODELS",
     "DEFAULT_CLOUD_MODELS",
     "DEFAULT_LOCAL_MODEL",
+    "AccountModels",
     "AiCall",
     "AiGateway",
     "AiRequest",

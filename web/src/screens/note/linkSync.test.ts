@@ -90,3 +90,22 @@ test("a failed attempt is made again at the next save", async () => {
 
   expect(sent).toHaveLength(2);
 });
+
+test("a link AI made is not removed by a save", async () => {
+  const link = {
+    id: LINK,
+    to_note_id: TARGET,
+    passage_id: FIRST,
+    origin: "ai",
+  };
+  const sent = fakeApi({
+    "GET /notes/inferred/links": {
+      status: 200,
+      body: [{ link, target_name: "Map" }],
+    },
+  });
+
+  await syncLinks("inferred", { type: "doc", content: [] });
+
+  expect(calls(sent)).toEqual(["GET /notes/inferred/links"]);
+});

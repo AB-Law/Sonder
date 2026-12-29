@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 
 import type { Space } from "../../../api/client";
 import { BUTTON, CONTROL } from "../../../shared/controlStyles";
 import { PrimaryButton } from "../../../shared/PrimaryButton";
+import { useModalDialog } from "../../../shared/useModalDialog";
 import { SettingSwitch } from "./SettingSwitch";
 import type { Settings } from "./useSettings";
 
@@ -50,25 +51,20 @@ function Switches({ space, settings, onSeparate }: Props) {
 /** The space's name and switches. Each change is stored as it is made. */
 export function SettingsDialog(props: Props) {
   const { space, settings, onRemove, onClose } = props;
-  const dialog = useRef<HTMLDialogElement>(null);
+  const { close, dialogProps } = useModalDialog(onClose);
   const [name, setName] = useState(space.name);
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
 
   async function done(event: SyntheticEvent) {
     event.preventDefault();
     if (await settings.rename(name)) {
-      dialog.current?.close();
+      close();
     }
   }
 
   return (
     <dialog
-      ref={dialog}
+      {...dialogProps}
       aria-labelledby="settings-name"
-      onClose={onClose}
       className="m-auto w-[min(26rem,calc(100%-2rem))] rounded-xl border border-line bg-page p-5 text-ink backdrop:bg-black/50"
     >
       <form className="grid gap-4" onSubmit={(event) => void done(event)}>

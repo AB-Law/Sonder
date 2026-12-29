@@ -31,6 +31,7 @@ beside the text in Split, at `#split`.
 - A line's name is a button: it opens the same row the list shows.
 - A link made in the text is removed there, not here: the
   [text is the truth](../links.md), and it would be made again.
+- A link AI found is a dashed line marked "AI", and is removed here.
 - Links added here have no paragraph, so the text's syncing leaves them alone.
 - The same note is not added twice with the same words.
 - A deleted note keeps its box and link, so the link can be removed. The backend

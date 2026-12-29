@@ -44,14 +44,20 @@ class Findings:
         What was rejected is left out. Your own links are never touched.
         """
         async with self._database.transaction() as session:
-            # Waits for a save or a deletion of this note.
-            if not await lock_note(session, owner, found.note_id):
-                raise FoundNoteNotFoundError(found.note_id)
-            await self._check_quotes(owner, found)
-            world = await self._one_world(owner, found)
-            note = NoteStore(session, owner, found.note_id, world)
-            await note.mentions(found.mentions)
-            await note.links(found.links)
+            await self.store_in(session, owner, found)
+
+    async def store_in(
+        self, session: AsyncSession, owner: AccountId, found: NoteFindings
+    ) -> None:
+        """The same, in a transaction the caller commits."""
+        # Waits for a save or a deletion of this note.
+        if not await lock_note(session, owner, found.note_id):
+            raise FoundNoteNotFoundError(found.note_id)
+        await self._check_quotes(owner, found)
+        world = await self._one_world(owner, found)
+        note = NoteStore(session, owner, found.note_id, world)
+        await note.mentions(found.mentions)
+        await note.links(found.links)
 
     async def of_note(self, owner: AccountId, note_id: UUID) -> FoundInNote:
         """What was found in a note, leaving out quotes no longer in its text."""

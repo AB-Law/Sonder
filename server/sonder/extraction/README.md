@@ -2,7 +2,8 @@
 
 Turns a note into suggested entities, links and claims. It is in the features
 layer. It holds the queue that AI work waits in, [reading a note](reading.md) and
-[matching names](matching.md). The queue does not run either of them yet.
+[matching names](matching.md). After a save, the queue reads the note, matches
+its names and stores the result.
 
 ## Public functions
 
@@ -21,8 +22,8 @@ Other modules use only [service.py](service.py).
 
 ## Add a task
 
-Write a `NoteTask` ([schemas.py](schemas.py)) and return it from `note_tasks()`
-in [tasks.py](tasks.py). `read` asks the model through the AI gateway and returns
+Write a `NoteTask` ([schemas.py](schemas.py)) and return it from
+`note_tasks(database, settings)` in [tasks.py](tasks.py). `read` asks the model through the AI gateway and returns
 a function that saves the answer. That function must replace what an earlier run
 saved. Notes written before the task are queued by
 [the command](../cli/README.md).
@@ -31,6 +32,7 @@ saved. Notes written before the task are queued by
 
 - [wanting.py](wanting.py): which jobs a note should have.
 - [running.py](running.py): running one job.
+- [linking.py](linking.py): the one task, `read_and_link`.
 - [repository.py](repository.py), [tables.py](tables.py): the `ai_job` table,
   made by migration [issue148](../../migrations/versions/issue148_ai_jobs.py).
 
@@ -53,6 +55,9 @@ saved. Notes written before the task are queued by
 - A job does not say which model it will use. The gateway decides when it calls,
   so withdrawing the cloud opt-in keeps the queued job on this computer, and
   "no AI" cancels it. Text already sent cannot be called back.
+- A note saved while it is read is read again. That is not a failure.
+- Each run uses the account's own models: its local one, and its cloud one if a
+  key is saved.
 - AI jobs run after other background jobs that are ready.
 - `ai_job` rows go with their note, by the database. They are not exported.
 
@@ -60,7 +65,9 @@ saved. Notes written before the task are queued by
 
 [tests/extraction](../../tests/extraction/test_queue.py) covers EXTR-3, EXTR-4,
 PRIV-5 and two accounts; [test_restart.py](../../tests/extraction/test_restart.py)
-a lost job. [Reading a note](reading.md#tests) covers EXTR-1, 2, 5 and 6.
+a lost job, and [test_linking.py](../../tests/extraction/test_linking.py) the
+whole task against pretend models (SAVE-5, EXTR-3, EXTR-4).
+[Reading a note](reading.md#tests) covers EXTR-1, 2, 5 and 6.
 CONN-1 and REVW-3 come with later tasks.
 
 ## Where to look next

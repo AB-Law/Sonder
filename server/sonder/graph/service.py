@@ -16,6 +16,13 @@ from sonder.graph.archive_schemas import (
 from sonder.graph.copying import copy_links
 from sonder.graph.deletion import forget_note
 from sonder.graph.findings import Findings
+from sonder.graph.found_list import (
+    FoundList,
+    FoundLists,
+    FoundPlace,
+    ListedItem,
+    ListedLink,
+)
 from sonder.graph.found_rules import name_key
 from sonder.graph.found_schemas import (
     NAME_LENGTH,
@@ -31,11 +38,18 @@ from sonder.graph.found_schemas import (
     NewAiLink,
     NewMention,
     NoteFindings,
+    NothingRejectedError,
     QuoteNotInNoteError,
     UnknownEntityError,
 )
 from sonder.graph.known_items import KnownItem, KnownItems
 from sonder.graph.maps import NoteMaps
+from sonder.graph.putting_back import (
+    PuttingBack,
+    RemovedItem,
+    RemovedLink,
+    RemovedPlace,
+)
 from sonder.graph.restore import restore_graph_archive
 from sonder.graph.schemas import (
     Backlink,
@@ -73,8 +87,11 @@ __all__ = [
     "FoundAcrossWorldsError",
     "FoundInNote",
     "FoundKind",
+    "FoundList",
+    "FoundLists",
     "FoundMention",
     "FoundNoteNotFoundError",
+    "FoundPlace",
     "GraphArchive",
     "KnownItem",
     "KnownItems",
@@ -86,6 +103,8 @@ __all__ = [
     "LinkNotFoundError",
     "LinkedNoteNotFoundError",
     "Links",
+    "ListedItem",
+    "ListedLink",
     "MapPosition",
     "MentionNotFoundError",
     "NewAiLink",
@@ -93,10 +112,15 @@ __all__ = [
     "NewMention",
     "NoteFindings",
     "NoteMaps",
+    "NothingRejectedError",
     "Origin",
     "OutgoingLink",
     "Place",
+    "PuttingBack",
     "QuoteNotInNoteError",
+    "RemovedItem",
+    "RemovedLink",
+    "RemovedPlace",
     "ReviewState",
     "UnknownEntityError",
     "UnknownParagraphError",
@@ -141,6 +165,9 @@ class Links:
             await self._check_worlds(owner, {row.from_id, row.to_id}, kind)
             row.kind = kind
             # What you change is yours, so reading the note again leaves it.
+            # AI's link was never in the text, so syncing must leave it too.
+            if row.origin == Origin.AI:
+                row.passage_id = None
             row.origin = Origin.YOU
             return to_link(row)
 

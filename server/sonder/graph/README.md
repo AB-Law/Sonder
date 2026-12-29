@@ -63,6 +63,7 @@ on. Only "based on" can join [two worlds](../spaces/separate_worlds.md).
 - Each note has its own map, so the same box can sit elsewhere on another.
   The open note's own box can be placed too.
 - A box never placed has no position: the screen lays it out.
+- The web editor keeps links in step with the text, and leaves AI links alone.
 - Removing a link keeps the box's position, for when the link comes back.
 - A box is saved one at a time, and the last save wins.
 

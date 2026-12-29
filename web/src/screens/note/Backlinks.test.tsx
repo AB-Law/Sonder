@@ -121,3 +121,25 @@ test("a journal page says Journal; another note says how long ago", async () => 
   expect(walk?.textContent).toContain("3 weeks ago");
   expect(walk?.textContent).not.toContain("Journal");
 });
+
+test("a link only AI made is marked, and can be removed", async () => {
+  const fromAi = link("n2", "Rivers", "Ada walked there.");
+  const sent = fakeApi({
+    [NOTE]: note("Ada"),
+    [LINKS]: ok([
+      { ...fromAi, link: { ...fromAi.link, id: "l1", origin: "ai" } },
+    ]),
+    "DELETE /links/l1": { status: 204 },
+  });
+  show();
+  await screen.findByRole("link", { name: "Rivers" });
+  expect(screen.getByText("AI")).toBeDefined();
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "Remove link from Rivers" }),
+  );
+
+  await screen.findByText("Link removed.");
+  expect(screen.getByRole("button", { name: "Undo" })).toBeDefined();
+  expect(sent.some((one) => one.method === "DELETE")).toBe(true);
+});
