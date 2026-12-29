@@ -41,6 +41,10 @@ class OllamaProvider:
     def model(self) -> str:
         return self._model
 
+    @property
+    def price(self) -> None:
+        return None
+
     async def complete(self, prompt: Prompt) -> Reply:
         # trust_env is off so that a proxy setting cannot carry text elsewhere.
         async with httpx2.AsyncClient(

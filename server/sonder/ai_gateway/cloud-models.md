@@ -16,8 +16,8 @@ and the price is from Pydantic's
 [price list](https://github.com/pydantic/genai-prices). Confirm the price before
 relying on it for the spending cap.
 
-Another model of the same company can be chosen. Its name must start like that
-company's names, so that a key pasted into the wrong box is not stored as one.
+Another model of the same company can be chosen if [prices.py](prices.py) has
+its price. Its name must start like that company's names, so that a key pasted into the wrong box is not stored as one.
 
 ## Keys
 
@@ -41,8 +41,7 @@ company's names, so that a key pasted into the wrong box is not stored as one.
 - The company of the first key saved is the one used, until you choose another.
 - No automatic retries: the job queue retries, and each try may cost money.
 - A company that is busy or unreachable counts as unavailable, so a job waits.
-- The monthly cap is stored (5 US dollars) but not enforced yet, and costs are
-  recorded as zero. Both come with the spending cap task.
+- A [monthly cap](spending.md) of 5 US dollars stops cloud calls.
 
 ## Files and tests
 

@@ -5,6 +5,7 @@ from typing import Protocol
 
 from pydantic import BaseModel
 
+from sonder.ai_gateway.prices import Price
 from sonder.ai_gateway.schemas import Frozen, TaskName, Usage
 
 # What every model is told about the text it receives.
@@ -36,6 +37,11 @@ class Provider(Protocol):
     @property
     def model(self) -> str:
         """The name recorded for each call."""
+        ...
+
+    @property
+    def price(self) -> Price | None:
+        """What a call costs. None for a model that costs nothing to call."""
         ...
 
     async def complete(self, prompt: Prompt) -> Reply:

@@ -25,7 +25,8 @@ class AiCallRow(Base):
     __table_args__ = (
         CheckConstraint("place IN ('local', 'cloud')", name="known_place"),
         CheckConstraint(
-            "result IN ('answered', 'invalid_answer', 'failed')", name="known_result"
+            "result IN ('pending', 'answered', 'invalid_answer', 'failed')",
+            name="known_result",
         ),
         Index(None, "owner_id", "created_at"),
     )

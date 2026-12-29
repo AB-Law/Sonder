@@ -16,6 +16,7 @@ from sonder.ai_gateway.service import (
     Place,
     Prompt,
     Reply,
+    StandInProvider,
     Usage,
 )
 from sonder.database.service import Database, sqlalchemy_url
@@ -49,6 +50,7 @@ class Model:
     meanwhile: Callable[[], Awaitable[object]] | None = None
     received: list[Prompt] = field(default_factory=list[Prompt])
     model: str = "stand-in"
+    price = StandInProvider("").price
 
     async def complete(self, prompt: Prompt) -> Reply:
         self.received.append(prompt)

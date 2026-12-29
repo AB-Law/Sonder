@@ -19,11 +19,13 @@ from pydantic_ai.providers.anthropic import AnthropicProvider
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.settings import ModelSettings
 
+from sonder.ai_gateway.prices import MAX_ANSWER_TOKENS, PRICES, Price
 from sonder.ai_gateway.providers import PASSAGES_ARE_DATA, Prompt, Reply
 from sonder.ai_gateway.schemas import (
     Company,
     KeyCheckResult,
     KeyRejectedError,
+    ModelTimeoutError,
     ModelUnavailableError,
     Usage,
 )
@@ -34,7 +36,6 @@ ADDRESSES = {
     Company.OPENAI: "https://api.openai.com/v1",
 }
 TIMEOUT = httpx2.Timeout(600, connect=10)
-MAX_ANSWER_TOKENS = 16_000
 REJECTED_KEY = frozenset({401, 403})
 NOT_FOUND = 404
 BUSY = 429
@@ -65,6 +66,10 @@ class CloudProvider:
     @property
     def model(self) -> str:
         return self._model
+
+    @property
+    def price(self) -> Price | None:
+        return PRICES.get(self._model)
 
     async def complete(self, prompt: Prompt) -> Reply:
         async with self._http() as http:
@@ -154,8 +159,11 @@ def _plain_errors() -> Generator[None]:
         if error.status_code == BUSY or error.status_code >= SERVER_ERRORS:
             raise ModelUnavailableError from None
         raise
-    except ModelAPIError:
+    except ModelAPIError as error:
         # No reply at all: the network is down or the request timed out.
+        timeouts = (anthropic.APITimeoutError, openai.APITimeoutError)
+        if isinstance(error.__cause__, timeouts):
+            raise ModelTimeoutError from None
         raise ModelUnavailableError from None
 
 

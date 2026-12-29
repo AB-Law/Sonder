@@ -91,7 +91,9 @@ def run(two_accounts: Settings) -> Callable[[Work], None]:
             database = Database(two_accounts.database_url)
             try:
                 async with database.transaction() as session:
-                    await session.execute(text("TRUNCATE object, ai_call CASCADE"))
+                    await session.execute(
+                        text("TRUNCATE object, ai_call, ai_setting CASCADE")
+                    )
                 local = StandInProvider("stand-in-local", ANSWER)
                 cloud = StandInProvider("stand-in-cloud", ANSWER)
                 await work(Setup(database, local, cloud))
@@ -234,6 +236,7 @@ class Broken:
     """Fails, quoting what it was sent, as a real library might."""
 
     model = "broken"
+    price = StandInProvider("").price
 
     async def complete(self, prompt: Prompt) -> Reply:
         raise RuntimeError(f"cannot send {prompt.texts}")
