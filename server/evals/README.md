@@ -15,8 +15,7 @@ a throwaway database, with [the local model](../sonder/ai_gateway/local-model.md
 It also scores [related notes](../sonder/extraction/relating.md), with `bge-m3`.
 `MODEL=search` (SRCH-2) needs `bge-m3`: 80% of [the searches](notes/searches.json)
 must have their note in the first five results. `make check` skips these, and
-the [other real models](comparing.md). There are also
-[bigger sets and a rebuild check](sets.md).
+the [other real models](comparing.md) and [bigger sets and a rebuild](sets.md).
 ## Targets
 
 | Target | How it is counted |
