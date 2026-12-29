@@ -93,7 +93,7 @@ export function SplitDialog({ spaceId, notes, onSplit, onClose }: Props) {
         This space shares these with your other notes. Choose what happens to
         each, then it can be kept separate.
       </p>
-      <ul className="max-h-[50vh] overflow-y-auto">
+      <ul className="max-h-[50vh] overflow-y-auto px-1">
         {listed.map((note) => (
           <Row
             key={note.id}
