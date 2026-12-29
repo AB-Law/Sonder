@@ -69,6 +69,10 @@ class PretendModel:
             return self.scripted.pop(0)
         if task == "read_note":
             return _read(passages, self.forgets)
+        if task == "check_ideas":
+            # This reviewer is happy with every idea it could be shown.
+            ideas = [name for name, kind in NAMES.items() if kind == "idea"]
+            return json.dumps({"keep": ideas})
         answers = {
             "relate_notes": _connect,
             "find_connections": _connect,

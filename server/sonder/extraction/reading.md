@@ -22,11 +22,14 @@ It raises `NoteNotFoundError`, `NoteChangedError` or a `GatewayError`.
 
 ## Rules that must stay true
 
-1. A model can only answer with items and links.
+1. A model can only answer with items, links and which ideas to keep.
 2. A reading of an older version of a note is thrown away.
 
 ## Decisions
 
+- If a reading suggests any idea, a second request reviews the ideas and drops
+  the weak ones, with the links that used them. It can only drop. It is a call
+  that is counted against the monthly limit.
 - A quote must match one paragraph exactly, capitals and all.
 - A link also needs a real quote, and both ends must be kept items.
 - A broken or half answer is tried once more. The gateway records both tries,

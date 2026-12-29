@@ -18,8 +18,9 @@ from sonder.notes.service import (
     every_note_id,
 )
 
-# A note is read, its names matched and it is compared with a few others.
-_CALLS = 4
+# A note is read, its ideas checked, its names matched and it is compared with a
+# few others.
+_CALLS = 5
 # What the instructions and the other side of a comparison add to a call.
 _EXTRA_TOKENS = 1_000
 _ANSWER_TOKENS = 400
