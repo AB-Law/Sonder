@@ -40,7 +40,10 @@ _WRAPS: Mapping[str, tuple[str, str]] = {
 _ORDER = tuple(_WRAPS)
 _HEADINGS = range(1, 7)
 
-_SPECIAL = re.compile(r"[\\`*\[\]<>~]|(?<![^\W_])_|_(?![^\W_])")
+# An `&` only counts where it would be read as a code, such as `&amp;`.
+_SPECIAL = re.compile(r"[\\`*\[\]<>~]|&(?=#?\w+;)|(?<![^\W_])_|_(?![^\W_])")
+# Markdown drops such signs from the end of a heading.
+_CLOSING = re.compile(r"(^|\s)(#+)$")
 # What would turn the start of a line into a heading, list, quote or rule.
 _LINE_START = re.compile(r"^(\s*)(#{1,6}(?=\s|$)|[-+=|]|\d{1,9}(?=[.)](\s|$)))")
 
@@ -84,7 +87,7 @@ def _paragraph(node: Node, _image: ImageLink) -> str:
 def _heading(node: Node, _image: ImageLink) -> str:
     level = node.attr("level")
     marks = "#" * (level if isinstance(level, int) and level in _HEADINGS else 1)
-    words = _inline(node).replace("\\\n", " ")
+    words = _CLOSING.sub(r"\1\\\2", _inline(node).replace("\\\n", " "))
     return f"{marks} {words}" if words else ""
 
 
@@ -116,11 +119,29 @@ def _picture(node: Node, image: ImageLink) -> str:
 
 
 def _item(marker: str, node: Node, image: ImageLink) -> str:
-    first, *rest = _blocks(node.content, image, between="\n").split("\n")
+    first, *rest = _inside_item(node, image).split("\n")
     indent = " " * len(marker.split("[", maxsplit=1)[0])
     lines = [f"{marker}{first}".rstrip()]
     lines += [f"{indent}{line}" if line else "" for line in rest]
     return "\n".join(lines)
+
+
+def _inside_item(item: Node, image: ImageLink) -> str:
+    """A list goes on the next line. Anything else needs a blank line before it."""
+    written = ""
+    for child in item.content:
+        part = _block(child, image)
+        if part:
+            gap = "\n" if _may_follow_at_once(child) else "\n\n"
+            written += f"{gap}{part}" if written else part
+    return written
+
+
+def _may_follow_at_once(node: Node) -> bool:
+    """Whether Markdown sees the list start without a blank line."""
+    if node.type == "orderedList":
+        return node.attr("start") in (None, 1)
+    return node.type in ("bulletList", "taskList")
 
 
 def _bullets(node: Node, image: ImageLink) -> str:
