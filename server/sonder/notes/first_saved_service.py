@@ -1,14 +1,15 @@
-"""Public: when words that are in a note were first saved in it."""
+"""Public: the day words that are in a note were first saved in it."""
 
 from collections.abc import Collection
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from sonder.accounts.service import AccountId
+from sonder.accounts.service import AccountId, Accounts
 from sonder.database.service import Database
+from sonder.notes.journal_day import day_in
 from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.tables import ObjectRow, ObjectVersionRow
 
@@ -21,17 +22,21 @@ class FirstSaved:
 
     def __init__(self, database: Database) -> None:
         self._database = database
+        self._accounts = Accounts(database)
 
-    async def of(
+    async def days(
         self, owner: AccountId, note_id: UUID, words: Collection[str]
-    ) -> dict[str, datetime]:
-        """For each of these, the time of the oldest version of the note with it
-        inside one paragraph. Words that no version has are left out.
+    ) -> dict[str, date]:
+        """For each of these, the day of the oldest version of the note with it
+        inside one paragraph, in the owner's time zone, or UTC if none is saved.
+        Words that no version has are left out.
         """
         if not words:
             return {}
+        zone = (await self._accounts.preferences(owner)).time_zone or "UTC"
         async with self._database.transaction() as session:
-            return await _search(session, owner, note_id, set(words))
+            found = await _search(session, owner, note_id, set(words))
+        return {one: day_in(zone, saved_at) for one, saved_at in found.items()}
 
 
 async def _search(

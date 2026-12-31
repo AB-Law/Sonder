@@ -25,7 +25,7 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 [Search](../search/README.md) uses `NoteTextSearch.matches`. `NoteReferences` gives other
 modules `names`, `paragraph_texts`, `edit_times`, `journal_notes` and
 `inbox_notes` for note IDs. A note's name is its first paragraph with words, cut
-at 200 characters. `FirstSaved` says when words were first saved in a note. Export reads with `read_notes_archive`, import uses `restore_notes_archive`.
+at 200 characters. `FirstSaved` gives the day words were first saved in a note. Export reads with `read_notes_archive`, import uses `restore_notes_archive`.
 [Spaces](../spaces/README.md) uses `lock_note`, `ensure_note_types`,
 `NoteTypes.all` and `NoteList.summaries` (type and first lines of chosen notes).
 `owner` is the signed-in `AccountId`. A refusal raises `NoteError`, changes nothing.

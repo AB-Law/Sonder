@@ -1,4 +1,4 @@
-"""When words were first saved in a note."""
+"""The day words were first saved in a note."""
 
 import asyncio
 from datetime import UTC, datetime, timedelta
@@ -62,11 +62,14 @@ def test_words_are_dated_by_the_first_version_that_has_them(run: Run) -> None:
     async def work(notes: Notes, database: Database) -> None:
         note, year_ago, last_week = await _three_versions(notes, database)
 
-        found = await FirstSaved(database).of(
+        found = await FirstSaved(database).days(
             OWNER, note, ["Leeds is grim.", "I love it.", "never written"]
         )
 
-        assert found == {"Leeds is grim.": year_ago, "I love it.": last_week}
+        assert found == {
+            "Leeds is grim.": year_ago.date(),
+            "I love it.": last_week.date(),
+        }
 
     run(work)
 
@@ -75,6 +78,6 @@ def test_another_account_learns_nothing(run: Run) -> None:
     async def work(notes: Notes, database: Database) -> None:
         note, _, _ = await _three_versions(notes, database)
 
-        assert await FirstSaved(database).of(OTHER, note, ["Leeds is grim."]) == {}
+        assert await FirstSaved(database).days(OTHER, note, ["Leeds is grim."]) == {}
 
     run(work)

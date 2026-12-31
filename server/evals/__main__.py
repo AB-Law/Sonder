@@ -24,6 +24,7 @@ from evals.scoring import UnknownNoteError, score
 from evals.searching import LEAST_FOUND, found_share, read_places, search_report
 from evals.sets import NoteSet, load_set
 from evals.throwaway import empty_database, migrate
+from evals.topic_views import score_topic_views
 from sonder.ai_gateway.service import AccountModels, Embedder, GatewayError
 from sonder.assistant.answer_schemas import AskRefusedError
 from sonder.database.service import Database
@@ -31,6 +32,7 @@ from sonder.settings import Settings
 
 SEARCH = "search"
 ASSISTANT = "assistant"
+VIEWS = "views"
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -39,10 +41,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument(
         "--model",
-        choices=[*StandIn, *REAL, SEARCH, ASSISTANT],
+        choices=[*StandIn, *REAL, SEARCH, ASSISTANT, VIEWS],
         help=f"a pretend model, {LOCAL!r} for yours, another real one, or "
         f"{SEARCH!r} to score search by meaning, {ASSISTANT!r} to score answers "
-        "with quotes (all but pretend need `make db`)",
+        "with quotes, {VIEWS!r} for views on a topic by date (all but pretend need "
+        "`make db`)",
     )
     source.add_argument("--answers", type=Path, help="a JSON file of answers")
     add_options(parser)
@@ -75,6 +78,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
     if options.model == ASSISTANT:
         # The questions were written for the sample notes.
         return _score_asking(load_set(NoteSet.SAMPLE))
+    if options.model == VIEWS:
+        return score_topic_views()
     samples = load_set(chosen_set, kept_aside=options.kept_aside)
     try:
         answers = _answers(samples, options)
