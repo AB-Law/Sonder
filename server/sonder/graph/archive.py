@@ -19,6 +19,7 @@ from sonder.graph.archive_schemas import (
     GraphArchive,
 )
 from sonder.graph.connection_archive import read_connections
+from sonder.graph.contradiction_archive import read_contradictions
 from sonder.graph.found_schemas import Decision, FoundKind
 from sonder.graph.schemas import MapPosition
 from sonder.graph.stated_view_archive import read_views
@@ -41,6 +42,7 @@ async def read_graph_archive(session: AsyncSession, owner: AccountId) -> GraphAr
     return GraphArchive(
         connections=await read_connections(session, owner),
         views=await read_views(session, owner),
+        contradictions=await read_contradictions(session, owner),
         links=tuple(
             ArchivedLink(
                 **to_link(row).model_dump(),

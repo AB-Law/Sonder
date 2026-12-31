@@ -6,6 +6,11 @@ from uuid import UUID
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph.connection_service import Connections, NewConnection, Side
+from sonder.graph.contradiction_service import (
+    Contradictions,
+    Line,
+    NewContradiction,
+)
 from sonder.graph.service import (
     Findings,
     FoundKind,
@@ -74,6 +79,27 @@ def add_view(settings: Settings, note: str, paragraph: str) -> None:
         async with database.transaction() as session:
             await StatedViews(database).store_in(
                 session, AccountId(1), UUID(note), (view,)
+            )
+        await database.close()
+
+    asyncio.run(main())
+
+
+def add_contradiction(
+    settings: Settings, one: tuple[str, str], other: tuple[str, str]
+) -> None:
+    """A possible contradiction, each side a note and one of its paragraphs."""
+
+    async def main() -> None:
+        database = Database(settings.database_url)
+        here, there = (
+            Line(note_id=UUID(note), passage_id=UUID(paragraph), quote="note")
+            for note, paragraph in (one, other)
+        )
+        found = NewContradiction(here=here, there=there, reason="Both cannot be.")
+        async with database.transaction() as session:
+            await Contradictions(database).store_in(
+                session, AccountId(1), here.note_id, (), (found,)
             )
         await database.close()
 

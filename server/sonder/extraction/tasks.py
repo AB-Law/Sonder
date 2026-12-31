@@ -5,6 +5,7 @@ import httpx2
 from sonder.ai_gateway.service import AccountModels
 from sonder.database.service import Database
 from sonder.extraction.connecting import FindConnections
+from sonder.extraction.contradicting import FindContradictions
 from sonder.extraction.embedding import EmbedNote
 from sonder.extraction.linking import ReadAndLink
 from sonder.extraction.relating import RelateNotes
@@ -27,6 +28,8 @@ def note_tasks(
         RelateNotes(database, models),
         # It goes by the topics the first one found.
         FindViews(database, models),
+        # It goes by the numbers the second one kept.
+        FindContradictions(database, models),
         # Last: it goes by what the others found.
         FindConnections(database, models),
     )

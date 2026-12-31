@@ -15,6 +15,7 @@ const LABELS = new Map([
   ["relate_notes", "Related notes: "],
   ["find_connections", "Connections: "],
   ["find_views", "Your views: "],
+  ["find_contradictions", "Contradictions: "],
 ]);
 
 // A first run over a whole library can queue thousands.

@@ -2,7 +2,8 @@
 
 Part of the [writing screen](README.md), and of the daily page's editor. Typing
 @ links another note, following the
-[links design](../../../../docs/design/screens/links/links.html).
+[links design](../../../../docs/design/screens/links/links.html). A web address
+typed or pasted is a link too: see [web links](web-links.md).
 
 ## The files
 

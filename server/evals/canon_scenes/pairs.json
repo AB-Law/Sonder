@@ -1,0 +1,14 @@
+{
+  "pairs": [
+    { "clashes": true, "first": "By the first frost the minister was dead, and nobody at court said his name.", "second": "“Keep walking,” the minister said, and the column moved on." },
+    { "clashes": true, "first": "Mara has never once left the island of Gull Rock in her whole life.", "second": "Mara remembered the summers she spent selling fish in the city markets." },
+    { "clashes": true, "first": "The only bridge over the Ash river burned down before the war began.", "second": "On the last day of the war they marched across the Ash river bridge." },
+    { "clashes": true, "first": "Tomas was born blind and has never seen the colour of the sea.", "second": "Tomas watched the green sea and counted the sails on the horizon." },
+    { "clashes": true, "first": "Commander Osei is an only child, raised alone on the orbital farm.", "second": "Osei's younger brother met him at the docking ring with a crooked grin." },
+    { "clashes": false, "first": "Lena was a child of eight when the harbour first froze over.", "second": "Lena, now a grandmother, told the children about the frozen harbour." },
+    { "clashes": false, "first": "The harbourmaster swore to the council that the lamp had gone out that night.", "second": "Mara kept the lamp burning all through the night of the wreck." },
+    { "clashes": false, "first": "The library of Hollin keeps its oldest maps in the north tower.", "second": "The south tower of Hollin has been locked since the winter fever." },
+    { "clashes": false, "first": "Ivo could not abide the taste of salt fish as a young man.", "second": "Years at sea taught Ivo to love salt fish more than anything." },
+    { "clashes": false, "first": "Everyone in the village believed the old king had drowned at sea.", "second": "Far to the north, the old king mended nets under another name." }
+  ]
+}
