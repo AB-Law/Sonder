@@ -1,5 +1,6 @@
 """Home over 5,000 made-up notes answers in under half a second."""
 
+import gc
 import json
 import time
 from collections.abc import Iterator
@@ -90,6 +91,8 @@ def test_home_over_5000_notes_is_quick(client: TestClient) -> None:
     sent = {"theme": "system", "time_zone": "Asia/Kolkata"}
     assert client.put("/preferences", json=sent).is_success
 
+    # So that the clock does not pay for the thousands of rows made above.
+    gc.collect()
     started = time.perf_counter()
     reply = client.get("/home")
     took = time.perf_counter() - started
