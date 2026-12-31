@@ -2,7 +2,15 @@
 
 from uuid import uuid4
 
-from sonder.graph.near_walk import MOST_NOTES, Edge, Reached, drawn, page, walk
+from sonder.graph.near_walk import (
+    MOST_NOTES,
+    Edge,
+    Reached,
+    drawn,
+    only,
+    page,
+    walk,
+)
 
 HOME, STORY = "home", "story"
 
@@ -78,3 +86,13 @@ def test_pages_hold_at_most_500_and_every_note_two_away_stays_joined() -> None:
     assert note(1) in order(second.notes)
     everything = set(order(first.notes)) | set(order(second.notes))
     assert everything == set(there)
+
+
+def test_a_match_beyond_the_first_500_is_on_the_first_page_once_filtered() -> None:
+    edges = [edge(0, number) for number in range(1, 700)]
+    ranked = walk(note(0), edges, worlds(*range(700)))
+
+    kept = page(note(0), only(ranked, {note(650)}), 0)
+
+    assert [one.note_id for one in kept.notes] == [note(0), note(650)]
+    assert kept.next is None

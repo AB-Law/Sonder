@@ -95,6 +95,18 @@ def _ranked(
     ]
 
 
+def only(ranked: tuple[Reached, ...], wanted: Collection[Key]) -> tuple[Reached, ...]:
+    """The wanted notes, in the same order.
+
+    One whose way in is not wanted comes on its own, joined to nothing.
+    """
+    return tuple(
+        Reached(one.note_id, one.steps, one.via if one.via in wanted else None)
+        for one in ranked
+        if one.note_id in wanted
+    )
+
+
 def page(centre: Key, ranked: tuple[Reached, ...], after: int) -> Page:
     """The notes from place `after` on that fit in one drawing.
 

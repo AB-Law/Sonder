@@ -42,12 +42,6 @@
   overflow-wrap: anywhere;
 }
 
-.explore-bar {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-}
-
 .explore-tool {
   min-width: 36px;
   min-height: 36px;
@@ -58,16 +52,6 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-}
-
-.explore-tool[aria-pressed="true"] {
-  background: var(--color-selected);
-  color: var(--color-accent);
-}
-
-.explore-tool:disabled {
-  color: var(--color-quiet);
-  cursor: default;
 }
 
 .explore-more {
@@ -146,10 +130,6 @@
 
   .explore-top h1 {
     font-size: 23px;
-  }
-
-  .explore-bar {
-    margin-left: 0;
   }
 
   .explore-tool {

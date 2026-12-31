@@ -1,0 +1,93 @@
+/* Search and filters above a graph, after docs/design/screens/graph/graph.css. */
+.graph-bar,
+.graph-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 14px;
+}
+
+.graph-find input,
+.graph-filters select {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+.graph-find input {
+  width: 232px;
+}
+
+.graph-views {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.graph-tool {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-page);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.graph-tool[aria-pressed="true"],
+.graph-tool[aria-expanded="true"] {
+  background: var(--color-selected);
+  color: var(--color-accent);
+}
+
+.graph-tool:disabled {
+  color: var(--color-quiet);
+  cursor: default;
+}
+
+.graph-filters {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--color-panel);
+}
+
+.graph-filters label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.graph-filters select {
+  max-width: 220px;
+}
+
+@media (max-width: 720px) {
+  .graph-find {
+    flex: 1 1 100%;
+  }
+
+  .graph-find input {
+    width: 100%;
+  }
+
+  .graph-find input,
+  .graph-filters select,
+  .graph-tool {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .graph-filters select {
+    max-width: 150px;
+  }
+
+  .graph-views {
+    margin-left: 0;
+  }
+}

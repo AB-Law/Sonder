@@ -108,7 +108,7 @@ def test_another_account_cannot_read_it(me: TestClient, them: TestClient) -> Non
     assert names(near(them, written(them, "Theirs"))) == ["Theirs"]
 
 
-def _relate(settings: Settings, here: str, there: str) -> None:
+def relate(settings: Settings, here: str, there: str) -> None:
     """Stands in for AI having compared the two notes."""
 
     async def store() -> None:
@@ -140,7 +140,7 @@ def test_your_links_go_first_and_a_rejected_ai_link_is_gone(
     centre = written(me, "The river")
     by_ai = written(me, "A buried river")
     by_you = written(me, "Yours")
-    _relate(settings, centre, by_ai)
+    relate(settings, centre, by_ai)
     linked(me, centre, by_you)
 
     graph = near(me, centre)
