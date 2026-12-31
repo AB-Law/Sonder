@@ -56,7 +56,10 @@ async function link(page: Page, from: string, to: string) {
   expect(made.ok()).toBe(true);
 }
 
-/** Gives the note a type, making the type if the account has none so named. */
+/**
+ * Gives the note a type, making the type if the account has none so named.
+ * Other tests make their own types, so these names must be no other test's.
+ */
 async function giveType(page: Page, note: string, name: string) {
   await page.request.post("/api/note-types", {
     data: { type_id: crypto.randomUUID(), name },
@@ -86,10 +89,10 @@ async function listSaysTheSame(page: Page, panel: Locator) {
   // The list says the same.
   await page.keyboard.press("l");
   const list = page.getByRole("list", { name: "Notes and links" });
-  await expect(list).toContainText("Idea");
-  await expect(list).toContainText("Book");
-  await expect(list).toContainText("Id");
-  await expect(list).toContainText("Bo");
+  await expect(list).toContainText("Theory");
+  await expect(list).toContainText("Atlas");
+  await expect(list).toContainText("Th");
+  await expect(list).toContainText("At");
   await expect(list).toContainText("AI causes");
   await expect(list).toContainText("· yours");
   await list
@@ -100,7 +103,7 @@ async function listSaysTheSame(page: Page, panel: Locator) {
 }
 
 /**
- * An Idea with three links: yours from a sentence, yours to a Book, and one
+ * A Theory with three links: yours from a sentence, yours to an Atlas, and one
  * made as AI's.
  */
 async function threeLinks(page: Page) {
@@ -122,8 +125,8 @@ async function threeLinks(page: Page) {
   expect(inText.ok()).toBe(true);
   const plain = await createNote(page, `Old map ${stamp}`);
   await link(page, middle, plain);
-  await giveType(page, middle, "Idea");
-  await giveType(page, plain, "Book");
+  await giveType(page, middle, "Theory");
+  await giveType(page, plain, "Atlas");
   neighbours("fill", middle, 1);
 
   return { stamp, words, middle, written };
@@ -142,10 +145,10 @@ test("GRPH-2, 4 and 5: links and types are told apart and opened", async ({
   // Told apart by letters and shape, not colour.
   const marks = page.locator(".graph-dot .type-mark");
   await expect(marks).toHaveCount(4);
-  const idea = page.getByRole("button", { name: `Rivers ${stamp}, Idea` });
-  const book = page.getByRole("button", { name: `Old map ${stamp}, Book` });
-  await expect(idea).toContainText("Id");
-  await expect(book).toContainText("Bo");
+  const idea = page.getByRole("button", { name: `Rivers ${stamp}, Theory` });
+  const book = page.getByRole("button", { name: `Old map ${stamp}, Atlas` });
+  await expect(idea).toContainText("Th");
+  await expect(book).toContainText("At");
   const shape = (dot: typeof idea) =>
     dot.locator(".type-mark").getAttribute("class");
   expect(await shape(idea)).not.toBe(await shape(book));
