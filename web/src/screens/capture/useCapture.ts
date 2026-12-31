@@ -2,7 +2,7 @@
  * The thought being written. It stays while the box is closed, so cancelling or
  * a failed save loses no words.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { NewNote } from "../../api/client";
 import { asNote, sendThought, type Reply } from "./captureApi";
@@ -14,11 +14,29 @@ interface Unsent {
   note: NewNote;
 }
 
+function warn(event: BeforeUnloadEvent) {
+  event.preventDefault();
+}
+
+/** Has the browser ask before closing the window would lose the words. */
+function useLeaveWarning(waiting: boolean) {
+  useEffect(() => {
+    if (!waiting) {
+      return;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+    };
+  }, [waiting]);
+}
+
 export function useCapture(onSaved: () => void) {
   const [words, setWords] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const unsent = useRef<Unsent | null>(null);
   const sending = useRef(false);
+  useLeaveWarning(words.trim() !== "");
 
   function write(next: string) {
     setWords(next);

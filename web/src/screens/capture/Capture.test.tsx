@@ -169,3 +169,27 @@ test("the C key can be turned off, and stays off", () => {
 
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+
+/** True if the browser would ask before closing the window now. */
+function asksBeforeClosing() {
+  const leave = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(leave);
+  return leave.defaultPrevented;
+}
+
+test("closing the window asks first while words are unsaved", async () => {
+  fakeApi({ "POST /inbox": STORED });
+  render(<Captured />);
+  openBox();
+  expect(asksBeforeClosing()).toBe(false);
+  write("Not yet stored");
+  expect(asksBeforeClosing()).toBe(true);
+
+  pressSave();
+  await screen.findByText("Saved to the Inbox");
+
+  // The warning is taken away just after the message appears.
+  await vi.waitFor(() => {
+    expect(asksBeforeClosing()).toBe(false);
+  });
+});
