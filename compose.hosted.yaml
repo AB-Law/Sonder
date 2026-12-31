@@ -1,0 +1,88 @@
+# Sonder on a server, for invited people. It is laid over compose.yaml, never
+# used alone: see hosting/README.md. Only Caddy can be reached from outside.
+
+# Starts again after a crash or a restart, with logs that cannot fill the disk.
+x-kept: &kept
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+# Every part of the server. There is no default password: without one of its
+# own, nothing starts.
+x-server-settings: &server-settings
+  SONDER_DATABASE_URL: postgresql://sonder:${SONDER_DB_PASSWORD:?Set SONDER_DB_PASSWORD in .env}@db:5432/sonder
+  SONDER_HOSTED: "true"
+  SONDER_SECURE_COOKIE: "true"
+
+x-database-login: &database-login
+  PGPASSWORD: ${SONDER_DB_PASSWORD:?Set SONDER_DB_PASSWORD in .env}
+
+services:
+  db:
+    <<: *kept
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${SONDER_DB_PASSWORD:?Set SONDER_DB_PASSWORD in .env}
+
+  migrate:
+    environment: *server-settings
+
+  api:
+    <<: *kept
+    ports: !reset []
+    environment: *server-settings
+
+  worker:
+    <<: *kept
+    environment: *server-settings
+
+  web:
+    <<: *kept
+    ports: !reset []
+
+  # Gets and renews the certificate by itself, and passes requests on.
+  caddy:
+    <<: *kept
+    image: caddy:2.11-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SONDER_DOMAIN: ${SONDER_DOMAIN:?Set SONDER_DOMAIN in .env}
+    volumes:
+      - ./hosting/Caddyfile:/etc/caddy/Caddyfile:ro
+      # The certificates.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_started
+
+  backup:
+    environment: *database-login
+
+  restore:
+    environment: *database-login
+
+  # Encrypts a backup and keeps it somewhere else. See hosting/offsite.sh.
+  offsite:
+    image: restic/restic:0.20.0
+    profiles: ["tools"]
+    environment:
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      SONDER_BACKUP_DAYS: ${SONDER_BACKUP_DAYS:-30}
+    volumes:
+      - ${SONDER_BACKUP_DIR:-./backups}:/backups
+      - ./hosting/offsite.sh:/offsite.sh:ro
+    entrypoint: ["sh", "/offsite.sh"]
+
+volumes:
+  caddy-data:
+  caddy-config:
