@@ -23,6 +23,14 @@ dialog.addEventListener("close", () => {
   dialog.querySelector("form").reset();
 });
 
+const finding = document.querySelector("#find-views");
+finding.addEventListener("change", () => {
+  announce(finding.checked ? "Finding your views is on." : "Finding your views is off.");
+});
+document.addEventListener("statechange", ({ detail }) => {
+  finding.checked = detail !== "views-off";
+});
+
 document.querySelector("#cap").addEventListener("submit", (event) => {
   event.preventDefault();
   announce("Limit saved.");

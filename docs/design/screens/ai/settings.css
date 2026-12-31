@@ -82,6 +82,20 @@ progress::-moz-progress-bar {
   background: var(--accent);
 }
 
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+
+.switch-row input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
 /* Your own model: one field to a line. */
 .own {
   display: grid;

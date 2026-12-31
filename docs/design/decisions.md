@@ -73,3 +73,4 @@ Part of [Screen designs](README.md).
   after another in your own words. No date is made up. Ordering uses a form,
   never dragging, and a circle is refused. Events placed by another move with it.
 - **Assistant (proposed, #262):** see [its page](screens/assistant/README.md).
+- **Your views over time (proposed, #272):** see [its page](screens/views/README.md).
