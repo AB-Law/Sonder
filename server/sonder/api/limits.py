@@ -50,7 +50,7 @@ def require_room(storage: Storage) -> Callable[[Request], Awaitable[None]]:
     return check
 
 
-async def storage_full(_request: Request, error: Exception) -> JSONResponse:
+def storage_full(_request: Request, error: Exception) -> JSONResponse:
     if not isinstance(error, StorageFullError):
         raise error
     code = status.HTTP_507_INSUFFICIENT_STORAGE
