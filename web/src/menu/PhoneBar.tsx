@@ -2,6 +2,7 @@ import { captureKeys, type CaptureControl } from "./captureControl";
 import { MenuIcon } from "./MenuIcon";
 import { PlaceLink } from "./PlaceLink";
 import {
+  ASSISTANT,
   HOME,
   INBOX,
   LIBRARY,
@@ -46,7 +47,7 @@ export function PhoneBar({ current, capture }: Props) {
           type="button"
           aria-expanded={open}
           aria-current={
-            [HOME, LIBRARY, SPACES, REVIEW, SETTINGS].some(
+            [HOME, LIBRARY, SPACES, REVIEW, ASSISTANT, SETTINGS].some(
               ({ id }) => id === current,
             )
               ? "true"
@@ -63,6 +64,7 @@ export function PhoneBar({ current, capture }: Props) {
             <PlaceLink place={LIBRARY} current={current} onFollow={close} />
             <PlaceLink place={SPACES} current={current} onFollow={close} />
             <PlaceLink place={REVIEW} current={current} onFollow={close} />
+            <PlaceLink place={ASSISTANT} current={current} onFollow={close} />
             <PlaceLink place={SETTINGS} current={current} onFollow={close} />
           </div>
         )}

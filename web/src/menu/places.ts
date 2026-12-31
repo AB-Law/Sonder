@@ -10,6 +10,7 @@ export type PlaceId =
   | "spaces"
   | "review"
   | "search"
+  | "assistant"
   | "settings";
 
 export interface Place {
@@ -44,6 +45,11 @@ export const SEARCH: Place = {
   address: "/#search",
   keys: { shown: "Ctrl K", told: "Control+K Meta+K" },
 };
+export const ASSISTANT: Place = {
+  id: "assistant",
+  name: "Assistant",
+  address: "/#assistant",
+};
 export const SETTINGS: Place = {
   id: "settings",
   name: "Settings",
@@ -63,7 +69,7 @@ export function placeOf(path: string, hash: string): PlaceId | null {
   if (/^#preferences($|\/)/.test(hash)) {
     return "settings";
   }
-  const whole = [SEARCH, INBOX, REVIEW].find(
+  const whole = [SEARCH, INBOX, REVIEW, ASSISTANT].find(
     ({ address }) => address === `/${hash}`,
   );
   if (whole) {
