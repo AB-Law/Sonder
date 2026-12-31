@@ -1,0 +1,114 @@
+{
+ "pairs": [
+  {
+   "topic": "Leeds",
+   "first": {
+    "day": "2025-03-10",
+    "text": "I think Leeds is the best place I have ever lived."
+   },
+   "second": {
+    "day": "2026-03-12",
+    "text": "I think Leeds is a tiring place to live now."
+   }
+  },
+  {
+   "topic": "Priya",
+   "first": {
+    "day": "2025-03-10",
+    "text": "I think Priya is the most careful person on the allotment."
+   },
+   "second": {
+    "day": "2026-03-12",
+    "text": "I think Priya rushes things and misses details."
+   }
+  },
+  {
+   "topic": "sourdough",
+   "first": {
+    "day": "2025-03-10",
+    "text": "I think baking sourdough is a waste of a whole weekend."
+   },
+   "second": {
+    "day": "2026-03-12",
+    "text": "I think sourdough is the most calming thing I do."
+   }
+  },
+  {
+   "topic": "running",
+   "first": {
+    "day": "2025-03-10",
+    "text": "I believe running every morning is what keeps me well."
+   },
+   "second": {
+    "day": "2026-03-12",
+    "text": "I believe running every morning does my knees more harm than good."
+   }
+  },
+  {
+   "topic": "remote work",
+   "first": {
+    "day": "2025-03-10",
+    "text": "In my view remote work is lonely and bad for me."
+   },
+   "second": {
+    "day": "2026-03-12",
+    "text": "In my view remote work is the only way I get anything done."
+   }
+  },
+  {
+   "topic": "Tom",
+   "first": {
+    "day": "2025-03-10",
+    "text": "I think Tom is hopeless at keeping promises."
+   },
+   "second": {
+    "day": "2026-03-12",
+    "text": "I think Tom is the one friend who always follows through."
+   }
+  },
+  {
+   "topic": "Middlemarch",
+   "first": {
+    "day": "2025-03-10",
+    "text": "I think Middlemarch is dull and far too long."
+   },
+   "second": {
+    "day": "2026-03-12",
+    "text": "I think Middlemarch is the best novel I have read."
+   }
+  },
+  {
+   "topic": "meditation",
+   "first": {
+    "day": "2025-03-10",
+    "text": "I doubt meditation does anything for me at all."
+   },
+   "second": {
+    "day": "2026-03-12",
+    "text": "I am now sure meditation is why I sleep better."
+   }
+  },
+  {
+   "topic": "Sheffield",
+   "first": {
+    "day": "2025-03-10",
+    "text": "My view is that Sheffield is grey and unfriendly."
+   },
+   "second": {
+    "day": "2026-03-12",
+    "text": "My view is that Sheffield is the warmest city I know."
+   }
+  },
+  {
+   "topic": "chess",
+   "first": {
+    "day": "2025-03-10",
+    "text": "I think chess is a cold game that I will never enjoy."
+   },
+   "second": {
+    "day": "2026-03-12",
+    "text": "I think chess is a lovely way to spend an evening with someone."
+   }
+  }
+ ]
+}
