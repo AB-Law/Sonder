@@ -12,7 +12,7 @@ export function NoteStatusRow({ noteId }: { noteId: string }) {
   if (state.kind === "failed") {
     return (
       <p className="note-column note-status" role="alert">
-        The status did not load.
+        The status did not load.{" "}
         <button type="button" className="note-tool" onClick={retry}>
           Try again
         </button>

@@ -11,7 +11,8 @@ typed or pasted is a link too: see [web links](web-links.md).
   [useLinkPicker.ts](useLinkPicker.ts) holds its state,
   [usePickerKeys.ts](usePickerKeys.ts) its keys,
   [useTargets.ts](useTargets.ts) and [linkChoices.ts](linkChoices.ts) its rows,
-  [ChoiceLabel.tsx](ChoiceLabel.tsx) what each says.
+  [ChoiceLabel.tsx](ChoiceLabel.tsx) what each says. 
+  [ChoiceList.tsx](ChoiceList.tsx) draws the rows, here and on the map.
 - [linkQuery.ts](linkQuery.ts): what counts as asking for a link.
 - [noteLink.ts](noteLink.ts) and [NoteLinkView.tsx](NoteLinkView.tsx): the link
   in the text. [linkNames.ts](linkNames.ts) holds current names.
