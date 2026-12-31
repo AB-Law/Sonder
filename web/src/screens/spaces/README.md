@@ -2,7 +2,8 @@
 
 Every space, at `/#spaces`, making one from a template, and one space's
 overview at `/#spaces/<id>`, in [overview](overview), with its timeline at
-`/#spaces/<id>/timeline`, in [timeline](timeline). They follow the
+`/#spaces/<id>/timeline`, in [timeline](timeline), and its graph at
+`/#spaces/<id>/graph`, in [graph](graph). They follow the
 [design](../../../../docs/design/screens/spaces/README.md).
 
 ## What it does
@@ -23,10 +24,13 @@ overview at `/#spaces/<id>`, in [overview](overview), with its timeline at
 - The timeline, shown as a tab while switched on, lists events earliest first.
   "Add event" and "Change" open one form: a date, or before or after another
   event. A circle is refused.
+- The Graph tab shows the space's notes and the links among them, nothing from
+  outside it, with the [shared graph](../../shared/graph/README.md).
 - Offline, each says so and changes nothing.
 
 ## Decisions
 
+- The graph design's "Show what AI found" switch is a later task.
 - One change to the blocks is stored at a time, and the space is then read
   again. A press while one is on its way does nothing.
 - Only the templates' types are headed in the plural. A type of the writer's own
@@ -50,3 +54,5 @@ arranges blocks by keyboard. [TimelineScreen.test.tsx](timeline/TimelineScreen.t
 and [timeline.spec.ts](../../../e2e/timeline.spec.ts) cover the timeline. [space-split.spec.ts](../../../e2e/space-split.spec.ts) copies a shared note
 by keyboard. [spaces.spec.ts](../../../e2e/spaces.spec.ts) is SPCE-3
 in a browser.
+[SpaceGraphScreen.test.tsx](graph/SpaceGraphScreen.test.tsx) and
+[space-graph.spec.ts](../../../e2e/space-graph.spec.ts) (GRPH-3) cover the graph.

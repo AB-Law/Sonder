@@ -1,6 +1,6 @@
 /**
- * The addresses of Spaces: the list at /#spaces, one space at /#spaces/<id>
- * and its timeline at /#spaces/<id>/timeline.
+ * The addresses of Spaces: the list at /#spaces, one space at /#spaces/<id>,
+ * its timeline at /#spaces/<id>/timeline and its graph at /#spaces/<id>/graph.
  */
 import { useSyncExternalStore } from "react";
 
@@ -44,4 +44,19 @@ function currentTimeline(): string | null {
 /** The space whose timeline the address names, or null anywhere else. */
 export function useTimelineRequested(): string | null {
   return useSyncExternalStore(onAddressChange, currentTimeline);
+}
+
+const GRAPH = /^#spaces\/([0-9a-f-]{36})\/graph$/;
+
+export function spaceGraphAddress(id: string): string {
+  return `${spaceAddress(id)}/graph`;
+}
+
+function currentGraph(): string | null {
+  return GRAPH.exec(window.location.hash)?.[1] ?? null;
+}
+
+/** The space whose graph the address names, or null anywhere else. */
+export function useSpaceGraphRequested(): string | null {
+  return useSyncExternalStore(onAddressChange, currentGraph);
 }

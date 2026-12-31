@@ -106,7 +106,7 @@ function Heading({ space, online }: { space: Space; online: boolean }) {
         {space.kept_separate &&
           " · Kept separate: its names never mix with your other notes."}
       </p>
-      {space.switches.timeline && <SpaceTabs space={space} on="overview" />}
+      <SpaceTabs space={space} on="overview" />
     </>
   );
 }

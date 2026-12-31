@@ -1,0 +1,76 @@
+/* A graph's screen, after docs/design/screens/graph/graph.css. */
+.graph-view {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.graph-view-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  overflow: auto;
+  padding: 0 20px 12px;
+}
+
+.graph-quiet {
+  color: var(--color-quiet);
+}
+
+.graph-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 14px;
+}
+
+.graph-picked {
+  display: flex;
+  flex: 0 0 288px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  overflow: auto;
+  padding: 16px 20px;
+  border-left: 1px solid var(--color-line);
+  background: var(--color-panel);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.graph-picked h2 {
+  font-weight: 600;
+}
+
+.graph-quote {
+  font-family: var(--font-writing);
+  font-size: 17px;
+}
+
+.graph-quote mark {
+  background: none;
+  color: var(--color-accent);
+}
+
+@media (max-width: 720px) {
+  /* The chosen note or link sits above the drawing. */
+  .graph-view {
+    flex-direction: column;
+  }
+
+  .graph-view-column {
+    padding: 0 12px 8px;
+  }
+
+  .graph-picked {
+    flex: 0 0 auto;
+    max-height: 45%;
+    order: -1;
+    border-left: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+}
