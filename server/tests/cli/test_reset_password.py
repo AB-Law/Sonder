@@ -141,7 +141,10 @@ def test_acct_25_with_no_account_it_says_so_and_asks_nothing(
 
     assert status == 1
     assert reset_password.NO_ACCOUNT in capsys.readouterr().err
-    assert client.get("/auth/registration").json() == {"open": True}
+    assert client.get("/auth/registration").json() == {
+        "open": True,
+        "invitation_needed": False,
+    }
 
 
 @pytest.mark.integration

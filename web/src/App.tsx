@@ -9,31 +9,42 @@ import { ForgottenPasswordScreen } from "./screens/sign-in/ForgottenPasswordScre
 import { SignInScreen } from "./screens/sign-in/SignInScreen";
 import {
   useAccountRequested,
+  useJoinRequested,
   usePasswordHelpRequested,
 } from "./session/address";
 import { useSession } from "./session/useSession";
 
 interface VisitorProps {
   hasAccount: boolean;
+  invitationNeeded: boolean;
   onSignedIn: (account: Account) => void;
   onSignIn: () => void;
 }
 
 /** Someone not signed in: the front page, then the form they ask for. */
-function Visitor({ hasAccount, onSignedIn, onSignIn }: VisitorProps) {
+function Visitor(props: VisitorProps) {
+  const { hasAccount, invitationNeeded, onSignedIn, onSignIn } = props;
   const formRequested = useAccountRequested();
+  const joinRequested = useJoinRequested();
   const passwordHelpRequested = usePasswordHelpRequested();
 
   if (!formRequested) {
     return <FrontPageScreen hasAccount={hasAccount} />;
   }
-  if (!hasAccount) {
-    return <RegisterScreen onSignedIn={onSignedIn} onSignIn={onSignIn} />;
+  // A hosted server takes new people after its first account too.
+  if (!hasAccount || (invitationNeeded && joinRequested)) {
+    return (
+      <RegisterScreen
+        invitationNeeded={invitationNeeded}
+        onSignedIn={onSignedIn}
+        onSignIn={onSignIn}
+      />
+    );
   }
   return passwordHelpRequested ? (
     <ForgottenPasswordScreen />
   ) : (
-    <SignInScreen onSignedIn={onSignedIn} />
+    <SignInScreen invitationNeeded={invitationNeeded} onSignedIn={onSignedIn} />
   );
 }
 
@@ -51,6 +62,7 @@ export function App() {
       return (
         <Visitor
           hasAccount={session.kind === "sign-in"}
+          invitationNeeded={session.invitationNeeded}
           onSignedIn={signedIn}
           onSignIn={showSignIn}
         />

@@ -101,6 +101,7 @@ def run(settings: Settings, ask: Ask = ask_hidden, email: str | None = None) -> 
     print(
         "Password changed. Its browsers are all signed out. Sign in with the new one."
     )
+    print("If wrong tries had locked it, wait 15 minutes first.")
     return 0
 
 

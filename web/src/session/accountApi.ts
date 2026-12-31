@@ -20,13 +20,24 @@ interface Unreachable {
   kind: "unreachable";
 }
 
-export type Opening =
-  SignedIn | Unreachable | { kind: "register" } | { kind: "sign-in" };
+interface Visiting {
+  kind: "register" | "sign-in";
+  /** A hosted server, where every sign-up needs an invitation. */
+  invitationNeeded: boolean;
+}
+
+export type Opening = SignedIn | Unreachable | Visiting;
 
 export type RegisterOutcome =
-  SignedIn | Unreachable | { kind: "closed" } | { kind: "invalid" };
+  | SignedIn
+  | Unreachable
+  | { kind: "closed" }
+  | { kind: "invalid" }
+  | { kind: "not-invited" }
+  | { kind: "too-many" };
 
-export type SignInOutcome = SignedIn | Unreachable | { kind: "wrong" };
+export type SignInOutcome =
+  SignedIn | Unreachable | { kind: "wrong" } | { kind: "too-many" };
 
 const UNREACHABLE: Unreachable = { kind: "unreachable" };
 
@@ -43,7 +54,28 @@ export async function openSession(): Promise<Opening> {
   if (!data) {
     return UNREACHABLE;
   }
-  return { kind: data.open ? "register" : "sign-in" };
+  return {
+    kind: data.open ? "register" : "sign-in",
+    invitationNeeded: data.invitation_needed,
+  };
+}
+
+/** False too when the app did not answer. */
+export async function isInvitationNeeded(): Promise<boolean> {
+  const { data } = await accountsRegistration();
+  return data?.invitation_needed === true;
+}
+
+// What the server's refusals of a new account mean.
+const REFUSED = {
+  403: "not-invited",
+  409: "closed",
+  422: "invalid",
+  429: "too-many",
+} as const;
+
+function isRefusal(status: number | undefined): status is keyof typeof REFUSED {
+  return status !== undefined && status in REFUSED;
 }
 
 export async function register(
@@ -53,10 +85,8 @@ export async function register(
   if (data) {
     return { kind: "signed-in", account: data };
   }
-  if (response?.status === 409) {
-    return { kind: "closed" };
-  }
-  return response?.status === 422 ? { kind: "invalid" } : UNREACHABLE;
+  const status = response?.status;
+  return isRefusal(status) ? { kind: REFUSED[status] } : UNREACHABLE;
 }
 
 export async function signIn(
@@ -65,6 +95,9 @@ export async function signIn(
   const { data, response } = await accountsSignIn({ body });
   if (data) {
     return { kind: "signed-in", account: data };
+  }
+  if (response?.status === 429) {
+    return { kind: "too-many" };
   }
   // 422 means what was typed cannot be an account's email or password.
   const refused = response?.status === 401 || response?.status === 422;

@@ -1,4 +1,4 @@
-"""Accounts. Who may sign in is never exported, nor are preferences."""
+"""Accounts. Who may sign in or join is never exported, nor are preferences."""
 
 from fastapi.testclient import TestClient
 
@@ -11,4 +11,7 @@ def write(client: TestClient, settings: Settings) -> None:
     assert client.put("/preferences", json=preferences).is_success
 
 
-HOLDING = Holding(left_out=frozenset({"account", "sign_in"}), write=write)
+HOLDING = Holding(
+    left_out=frozenset({"account", "sign_in", "invitation", "sign_in_attempt"}),
+    write=write,
+)
