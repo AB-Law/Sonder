@@ -3,6 +3,7 @@
 One file holds everything: your account, notes and settings (the database) and
 the images in your notes. It is for Sonder started with `make up` or
 `docker compose up`. Run these in the Sonder folder.
+A [hosted server](../hosting/README.md) also sends it away, encrypted.
 
 ## Back up
 
