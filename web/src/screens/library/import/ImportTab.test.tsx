@@ -165,11 +165,10 @@ test("what came in without a link or picture is listed", async () => {
   render(<ImportTab />);
 
   await screen.findByRole("heading", { name: "Imported, with problems" });
-  screen.getByRole("heading", {
-    name: "Imported, but something is missing (1)",
-  });
-  screen.getByRole("link", { name: "A walk by the canal" });
-  screen.getByText(
-    "The link to “old-map.md” found no file. It stays as words.",
-  );
+  const heading = "Imported, but something is missing (1)";
+  expect(screen.getByRole("heading", { name: heading })).toBeDefined();
+  const note = screen.getByRole("link", { name: "A walk by the canal" });
+  expect(note.getAttribute("href")).toContain("11111111");
+  const why = "The link to “old-map.md” found no file. It stays as words.";
+  expect(screen.getByText(why)).toBeDefined();
 });
