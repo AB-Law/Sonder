@@ -41,7 +41,7 @@ function words(day: string | undefined) {
     what: "page",
     button: "Delete page",
     title: `Delete the journal page of ${day}?`,
-    then: "Opening that day again gives an empty page.",
+    after: "Opening that day again gives an empty page.",
   };
 }
 

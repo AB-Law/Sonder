@@ -71,4 +71,5 @@ test("a journal page is named by its date before it is deleted", () => {
     }),
   ).toBeDefined();
   expect(screen.getByText("This cannot be undone.")).toBeDefined();
+  expect(screen.getByText(/Opening that day again/)).toBeDefined();
 });
