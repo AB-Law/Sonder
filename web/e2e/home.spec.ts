@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { connect } from "./connect";
 import { signIn } from "./signIn";
 
 /*
@@ -62,4 +63,28 @@ test("each row of recent work opens its note, by keyboard", async ({
   await recent.getByRole("link", { name }).press("Enter");
   await expect(page).toHaveURL(/\/notes\/[0-9a-f-]{36}$/);
   await expect(text).toHaveText(name);
+});
+
+/* HOME-6, what is shown: the newest connection, and the way to "Me". */
+test("a connection is on Home and leads to Me", async ({ page }) => {
+  await signIn(page);
+  const stamp = String(Date.now());
+  const ids: string[] = [];
+  for (const line of [`Covered river ${stamp}`, `Unsaid house ${stamp}`]) {
+    await page.goto("/");
+    await page.getByRole("button", { name: "New note" }).press("Enter");
+    const text = page.getByRole("textbox", { name: "Note text" });
+    await expect(text).toBeFocused();
+    await page.keyboard.type(line);
+    await expect(page.getByRole("status").first()).toHaveText("Saved");
+    ids.push(new URL(page.url()).pathname.replace("/notes/", ""));
+  }
+  const reason = `Both hide something ${stamp}`;
+  connect(ids[0] ?? "", ids[1] ?? "", reason);
+
+  await page.goto("/");
+  const found = page.getByRole("region", { name: "Connections" });
+  await expect(found.getByText(reason)).toBeVisible();
+  await found.getByRole("link", { name: /All connections/ }).press("Enter");
+  await expect(page.getByRole("article", { name: reason })).toBeVisible();
 });

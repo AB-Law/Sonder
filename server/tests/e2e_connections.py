@@ -1,6 +1,7 @@
 """Connects two notes in the browser tests' database, as if AI had compared them.
 
-Used by web/e2e/me.spec.ts, which has no model: `python -m tests.e2e_connections
+Used by web/e2e/connect.ts, as browser tests have no model:
+`python -m tests.e2e_connections
 NOTE OTHER REASON`. Each note's first paragraph is quoted whole.
 """
 
