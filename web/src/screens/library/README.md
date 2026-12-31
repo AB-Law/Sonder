@@ -7,7 +7,8 @@ and [types design](../../../../docs/design/screens/library/types.html).
 
 ## The files
 
-- [LibraryScreen.tsx](LibraryScreen.tsx): the Me, Notes and Types tabs.
+- [LibraryScreen.tsx](LibraryScreen.tsx): the Me, Notes, Types and Import tabs.
+- [import/](import/README.md): the Import tab.
 - [me/](me/README.md): the Me tab.
 - [NotesTab.tsx](NotesTab.tsx): what to narrow by, in
   [Filters.tsx](Filters.tsx), and the list.
