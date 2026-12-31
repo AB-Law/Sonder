@@ -5,7 +5,8 @@ So far it holds links between notes, where their boxes sit on each map, and
 [what AI found](found.md) in notes with your rejections, and
 [merging](merging.md) of what was found, [related notes](related.md) and the
 [two sets of AI results](result_sets.md), and the
-[connections](connections.md) of the "Me" page.
+[connections](connections.md) of the "Me" page, and the
+[notes near a note](near.md) for its graph.
 
 ## Public functions
 
@@ -76,7 +77,8 @@ on. Only "based on" can join [two worlds](../spaces/separate_worlds.md).
 LINK-3 and two accounts.
 [test_maps.py](../../tests/graph/test_maps.py) covers map positions. [test_findings.py](../../tests/graph/test_findings.py)
 covers found items and REVW-1. [test_merging.py](../../tests/graph/test_merging.py) covers merging and
-splitting, REVW-2 and STOR-2. Still to come: GRPH-1 to GRPH-3.
+splitting, REVW-2 and STOR-2. [test_near.py](../../tests/graph/test_near.py)
+covers GRPH-1 and GRPH-3. Still to come: GRPH-2.
 
 ## Where to look next
 

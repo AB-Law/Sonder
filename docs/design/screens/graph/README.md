@@ -1,6 +1,6 @@
 # The graph screens
 
-Part of [Screen designs](../../README.md). **Waiting for approval.** Design for
+Part of [Screen designs](../../README.md). **Approved.** Design for
 issue #238; the feature is #29.
 
 ## Open it
