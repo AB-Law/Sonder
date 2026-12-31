@@ -53,7 +53,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
         undo. Download your data first if you want to keep it.
       </p>
       <label className="grid gap-1 text-sm font-medium">
-        Your password
+        <span>Your password</span>
         <input
           type="password"
           autoComplete="current-password"
