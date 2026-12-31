@@ -1,4 +1,4 @@
-/** What a note may hold: styled text, lists, tables, dividers and pictures. */
+/** What a note may hold: styled text, links, lists, tables, dividers and pictures. */
 import { getSchema } from "@tiptap/core";
 import Highlight from "@tiptap/extension-highlight";
 import TextAlign from "@tiptap/extension-text-align";
@@ -12,6 +12,7 @@ import { NoteLink } from "./noteLink";
 import { IDENTIFIED, newId, PastedIds } from "./pastedIds";
 import type { Content } from "./noteApi";
 import { TEXT_MARKS } from "./textMarks";
+import { WebLink } from "./webLink";
 
 export const EXTENSIONS = [
   StarterKit.configure({
@@ -29,6 +30,7 @@ export const EXTENSIONS = [
   ...BLOCKS,
   NoteImage,
   NoteLink,
+  WebLink,
   // The backend finds each paragraph by this ID, in `attrs.id`.
   UniqueID.configure({ types: IDENTIFIED, generateID: newId }),
   PastedIds,
