@@ -101,7 +101,7 @@ export function NoteLabels({ noteId }: { noteId: string }) {
   if (state.kind === "failed") {
     return (
       <p className="note-column labels" role="alert">
-        Topics and labels did not load.
+        Topics and labels did not load.{" "}
         <button type="button" className="label-tag" onClick={retry}>
           Try again
         </button>

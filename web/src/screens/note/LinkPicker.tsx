@@ -2,7 +2,7 @@
 import type { Editor } from "@tiptap/core";
 import { useLayoutEffect, useState, type RefObject } from "react";
 
-import { ChoiceLabel } from "./ChoiceLabel";
+import { ChoiceList } from "./ChoiceList";
 import { useLinkPicker } from "./useLinkPicker";
 import type { PickerKeys } from "./usePickerKeys";
 import "./links.css";
@@ -120,25 +120,7 @@ export function LinkPicker({ editor, noteId, keys }: Props) {
       <p className={shown ? "link-note" : "sr-only"} aria-live="polite">
         {said(picker)}
       </p>
-      <ul id={LIST} role="listbox" aria-label="Notes to link">
-        {choices.map((choice, at) => (
-          <li
-            key={choice.kind === "note" ? choice.target.noteId : choice.kind}
-            id={`${LIST}-${String(at)}`}
-            role="option"
-            aria-selected={at === index}
-            // Keeps the cursor in the text, where the link goes.
-            onMouseDown={(event) => {
-              event.preventDefault();
-            }}
-            onClick={() => {
-              choose(choice);
-            }}
-          >
-            <ChoiceLabel choice={choice} />
-          </li>
-        ))}
-      </ul>
+      <ChoiceList id={LIST} choices={choices} index={index} choose={choose} />
     </div>
   );
 }
