@@ -1,6 +1,6 @@
 """`python -m evals.shortlist`: do notes that belong together get compared at all?
 
-The app compares a note with five others at most, so a pair that is not among
+The app compares a note with a few others at most, so a pair that is not among
 them is never found. This counts the listed pairs that are. It needs bge-m3, and
 is free unless `--model` is given, which then compares them too. See trying.md.
 """
@@ -15,7 +15,7 @@ from uuid import UUID
 
 from evals.chosen_models import REAL, Measured, add_options, chosen, embedder_for
 from evals.reading import save_sample, scoring_account
-from evals.relating import prepare, related_pairs
+from evals.relating import compare_notes, prepare
 from evals.report import LEAST_RELATED_FOUND, related_share
 from evals.schemas import Answers, SampleSet
 from evals.scoring import score
@@ -85,37 +85,30 @@ async def _all_near(
 async def compared(
     database: Database, provider: Provider, embedder: Embedder, samples: SampleSet
 ) -> Pairs:
-    """The pairs the model connects, as the app would. Reads nothing else."""
+    """The pairs the model connects, as the app would.
+
+    Only for the notes in a listed pair, which finds as many of those as asking
+    about every note would, in a third of the calls.
+    """
     owner = await scoring_account(database)
     notes = Notes(database)
     ids = {s.id: await save_sample(notes, owner, s) for s in samples.notes}
     gateway = AiGateway(database, {Place.LOCAL: provider}, embedder)
-    return await related_pairs(database, gateway, owner, samples, ids)
+    await prepare(database, gateway, owner, samples, ids)
+    asked = tuple(dict.fromkeys(name for pair in samples.related for name in pair))
+    return await compare_notes(database, gateway, owner, ids, asked)
 
 
-def as_now(near: Sequence[tuple[str, float]]) -> list[str]:
-    return [name for name, _ in near[:MOST_COMPARED]]
-
-
-def closest(near: Sequence[tuple[str, float]]) -> list[str]:
-    return as_now(sorted(near, key=lambda x: -x[1]))
-
-
-def mixed(near: Sequence[tuple[str, float]]) -> list[str]:
-    """The three closest of any kind, then the app's own first choices."""
-    names = [*closest(near)[:3], *(name for name, _ in near)]
-    return list(dict.fromkeys(names))[:MOST_COMPARED]
-
-
-def no_limit(near: Sequence[tuple[str, float]]) -> list[str]:
-    return [name for name, _ in near]
+def first(most: int | None) -> Choose:
+    """The closest few, or with None all of them."""
+    return lambda near: [name for name, _ in near[:most]]
 
 
 WAYS: Mapping[str, Choose] = {
-    "as the app does now": as_now,
-    "the five closest": closest,
-    "three closest, then as now": mixed,
-    "with no limit": no_limit,
+    "the 5 closest": first(5),
+    f"the {MOST_COMPARED} closest, as the app does": first(MOST_COMPARED),
+    "the 15 closest": first(15),
+    "with no limit": first(None),
 }
 
 
@@ -163,8 +156,10 @@ def _count(samples: SampleSet, embedder: Embedder, file: Path | None) -> None:
     total = len(samples.related)
     for name, choose in WAYS.items():
         found = reached(samples.related, ranked, choose)
-        print(f"{name:<28}{len(found):>4} of {total} pairs ({len(found) / total:.0%})")
-    missed = set(samples.related) - set(reached(samples.related, ranked, as_now))
+        print(f"{name:<34}{len(found):>4} of {total} pairs ({len(found) / total:.0%})")
+    missed = set(samples.related) - set(
+        reached(samples.related, ranked, first(MOST_COMPARED))
+    )
     print("Not compared now:", ", ".join(f"{a}+{b}" for a, b in sorted(missed)))
 
 

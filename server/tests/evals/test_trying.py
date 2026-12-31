@@ -16,7 +16,7 @@ from evals.schemas import (
     NoteKind,
     SampleSet,
 )
-from evals.shortlist import as_now, closest, listed, mixed, reached
+from evals.shortlist import first, listed, reached
 from evals.waiting import main, named_alike_joined, waited, without_waiting
 from sonder.extraction.answers import NoteReading, ReadItem
 
@@ -107,13 +107,11 @@ def test_people_are_joined_only_by_a_number_that_fits() -> None:
     assert things.label("b", read(ItemType.PERSON, "my son"), int(first)) == first
 
 
-def test_a_pair_is_reached_from_either_side_and_by_other_mixes() -> None:
-    near = (("a", 0.5), ("b", 0.5), ("c", 0.5), ("d", 0.5), ("e", 0.5), ("f", 0.9))
-    ranked = {"x": near, "f": ()}
+def test_a_pair_is_reached_from_either_side() -> None:
+    ranked = {"x": (("a", 0.9), ("f", 0.5)), "f": ()}
 
-    assert reached([("f", "x")], ranked, as_now) == []
-    assert reached([("f", "x")], ranked, closest) == [("f", "x")]
-    assert mixed(near) == ["f", "a", "b", "c", "d"]
+    assert reached([("f", "x")], ranked, first(1)) == []
+    assert reached([("f", "x")], ranked, first(None)) == [("f", "x")]
 
 
 def test_the_pairs_kept_aside_have_an_end_that_was_not_tuned_on() -> None:

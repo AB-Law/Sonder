@@ -73,3 +73,4 @@ def test_notes_are_ranked_and_compared_without_being_read() -> None:
         frozenset("ac"),
         frozenset("bc"),
     }
+    assert all(pair[0] in "ab" for pair in pairs)

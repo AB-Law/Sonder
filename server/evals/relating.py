@@ -25,12 +25,24 @@ async def related_pairs(
 ) -> tuple[tuple[str, str], ...]:
     """The pairs of sample notes the model connects. Raises a GatewayError."""
     await prepare(database, gateway, owner, samples, ids)
+    return await compare_notes(database, gateway, owner, ids, tuple(ids))
+
+
+async def compare_notes(
+    database: Database,
+    gateway: AiGateway,
+    owner: AccountId,
+    ids: Mapping[str, UUID],
+    asked: tuple[str, ...],
+) -> tuple[tuple[str, str], ...]:
+    """Compares each `asked` note with any of the others. They must be prepared."""
     notes = Notes(database)
     relater = NoteRelater(database, gateway)
     called = {note_id: sample for sample, note_id in ids.items()}
     connected: set[frozenset[str]] = set()
     pairs: list[tuple[str, str]] = []
-    for sample, note_id in ids.items():
+    for sample in asked:
+        note_id = ids[sample]
         known = frozenset(
             ids[other] for pair in connected if sample in pair for other in pair
         )

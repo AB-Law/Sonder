@@ -14,12 +14,11 @@ from sonder.notes.service import (
     NoteReferences,
     ParagraphKey,
     PrivacyLevel,
-    note_kinds,
 )
 from sonder.search.service import Near, nearby_paragraphs
 
 # The most notes one note is compared with each time it is read.
-MOST_COMPARED = 5
+MOST_COMPARED = 8
 # Below this, two paragraphs are not about the same thing. See relating.md.
 LEAST_SIMILARITY = 0.45
 # Shorter paragraphs, such as headings and dates, give a model nothing to quote.
@@ -54,8 +53,7 @@ class Candidates:
     ) -> tuple[Candidate, ...]:
         """The closest paragraph of each of the closest notes.
 
-        Only notes in the same world, and none in `known`. Notes of another kind
-        come first, then those of the same kind, each closest first.
+        Only notes in the same world, and none in `known`. Closest first.
         """
         near = await self._near(owner, note_id, made)
         near = [x for x in near if x.there[0] not in known]
@@ -64,11 +62,7 @@ class Candidates:
         for candidate in sorted(near, key=lambda x: -x.similarity):
             if candidate.there in allowed:
                 best.setdefault(candidate.there[0], candidate)
-        kinds = await note_kinds(self._database, owner, {note_id, *best})
-        own = kinds.get(note_id)
-        # Sorting keeps the closest-first order within each of the two groups.
-        ordered = sorted(best.values(), key=lambda x: kinds.get(x.there[0]) == own)
-        return tuple(ordered[:MOST_COMPARED])
+        return tuple(best.values())[:MOST_COMPARED]
 
     async def _near(
         self, owner: AccountId, note_id: UUID, made: Embeddings

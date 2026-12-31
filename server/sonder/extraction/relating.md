@@ -30,9 +30,10 @@ one with a reason and a quote from both sides. The
 
 ## Decisions
 
-- At most 5 notes are compared each time, and only paragraphs of 5 words or more.
-- Notes of another kind come first, closest first, then those of the same kind.
-  A kind is a journal page, an Inbox thought, a note type, or a plain note.
+- At most 8 notes are compared each time, and only paragraphs of 5 words or more.
+- The closest come first, whatever kind of note they are. Putting notes of
+  another kind first left most related pairs of made-up notes uncompared: 21 of
+  50 were, against 35 of 50 now.
 - A paragraph counts from a similarity of 0.45, the line search by meaning uses.
 - Notes already linked, either way, are not compared.
 - A link stays while both its quotes do, and the model is not asked again.

@@ -286,22 +286,24 @@ def test_two_plain_notes_are_connected(run: Run) -> None:
     run(work)
 
 
-def test_other_kinds_are_compared_first_when_there_are_too_many(run: Run) -> None:
+def test_the_closest_are_compared_first_when_there_are_too_many(run: Run) -> None:
     async def work(setup: Setup) -> None:
         models = PretendModels()
         models.connects = False
-        stories = [
-            await _typed(setup, "Story", f"{STORY} Part {part}.") for part in range(6)
+        others = [
+            await _typed(setup, "Book", f"{BOOK} Part {part}.")
+            for part in range(MOST_COMPARED + 1)
         ]
-        book = await _typed(setup, "Book", BOOK)
-        await _queue_and_work(setup, models, *stories, book)
+        twin = await _typed(setup, "Story", STORY + " Again.")
+        story = await _typed(setup, "Story", STORY)
+        await _queue_and_work(setup, models, *others, twin, story)
         models.local.clear()
 
-        await _rewrite(setup, stories[0], STORY + " Again.")
-        await _queue_and_work(setup, models, stories[0])
+        await _rewrite(setup, story, STORY + " Again.")
+        await _queue_and_work(setup, models, story)
 
         assert len(models.local) == MOST_COMPARED
-        assert BOOK in models.local[0]
+        assert BOOK not in models.local[0]
 
     run(work)
 
