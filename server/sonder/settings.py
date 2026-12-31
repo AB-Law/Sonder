@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     database_url: PostgresDsn = Field(default_factory=_local_database)
     # One server that several people use. Off, it allows exactly one account.
     hosted: bool = False
+    # How long the hosted server's copies away from it are kept. The same name
+    # is read by hosting/offsite.sh.
+    backup_days: int = Field(default=30, ge=1)
     # Turn on when the app is served over https. Some browsers drop a secure
     # cookie on a plain http address, even on this computer.
     secure_cookie: bool = False

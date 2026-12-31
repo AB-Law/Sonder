@@ -65,8 +65,7 @@ class FolderImports:
     def __init__(self, database: Database, folder: Path) -> None:
         self._database = database
         self._accounts = Accounts(database)
-        # The zips wait here until they are read, then they are deleted.
-        self._waiting = folder / "imports"
+        self._folder = folder
 
     async def start(
         self,
@@ -127,7 +126,7 @@ class FolderImports:
         await asyncio.to_thread(zipped.unlink, missing_ok=True)
 
     def _zip(self, owner: AccountId, run_id: UUID) -> Path:
-        return self._waiting / str(int(owner)) / f"{run_id}.zip"
+        return waiting_folder(self._folder, owner) / f"{run_id}.zip"
 
     async def _read_all(
         self, owner: AccountId, run_id: UUID, zipped: Path
@@ -196,6 +195,11 @@ class FolderImports:
     async def _zone(self, owner: AccountId) -> tzinfo:
         name = (await self._accounts.preferences(owner)).time_zone
         return ZoneInfo(name) if name else UTC
+
+
+def waiting_folder(folder: Path, owner: AccountId) -> Path:
+    """The zips wait here until they are read, then they are deleted."""
+    return folder / "imports" / str(int(owner))
 
 
 def _is_running(row: ImportRunRow, run_id: UUID) -> bool:
