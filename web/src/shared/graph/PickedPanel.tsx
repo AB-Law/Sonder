@@ -5,19 +5,38 @@ import {
   byId,
   countWords,
   isCount,
+  isMention,
   noteName,
   sayLink,
   type Graph,
   type CountLink,
   type GraphLink,
   type GraphNote,
+  type MentionLink,
   type NoteLink,
   type Picked,
 } from "./model";
 import { linkedSentence } from "../linkedSentence";
 import { openNote } from "../noteAddress";
 
+function FindPanel({ note }: { note: GraphNote }) {
+  return (
+    <>
+      <h2>{noteName(note)}</h2>
+      <p>
+        <AiMark /> Found {note.found}. It has no note.
+      </p>
+      <p className="graph-quiet">
+        To reject it, use Details on a note that mentions it.
+      </p>
+    </>
+  );
+}
+
 function NotePanel({ note }: { note: GraphNote }) {
+  if (note.found) {
+    return <FindPanel note={note} />;
+  }
   return (
     <>
       <h2>{noteName(note)}</h2>
@@ -46,6 +65,42 @@ function NotePanel({ note }: { note: GraphNote }) {
   );
 }
 
+/** A sentence, with the linked words marked, and the way to it. */
+function Quote({
+  note,
+  passageId,
+  passageText,
+  words,
+}: {
+  note: GraphNote | undefined;
+  passageId: string;
+  passageText: string;
+  words: string;
+}) {
+  const sentence = linkedSentence(passageText, words);
+  return (
+    <>
+      <blockquote className="graph-quote">
+        “{sentence.before}
+        {sentence.link && <mark>{sentence.link}</mark>}
+        {sentence.after}”
+      </blockquote>
+      <p className="graph-quiet">In {noteName(note)}</p>
+      <button
+        type="button"
+        className="graph-tool"
+        onClick={() => {
+          if (note) {
+            openNote(note.id, passageId);
+          }
+        }}
+      >
+        Open the sentence
+      </button>
+    </>
+  );
+}
+
 function Source({
   link,
   notes,
@@ -64,24 +119,35 @@ function Source({
     );
   }
   // The words of the link are the name of the note it goes to.
-  const sentence = linkedSentence(passageText, notes.get(link.to)?.name ?? "");
+  return (
+    <Quote
+      note={notes.get(link.from)}
+      passageId={passageId}
+      passageText={passageText}
+      words={notes.get(link.to)?.name ?? ""}
+    />
+  );
+}
+
+function MentionPanel({
+  link,
+  notes,
+}: {
+  link: MentionLink;
+  notes: Map<string, GraphNote>;
+}) {
   return (
     <>
-      <blockquote className="graph-quote">
-        “{sentence.before}
-        {sentence.link && <mark>{sentence.link}</mark>}
-        {sentence.after}”
-      </blockquote>
-      <p className="graph-quiet">In {noteName(notes.get(link.from))}</p>
-      <button
-        type="button"
-        className="graph-tool"
-        onClick={() => {
-          openNote(link.from, passageId);
-        }}
-      >
-        Open the sentence
-      </button>
+      <h2>{sayLink(link, notes)}</h2>
+      <p>
+        <AiMark /> AI found this.
+      </p>
+      <Quote
+        note={notes.get(link.to)}
+        passageId={link.passageId}
+        passageText={link.passageText}
+        words={link.asName}
+      />
     </>
   );
 }
@@ -133,8 +199,11 @@ function AnyLinkPanel({
   link: GraphLink;
   notes: Map<string, GraphNote>;
 }) {
-  return isCount(link) ? (
-    <CountPanel link={link} notes={notes} />
+  if (isCount(link)) {
+    return <CountPanel link={link} notes={notes} />;
+  }
+  return isMention(link) ? (
+    <MentionPanel link={link} notes={notes} />
   ) : (
     <LinkPanel link={link} notes={notes} />
   );

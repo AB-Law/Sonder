@@ -6,7 +6,6 @@ from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
 import pytest
-from sqlalchemy import create_engine, text
 
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway.service import (
@@ -19,7 +18,7 @@ from sonder.ai_gateway.service import (
     StandInProvider,
     Usage,
 )
-from sonder.database.service import Database, sqlalchemy_url
+from sonder.database.service import Database
 from sonder.extraction.service import Findings, NoteChangedError, NoteReader
 from sonder.notes.service import (
     NewNote,
@@ -107,13 +106,7 @@ def run() -> Iterator[Callable[[Work], None]]:
 
 
 def _two_accounts(settings: Settings) -> None:
-    """A copy allows one account, so this database has that limit taken off."""
-    engine = create_engine(sqlalchemy_url(settings.database_url))
-    with engine.begin() as connection:
-        connection.execute(
-            text("ALTER TABLE account DROP CONSTRAINT ck_account_only_one")
-        )
-    engine.dispose()
+    """A database with two accounts."""
     add_account(settings, OWNER)
     add_account(settings, OTHER)
 

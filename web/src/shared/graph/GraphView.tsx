@@ -19,6 +19,7 @@ import type { Graph, OnPick, Picked } from "./model";
 import { PickedPanel } from "./PickedPanel";
 import { typeMarks, type Mark } from "./typeMarks";
 import { useFind, type Found, type Search } from "./useFind";
+import { useFinds } from "./useFinds";
 import { usePicked } from "./usePicked";
 import "./graphView.css";
 
@@ -119,7 +120,8 @@ interface Props<F extends Found> {
 }
 
 export function GraphView<F extends Found>(props: Props<F>) {
-  const { graph, filters, onFilters } = props;
+  const { filters, onFilters } = props;
+  const { graph, ...found } = useFinds(props.graph, filters);
   const marks = useMemo(() => typeMarks(props.typeNames), [props.typeNames]);
   const [asList, toggle] = useReducer((list: boolean) => !list, false);
   const zoom = useRef<Zoom>(null);
@@ -127,6 +129,7 @@ export function GraphView<F extends Found>(props: Props<F>) {
   const { picked, pick, close } = usePicked(graph, props.onGroup);
   const { said, find, forget } = useFind({
     graph,
+    read: props.graph,
     search: props.search,
     body,
     onPage: props.onPage,
@@ -155,9 +158,11 @@ export function GraphView<F extends Found>(props: Props<F>) {
           onFilters={narrow}
           choices={props.choices}
           onFind={find}
+          showFound={found.on}
+          onShowFound={found.show}
         />
         <p role="status" className="graph-quiet">
-          {said || props.alone}
+          {said || found.said || props.alone}
         </p>
         <Drawn
           graph={graph}

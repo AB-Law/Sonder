@@ -8,16 +8,14 @@ import {
 
 import { useMediaQuery } from "../useMediaQuery";
 import { AiMark } from "../AiMark";
-import { KINDS } from "../linkKinds";
 import { dotThatWay } from "./arrows";
 import type { Drawing } from "./drawing";
 import {
   byId,
-  countWords,
   isAi,
-  isCount,
   kindOf,
   linkName,
+  linkWords,
   noteName,
   type Graph,
   type GraphNote,
@@ -58,6 +56,7 @@ function Dot({ note, place, marks, near, onPick, onFocus }: DotProps) {
       type="button"
       data-note={note.id}
       data-near={near}
+      data-found={note.found !== undefined}
       className={note.steps === 0 ? "graph-dot graph-middle" : "graph-dot"}
       style={{ left: place.x, top: place.y }}
       aria-label={`${noteName(note)}, ${kindOf(note)}`}
@@ -68,6 +67,7 @@ function Dot({ note, place, marks, near, onPick, onFocus }: DotProps) {
     >
       <DotMark note={note} marks={marks} />
       <span className="graph-name">{noteName(note)}</span>
+      {note.found && <AiMark />}
       {note.group?.separate && (
         <span className="graph-separate">Separate space</span>
       )}
@@ -101,7 +101,7 @@ function Words({ graph, chosen, onPick }: Omit<Props, "ref" | "marks">) {
             <AiMark />{" "}
           </>
         )}
-        {isCount(link) ? countWords(link) : KINDS[link.kind]}
+        {linkWords(link)}
       </button>
     );
   });

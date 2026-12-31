@@ -1,13 +1,12 @@
 /** The same notes and links as the drawing, as a list. */
 import { AiMark } from "../AiMark";
-import { KINDS } from "../linkKinds";
 import {
   byId,
-  countWords,
   isAi,
   isCount,
   kindOf,
   linkName,
+  linkWords,
   noteName,
   type Graph,
   type OnPick,
@@ -47,8 +46,8 @@ function Links({
                 onPick({ kind: "link", id: link.id }, event.currentTarget);
               }}
             >
-              {isCount(link) ? `${countWords(link)} to` : KINDS[link.kind]}{" "}
-              {noteName(notes.get(link.to))}
+              {linkWords(link)}
+              {isCount(link) && " to"} {noteName(notes.get(link.to))}
             </button>
             {!isCount(link) && !isAi(link) && " · yours"}
           </li>
@@ -74,6 +73,7 @@ export function GraphList({ graph, marks, onPick }: Props) {
               {noteName(note)}
             </button>
             {kindOf(note)}
+            {note.found && <AiMark />}
           </p>
           <Links graph={graph} from={note.id} onPick={onPick} />
         </li>

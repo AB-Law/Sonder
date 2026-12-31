@@ -5,8 +5,8 @@ Runs slow background jobs, such as the AI work on a saved note, so that writing 
 ## Public functions
 
 - `run_worker()` in [app.py](app.py) runs queued jobs. As it starts, it queues
-  waiting AI work again, and the [copies](../extraction/README.md#add-a-task)
-  that are missing or out of date, and any unfinished
+  waiting AI work again, and every account's
+  [copies](../extraction/README.md#add-a-task) that are missing or out of date, and any unfinished
   [rebuild](../extraction/rebuild.md). Tests pass it a `transport` that leads to
   pretend models.
 - `python -m sonder.worker` starts it, from [__main__.py](__main__.py).

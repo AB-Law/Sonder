@@ -1,5 +1,5 @@
 /** What a graph draws and lists, whichever screen it is on. See README.md. */
-import type { LinkKind, Origin } from "../../api/client";
+import type { FoundKind, LinkKind, Origin } from "../../api/client";
 import { KINDS } from "../linkKinds";
 
 export interface GraphNote {
@@ -15,6 +15,8 @@ export interface GraphNote {
   steps: number;
   /** Set when the dot is a group of notes, not a note. */
   group?: { count: number; separate: boolean };
+  /** Set when the dot is a person, place or idea AI found, with no note. */
+  found?: FoundKind;
 }
 
 export interface NoteLink {
@@ -37,10 +39,27 @@ export interface CountLink {
   count: number;
 }
 
-export type GraphLink = NoteLink | CountLink;
+/** Joins a find to a note that mentions it. */
+export interface MentionLink {
+  id: string;
+  /** The find. */
+  from: string;
+  /** The note with the sentence. */
+  to: string;
+  /** The name the note has it by. */
+  asName: string;
+  passageId: string;
+  passageText: string;
+}
+
+export type GraphLink = NoteLink | CountLink | MentionLink;
 
 export function isCount(link: GraphLink): link is CountLink {
   return "count" in link;
+}
+
+export function isMention(link: GraphLink): link is MentionLink {
+  return "asName" in link;
 }
 
 export function countWords({ count }: CountLink): string {
@@ -48,7 +67,15 @@ export function countWords({ count }: CountLink): string {
 }
 
 export function isAi(link: GraphLink): boolean {
-  return !isCount(link) && link.origin === "ai";
+  return isMention(link) || (!isCount(link) && link.origin === "ai");
+}
+
+/** The words on a link's line. */
+export function linkWords(link: GraphLink): string {
+  if (isCount(link)) {
+    return countWords(link);
+  }
+  return isMention(link) ? "mentioned in" : KINDS[link.kind];
 }
 
 export interface Graph {
@@ -74,7 +101,10 @@ export function noteName(note: GraphNote | undefined): string {
 }
 
 /** What a dot is, under or beside its name. */
-export function kindOf({ type, group }: GraphNote): string {
+export function kindOf({ type, group, found }: GraphNote): string {
+  if (found) {
+    return `found ${found}`;
+  }
   if (!group) {
     return type ?? "No type";
   }
@@ -91,7 +121,7 @@ export function sayLink(
   const to = noteName(notes.get(link.to));
   return isCount(link)
     ? `${from} and ${to}`
-    : `${from} ${KINDS[link.kind]} ${to}`;
+    : `${from} ${linkWords(link)} ${to}`;
 }
 
 /** The name of a link's button. */
@@ -103,7 +133,7 @@ export function linkName(
   if (isCount(link)) {
     return `${said}, ${countWords(link)}`;
   }
-  return `${said}, ${link.origin === "ai" ? "AI's link" : "your link"}`;
+  return `${said}, ${isAi(link) ? "AI's link" : "your link"}`;
 }
 
 export function byId(notes: GraphNote[]): Map<string, GraphNote> {

@@ -7,6 +7,7 @@ also asks whether the name means that note.
 """
 
 import asyncio
+import os
 import sys
 from uuid import UUID
 
@@ -26,7 +27,8 @@ from sonder.notes.service import Notes
 from sonder.settings import Settings
 from tests.e2e_api import DATABASE
 
-PERSON = "Ada Okafor"
+# A spec that must not meet another's note of this name gives its own.
+PERSON = os.environ.get("E2E_PERSON", "Ada Okafor")
 
 
 async def main(note_id: UUID, target_id: UUID, asked_id: UUID | None) -> None:

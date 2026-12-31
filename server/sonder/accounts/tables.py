@@ -2,25 +2,29 @@
 
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, func
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Identity,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from sonder.database.service import Base
 
-# The only ID an account may have, so the database refuses a second one.
-ACCOUNT_ID = 1
-
 
 class AccountRow(Base):
-    """The person who uses this copy. There is at most one row."""
+    """One person. A copy that is not hosted has at most one row."""
 
     __tablename__ = "account"
     __table_args__ = (
-        CheckConstraint(f"id = {ACCOUNT_ID}", name="only_one"),
+        UniqueConstraint("email"),
         CheckConstraint("theme IN ('system', 'light', 'dark')", name="known_theme"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    id: Mapped[int] = mapped_column(Identity(), primary_key=True)
     name: Mapped[str]
     email: Mapped[str]
     # An Argon2 hash, which carries its own salt. Never the password.

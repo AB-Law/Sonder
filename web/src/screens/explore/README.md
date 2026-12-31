@@ -33,7 +33,6 @@ The [shared graph](../../shared/graph/README.md) holds them.
   the group.
 - The links between two dots, one of them a group, are one line with a count.
 - A next page replaces the drawing.
-- "Show what AI found" is a later task.
 
 ## Tests
 
