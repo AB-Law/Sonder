@@ -25,6 +25,7 @@ PUBLIC_PATHS = frozenset(
         "/auth/register",
         "/auth/sign-in",
         "/auth/sign-out",
+        "/privacy-contact",
     }
 )
 

@@ -1,5 +1,5 @@
 import type { Account } from "../../api/client";
-import { SIGN_IN_ADDRESS } from "../../session/address";
+import { PRIVACY_ADDRESS, SIGN_IN_ADDRESS } from "../../session/address";
 import { AccountLayout } from "../../shared/account/AccountLayout";
 import { Heading } from "../../shared/account/Heading";
 import { PrimaryButton } from "../../shared/PrimaryButton";
@@ -40,6 +40,14 @@ export function RegisterScreen(props: Props) {
           <Heading title="Create your account">
             {invitationNeeded ? HOSTED : OWN_COPY}
           </Heading>
+          {/* A new tab, so the invitation and what is typed stay here. */}
+          {invitationNeeded && (
+            <TextLink
+              href={PRIVACY_ADDRESS}
+              label="Privacy: what is stored (new tab)"
+              newTab
+            />
+          )}
           <RegisterForm registration={registration} />
           {invitationNeeded && (
             <TextLink

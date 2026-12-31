@@ -17,6 +17,7 @@ from sonder.api.errors import invalid_request
 from sonder.api.features import add_feature_routes
 from sonder.api.health import health_router
 from sonder.api.preferences import preferences_router
+from sonder.api.privacy_contact import privacy_contact_router
 from sonder.api.routes_ai import add_ai_routes
 from sonder.api.routes_knowledge import add_knowledge_routes
 from sonder.api.routes_library import add_library_routes
@@ -54,6 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health_router(database))
     cookie = SessionCookie(secure=settings.secure_cookie)
     app.include_router(accounts_router(accounts, cookie))
+    app.include_router(privacy_contact_router(settings.contact))
     app.include_router(preferences_router(accounts))
     add_writing_routes(app, database)
     add_knowledge_routes(app, database, settings)
