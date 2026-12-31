@@ -1,0 +1,225 @@
+/* After docs/design/screens/assistant: the answers scroll and the box stays. */
+.assistant {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--bar-height, 0px));
+}
+
+.assistant-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 20px;
+}
+
+.assistant-head h1 {
+  color: var(--color-quiet);
+  font-size: 15px;
+}
+
+.assistant-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-quiet);
+  font-size: 14px;
+}
+
+.assistant-pick select {
+  min-height: 44px;
+  max-width: 220px;
+  padding: 0 8px;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+.assistant-banner,
+.assistant-talk,
+.assistant-ask {
+  width: min(800px, 100%);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.assistant-banner {
+  padding-block: 8px;
+  font-size: 14px;
+}
+
+.assistant-banner a,
+.assistant-banner button,
+.assistant-offers a {
+  color: var(--color-accent);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.assistant-talk {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding-block: 12px 32px;
+}
+
+.assistant-start h2,
+.assistant-turn h3 {
+  font: 500 22px var(--font-writing);
+}
+
+.assistant-start ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.assistant-start button,
+.assistant-action {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.assistant-offers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+
+.assistant-turn {
+  padding: 8px 0 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.assistant-turn h2 {
+  margin: 8px 0 4px;
+  font: 500 24px/1.35 var(--font-writing);
+  white-space: pre-wrap;
+}
+
+.assistant-from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+  color: var(--color-quiet);
+  font-size: 13px;
+}
+
+.assistant-from span:first-child {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.assistant-notice {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.assistant-points li {
+  margin-bottom: 18px;
+}
+
+.assistant-quote {
+  margin-top: 6px;
+  padding-left: 14px;
+  border-left: 3px solid var(--color-control);
+}
+
+.assistant-quote blockquote {
+  font: 400 19px/1.6 var(--font-writing);
+}
+
+.assistant-quote figcaption {
+  color: var(--color-quiet);
+  font-size: 13px;
+}
+
+.assistant-quote a {
+  display: inline-block;
+  min-height: 24px;
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.assistant-outline span {
+  display: block;
+  height: 12px;
+  margin-top: 10px;
+  border-radius: 6px;
+  background: var(--color-line);
+}
+
+.assistant-outline span:last-child {
+  width: 60%;
+}
+
+.assistant-ask {
+  padding-block: 10px 16px;
+}
+
+.assistant-ask textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  background: var(--color-panel);
+  font-size: 16px;
+  resize: none;
+}
+
+.assistant-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+
+.assistant-goes {
+  flex: 1 1 240px;
+  color: var(--color-quiet);
+  font-size: 13px;
+}
+
+.assistant-go {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 28px;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assistant-go[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .assistant-head,
+  .assistant-banner,
+  .assistant-talk,
+  .assistant-ask {
+    padding-inline: 14px;
+  }
+
+  .assistant-pick select {
+    max-width: 190px;
+    font-size: 16px;
+  }
+}

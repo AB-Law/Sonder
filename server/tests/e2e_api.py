@@ -17,6 +17,8 @@ from tests.conftest import SERVER
 
 DATABASE = "sonder_e2e"
 PORT = 47314
+# Nothing listens here unless a test starts its pretend model.
+OLLAMA = "http://127.0.0.1:47315"
 
 
 def main() -> None:
@@ -29,6 +31,7 @@ def main() -> None:
 
     url = server_url.set(drivername="postgresql", database=DATABASE)
     os.environ["SONDER_DATABASE_URL"] = url.render_as_string(hide_password=False)
+    os.environ["SONDER_OLLAMA_URL"] = OLLAMA
     command.upgrade(Config(SERVER / "alembic.ini"), "heads")
     with TemporaryDirectory() as files:
         os.environ["SONDER_FILES_DIR"] = files

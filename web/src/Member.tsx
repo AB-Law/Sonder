@@ -3,8 +3,12 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import type { Account } from "./api/client";
 import { AiSettingsScreen } from "./screens/ai-settings/AiSettingsScreen";
 import { RebuildScreen } from "./screens/ai-settings/rebuild/RebuildScreen";
+import { AssistantScreen } from "./screens/assistant/AssistantScreen";
+import { BackToAnswer } from "./screens/assistant/BackToAnswer";
+import { clearConversation } from "./screens/assistant/conversation";
 import { InboxScreen } from "./screens/inbox/InboxScreen";
 import { useAiSettingsRequested } from "./shared/aiSettingsAddress";
+import { useAssistantRequested } from "./shared/assistantAddress";
 import { useConflictAddress } from "./shared/conflictAddress";
 import { useHistoryAddress } from "./shared/historyAddress";
 import { useInboxRequested } from "./shared/inboxAddress";
@@ -126,7 +130,10 @@ function Writing({ account, onSignedOut, state }: Props & Preferred) {
   return (
     <Suspense fallback={<OpeningScreen />}>
       {note ? (
-        <NoteScreen key={note.id} address={note} />
+        <>
+          <BackToAnswer noteId={note.id} />
+          <NoteScreen key={note.id} address={note} />
+        </>
       ) : (
         <NotePast email={account.email} />
       )}
@@ -180,6 +187,21 @@ function useSettingsPlace(preferences: ReturnType<typeof usePreferences>) {
   return ai ? <AiSettingsScreen /> : null;
 }
 
+/** The conversation is one account's: signing out clears it. */
+function useForgetConversation() {
+  useEffect(() => clearConversation, []);
+}
+
+/** Search or the assistant, or null anywhere else. */
+function useAskingPlace() {
+  const search = useSearchRequested();
+  const assistant = useAssistantRequested();
+  if (search) {
+    return <SearchScreen />;
+  }
+  return assistant ? <AssistantScreen /> : null;
+}
+
 /** The screens of what waits for you, or null anywhere else. */
 function useWaitingPlace() {
   const inbox = useInboxRequested();
@@ -193,11 +215,12 @@ function useWaitingPlace() {
 /** Someone signed in: their theme, and the screen they ask for. */
 export function Member({ account, onSignedOut }: Props) {
   useUnsent(account.email);
+  useForgetConversation();
   const preferences = usePreferences();
   const settings = useSettingsPlace(preferences);
   const day = useDayAddress();
   const library = useLibraryPlace();
-  const search = useSearchRequested();
+  const asking = useAskingPlace();
   const waiting = useWaitingPlace();
   const spaces = useSpacesPlace();
   useSearchShortcut();
@@ -207,8 +230,8 @@ export function Member({ account, onSignedOut }: Props) {
   if (settings) {
     return settings;
   }
-  if (search) {
-    return <SearchScreen />;
+  if (asking) {
+    return asking;
   }
   if (waiting) {
     return waiting;
