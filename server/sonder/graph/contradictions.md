@@ -40,4 +40,5 @@ The endpoints are in
 
 ## Tests
 
-[test_contradictions.py](../../tests/graph/test_contradictions.py).
+[test_contradicting.py](../../tests/extraction/test_contradicting.py), through
+the task that fills the table.

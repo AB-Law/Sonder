@@ -10,6 +10,7 @@ import { openLinks } from "./linkSync";
 import type { Content } from "./noteApi";
 import { NoteHead } from "./NoteHead";
 import { NoteLabels } from "./NoteLabels";
+import { Contradictions } from "./Contradictions";
 import { NoteStatusRow } from "./NoteStatusRow";
 import { NoteMap } from "./map/NoteMap";
 import type { OnStored } from "./noteSaver";
@@ -169,6 +170,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
         <div className="note-writing">
           {stored && <NoteLabels noteId={noteId} />}
           {stored && <NoteStatusRow noteId={noteId} />}
+          {stored && <Contradictions noteId={noteId} />}
           <EditorContent editor={editor} className="note-column" />
           {picker}
         </div>

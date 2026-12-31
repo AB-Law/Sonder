@@ -29,6 +29,21 @@ export async function labelledStatuses(
   );
 }
 
+const CHOSEN = "sonder:status-chosen";
+
+/** Tells other parts of a screen that a status was chosen in the status row. */
+export function announceStatusChosen(): void {
+  window.dispatchEvent(new Event(CHOSEN));
+}
+
+/** Answers the way to stop listening. */
+export function onStatusChosen(listener: () => void): () => void {
+  window.addEventListener(CHOSEN, listener);
+  return () => {
+    window.removeEventListener(CHOSEN, listener);
+  };
+}
+
 export async function saveStatus(
   spaceId: string,
   noteId: string,
