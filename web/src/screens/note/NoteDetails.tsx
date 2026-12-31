@@ -8,6 +8,7 @@ import { FoundInNote } from "./FoundInNote";
 import { NoteSpaces } from "./NoteSpaces";
 import { Reader } from "./Reader";
 import { RelatedNotes } from "./RelatedNotes";
+import { TopicViews } from "./TopicViews";
 import { useDetailsPanel } from "./useDetailsPanel";
 import "./details.css";
 
@@ -33,9 +34,11 @@ function Filing({ noteId, stored }: { noteId: string; stored: boolean }) {
   );
 }
 
-function FromAi({ noteId }: { noteId: string }) {
+function FromAi({ noteId, journal }: { noteId: string; journal: boolean }) {
   return (
     <>
+      {/* A journal page is a day, not a topic. */}
+      {!journal && <TopicViews noteId={noteId} />}
       <FoundInNote noteId={noteId} />
       <RelatedNotes noteId={noteId} />
     </>
@@ -48,7 +51,7 @@ function Parts({ noteId, stored, journal = false }: Props) {
     <>
       {stored && <Reader noteId={noteId} />}
       {!journal && <Filing noteId={noteId} stored={stored} />}
-      {stored && <FromAi noteId={noteId} />}
+      {stored && <FromAi noteId={noteId} journal={journal} />}
       <Backlinks noteId={noteId} stored={stored} />
       {/* A note's screen has its History button in the bar instead. */}
       {journal && (

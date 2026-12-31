@@ -10,7 +10,7 @@ what works today.
   [useFoundParagraph.ts](useFoundParagraph.ts) goes to the paragraph asked for.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [DayEditor.tsx](DayEditor.tsx): the [daily page](../today/README.md)'s editor.
-- [Labels and type](labels-and-type.md): the Details panel. [Who may read](who-may-read.md). [Found](found.md), [related](related.md).
+- [Labels and type](labels-and-type.md): the Details panel. [Who may read](who-may-read.md). [Found](found.md), [related](related.md), [your views](topic-views.md).
   [Write, Split and Map](views.md). [Status](NoteStatusRow.tsx) and
   [suggestion](../../shared/SpaceSuggestion.tsx) for spaces.
 - [Map](map/README.md): what the note links to. [Links](links.md): the @ picker.
