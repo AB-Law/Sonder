@@ -1,5 +1,5 @@
 import { openDay } from "../../shared/todayAddress";
-import { format, weekOf } from "./dates";
+import { format, weekOf } from "../../shared/dates";
 import { DayButton } from "./DayButton";
 import { useWritten } from "./useWritten";
 

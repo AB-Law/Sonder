@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { openHome } from "../../shared/noteAddress";
 import { openDay, openToday } from "../../shared/todayAddress";
-import { addDays } from "./dates";
+import { addDays } from "../../shared/dates";
 import { DayPicker } from "./DayPicker";
 import { useDayKeys } from "./useDayKeys";
 

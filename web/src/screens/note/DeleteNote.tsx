@@ -3,7 +3,6 @@ import { useState } from "react";
 
 import { notesRemove } from "../../api/client";
 import { FormDialog } from "../../shared/FormDialog";
-import { forgetNote } from "../../shared/lastNote";
 import { openHome } from "../../shared/noteAddress";
 import { learnNames } from "./linkNames";
 import { discardNote } from "./savers";
@@ -15,7 +14,6 @@ async function deleteNote(noteId: string): Promise<string> {
     return "The note was not deleted. Check that Sonder is running, then try again.";
   }
   discardNote(noteId);
-  forgetNote(noteId);
   learnNames([[noteId, null]]);
   openHome();
   return "";

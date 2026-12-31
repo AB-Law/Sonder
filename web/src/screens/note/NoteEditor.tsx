@@ -1,7 +1,6 @@
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { rememberNote } from "../../shared/lastNote";
 import { keepUntilSaved } from "../../shared/pendingSaves";
 import { EXTENSIONS } from "./extensions";
 import { ImageBanners } from "./ImageBanners";
@@ -136,10 +135,7 @@ export function NoteEditor({ noteId, content, versionId }: Props) {
     content,
     versionId,
     label: "Note text",
-    onStored: () => {
-      rememberNote(noteId);
-      linksStored();
-    },
+    onStored: linksStored,
     onEscape: () => toolbar.current?.querySelector("select")?.focus(),
   });
   const stored = useStored(versionId, state.status);

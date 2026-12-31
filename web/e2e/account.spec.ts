@@ -17,7 +17,13 @@ test("register, sign out and sign in again, by keyboard", async ({ page }) => {
   await page.getByLabel("Email").fill(EMAIL);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Signed in as Sam")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  // HOME-4: a new account sees no empty sections.
+  await expect(page.getByText("This fills as you write")).toBeVisible();
+  await expect(page.getByText("Recent work", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Unfinished ideas", { exact: true })).toHaveCount(
+    0,
+  );
 
   await page.getByRole("button", { name: "Sign out" }).press("Enter");
   await expect(
@@ -37,11 +43,11 @@ test("register, sign out and sign in again, by keyboard", async ({ page }) => {
 
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Signed in as Sam")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 
   // The sign-in is remembered when the page is opened again.
   await page.reload();
-  await expect(page.getByText("Signed in as Sam")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 
   // Once the account exists, the front page offers only to sign in.
   await page.context().clearCookies();

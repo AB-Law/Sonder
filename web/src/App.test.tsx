@@ -58,7 +58,7 @@ test("when nothing answers it says so, and can try again", async () => {
   answers["/auth/me"] = { status: 200, body: ACCOUNT };
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
-  expect(await screen.findByText(/Signed in as Sam/)).toBeDefined();
+  expect(await heading("Home")).toBeDefined();
 });
 
 test("signing out leads to the sign-in screen", async () => {
@@ -82,7 +82,5 @@ test("a failed sign-out says you are still signed in", async () => {
 
   fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
 
-  expect((await screen.findByRole("alert")).textContent).toContain(
-    "still signed in",
-  );
+  expect(await screen.findByText(/still signed in/)).toBeDefined();
 });

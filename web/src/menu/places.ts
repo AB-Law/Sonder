@@ -3,7 +3,14 @@
  * more entry. The addresses start at "/", so they work from a note or a day.
  */
 export type PlaceId =
-  "today" | "inbox" | "library" | "spaces" | "review" | "search" | "settings";
+  | "home"
+  | "today"
+  | "inbox"
+  | "library"
+  | "spaces"
+  | "review"
+  | "search"
+  | "settings";
 
 export interface Place {
   id: PlaceId;
@@ -13,6 +20,7 @@ export interface Place {
   keys?: { shown: string; told: string };
 }
 
+export const HOME: Place = { id: "home", name: "Home", address: "/" };
 export const TODAY: Place = { id: "today", name: "Today", address: "/today" };
 export const INBOX: Place = { id: "inbox", name: "Inbox", address: "/#inbox" };
 export const LIBRARY: Place = {
@@ -42,10 +50,14 @@ export const SETTINGS: Place = {
   address: "/#preferences",
 };
 
-/** The start screen, with "New note" and "Sign out". */
-export const START_ADDRESS = "/";
+function libraryOrHome(path: string, hash: string): PlaceId | null {
+  if (/^#library($|[/?])/.test(hash)) {
+    return "library";
+  }
+  return path === "/" && hash === "" ? "home" : null;
+}
 
-/** The place an address belongs to, or null on the start screen and a note. */
+/** The place an address belongs to, or null on a note. */
 export function placeOf(path: string, hash: string): PlaceId | null {
   // The same order as the screens are picked in, in Member.tsx.
   if (/^#preferences($|\/)/.test(hash)) {
@@ -63,5 +75,5 @@ export function placeOf(path: string, hash: string): PlaceId | null {
   if (path === "/today" || path.startsWith("/today/")) {
     return "today";
   }
-  return /^#library($|[/?])/.test(hash) ? "library" : null;
+  return libraryOrHome(path, hash);
 }

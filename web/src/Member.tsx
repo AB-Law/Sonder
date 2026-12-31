@@ -15,7 +15,7 @@ import { useReviewRequested } from "./shared/reviewAddress";
 import "./screens/note/note.css";
 import { OpeningScreen } from "./screens/opening/OpeningScreen";
 import { PreferencesScreen } from "./screens/preferences/PreferencesScreen";
-import { SignedInScreen } from "./screens/signed-in/SignedInScreen";
+import { HomeScreen } from "./screens/home/HomeScreen";
 import { TodayScreen } from "./screens/today/TodayScreen";
 import { usePreferencesRequested } from "./session/address";
 import { computerTimeZone } from "./session/preferencesApi";
@@ -68,6 +68,10 @@ interface Props {
   onSignedOut: () => void;
 }
 
+interface Preferred {
+  state: PreferencesState;
+}
+
 /**
  * The daily page waits for the preferences, because the first time they save
  * the time zone that says which day it is.
@@ -98,14 +102,26 @@ function NotePast({ email }: { email: string }) {
   ) : null;
 }
 
-/** A note, what it was before, or the start screen. */
-function Writing({ account, onSignedOut }: Props) {
+function Start({ account, onSignedOut, state }: Props & Preferred) {
+  const saved = state.kind === "ready" ? state.preferences.time_zone : null;
+  return (
+    <HomeScreen
+      email={account.email}
+      timeZone={saved ?? computerTimeZone()}
+      ready={state.kind !== "loading"}
+      onSignedOut={onSignedOut}
+    />
+  );
+}
+
+/** A note, what it was before, or Home. */
+function Writing({ account, onSignedOut, state }: Props & Preferred) {
   const note = useNoteAddress();
   const history = useHistoryAddress();
   const conflict = useConflictAddress();
 
   if (!note && !history && !conflict) {
-    return <SignedInScreen account={account} onSignedOut={onSignedOut} />;
+    return <Start account={account} onSignedOut={onSignedOut} state={state} />;
   }
   return (
     <Suspense fallback={<OpeningScreen />}>
@@ -206,5 +222,5 @@ export function Member({ account, onSignedOut }: Props) {
   if (library) {
     return <LibraryScreen place={library} />;
   }
-  return <Writing account={account} onSignedOut={onSignedOut} />;
+  return <Writing account={account} onSignedOut={onSignedOut} state={state} />;
 }
