@@ -11,19 +11,21 @@ export interface Found {
 }
 
 /** Null when no note has the name, and "failed" when nothing answered. */
-export type Search = (words: string) => Promise<Found | null | "failed">;
+export type Search<F extends Found = Found> = (
+  words: string,
+) => Promise<F | null | "failed">;
 
-interface Asked {
+interface Asked<F extends Found> {
   graph: Graph;
   /** Looks among the notes that are not drawn. */
-  search: Search;
+  search: Search<F>;
   /** Holds the buttons of the drawing or the list. */
   body: RefObject<HTMLElement | null>;
-  onPage: (after: number) => void;
+  onPage: (after: number, found: F) => void;
 }
 
 /** Focuses a note's button, now or once the page that draws it is read. */
-function useMoveTo(graph: Graph, body: Asked["body"]) {
+function useMoveTo(graph: Graph, body: RefObject<HTMLElement | null>) {
   // Found on a page that is not drawn yet.
   const wanted = useRef<string | null>(null);
   const [moving] = useState(() => ({
@@ -44,10 +46,22 @@ function useMoveTo(graph: Graph, body: Asked["body"]) {
       moving.to(id);
     }
   });
+
+  // A graph may say where to start, as after a group is opened or closed.
+  useEffect(() => {
+    if (graph.focus) {
+      moving.to(graph.focus);
+    }
+  }, [graph, moving]);
   return moving;
 }
 
-export function useFind({ graph, search, body, onPage }: Asked) {
+export function useFind<F extends Found>({
+  graph,
+  search,
+  body,
+  onPage,
+}: Asked<F>) {
   const [said, setSaid] = useState("");
   // Enter again with the same words goes on to the next match.
   const last = useRef({ words: "", at: -1 });
@@ -80,7 +94,7 @@ export function useFind({ graph, search, body, onPage }: Asked) {
       setSaid("Nothing here matches.");
     } else {
       move.later(found.note_id);
-      onPage(found.after);
+      onPage(found.after, found);
     }
   }
 

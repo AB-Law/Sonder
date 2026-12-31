@@ -1,9 +1,19 @@
 /** The same notes and links as the drawing, as a list. */
 import { AiMark } from "../AiMark";
 import { KINDS } from "../linkKinds";
-import { byId, noteName, sayLink, type Graph, type OnPick } from "./model";
-import { TypeMark } from "./TypeMark";
-import { NO_TYPE, type Mark } from "./typeMarks";
+import {
+  byId,
+  countWords,
+  isAi,
+  isCount,
+  kindOf,
+  linkName,
+  noteName,
+  type Graph,
+  type OnPick,
+} from "./model";
+import { DotMark } from "./DotMark";
+import type { Mark } from "./typeMarks";
 import "./graph.css";
 
 interface Props {
@@ -25,21 +35,22 @@ function Links({
         .filter((link) => link.from === from)
         .map((link) => (
           <li key={link.id}>
-            {link.origin === "ai" && (
+            {isAi(link) && (
               <>
                 <AiMark />{" "}
               </>
             )}
             <button
               type="button"
-              aria-label={`${sayLink(link, notes)}, ${link.origin === "ai" ? "AI's link" : "your link"}`}
+              aria-label={linkName(link, notes)}
               onClick={(event) => {
                 onPick({ kind: "link", id: link.id }, event.currentTarget);
               }}
             >
-              {KINDS[link.kind]} {noteName(notes.get(link.to))}
+              {isCount(link) ? `${countWords(link)} to` : KINDS[link.kind]}{" "}
+              {noteName(notes.get(link.to))}
             </button>
-            {link.origin !== "ai" && " · yours"}
+            {!isCount(link) && !isAi(link) && " · yours"}
           </li>
         ))}
     </ul>
@@ -52,7 +63,7 @@ export function GraphList({ graph, marks, onPick }: Props) {
       {graph.notes.map((note) => (
         <li key={note.id}>
           <p>
-            <TypeMark mark={marks.get(note.type ?? "") ?? NO_TYPE} />
+            <DotMark note={note} marks={marks} />
             <button
               type="button"
               data-note={note.id}
@@ -62,7 +73,7 @@ export function GraphList({ graph, marks, onPick }: Props) {
             >
               {noteName(note)}
             </button>
-            {note.type ?? "No type"}
+            {kindOf(note)}
           </p>
           <Links graph={graph} from={note.id} onPick={onPick} />
         </li>

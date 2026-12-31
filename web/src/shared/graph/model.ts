@@ -13,9 +13,11 @@ export interface GraphNote {
    * middle note, such as a space's, gives every note 1.
    */
   steps: number;
+  /** Set when the dot is a group of notes, not a note. */
+  group?: { count: number; separate: boolean };
 }
 
-export interface GraphLink {
+export interface NoteLink {
   id: string;
   from: string;
   to: string;
@@ -27,10 +29,34 @@ export interface GraphLink {
   passageText: string | null;
 }
 
+/** The links between two dots, one of them a group, counted. */
+export interface CountLink {
+  id: string;
+  from: string;
+  to: string;
+  count: number;
+}
+
+export type GraphLink = NoteLink | CountLink;
+
+export function isCount(link: GraphLink): link is CountLink {
+  return "count" in link;
+}
+
+export function countWords({ count }: CountLink): string {
+  return count === 1 ? "1 link" : `${String(count)} links`;
+}
+
+export function isAi(link: GraphLink): boolean {
+  return !isCount(link) && link.origin === "ai";
+}
+
 export interface Graph {
   /** Best first, the middle note first of all if there is one. */
   notes: GraphNote[];
   links: GraphLink[];
+  /** The dot to move to when this graph is first drawn. */
+  focus?: string;
 }
 
 /** What was chosen on the drawing or in the list. */
@@ -47,6 +73,15 @@ export function noteName(note: GraphNote | undefined): string {
   return name === "" ? "Untitled" : name;
 }
 
+/** What a dot is, under or beside its name. */
+export function kindOf({ type, group }: GraphNote): string {
+  if (!group) {
+    return type ?? "No type";
+  }
+  const notes = group.count === 1 ? "1 note" : `${String(group.count)} notes`;
+  return group.separate ? `${notes}, separate space` : notes;
+}
+
 /** The link read the way it points, such as "Rivers causes Floods". */
 export function sayLink(
   link: GraphLink,
@@ -54,7 +89,21 @@ export function sayLink(
 ): string {
   const from = noteName(notes.get(link.from));
   const to = noteName(notes.get(link.to));
-  return `${from} ${KINDS[link.kind]} ${to}`;
+  return isCount(link)
+    ? `${from} and ${to}`
+    : `${from} ${KINDS[link.kind]} ${to}`;
+}
+
+/** The name of a link's button. */
+export function linkName(
+  link: GraphLink,
+  notes: Map<string, GraphNote>,
+): string {
+  const said = sayLink(link, notes);
+  if (isCount(link)) {
+    return `${said}, ${countWords(link)}`;
+  }
+  return `${said}, ${link.origin === "ai" ? "AI's link" : "your link"}`;
 }
 
 export function byId(notes: GraphNote[]): Map<string, GraphNote> {

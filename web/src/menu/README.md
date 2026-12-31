@@ -25,7 +25,7 @@ someone signed in, after the [design](../../../docs/design/shared/shell.js).
   covers a page. The choice is kept in this browser.
 - Below 721px the bar is shown, whatever was chosen for the panel. As in the
   design it holds Today, Inbox, Capture and Search, so Home, Library,
-  Spaces, Review and Assistant are under "More".
+  Spaces, Explore, Review and Assistant are under "More".
 - "Home" is first. Signing out is there, not in the menu.
 
 ## Tests

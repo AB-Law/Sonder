@@ -8,6 +8,7 @@ export type PlaceId =
   | "inbox"
   | "library"
   | "spaces"
+  | "explore"
   | "review"
   | "search"
   | "assistant"
@@ -33,6 +34,11 @@ export const SPACES: Place = {
   id: "spaces",
   name: "Spaces",
   address: "/#spaces",
+};
+export const EXPLORE: Place = {
+  id: "explore",
+  name: "Explore",
+  address: "/#explore",
 };
 export const REVIEW: Place = {
   id: "review",
@@ -75,8 +81,9 @@ export function placeOf(path: string, hash: string): PlaceId | null {
   if (whole) {
     return whole.id;
   }
-  if (/^#spaces($|\/)/.test(hash)) {
-    return "spaces";
+  const section = /^#(spaces|explore)($|\/)/.exec(hash)?.[1];
+  if (section === "spaces" || section === "explore") {
+    return section;
   }
   if (path === "/today" || path.startsWith("/today/")) {
     return "today";

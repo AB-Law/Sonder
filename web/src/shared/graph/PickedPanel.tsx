@@ -3,11 +3,15 @@ import { AiMark } from "../AiMark";
 import { openExplore } from "../exploreAddress";
 import {
   byId,
+  countWords,
+  isCount,
   noteName,
   sayLink,
   type Graph,
+  type CountLink,
   type GraphLink,
   type GraphNote,
+  type NoteLink,
   type Picked,
 } from "./model";
 import { linkedSentence } from "../linkedSentence";
@@ -46,7 +50,7 @@ function Source({
   link,
   notes,
 }: {
-  link: GraphLink;
+  link: NoteLink;
   notes: Map<string, GraphNote>;
 }) {
   const { passageId, passageText } = link;
@@ -86,7 +90,7 @@ function LinkPanel({
   link,
   notes,
 }: {
-  link: GraphLink;
+  link: NoteLink;
   notes: Map<string, GraphNote>;
 }) {
   return (
@@ -103,6 +107,36 @@ function LinkPanel({
       </p>
       <Source link={link} notes={notes} />
     </>
+  );
+}
+
+function CountPanel({
+  link,
+  notes,
+}: {
+  link: CountLink;
+  notes: Map<string, GraphNote>;
+}) {
+  return (
+    <>
+      <h2>{sayLink(link, notes)}</h2>
+      <p>{countWords(link)} between them.</p>
+      <p className="graph-quiet">Open a group to see each link.</p>
+    </>
+  );
+}
+
+function AnyLinkPanel({
+  link,
+  notes,
+}: {
+  link: GraphLink;
+  notes: Map<string, GraphNote>;
+}) {
+  return isCount(link) ? (
+    <CountPanel link={link} notes={notes} />
+  ) : (
+    <LinkPanel link={link} notes={notes} />
   );
 }
 
@@ -133,7 +167,7 @@ export function PickedPanel({ graph, picked, onClose }: Props) {
       </button>
       {note && <NotePanel note={note} />}
       {picked.kind === "link" && link && (
-        <LinkPanel link={link} notes={notes} />
+        <AnyLinkPanel link={link} notes={notes} />
       )}
     </aside>
   );

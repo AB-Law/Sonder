@@ -176,3 +176,42 @@
     min-height: 44px;
   }
 }
+
+/* A group of notes: a ring with how many, two rings for a separate space. */
+.group-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 62px;
+  height: 62px;
+  padding: 0 6px;
+  border: 2px solid var(--color-control);
+  border-radius: 999px;
+  background: var(--color-panel);
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.group-mark-separate {
+  border: 6px double var(--color-control);
+}
+
+.graph-dot:has(.group-mark) {
+  transform: translate(-50%, -33px);
+}
+
+.graph-separate {
+  color: var(--color-quiet);
+  font-size: calc(11px * var(--unscale, 1));
+}
+
+.graph-list .group-mark {
+  min-width: 40px;
+  height: 40px;
+  font-size: 13px;
+}
+
+.graph-layer[data-far="true"] .graph-separate {
+  display: none;
+}

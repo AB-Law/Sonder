@@ -2,9 +2,8 @@
 
 The drawing and the list of notes and links, after the
 [graph design](../../../../docs/design/screens/graph/README.md). The
-[explore screen](../../screens/explore/README.md) and a
-[space's graph](../../screens/spaces/README.md) use them, and the everything
-view is to.
+[explore screens](../../screens/explore/README.md) and a
+[space's graph](../../screens/spaces/README.md) use them.
 
 ## The files
 
@@ -25,6 +24,7 @@ view is to.
   with [filters.ts](filters.ts): what is chosen, what the server is asked for
   and which drawn notes match a name. The server narrows the graph before
   choosing its 500 ([near.md](../../../../server/sonder/graph/near.md)).
+- [DotMark.tsx](DotMark.tsx): a note's type mark, or a group's count.
 - [typeMarks.ts](typeMarks.ts) and [TypeMark.tsx](TypeMark.tsx): the mark of a
   type. It needs nothing else here, so other screens can use it.
 
@@ -34,8 +34,8 @@ view is to.
    colour alone.
 2. The list has every note and link the drawing has.
 3. Nothing is animated, and where dots are is not saved.
-4. No more than one page of 500 notes is drawn, and every link shows its source
-   sentence, or says why it has none.
+4. No more than 500 dots are drawn, and every link between two notes shows its
+   source sentence, or says why it has none.
 
 ## Decisions
 

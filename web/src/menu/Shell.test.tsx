@@ -50,6 +50,7 @@ test("it lists only what exists", () => {
     "Inbox",
     "Library",
     "Spaces",
+    "Explore",
     "Review",
     "Search",
     "Assistant",
