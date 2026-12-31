@@ -8,6 +8,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from evals.asking import Asking, AskingScore, asking_report, load_questions
 from evals.chosen_models import (
     LOCAL,
     REAL,
@@ -23,11 +24,13 @@ from evals.scoring import UnknownNoteError, score
 from evals.searching import LEAST_FOUND, found_share, read_places, search_report
 from evals.sets import NoteSet, load_set
 from evals.throwaway import empty_database, migrate
-from sonder.ai_gateway.service import Embedder, GatewayError
+from sonder.ai_gateway.service import AccountModels, Embedder, GatewayError
+from sonder.assistant.answer_schemas import AskRefusedError
 from sonder.database.service import Database
 from sonder.settings import Settings
 
 SEARCH = "search"
+ASSISTANT = "assistant"
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -36,9 +39,10 @@ def main(arguments: Sequence[str] | None = None) -> int:
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument(
         "--model",
-        choices=[*StandIn, *REAL, SEARCH],
+        choices=[*StandIn, *REAL, SEARCH, ASSISTANT],
         help=f"a pretend model, {LOCAL!r} for yours, another real one, or "
-        f"{SEARCH!r} to score search by meaning (all but pretend need `make db`)",
+        f"{SEARCH!r} to score search by meaning, {ASSISTANT!r} to score answers "
+        "with quotes (all but pretend need `make db`)",
     )
     source.add_argument("--answers", type=Path, help="a JSON file of answers")
     add_options(parser)
@@ -68,6 +72,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
         embedder = embedder_for(named, options.url) if named else None
         # Search is not tuned by prompts, so it looks through every note.
         return _score_search(load_set(chosen_set, whole=True), embedder)
+    if options.model == ASSISTANT:
+        # The questions were written for the sample notes.
+        return _score_asking(load_set(NoteSet.SAMPLE))
     samples = load_set(chosen_set, kept_aside=options.kept_aside)
     try:
         answers = _answers(samples, options)
@@ -104,6 +111,34 @@ def _score_search(samples: SampleSet, embedder: Embedder | None) -> int:
         return 2
     print(search_report(samples.searches, found))
     return 0 if found_share(found) >= LEAST_FOUND else 1
+
+
+def _score_asking(samples: SampleSet) -> int:
+    try:
+        with empty_database() as settings:
+            migrate(settings)
+            yours = Settings(database_url=settings.database_url)
+            # The database driver cannot use the loop Windows picks by itself.
+            scores = asyncio.run(
+                _ask_questions(yours, samples),
+                loop_factory=asyncio.SelectorEventLoop,
+            )
+    except (GatewayError, AskRefusedError) as error:
+        print(f"Could not score the answers: {error}", file=sys.stderr)
+        return 2
+    print(asking_report(scores))
+    return 0 if all(score.passed() for score in scores) else 1
+
+
+async def _ask_questions(
+    settings: Settings, samples: SampleSet
+) -> tuple[AskingScore, ...]:
+    database = Database(settings.database_url)
+    try:
+        asking = Asking(database, AccountModels(database, settings))
+        return await asking.run(samples, load_questions())
+    finally:
+        await database.close()
 
 
 def _answers(samples: SampleSet, options: argparse.Namespace) -> Answers:

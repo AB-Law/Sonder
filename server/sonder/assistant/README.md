@@ -5,7 +5,8 @@ Chat with citations, and the Home page. It is in the features layer.
 ## Public functions
 
 [The Home page's data](home.md) is `Home` in [home_service.py](home_service.py).
-The chat is not built yet; other modules will use its `service.py`.
+[Answers with quotes](answers.md) are `Assistant` in
+[answer_service.py](answer_service.py). The chat screen is not built yet.
 
 ## Rules that must stay true
 
@@ -14,11 +15,12 @@ The chat is not built yet; other modules will use its `service.py`.
 
 ## Decisions
 
-- The chat is not built yet. See [the layer rule](../../README.md#layers).
+- Only quotes are checked by code. See [the answers](answers.md#decisions) and
+  [the layer rule](../../README.md#layers).
 
 ## Tests
 
-[Home's tests](home.md#tests). The chat's planned test cases are ASST-1 to ASST-3.
+[Home's tests](home.md#tests) and [the answers' tests](answers.md#tests).
 
 ## Where to look next
 
