@@ -33,7 +33,7 @@ The `StatedViews` class, from [stated_view_service.py](stated_view_service.py).
 - Views are not checked against the note here. Whoever lists them must check the
   words are still there and may be shown.
 - Every row is exported and restored.
-- Nothing lists them by topic or rejects one through the web API yet.
+- [Views on one topic](topic_views.md) lists them and rejects one.
 
 ## Tests
 

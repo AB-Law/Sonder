@@ -14,7 +14,7 @@ a throwaway database, with [the local model](../sonder/ai_gateway/local-model.md
 It also scores [related notes](../sonder/extraction/relating.md), with `bge-m3`.
 `MODEL=search` (SRCH-2) needs `bge-m3`: 80% of [the searches](notes/searches.json)
 must be in the first five. [asking.py](asking.py) asks [40 questions](notes/questions.json).
-See [models](comparing.md), [sets](sets.md) and [other ways](trying.md).
+Also `MODEL=views` ([views by date](topic_views.py)). See [models](comparing.md), [sets](sets.md), [other ways](trying.md).
 ## Targets
 
 | Target | How it is counted |
