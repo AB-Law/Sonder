@@ -35,16 +35,23 @@ Matching stores nothing: [linking.py](linking.py) does. It raises
 
 - **Sure** means the same name, and the model says it is the same from what the
   paragraphs say. A found name is then given that item, or linked to that note.
-- **Unsure** becomes a suggestion, as does part of a name ("Ada", "Ada Okafor")
+- **Only one of that name**: a found item is also given the one known item of
+  its name if the model was asked and did not say it is different. Waiting for
+  proof left 1 in 5 repeats joined on made-up notes, and one person as 32. Going
+  by the name joined 96%, with two people wrongly made one, so the model is
+  still asked. A note is never linked this way.
+- Otherwise **unsure** becomes a suggestion, as does part of a name ("Ada", "Ada Okafor")
   and two sure answers of one sort. **Different** is dropped.
 - A first line of more than four words is a sentence, so only the same words
   match it.
 - A paragraph that shows two candidates, such as a note and an item in it, is
   sent once, and its verdict counts for both.
 - A note is shown to the model by its first two paragraphs with words, and an
-  item by its most private mention that AI may read.
+  item by its most private mention that AI may read. If that is the note's name
+  line, the next paragraph goes with it.
 - If AI may not read a candidate, or more than five share a name, no model is
-  asked and all are suggestions.
+  asked and all are suggestions. With more than five, those that share only
+  part of the name are left out first.
 - An item the note already has stays. A link it already has stays without asking.
   A removed link and a rejected item are not asked about again.
 - A link says what the note's text said, if the note is named after its source,

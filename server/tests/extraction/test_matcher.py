@@ -207,18 +207,72 @@ def test_a_sure_match_to_an_item_uses_that_item(
     run(work)
 
 
-@pytest.mark.parametrize(("verdict", "asked"), [("unsure", 1), ("different", 0)])
-def test_two_people_with_one_name_stay_apart(
-    run: Callable[[Work], None], verdict: str, asked: int
-) -> None:
+def test_two_people_with_one_name_stay_apart(run: Callable[[Work], None]) -> None:
     async def work(setup: Setup) -> None:
         first = await setup.note("Sam fixes old boats down in Leeds.")
         await setup.read_and_store(first, "Sam", "Sam")
-        setup.cloud.verdict = verdict
+        setup.cloud.verdict = "different"
         second = await setup.note("Sam is now my new dentist.")
         matches = await setup.read_and_store(second, "Sam", "Sam")
         assert not await setup.entities(second) & await setup.entities(first)
-        assert len(matches.found.suggestions) == asked
+        assert matches.found.suggestions == ()
+        # Now there are two, so a third mention needs more than the name.
+        setup.cloud.verdict = "unsure"
+        third = await setup.note("Sam waved at me from over there.")
+        matches = await setup.read_and_store(third, "Sam", "Sam")
+        known = await setup.entities(first) | await setup.entities(second)
+        assert not await setup.entities(third) & known
+        assert len(matches.found.suggestions) == 2
+
+    run(work)
+
+
+def test_the_only_one_of_a_name_is_meant_unless_the_model_says_not(
+    run: Callable[[Work], None],
+) -> None:
+    async def work(setup: Setup) -> None:
+        setup.cloud.verdict = "unsure"
+        first = await setup.note("Nani made far too much soup.")
+        await setup.read_and_store(first, "Nani", "Nani")
+        second = await setup.note("Nani rang me before breakfast.")
+        matches = await setup.read_and_store(second, "Nani", "Nani")
+        assert await setup.entities(second) == await setup.entities(first)
+        assert matches.found.suggestions == ()
+        assert setup.calls == 1
+
+    run(work)
+
+
+def test_an_item_no_model_may_read_is_not_joined_by_its_name(
+    run: Callable[[Work], None],
+) -> None:
+    async def work(setup: Setup) -> None:
+        first = await setup.note("Nani made far too much soup.")
+        await setup.read_and_store(first, "Nani", "Nani")
+        privacy = NotePrivacy(setup.database)
+        await privacy.choose(OWNER, first.note_id, PrivacySetting.NO_AI)
+        second = await setup.note("Nani rang me before breakfast.")
+        matches = await setup.read_and_store(second, "Nani", "Nani")
+        assert not await setup.entities(second) & await setup.entities(first)
+        assert len(matches.found.suggestions) == 1
+
+    run(work)
+
+
+def test_part_of_a_name_does_not_crowd_out_the_name_itself(
+    run: Callable[[Work], None],
+) -> None:
+    async def work(setup: Setup) -> None:
+        setup.cloud.verdict = "different"
+        first = await setup.note("Sam fixes old boats down in Leeds.")
+        await setup.read_and_store(first, "Sam", "Sam")
+        for other in "ABCDEF":
+            note = await setup.note(f"Sam {other} came along with us today.")
+            await setup.read_and_store(note, f"Sam {other}", f"Sam {other}")
+        setup.cloud.verdict = "same"
+        story = await setup.note("Sam sold the last of his boats.")
+        await setup.read_and_store(story, "Sam", "Sam")
+        assert await setup.entities(story) == await setup.entities(first)
 
     run(work)
 

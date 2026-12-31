@@ -65,13 +65,13 @@ def test_j3_two_people_with_one_name_stay_apart(journey: Run) -> None:
         await sonder.work()
 
         assert await sonder.targets(note.note_id) == []
-        # Two items, and at most a question about whether they are one.
+        # Two items, though they have one name.
         theirs = {m.entity_id for m in (await sonder.found(first.note_id)).mentions}
         ours = {m.entity_id for m in (await sonder.found(note.note_id)).mentions}
         assert theirs
         assert ours
         assert not theirs & ours
-        # Nothing joins them: you are asked about the note and about the item.
+        # The passages do not fit one person, so nothing joins them.
         asked = await sonder.suggestions(note.note_id)
         assert {x.target_note_id for x in asked} <= {first.note_id, None}
         assert {x.target_entity_id for x in asked} <= theirs | {None}
