@@ -1,22 +1,24 @@
 /** The map once it has been read: as boxes, or as a list. */
 import { useLayoutEffect, useRef, useState } from "react";
 
-import type { OutgoingLink } from "../../../api/client";
 import { AiMark } from "../../../shared/AiMark";
 import { useMediaQuery } from "../../../shared/useMediaQuery";
 import { AddLink } from "./AddLink";
 import { Board } from "./Board";
 import { HELP_ID } from "./Box";
-import { boxesFor, NARROW, WIDE } from "./layout";
-import { LinkRow, type LinkChanges } from "./LinkRow";
+import { boxesFor, MOST_BOXES, NARROW, WIDE } from "./layout";
+import { LinkDetails } from "./LinkDetails";
+import { LinkList } from "./LinkList";
+import type { MapLink } from "./links";
 import type { MapData } from "./mapApi";
-import { useLinks } from "./useLinks";
+import { useLinks, type LinkChanges } from "./useLinks";
+import { usePicked } from "./usePicked";
 import { usePlaces } from "./usePlaces";
 
 interface Props {
   noteId: string;
   data: MapData;
-  onLinks: (links: OutgoingLink[]) => void;
+  onLinks: (links: MapLink[]) => void;
 }
 
 function useMapState({ noteId, data, onLinks }: Props) {
@@ -36,35 +38,8 @@ function useMapState({ noteId, data, onLinks }: Props) {
   });
   const { places, move } = usePlaces(noteId, data.positions, say);
   const spread = useMediaQuery("(max-width: 720px)") ? NARROW : WIDE;
-  const boxes = boxesFor({ noteId, ...data, places, spread });
-  return { words, say, changes, add, boxes, spread, move };
-}
-
-/** The link whose name was pressed on the board, shown above it. */
-function usePicked(links: OutgoingLink[], fallback: () => void) {
-  const [id, setId] = useState<string | null>(null);
-  const opener = useRef<HTMLElement | null>(null);
-  const picked = links.find((each) => each.link.id === id);
-  return {
-    picked,
-    /** The removed link takes its buttons with it, so focus moves first. */
-    drop: () => {
-      setId(null);
-      fallback();
-    },
-    pick: (linkId: string, from: HTMLElement) => {
-      opener.current = from;
-      setId(linkId);
-    },
-    close: () => {
-      setId(null);
-      if (opener.current?.isConnected) {
-        opener.current.focus();
-      } else {
-        fallback();
-      }
-    },
-  };
+  const drawn = boxesFor({ noteId, ...data, places, spread });
+  return { words, say, changes, add, drawn, spread, move };
 }
 
 function droppingOnRemove(changes: LinkChanges, drop: () => void) {
@@ -77,65 +52,68 @@ function droppingOnRemove(changes: LinkChanges, drop: () => void) {
   };
 }
 
-interface PickedProps {
-  outgoing: OutgoingLink;
-  changes: LinkChanges;
-  onClose: () => void;
-}
-
-function Picked({ outgoing, changes, onClose }: PickedProps) {
-  return (
-    <section
-      className="map-picked"
-      aria-label="Link"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          onClose();
-        }
-      }}
-    >
-      <LinkRow
-        key={outgoing.link.id}
-        outgoing={outgoing}
-        changes={changes}
-        autoFocus
-      />
-      <button type="button" className="map-tool" onClick={onClose}>
-        Close
-      </button>
-    </section>
-  );
-}
-
-/** What the dashed lines are, when there are any. */
-function Key({ links }: { links: OutgoingLink[] }) {
-  if (!links.some(({ link }) => link.origin === "ai")) {
-    return null;
-  }
+/** What the arrows and the dashed lines mean. */
+function Key() {
   return (
     <p className="map-key">
-      Solid line: a link you made. Dashed line marked <AiMark />: a link AI
-      found. Select it to remove it.
+      The arrow points the way the link reads. Solid line: a link you made.
+      Dashed line marked <AiMark />: a link AI made.
     </p>
   );
 }
 
+interface GraphProps {
+  map: ReturnType<typeof useMapState>;
+  data: MapData;
+  asList: boolean;
+  onPick: (linkId: string, opener: HTMLElement) => void;
+}
+
+function Graph({ map, data, asList, onPick }: GraphProps) {
+  const { links, name } = data;
+  const { boxes, linked } = map.drawn;
+  return (
+    <div className="map-graph">
+      {links.length === 0 && (
+        <p className="map-empty">Nothing is linked to or from this note yet.</p>
+      )}
+      {asList ? (
+        <LinkList links={links} noteName={name} onPick={onPick} />
+      ) : (
+        <Board
+          boxes={boxes}
+          links={links}
+          noteName={name}
+          spread={map.spread}
+          onMove={map.move}
+          onPick={onPick}
+        />
+      )}
+      {!asList && linked > MOST_BOXES && (
+        <p className="map-more">
+          Showing {MOST_BOXES} of {linked} linked notes. The list shows them
+          all.
+        </p>
+      )}
+      {links.length > 0 && <Key />}
+    </div>
+  );
+}
+
 export function MapView(props: Props) {
-  const { links } = props.data;
+  const { links, name } = props.data;
   const map = useMapState(props);
-  const { words, changes, boxes, spread, move } = map;
   const [asList, setAsList] = useState(false);
   const listButton = useRef<HTMLButtonElement>(null);
   const { picked, pick, close, drop } = usePicked(links, () => {
     listButton.current?.focus();
   });
-  const rows = droppingOnRemove(changes, drop);
 
   return (
     <>
       <div className="map-bar">
         <p id={HELP_ID}>Drag a box, or move it with the arrow keys.</p>
-        <p role="status">{words}</p>
+        <p role="status">{map.words}</p>
         <button
           ref={listButton}
           type="button"
@@ -149,32 +127,18 @@ export function MapView(props: Props) {
         </button>
       </div>
       <AddLink noteId={props.noteId} onAdd={map.add} onFail={map.say} />
-      {links.length === 0 && (
-        <p className="map-empty">This note links to nothing yet.</p>
-      )}
-      {asList ? (
-        <ul className="map-list" aria-label="Links">
-          {links.map((outgoing) => (
-            <li key={outgoing.link.id}>
-              <LinkRow outgoing={outgoing} changes={rows} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <>
-          {picked && (
-            <Picked outgoing={picked} changes={rows} onClose={close} />
-          )}
-          <Board
-            boxes={boxes}
-            links={links}
-            spread={spread}
-            onMove={move}
-            onPick={pick}
+      <div className="map-body">
+        {picked && (
+          <LinkDetails
+            key={picked.link.id}
+            each={picked}
+            noteName={name}
+            changes={droppingOnRemove(map.changes, drop)}
+            onClose={close}
           />
-          <Key links={links} />
-        </>
-      )}
+        )}
+        <Graph map={map} data={props.data} asList={asList} onPick={pick} />
+      </div>
     </>
   );
 }

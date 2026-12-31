@@ -25,3 +25,11 @@ test("after a rename the whole paragraph is shown", () => {
     after: "",
   });
 });
+
+test("a sentence that starts with the name is still cut from the one before", () => {
+  expect(linkedSentence("Nobody knows. Rivers flood.", "Rivers")).toEqual({
+    before: "",
+    link: "Rivers",
+    after: " flood.",
+  });
+});

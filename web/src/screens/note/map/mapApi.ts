@@ -1,5 +1,6 @@
 /** The calls for one note's map. */
 import {
+  linksBacklinks,
   linksCreate,
   linksOutgoing,
   linksRemove,
@@ -10,16 +11,16 @@ import {
   type BoxPosition,
   type Link,
   type LinkKind,
-  type OutgoingLink,
   type Place,
 } from "../../../api/client";
 import { savesDone } from "../../../shared/pendingSaves";
 import { linksSettled } from "../linkSync";
 import { nameOf } from "../noteName";
+import { comingIn, goingOut, type MapLink } from "./links";
 
 export interface MapData {
   name: string;
-  links: OutgoingLink[];
+  links: MapLink[];
   positions: BoxPosition[];
 }
 
@@ -31,20 +32,24 @@ export async function readMap(noteId: string): Promise<Read | null> {
   await savesDone();
   await linksSettled(noteId);
   const path = { note_id: noteId };
-  const [note, links, positions] = await Promise.all([
+  const [note, outgoing, incoming, positions] = await Promise.all([
     notesRead({ path }),
     linksOutgoing({ path }),
+    linksBacklinks({ path }),
     mapsPositions({ path }),
   ]);
   if (note.response?.status === 404) {
     return "missing";
   }
-  if (!note.data || !links.data || !positions.data) {
+  if (!note.data || !outgoing.data || !incoming.data || !positions.data) {
     return null;
   }
   return {
     name: nameOf(note.data.paragraphs),
-    links: links.data,
+    links: [
+      ...goingOut(outgoing.data, note.data.paragraphs),
+      ...comingIn(incoming.data, noteId),
+    ],
     positions: positions.data,
   };
 }

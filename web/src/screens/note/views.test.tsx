@@ -16,6 +16,7 @@ import { NoteScreen } from "./NoteScreen";
 const NOTE = "11111111-1111-4111-8111-111111111111";
 const PATH = `/notes/${NOTE}`;
 const LINKS = `${PATH}/links`;
+const BACKLINKS = `${PATH}/backlinks`;
 const MAP = `${PATH}/map`;
 
 afterEach(() => {
@@ -43,6 +44,7 @@ function api(extra: Parameters<typeof fakeApi>[0] = {}) {
     }),
     [`${PATH}/versions`]: ok({ version: {}, unseen: null }),
     [`GET ${LINKS}`]: ok([]),
+    [BACKLINKS]: ok([]),
     [MAP]: ok([]),
     ...extra,
   };
@@ -111,7 +113,7 @@ test("split shows the text and its map, and closes Details", async () => {
 
   expect(screen.queryByRole("complementary", { name: "Details" })).toBeNull();
   expect(screen.getByRole("textbox", { name: "Note text" })).toBeDefined();
-  expect(await screen.findByText(/links to nothing yet/)).toBeDefined();
+  expect(await screen.findByText(/Nothing is linked to or from/)).toBeDefined();
 });
 
 test("a wide screen opens a note with Details showing", async () => {
@@ -155,14 +157,14 @@ test("a map that did not open can be tried again", async () => {
   // The labels beside the text have their own "Try again".
   fireEvent.click(within(shown).getByRole("button", { name: "Try again" }));
 
-  expect(await screen.findByText(/links to nothing yet/)).toBeDefined();
+  expect(await screen.findByText(/Nothing is linked to or from/)).toBeDefined();
 });
 
 test("beside the text, the map follows what is saved", async () => {
   const { answers } = api();
   const { editor } = await open();
   press("Split");
-  await screen.findByText(/links to nothing yet/);
+  await screen.findByText(/Nothing is linked to or from/);
 
   const link = {
     id: "l1",
