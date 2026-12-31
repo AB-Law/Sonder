@@ -2,6 +2,10 @@
 import type { GraphNote } from "./model";
 import { TypeMark } from "./TypeMark";
 import { NO_TYPE, type Mark } from "./typeMarks";
+import "./found.css";
+
+/** Letters that tell the kinds apart, as types' letters do. */
+export const FOUND_LETTERS = { person: "Pe", place: "Pl", idea: "Id" };
 
 export function DotMark({
   note,
@@ -10,6 +14,13 @@ export function DotMark({
   note: GraphNote;
   marks: Map<string, Mark>;
 }) {
+  if (note.found) {
+    return (
+      <span className="type-mark found-mark" aria-hidden="true">
+        {FOUND_LETTERS[note.found]}
+      </span>
+    );
+  }
   if (!note.group) {
     return <TypeMark mark={marks.get(note.type ?? "") ?? NO_TYPE} />;
   }

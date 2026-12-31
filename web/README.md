@@ -13,7 +13,7 @@ You need Node 24 (22.22+ also works) and uv. Run these in this folder:
 | `npm run dev`    | Open the app on <http://127.0.0.1:47310>           |
 | `npm run format` | Tidy the code                                      |
 
-Docker serves it with [Dockerfile](Dockerfile) and [nginx](nginx.conf). `make check`, from the top folder, lints, type checks, tests and builds it.
+Docker serves it with [Dockerfile](Dockerfile) and [nginx](nginx.conf). `make check`, from the top folder, lints, type checks, tests and builds it. To install it as an app, see [install.md](install.md).
 
 ## Calling the API
 

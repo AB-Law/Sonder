@@ -18,6 +18,7 @@ A box that saves a thought to the Inbox from any screen, after the
 
 1. Words are cleared only once the server has stored them.
 2. The same words sent again keep their IDs, so they are stored once.
+3. While words are unsaved, the browser asks before closing the window.
 
 ## Decisions
 

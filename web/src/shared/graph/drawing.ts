@@ -4,7 +4,7 @@
  */
 import cytoscape, { type Core, type ElementDefinition } from "cytoscape";
 
-import { isAi, isCount, type Graph } from "./model";
+import { isAi, isCount, isMention, type Graph, type GraphLink } from "./model";
 import type { Place } from "./places";
 
 const ZOOM_STEP = 1.3;
@@ -19,6 +19,16 @@ export interface Colours {
   ai: string;
 }
 
+function classesOf(link: GraphLink): string {
+  if (isCount(link)) {
+    return "counted";
+  }
+  if (isMention(link)) {
+    return "by-ai mention";
+  }
+  return isAi(link) ? "by-ai" : "";
+}
+
 function elements(
   graph: Graph,
   places: Map<string, Place>,
@@ -31,7 +41,7 @@ function elements(
     })),
     ...graph.links.map((link) => ({
       data: { id: link.id, source: link.from, target: link.to },
-      classes: isCount(link) ? "counted" : isAi(link) ? "by-ai" : "",
+      classes: classesOf(link),
     })),
   ];
 }
@@ -63,8 +73,11 @@ function styles(colours: Colours): cytoscape.StylesheetStyle[] {
         "target-arrow-color": colours.ai,
       },
     },
-    // A count of links points neither way.
-    { selector: "edge.counted", style: { "target-arrow-shape": "none" } },
+    // A count of links, and a mention, point neither way.
+    {
+      selector: "edge.counted, edge.mention",
+      style: { "target-arrow-shape": "none" },
+    },
   ];
 }
 

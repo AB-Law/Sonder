@@ -91,3 +91,17 @@
     margin-left: 0;
   }
 }
+
+.graph-found {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .graph-found {
+    min-height: 44px;
+  }
+}

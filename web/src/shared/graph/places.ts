@@ -1,7 +1,7 @@
 /**
  * Where each note goes: the middle one, if there is one, at 0, 0, the others on
  * rings around it, nearest first. A note two steps out sits towards the one
- * that leads to it.
+ * that leads to it, and what AI found goes outside the notes.
  */
 import type { Graph, GraphNote } from "./model";
 
@@ -24,6 +24,8 @@ const RING_GAP = 150;
 /** The room along a ring that one note and its name need. */
 const ROOM = 130;
 const TURN = 2 * Math.PI;
+/** The `steps` of a find, so that adding finds moves no note. */
+export const FOUND_STEPS = 3;
 
 /** The angle of each note a step further in, by the notes it is linked to. */
 function anglesTowards(graph: Graph, angles: Map<string, number>) {
@@ -67,7 +69,7 @@ export function placesFor(graph: Graph, spread: Spread): Map<string, Place> {
   const angles = new Map<string, number>();
   const rings = new Map<string, number>();
   let ring = 0;
-  for (const steps of [1, 2]) {
+  for (const steps of [1, 2, FOUND_STEPS]) {
     const towards = anglesTowards(graph, angles);
     const notes = graph.notes
       .filter((note) => note.steps === steps)
