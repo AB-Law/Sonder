@@ -4,8 +4,21 @@
  */
 import { createServer, type IncomingMessage, type Server } from "node:http";
 
-// e2e_api.py tells the API to look for Ollama here.
+import { expect, type Page } from "@playwright/test";
+
 const PORT = 47315;
+
+/** Makes it the account's own model, whatever an earlier test chose. */
+export async function chooseOllama(page: Page) {
+  const chosen = await page.request.put("/api/ai/local", {
+    data: {
+      address: `http://127.0.0.1:${String(PORT)}`,
+      message_type: "openai",
+      model: "stand-in",
+    },
+  });
+  expect(chosen.ok()).toBe(true);
+}
 
 export const MODEL_REPLY = "You wrote about it.";
 

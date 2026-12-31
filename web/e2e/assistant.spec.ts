@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { MODEL_REPLY, startOllama } from "./fakeOllama";
+import { chooseOllama, MODEL_REPLY, startOllama } from "./fakeOllama";
 import { signIn } from "./signIn";
 
 let ollama: Awaited<ReturnType<typeof startOllama>>;
@@ -47,6 +47,7 @@ test("a quote opens its paragraph, and Back returns to it, by keyboard", async (
   page,
 }) => {
   await signIn(page);
+  await chooseOllama(page);
   const word = `lantern${String(Date.now())}`;
   const sentence = `The harbour light was a ${word}`;
   await write(page, "Night walk", "We set out late.", sentence);
@@ -71,6 +72,7 @@ test("another world starts a conversation with nothing from the old one", async 
   page,
 }) => {
   await signIn(page);
+  await chooseOllama(page);
   const world = `Glass ${String(Date.now())}`;
   const made = await page.request.post("/api/spaces", {
     data: {
