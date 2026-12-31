@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import {
+  announceStatusChosen,
   labelledStatuses,
   saveStatus,
   type LabelledStatus,
@@ -40,6 +41,7 @@ export function useNoteStatuses(noteId: string) {
           each.space_id === spaceId ? { ...each, status } : each,
         ),
       );
+      announceStatusChosen();
     } else {
       setFailed(true);
     }

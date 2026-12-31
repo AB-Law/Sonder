@@ -5,10 +5,11 @@ from uuid import UUID
 from fastapi import APIRouter, status
 
 from sonder.api.session import Owner
-from sonder.spaces.service import LabelledStatus, StatusChange, Statuses
+from sonder.extraction.contradiction_queue_service import ContradictionChecks
+from sonder.spaces.service import LabelledStatus, NoteStatus, StatusChange, Statuses
 
 
-def statuses_router(statuses: Statuses) -> APIRouter:
+def statuses_router(statuses: Statuses, checks: ContradictionChecks) -> APIRouter:
     router = APIRouter(tags=["spaces"])
 
     @router.get("/notes/{note_id}/statuses", responses={status.HTTP_404_NOT_FOUND: {}})
@@ -24,5 +25,7 @@ def statuses_router(statuses: Statuses) -> APIRouter:
         space_id: UUID, note_id: UUID, change: StatusChange, owner: Owner
     ) -> None:
         await statuses.set(owner, space_id, note_id, change)
+        if change.status is NoteStatus.CANON:
+            await checks.made_canon(owner, note_id)
 
     return router

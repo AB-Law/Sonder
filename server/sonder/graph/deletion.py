@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.graph import (
     connection_repository,
+    contradiction_repository,
     decisions,
     found_repository,
     reason_service,
@@ -41,6 +42,7 @@ async def _forget(session: AsyncSession, owner: AccountId, note_id: UUID) -> Non
     await decisions.forget(session, owner, note_id)
     await connection_repository.forget(session, owner, note_id)
     await stated_view_repository.forget(session, owner, note_id)
+    await contradiction_repository.forget(session, owner, note_id)
     await session.execute(
         delete(LinkRow).where(
             LinkRow.owner_id == owner,

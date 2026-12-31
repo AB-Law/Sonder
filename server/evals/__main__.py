@@ -16,6 +16,7 @@ from evals.chosen_models import (
     chosen,
     embedder_for,
 )
+from evals.contradictions import score_contradictions
 from evals.models import MODELS, StandIn
 from evals.reading import read_samples
 from evals.report import passed, report
@@ -33,6 +34,7 @@ from sonder.settings import Settings
 SEARCH = "search"
 ASSISTANT = "assistant"
 VIEWS = "views"
+CONTRADICTIONS = "contradictions"
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -41,11 +43,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument(
         "--model",
-        choices=[*StandIn, *REAL, SEARCH, ASSISTANT, VIEWS],
+        choices=[*StandIn, *REAL, SEARCH, ASSISTANT, VIEWS, CONTRADICTIONS],
         help=f"a pretend model, {LOCAL!r} for yours, another real one, or "
         f"{SEARCH!r} to score search by meaning, {ASSISTANT!r} to score answers "
-        "with quotes, {VIEWS!r} for views on a topic by date (all but pretend need "
-        "`make db`)",
+        f"with quotes, {VIEWS!r} for views on a topic by date, {CONTRADICTIONS!r} "
+        "for clashes between canon notes (all but pretend need `make db`)",
     )
     source.add_argument("--answers", type=Path, help="a JSON file of answers")
     add_options(parser)
@@ -80,6 +82,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
         return _score_asking(load_set(NoteSet.SAMPLE))
     if options.model == VIEWS:
         return score_topic_views()
+    if options.model == CONTRADICTIONS:
+        return score_contradictions()
     samples = load_set(chosen_set, kept_aside=options.kept_aside)
     try:
         answers = _answers(samples, options)
