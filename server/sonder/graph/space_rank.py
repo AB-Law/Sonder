@@ -24,8 +24,7 @@ def ranked(notes: Collection[Key], edges: Collection[Edge]) -> tuple[Key, ...]:
     links = Counter(end for edge in edges for end in (edge.from_id, edge.to_id))
     yours = {end for edge in edges if edge.yours for end in (edge.from_id, edge.to_id)}
 
-    def best_first(note: Key) -> tuple[int, int, Key]:
-        group = 0 if note in yours else 1 if links[note] else 2
-        return (group, -links[note], note)
+    def best_first(note: Key) -> tuple[bool, bool, int, Key]:
+        return (note not in yours, not links[note], -links[note], note)
 
     return tuple(sorted(notes, key=best_first))
