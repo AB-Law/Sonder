@@ -34,7 +34,7 @@ function words(day: string | undefined) {
       what: "note",
       button: "Delete note",
       title: "Delete this note for good?",
-      then: "Other notes that link to it keep the name they used.",
+      after: "Other notes that link to it keep the name they used.",
     };
   }
   return {
@@ -47,7 +47,7 @@ function words(day: string | undefined) {
 
 export function DeleteNote({ noteId, day }: Props) {
   const [asking, setAsking] = useState(false);
-  const { what, button, title, then } = words(day);
+  const { what, button, title, after } = words(day);
   return (
     <>
       <button
@@ -70,7 +70,7 @@ export function DeleteNote({ noteId, day }: Props) {
           }}
         >
           <p>
-            Its text, earlier versions, links and pictures are removed. {then}{" "}
+            Its text, earlier versions, links and pictures are removed. {after}{" "}
             Backups and exports you made earlier still have it.
           </p>
         </FormDialog>
