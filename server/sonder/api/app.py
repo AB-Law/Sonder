@@ -39,8 +39,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
-        yield
-        await database.close()
+        try:
+            yield
+        finally:
+            await database.close()
 
     app = FastAPI(
         title="Sonder",

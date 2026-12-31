@@ -69,3 +69,12 @@
 .note-link-gone small {
   display: inline-block;
 }
+
+/* A web address. An address that is not allowed has an empty href. */
+.tiptap a[href^="http" i] {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}

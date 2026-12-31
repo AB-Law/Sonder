@@ -10,12 +10,15 @@ from itertools import groupby
 
 from pydantic import BaseModel, JsonValue
 
+from sonder.library.markdown_links import link
+
 # Where an image is, from the Markdown file. None if the export does not have it.
 ImageLink = Callable[[str], str | None]
 
 
 class Mark(BaseModel):
     type: str
+    attrs: dict[str, JsonValue] | None = None
 
 
 class Node(BaseModel):
@@ -40,7 +43,10 @@ _WRAPS: Mapping[str, tuple[str, str]] = {
 _ORDER = tuple(_WRAPS)
 _HEADINGS = range(1, 7)
 
-_SPECIAL = re.compile(r"[\\`*\[\]<>~]|(?<![^\W_])_|_(?![^\W_])")
+# An `&` only counts where it would be read as a code, such as `&amp;`.
+_SPECIAL = re.compile(r"[\\`*\[\]<>~]|&(?=#?\w+;)|(?<![^\W_])_|_(?![^\W_])")
+# Markdown drops such signs from the end of a heading.
+_CLOSING = re.compile(r"(^|\s)(#+)$")
 # What would turn the start of a line into a heading, list, quote or rule.
 _LINE_START = re.compile(r"^(\s*)(#{1,6}(?=\s|$)|[-+=|]|\d{1,9}(?=[.)](\s|$)))")
 
@@ -84,7 +90,7 @@ def _paragraph(node: Node, _image: ImageLink) -> str:
 def _heading(node: Node, _image: ImageLink) -> str:
     level = node.attr("level")
     marks = "#" * (level if isinstance(level, int) and level in _HEADINGS else 1)
-    words = _inline(node).replace("\\\n", " ")
+    words = _CLOSING.sub(r"\1\\\2", _inline(node).replace("\\\n", " "))
     return f"{marks} {words}" if words else ""
 
 
@@ -116,11 +122,29 @@ def _picture(node: Node, image: ImageLink) -> str:
 
 
 def _item(marker: str, node: Node, image: ImageLink) -> str:
-    first, *rest = _blocks(node.content, image, between="\n").split("\n")
+    first, *rest = _inside_item(node, image).split("\n")
     indent = " " * len(marker.split("[", maxsplit=1)[0])
     lines = [f"{marker}{first}".rstrip()]
     lines += [f"{indent}{line}" if line else "" for line in rest]
     return "\n".join(lines)
+
+
+def _inside_item(item: Node, image: ImageLink) -> str:
+    """A list goes on the next line. Anything else needs a blank line before it."""
+    written = ""
+    for child in item.content:
+        part = _block(child, image)
+        if part:
+            gap = "\n" if _may_follow_at_once(child) else "\n\n"
+            written += f"{gap}{part}" if written else part
+    return written
+
+
+def _may_follow_at_once(node: Node) -> bool:
+    """Whether Markdown sees the list start without a blank line."""
+    if node.type == "orderedList":
+        return node.attr("start") in (None, 1)
+    return node.type in ("bulletList", "taskList")
 
 
 def _bullets(node: Node, image: ImageLink) -> str:
@@ -174,7 +198,23 @@ _BLOCK_WRITERS: Mapping[str, Callable[[Node, ImageLink], str]] = {
 
 
 def _inline(node: Node) -> str:
-    return _marked(node.content, _ORDER)
+    """A link goes round the other marks, so that its words stay in one piece."""
+    written = ""
+    for address, group in groupby(node.content, key=_address):
+        runs = list(group)
+        words = _marked(runs, _ORDER)
+        if address:
+            words = link(words, address, "".join(run.text for run in runs))
+            # "![" would be a picture.
+            if written.endswith("!") and words.startswith("["):
+                written = f"{written[:-1]}\\!"
+        written += words
+    return written
+
+
+def _address(run: Node) -> str:
+    found = (mark.attrs for mark in run.marks if mark.type == "link" and mark.attrs)
+    return next((str(attrs.get("href") or "") for attrs in found), "")
 
 
 def _marked(runs: list[Node], marks: tuple[str, ...]) -> str:
