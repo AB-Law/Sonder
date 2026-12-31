@@ -8,6 +8,7 @@ Each note in a space is a draft, canon or discarded.
 | --- | --- |
 | `Statuses.of_note(owner, note_id)` | The note's status in each space with labels on |
 | `Statuses.set(owner, space_id, note_id, change)` | Sets it; the note must be in the space |
+| `CanonNotes.beside(owner, note_id)` | Other canon notes of the spaces where it is canon, from [canon_service.py](canon_service.py) |
 
 ## Rules that must stay true
 
@@ -25,4 +26,5 @@ Each note in a space is a draft, canon or discarded.
 
 ## Tests
 
-[test_statuses.py](../../tests/spaces/test_statuses.py).
+[test_statuses.py](../../tests/spaces/test_statuses.py), and
+[test_canon.py](../../tests/spaces/test_canon.py) for which notes are canon together.

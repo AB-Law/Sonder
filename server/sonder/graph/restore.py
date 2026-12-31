@@ -7,6 +7,7 @@ from sonder.accounts.service import AccountId
 from sonder.graph import reason_service
 from sonder.graph.archive_schemas import GraphArchive
 from sonder.graph.connection_archive import restore_connections
+from sonder.graph.contradiction_archive import restore_contradictions
 from sonder.graph.found_schemas import Decision
 from sonder.graph.found_tables import DecisionRow, EntityRow, MentionRow
 from sonder.graph.stated_view_archive import restore_views
@@ -24,6 +25,7 @@ async def restore_graph_archive(
     await _restore_found(session, owner, archive)
     restore_connections(session, owner, archive.connections)
     restore_views(session, owner, archive.views)
+    restore_contradictions(session, owner, archive.contradictions)
     session.add_all(
         DecisionRow(
             id=choice.id,

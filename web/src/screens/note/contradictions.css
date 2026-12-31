@@ -1,0 +1,41 @@
+/* "Possible contradiction", after docs/design/screens/status. */
+/* Two classes, to win over the column's own margin. */
+.note-column.contradictions {
+  display: grid;
+  gap: 12px;
+  margin: 0 auto 24px;
+  font-size: 14px;
+}
+
+.clash {
+  padding: 18px 20px;
+  border: 1px dashed var(--color-control);
+  border-radius: 12px;
+  background: var(--color-panel);
+}
+
+.clash h2 {
+  margin: 0;
+  font: 500 22px var(--font-writing);
+}
+
+.clash figure {
+  margin: 14px 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--color-accent);
+}
+
+.clash blockquote {
+  margin: 0;
+  font: 400 18px/1.6 var(--font-writing);
+}
+
+.clash blockquote .found-quote {
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.clash figcaption {
+  color: var(--color-quiet);
+}
