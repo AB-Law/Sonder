@@ -9,10 +9,15 @@ from sonder.extraction.service import AiQueue, note_tasks
 from tests.accounts_in_database import OWNER
 from tests.journeys.conftest import Journey
 from tests.journeys.copy_of_sonder import Sonder
+from tests.journeys.pretend_models import Received
 
 pytestmark = pytest.mark.integration
 
 Run = Callable[[Journey], None]
+
+
+def _readings(sonder: Sonder) -> list[Received]:
+    return [said for said in sonder.ollama.model.received if said.task == "read_note"]
 
 
 def test_q1_saving_calls_no_model(journey: Run) -> None:
@@ -32,7 +37,7 @@ def test_q2_several_saves_give_one_reading_of_the_last_words(journey: Run) -> No
 
         await sonder.work()
 
-        (reading,) = sonder.ollama.model.received
+        (reading,) = _readings(sonder)
         assert reading.passages == ("Priya came round to Leeds.",)
 
     journey(steps)
@@ -70,6 +75,6 @@ def test_q4_a_job_lost_in_a_crash_is_read_once_after_restarting(
         await sonder.work()
 
         assert await sonder.items(note.note_id) == ["Priya"]
-        assert len(sonder.ollama.model.received) == 1
+        assert len(_readings(sonder)) == 1
 
     journey(steps)

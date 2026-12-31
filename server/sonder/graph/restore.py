@@ -9,6 +9,7 @@ from sonder.graph.archive_schemas import GraphArchive
 from sonder.graph.connection_archive import restore_connections
 from sonder.graph.found_schemas import Decision
 from sonder.graph.found_tables import DecisionRow, EntityRow, MentionRow
+from sonder.graph.stated_view_archive import restore_views
 from sonder.graph.suggestion_tables import SuggestionRow
 from sonder.graph.tables import LinkRow, MapPositionRow
 
@@ -22,6 +23,7 @@ async def restore_graph_archive(
     """Restore the notes first: everything here belongs to one of them."""
     await _restore_found(session, owner, archive)
     restore_connections(session, owner, archive.connections)
+    restore_views(session, owner, archive.views)
     session.add_all(
         DecisionRow(
             id=choice.id,

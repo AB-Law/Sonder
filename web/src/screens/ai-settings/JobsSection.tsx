@@ -9,10 +9,13 @@ import { Section } from "./Section";
 import { NOTE, ROW, ROWS, TROUBLE } from "./styles";
 import type { Change } from "./useAiSettings";
 
-// A note has a job for each task. This one is named, so two rows don't look alike.
-const PREPARING_SEARCH = "embed_note";
-const FINDING_RELATED = "relate_notes";
-const FINDING_CONNECTIONS = "find_connections";
+// A note has a job for each task. These are named, so two rows don't look alike.
+const LABELS = new Map([
+  ["embed_note", "Search by meaning: "],
+  ["relate_notes", "Related notes: "],
+  ["find_connections", "Connections: "],
+  ["find_views", "Your views: "],
+]);
 
 // A first run over a whole library can queue thousands.
 const SHOWN = 20;
@@ -66,9 +69,7 @@ export function JobsSection({ jobs, waiting, change }: Props) {
                   {job.note_name || "Untitled note"}
                 </a>
                 <p className={job.status === "failed" ? TROUBLE : NOTE}>
-                  {job.task === PREPARING_SEARCH && "Search by meaning: "}
-                  {job.task === FINDING_RELATED && "Related notes: "}
-                  {job.task === FINDING_CONNECTIONS && "Connections: "}
+                  {LABELS.get(job.task)}
                   {job.status === "failed"
                     ? failureWords(job.attempts, job.failure)
                     : waiting}

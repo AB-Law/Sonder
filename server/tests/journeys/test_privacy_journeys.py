@@ -36,7 +36,8 @@ def test_p1_a_journal_page_stays_home_and_an_idea_may_go_out(
         assert await sonder.job(day) == "done"
         assert await sonder.job(idea.note_id) == "done"
         assert SECRET in sonder.ollama.model.all_text()
-        assert sonder.companies.hosts == [host]
+        # Read, then looked through for your views.
+        assert sonder.companies.hosts == [host, host]
         assert SECRET not in sonder.companies.model.all_text()
 
     journey(steps)
@@ -53,7 +54,7 @@ def test_p2_a_name_known_from_your_journal_is_compared_at_home(journey: Run) -> 
 
         # The story alone is read in the cloud; the comparison is not.
         cloud = sonder.companies.model
-        assert [said.task for said in cloud.received] == ["read_note"]
+        assert [said.task for said in cloud.received] == ["read_note", "find_views"]
         assert SECRET not in cloud.all_text()
         local = [said.task for said in sonder.ollama.model.received]
         assert "match_name" in local
@@ -103,17 +104,18 @@ def test_p5_withdrawing_the_cloud_opt_in_takes_effect_at_once(journey: Run) -> N
         day = await sonder.journal(SECRET)
         await sonder.who_may_read(day, PrivacySetting.CLOUD_ALLOWED)
         await sonder.work()
-        assert len(sonder.companies.hosts) == 1
+        assert len(sonder.companies.hosts) == 2
 
         # Queued again by an edit, then withdrawn before the worker runs.
         await sonder.rewrite(day, SECRET + " More.")
         await sonder.who_may_read(day, PrivacySetting.LOCAL_ONLY)
         await sonder.work()
 
-        assert len(sonder.companies.hosts) == 1
+        assert len(sonder.companies.hosts) == 2
         calls = await sonder.calls()
-        places = [call.place for call in calls if call.task == "read_note"]
-        assert places == [Place.CLOUD, Place.LOCAL]
+        for task in ("read_note", "find_views"):
+            places = [call.place for call in calls if call.task == task]
+            assert places == [Place.CLOUD, Place.LOCAL]
 
     journey(steps)
 

@@ -2,7 +2,8 @@
 
 Settings, then AI, at `#preferences/ai`, after the
 [design](../../../../docs/design/screens/ai/settings.html): your own model, the
-cloud keys, which cloud model to use, the monthly limit, and the AI work that is
+cloud keys, which cloud model to use, the monthly limit, the switch for finding
+your views with its cost, and the AI work that is
 waiting or has failed.
 
 ## The files
