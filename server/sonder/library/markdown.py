@@ -10,12 +10,15 @@ from itertools import groupby
 
 from pydantic import BaseModel, JsonValue
 
+from sonder.library.markdown_links import link
+
 # Where an image is, from the Markdown file. None if the export does not have it.
 ImageLink = Callable[[str], str | None]
 
 
 class Mark(BaseModel):
     type: str
+    attrs: dict[str, JsonValue] | None = None
 
 
 class Node(BaseModel):
@@ -174,7 +177,23 @@ _BLOCK_WRITERS: Mapping[str, Callable[[Node, ImageLink], str]] = {
 
 
 def _inline(node: Node) -> str:
-    return _marked(node.content, _ORDER)
+    """A link goes round the other marks, so that its words stay in one piece."""
+    written = ""
+    for address, group in groupby(node.content, key=_address):
+        runs = list(group)
+        words = _marked(runs, _ORDER)
+        if address:
+            words = link(words, address, "".join(run.text for run in runs))
+            # "![" would be a picture.
+            if written.endswith("!") and words.startswith("["):
+                written = f"{written[:-1]}\\!"
+        written += words
+    return written
+
+
+def _address(run: Node) -> str:
+    found = (mark.attrs for mark in run.marks if mark.type == "link" and mark.attrs)
+    return next((str(attrs.get("href") or "") for attrs in found), "")
 
 
 def _marked(runs: list[Node], marks: tuple[str, ...]) -> str:

@@ -13,7 +13,7 @@ what works today.
 - [Labels and type](labels-and-type.md): the Details panel. [Who may read](who-may-read.md). [Found](found.md), [related](related.md), [your views](topic-views.md).
   [Write, Split and Map](views.md). [Status](NoteStatusRow.tsx) and
   [suggestion](../../shared/SpaceSuggestion.tsx) for spaces.
-- [Map](map/README.md): what the note links to. [Links](links.md): the @ picker.
+- [Map](map/README.md): what the note links to. [Links](links.md): the @ picker, web.
 - [extensions.ts](extensions.ts): what a note may hold;
   [blocks.ts](blocks.ts) is check lists and tables, [images.md](images.md) pictures.
 - [Toolbar.tsx](Toolbar.tsx): the formatting toolbar.
