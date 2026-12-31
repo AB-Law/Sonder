@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     database_url: PostgresDsn = Field(default_factory=_local_database)
     # One server that several people use. Off, it allows exactly one account.
     hosted: bool = False
+    # Where the privacy page sends questions, such as an email address.
+    contact: str = ""
     # Turn on when the app is served over https. Some browsers drop a secure
     # cookie on a plain http address, even on this computer.
     secure_cookie: bool = False

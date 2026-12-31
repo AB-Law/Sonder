@@ -11,6 +11,7 @@ export const SIGN_IN_ADDRESS = "#sign-in";
 export const FORGOTTEN_PASSWORD_ADDRESS = "#forgotten-password";
 export const FRONT_PAGE_ADDRESS = "#";
 export const PREFERENCES_ADDRESS = "#preferences";
+export const PRIVACY_ADDRESS = "#privacy";
 export const HOME_ADDRESS = "#";
 // An invitation link is this, then the code. What follows "#" is not sent to
 // the server with the page, so the code is in no server log.
@@ -64,6 +65,15 @@ function asksForPreferences(): boolean {
 export function usePreferencesRequested(): boolean {
   // The menu changes the address without a "hashchange".
   return useSyncExternalStore(onAddressChange, asksForPreferences);
+}
+
+function asksForPrivacy(): boolean {
+  return window.location.hash === PRIVACY_ADDRESS;
+}
+
+/** True on the privacy page, which anyone may read, signed in or not. */
+export function usePrivacyRequested(): boolean {
+  return useSyncExternalStore(subscribe, asksForPrivacy);
 }
 
 function asksForPasswordHelp(): boolean {
