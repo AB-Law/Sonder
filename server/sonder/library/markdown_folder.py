@@ -17,7 +17,7 @@ from sonder.library.markdown import escape, to_markdown
 from sonder.notes.service import ArchivedGroup, ArchivedNote
 from sonder.spaces.service import ArchivedTimelineSpace
 
-_LINK_WORDS: Mapping[LinkKind, str] = {
+LINK_WORDS: Mapping[LinkKind, str] = {
     LinkKind.RELATES_TO: "Relates to",
     LinkKind.CAUSES: "Causes",
     LinkKind.PART_OF: "Part of",
@@ -129,7 +129,7 @@ def _group_lines(
 def _links(export: Export, page: _Page, pages: Mapping[UUID, _Page]) -> str:
     """Only the links you have accepted, as the app shows them."""
     lines = [
-        f"- {_LINK_WORDS[link.kind]}: {_link(page, link, pages)}{_mark(link)}"
+        f"- {LINK_WORDS[link.kind]}: {_link(page, link, pages)}{_mark(link)}"
         for link in export.graph.links
         if link.from_note_id == page.note.id
         and link.review_state is ReviewState.ACCEPTED
