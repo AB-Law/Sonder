@@ -134,7 +134,7 @@ def _chat_request(model: str, prompt: Prompt, think: bool | str) -> ChatRequest:
         model=model,
         messages=(
             Message(role="system", content=instructions(prompt)),
-            Message(role="user", content=prompt.passages()),
+            Message(role="user", content=prompt.message()),
         ),
         format=json_shape(prompt),
         think=think,

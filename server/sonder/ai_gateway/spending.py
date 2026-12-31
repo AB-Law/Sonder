@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway import prices, setting_repository
-from sonder.ai_gateway.providers import PASSAGES_ARE_DATA, Prompt
+from sonder.ai_gateway.providers import Prompt
 from sonder.ai_gateway.schemas import CallResult, Place, Spending, Usage
 from sonder.ai_gateway.tables import AiCallRow
 from sonder.database.service import Database
@@ -27,9 +27,7 @@ async def reserve(
 ) -> UUID | None:
     """Count the call before making it. None if it would pass the cap."""
     schema = json.dumps(sent.shape.model_json_schema())
-    cost = prices.estimate(
-        price, (sent.passages(), schema, sent.task, PASSAGES_ARE_DATA)
-    )
+    cost = prices.estimate(price, (sent.message(), schema, sent.task, sent.notice()))
     async with database.transaction() as session:
         # Held until the transaction ends, so two calls cannot both fit.
         await session.execute(select(func.pg_advisory_xact_lock(_LOCK, owner)))

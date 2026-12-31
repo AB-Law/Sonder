@@ -7,8 +7,16 @@ from pydantic import BaseModel, ValidationError
 
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway import prices, repository, spending
-from sonder.ai_gateway.providers import Embedder, Prompt, Provider, Reply, Vectors
-from sonder.ai_gateway.routing import place_for
+from sonder.ai_gateway.providers import (
+    Embedder,
+    Exchange,
+    Prompt,
+    Provider,
+    Reply,
+    Vectors,
+)
+from sonder.ai_gateway.question_schemas import Answered, QuestionRequest
+from sonder.ai_gateway.routing import place_asked, place_for
 from sonder.ai_gateway.schemas import (
     AiCall,
     AiRequest,
@@ -57,7 +65,7 @@ class AiGateway:
         self, owner: AccountId, request: AiRequest, shape: type[Answer]
     ) -> Answer:
         """Raises a GatewayError. Privacy is checked now, not when queued."""
-        paragraphs = await self._read(owner, request)
+        paragraphs = await self._read(owner, request.passages)
         place = place_for([p.level for p in paragraphs], self._providers.keys())
         prompt = Prompt(
             task=request.task,
@@ -66,9 +74,34 @@ class AiGateway:
         )
         return await self._call(owner, place, prompt, shape)
 
+    async def ask_question[Answer: BaseModel](
+        self, owner: AccountId, request: QuestionRequest, shape: type[Answer]
+    ) -> Answered[Answer]:
+        """Answers where asked, or raises a GatewayError. Never anywhere else."""
+        earlier = [key for turn in request.earlier for key in turn.built_from]
+        built_from = tuple(dict.fromkeys((*request.passages, *earlier)))
+        # Read together, so every level is from the same moment.
+        paragraphs = await self._read(owner, built_from)
+        levels = [p.level for p in paragraphs]
+        place = place_asked(levels, request.place, self._providers.keys())
+        prompt = Prompt(
+            task=request.task,
+            # The new paragraphs come first. The earlier ones only set the privacy.
+            texts=tuple(p.text for p in paragraphs[: len(set(request.passages))]),
+            shape=shape,
+            question=request.question,
+            earlier=tuple(
+                Exchange(question=turn.question, answer=turn.answer)
+                for turn in request.earlier
+            ),
+        )
+        answer = await self._call(owner, place, prompt, shape, fixed=True)
+        model = self._providers[place].model
+        return Answered(answer=answer, place=place, model=model, built_from=built_from)
+
     async def embed(self, owner: AccountId, request: AiRequest) -> Embeddings:
         """Always on your own computer. Raises a GatewayError."""
-        paragraphs = await self._read(owner, request)
+        paragraphs = await self._read(owner, request.passages)
         embedder = self._embedder
         # Only "local" is ever offered, so this refuses "no AI" or a missing model.
         place_for(
@@ -130,18 +163,25 @@ class AiGateway:
             return await repository.all_of(session, owner)
 
     async def _read(
-        self, owner: AccountId, request: AiRequest
+        self, owner: AccountId, passages: tuple[tuple[UUID, UUID], ...]
     ) -> list[ReadableParagraph]:
-        keys = list(dict.fromkeys(request.passages))
+        keys = list(dict.fromkeys(passages))
         found = await readable_paragraphs(self._database, owner, keys)
         if len(found) != len(keys):
             raise UnreadablePassageError
         return [found[key] for key in keys]
 
     async def _call[Answer: BaseModel](
-        self, owner: AccountId, place: Place, prompt: Prompt, shape: type[Answer]
+        self,
+        owner: AccountId,
+        place: Place,
+        prompt: Prompt,
+        shape: type[Answer],
+        *,
+        fixed: bool = False,
     ) -> Answer:
-        call = await self._booked(_Call(owner=owner, place=place, prompt=prompt))
+        asked = _Call(owner=owner, place=place, prompt=prompt, fixed=fixed)
+        call = await self._booked(asked)
         reply = await self._reply(call)
         try:
             answer = shape.model_validate_json(reply.answer)
@@ -164,7 +204,7 @@ class AiGateway:
             )
             if reserved:
                 return call.model_copy(update={"reserved": reserved})
-        return call.model_copy(update={"place": self._instead_of_cloud()})
+        return call.model_copy(update={"place": self._instead_of_cloud(call)})
 
     async def _reply(self, call: "_Call") -> Reply:
         try:
@@ -186,8 +226,9 @@ class AiGateway:
             # The cause is dropped: it may quote the text that was sent.
             raise ModelFailedError from None
 
-    def _instead_of_cloud(self) -> Place:
-        if Place.LOCAL in self._providers and not self._stays_in_cloud:
+    def _instead_of_cloud(self, call: "_Call") -> Place:
+        stays = self._stays_in_cloud or call.fixed
+        if Place.LOCAL in self._providers and not stays:
             return Place.LOCAL
         if self._providers[Place.CLOUD].price is None:
             raise UnpricedModelError
@@ -230,5 +271,7 @@ class _Call(Frozen):
     owner: AccountId
     place: Place
     prompt: Prompt
+    # The caller chose the place, so no other one will do.
+    fixed: bool = False
     # The row written before a cloud call was made.
     reserved: UUID | None = None

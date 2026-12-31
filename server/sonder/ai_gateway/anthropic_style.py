@@ -79,7 +79,7 @@ class AnthropicStyleProvider:
         request = _Request(
             model=self._model,
             system=instructions(prompt),
-            messages=(Message(role="user", content=prompt.passages()),),
+            messages=(Message(role="user", content=prompt.message()),),
             thinking=_Thinking(type="disabled" if off else "adaptive"),
             output_config=None if off else _Output(effort=self._thinking),
         )
