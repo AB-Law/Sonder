@@ -19,7 +19,8 @@ A file starts with the note's ID, dates, type, fields, tags, collections and
 spaces, and ends with its accepted links as links to the other files, saying
 which AI found. It holds the newest
 text only. Font, size and alignment have no Markdown, so they are left out. A
-link made with @ reads as the name it was made with.
+link made with @ reads as the name it was made with. A web link stays a link
+([markdown_links.py](markdown_links.py)).
 
 ## JSON
 
