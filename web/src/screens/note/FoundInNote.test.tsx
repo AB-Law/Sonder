@@ -204,3 +204,30 @@ test.each([
     "/found/questions/s1/take-back",
   );
 });
+
+test.each([
+  ["stays where you have moved it", "Reject Ada Okafor", "Reject Ada Okafor"],
+  [
+    "goes to Undo when its button goes",
+    "Remove link to Old survey map",
+    "Undo",
+  ],
+])("the focus %s", async (_, focused, after) => {
+  fakeApi({
+    [FOUND]: found("read", [LINK], [PERSON]),
+    "/links/l1": DONE,
+  });
+  show();
+  const remove = await screen.findByRole("button", {
+    name: "Remove link to Old survey map",
+  });
+  remove.focus();
+  fireEvent.click(remove);
+  screen.getByRole("button", { name: focused }).focus();
+
+  await screen.findByText("Link removed.");
+
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: after }),
+  );
+});

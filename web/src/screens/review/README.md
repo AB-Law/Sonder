@@ -20,6 +20,7 @@ at a time, after the
 
 1. Nothing changes until you answer.
 2. A, R, E and U do nothing while you type, choose or have a form open.
+3. A key works as soon as what it answers is on the screen.
 
 ## Decisions
 

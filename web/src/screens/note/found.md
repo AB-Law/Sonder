@@ -20,6 +20,7 @@ lists what AI found, following the
 1. A note is made only when you press "Make a note".
 2. A note named out of a private sentence is made just as private.
 3. Every answer can be undone while the panel stays open.
+4. An answer that arrives late never moves the focus from where you put it.
 
 ## Decisions
 

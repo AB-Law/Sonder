@@ -1,5 +1,5 @@
 /** A approves, R rejects, E edits and U undoes, unless you are typing. */
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 // Where a key press is writing or choosing, not a command.
 const TYPING = "input, textarea, select, dialog, [contenteditable]";
@@ -11,7 +11,9 @@ function isKey(key: string): key is keyof Keys {
 }
 
 export function useKeys(keys: Keys, on: boolean): void {
-  useEffect(() => {
+  // In the same step as the screen changes: with useEffect, a key pressed just
+  // after a question or an answer showed was lost.
+  useLayoutEffect(() => {
     function pressed(event: KeyboardEvent) {
       // A held key must not answer the next question too.
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) {
