@@ -1,20 +1,29 @@
 import type { Account } from "../../api/client";
+import { SIGN_IN_ADDRESS } from "../../session/address";
 import { AccountLayout } from "../../shared/account/AccountLayout";
 import { Heading } from "../../shared/account/Heading";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { RegisterForm } from "./RegisterForm";
+import { TextLink } from "../../shared/account/TextLink";
 import { useRegistration } from "./useRegistration";
 
 interface Props {
   onSignedIn: (account: Account) => void;
   onSignIn: () => void;
+  /** A hosted server, which takes invited people. */
+  invitationNeeded?: boolean;
 }
 
-/** The first run: creates the one account of this copy. */
-export function RegisterScreen({ onSignedIn, onSignIn }: Props) {
+const OWN_COPY = "This copy of Sonder is yours alone, so you do this once.";
+const HOSTED =
+  "You need an invitation to join. Whoever runs this server can read what you store on it.";
+
+/** Creates the one account of your own copy, or yours on a hosted server. */
+export function RegisterScreen(props: Props) {
+  const { onSignedIn, onSignIn, invitationNeeded = false } = props;
   useDocumentTitle("Create your Sonder account");
-  const registration = useRegistration(onSignedIn);
+  const registration = useRegistration(onSignedIn, invitationNeeded);
 
   return (
     <AccountLayout>
@@ -29,9 +38,15 @@ export function RegisterScreen({ onSignedIn, onSignIn }: Props) {
       ) : (
         <>
           <Heading title="Create your account">
-            This copy of Sonder is yours alone, so you do this once.
+            {invitationNeeded ? HOSTED : OWN_COPY}
           </Heading>
           <RegisterForm registration={registration} />
+          {invitationNeeded && (
+            <TextLink
+              href={SIGN_IN_ADDRESS}
+              label="I already have an account"
+            />
+          )}
         </>
       )}
     </AccountLayout>

@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 
 from sonder.api.app import create_app
+from sonder.cli import invite
 from sonder.database.service import sqlalchemy_url
 from sonder.settings import Settings
 from tests.conftest import empty_database, migrate
@@ -30,6 +31,18 @@ def hosted() -> Iterator[Settings]:
 
 def person(name: str) -> dict[str, str]:
     return {"name": name, "email": f"{name}@example.com", "password": PASSWORD}
+
+
+def invitation(settings: Settings, capsys: pytest.CaptureFixture[str]) -> str:
+    """Made as the owner makes one, by the command."""
+    assert invite.run(settings) == 0
+    first = capsys.readouterr().out.splitlines()[0]
+    return first.removeprefix("Invitation code: ")
+
+
+def join(client: TestClient, name: str, code: str, expect: int = 201) -> None:
+    sent = {**person(name), "invitation": code}
+    assert client.post("/auth/register", json=sent).status_code == expect
 
 
 def write_note(client: TestClient, words: str) -> tuple[str, str]:
@@ -54,12 +67,12 @@ def exported_text(client: TestClient) -> str:
 
 
 def test_host_2_two_accounts_cannot_reach_each_others_things(
-    hosted: Settings,
+    hosted: Settings, capsys: pytest.CaptureFixture[str]
 ) -> None:
     app = create_app(hosted)
     with TestClient(app) as first, TestClient(app) as second:
-        assert first.post("/auth/register", json=person("asha")).status_code == 201
-        assert second.post("/auth/register", json=person("bala")).status_code == 201
+        join(first, "asha", invitation(hosted, capsys))
+        join(second, "bala", invitation(hosted, capsys))
         note_id, version_id = write_note(first, "asha's own words")
         image_id = str(uuid4())
         added = first.put(f"/notes/{note_id}/images/{image_id}", content=PNG)
@@ -84,12 +97,14 @@ def test_host_2_two_accounts_cannot_reach_each_others_things(
 
 
 def test_host_2_each_email_has_one_account_and_signs_in_to_it(
-    hosted: Settings,
+    hosted: Settings, capsys: pytest.CaptureFixture[str]
 ) -> None:
     with TestClient(create_app(hosted)) as client:
-        client.post("/auth/register", json=person("asha"))
-        client.post("/auth/register", json=person("bala"))
-        again = client.post("/auth/register", json=person("asha"))
+        join(client, "asha", invitation(hosted, capsys))
+        join(client, "bala", invitation(hosted, capsys))
+        unused = invitation(hosted, capsys)
+        sent = {**person("asha"), "invitation": unused}
+        again = client.post("/auth/register", json=sent)
         assert again.status_code == 409
         assert "set-cookie" not in again.headers
 
@@ -99,6 +114,8 @@ def test_host_2_each_email_has_one_account_and_signs_in_to_it(
 
         assert signed_in.json()["name"] == "bala"
         assert client.get("/auth/me").json()["name"] == "bala"
+        # The refused sign-up did not use the invitation up.
+        join(client, "chand", unused)
 
 
 def test_host_3_outside_hosted_mode_a_second_account_is_refused(

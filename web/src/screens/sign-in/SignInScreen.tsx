@@ -2,7 +2,10 @@ import { useState, type SyntheticEvent } from "react";
 
 import type { Account } from "../../api/client";
 import { signIn } from "../../session/accountApi";
-import { FORGOTTEN_PASSWORD_ADDRESS } from "../../session/address";
+import {
+  FORGOTTEN_PASSWORD_ADDRESS,
+  REGISTER_ADDRESS,
+} from "../../session/address";
 import { AccountLayout } from "../../shared/account/AccountLayout";
 import { Field } from "../../shared/account/Field";
 import { Heading } from "../../shared/account/Heading";
@@ -10,21 +13,24 @@ import { PasswordField } from "../../shared/account/PasswordField";
 import { Notice } from "../../shared/Notice";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
-import { TextLink } from "./TextLink";
+import { TextLink } from "../../shared/account/TextLink";
 
-type Status = "editing" | "signing-in" | "wrong" | "unreachable";
+type Status = "editing" | "signing-in" | "wrong" | "too-many" | "unreachable";
 
 const NOTICES = {
   wrong: "That email and password do not match. Check both, then try again.",
+  "too-many": "Too many wrong tries. Wait 15 minutes, then try again.",
   unreachable:
     "Sonder is not answering. Check that it is running, then try again.",
 };
 
-export function SignInScreen({
-  onSignedIn,
-}: {
+interface Props {
   onSignedIn: (account: Account) => void;
-}) {
+  /** A hosted server, so someone here may still have an invitation to use. */
+  invitationNeeded?: boolean;
+}
+
+export function SignInScreen({ onSignedIn, invitationNeeded = false }: Props) {
   useDocumentTitle("Sign in to Sonder");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -51,7 +57,7 @@ export function SignInScreen({
   return (
     <AccountLayout>
       <Heading title="Welcome back">Today’s page is waiting.</Heading>
-      {(status === "wrong" || status === "unreachable") && (
+      {status !== "editing" && status !== "signing-in" && (
         <Notice>{NOTICES[status]}</Notice>
       )}
       <form noValidate onSubmit={submit} className="grid gap-4.5">
@@ -76,6 +82,9 @@ export function SignInScreen({
         href={FORGOTTEN_PASSWORD_ADDRESS}
         label="Forgot your password?"
       />
+      {invitationNeeded && (
+        <TextLink href={REGISTER_ADDRESS} label="I have an invitation" />
+      )}
     </AccountLayout>
   );
 }

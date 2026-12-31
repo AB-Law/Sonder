@@ -2,7 +2,7 @@ import { SIGN_IN_ADDRESS } from "../../session/address";
 import { AccountLayout } from "../../shared/account/AccountLayout";
 import { Heading } from "../../shared/account/Heading";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
-import { TextLink } from "./TextLink";
+import { TextLink } from "../../shared/account/TextLink";
 
 const COMMAND =
   "docker compose run --rm api python -m sonder.cli.reset_password";

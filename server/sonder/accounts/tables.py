@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Identity,
+    Index,
     UniqueConstraint,
     func,
 )
@@ -45,3 +46,27 @@ class SignInRow(Base):
     token_hash: Mapped[bytes] = mapped_column(primary_key=True)
     account_id: Mapped[int] = mapped_column(ForeignKey("account.id"))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class InvitationRow(Base):
+    """One sign-up that may still be made on a hosted server."""
+
+    __tablename__ = "invitation"
+
+    # A hash of the code, so a copy of the database cannot sign up.
+    token_hash: Mapped[bytes] = mapped_column(primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SignInAttemptRow(Base):
+    """One password or invitation that was tried and not proved right."""
+
+    __tablename__ = "sign_in_attempt"
+    __table_args__ = (Index(None, "subject"),)
+
+    id: Mapped[int] = mapped_column(Identity(), primary_key=True)
+    # A hash of what the try was for, such as an email and where it came from.
+    subject: Mapped[bytes]
+    at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
