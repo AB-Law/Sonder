@@ -13,6 +13,7 @@ To set it up, update it or restore it, follow [the steps](setup.md).
 
 - [compose.hosted.yaml](../compose.hosted.yaml) is laid over `compose.yaml`.
 - [Caddyfile](Caddyfile): HTTPS.
+- [get-model.sh](get-model.sh): downloads the model for search by meaning.
 - [env.example](env.example): the settings, to copy to `.env` on the server.
 - [nightly.sh](nightly.sh): the nightly backup and check.
 - [offsite.sh](offsite.sh): encrypted copies away from the server.
@@ -25,6 +26,8 @@ To set it up, update it or restore it, follow [the steps](setup.md).
 4. A backup leaves the server only encrypted.
 5. No request log is kept by Caddy.
 6. The server takes a visitor's address only from its own proxies.
+7. The model for search by meaning has no published port and no way to the
+   internet. Only the server and the worker reach it.
 
 ## Decisions
 
@@ -37,7 +40,13 @@ To set it up, update it or restore it, follow [the steps](setup.md).
 - The alerts come from outside the server, which cannot report that it is down.
 - The secret that unlocks the saved AI keys is not backed up, as for every
   copy. After a restore on a new server, people enter their keys again.
-- No model reads notes on this server. With no cloud key, notes wait.
+- No language model reads notes on this server. With no cloud key, notes wait
+  to be read.
+- [Ollama](https://github.com/ollama/ollama) (MIT) runs
+  [bge-m3](https://huggingface.co/BAAI/bge-m3) (MIT) for
+  [search by meaning](../server/sonder/ai_gateway/embeddings.md) and related
+  notes. A second container downloads the model once: it can reach the
+  internet, and is never given any text.
 
 ## Tests
 

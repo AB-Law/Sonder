@@ -27,10 +27,16 @@ class Service(BaseModel):
     ports: list[Port] = []
     environment: dict[str, str | None] = {}
     restart: str | None = None
+    networks: dict[str, object] = {}
+
+
+class Network(BaseModel):
+    internal: bool = False
 
 
 class Model(BaseModel):
     services: dict[str, Service]
+    networks: dict[str, Network] = {}
 
 
 def compose(settings: dict[str, str], empty: Path) -> subprocess.CompletedProcess[str]:
@@ -57,10 +63,15 @@ def empty(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def hosted(empty: Path) -> dict[str, Service]:
+def merged(empty: Path) -> Model:
     done = compose(SETTINGS, empty)
     assert done.returncode == 0, done.stderr
-    return Model.model_validate_json(done.stdout).services
+    return Model.model_validate_json(done.stdout)
+
+
+@pytest.fixture
+def hosted(merged: Model) -> dict[str, Service]:
+    return merged.services
 
 
 def test_host_13_only_caddy_publishes_ports(hosted: dict[str, Service]) -> None:
@@ -108,3 +119,18 @@ def test_nothing_starts_without_its_settings(missing: str, empty: Path) -> None:
 def test_it_starts_again_after_a_restart(hosted: dict[str, Service]) -> None:
     for name in ("db", "api", "worker", "web", "caddy"):
         assert hosted[name].restart == "unless-stopped"
+
+
+def test_only_the_server_reaches_the_model_for_search(merged: Model) -> None:
+    services = merged.services
+    joined = {name for name, s in services.items() if "meaning" in s.networks}
+
+    assert joined == {"api", "worker", "meaning"}
+    assert set(services["meaning"].networks) == {"meaning"}
+    # No way out, so no text can be passed on from it.
+    assert merged.networks["meaning"].internal
+    for name in ("api", "worker"):
+        url = services[name].environment["SONDER_OLLAMA_URL"]
+        assert url == "http://meaning:11434"
+    for name in ("meaning", "meaning-model"):
+        assert services[name].environment["OLLAMA_NO_CLOUD"] == "1"

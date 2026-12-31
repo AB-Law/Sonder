@@ -22,6 +22,8 @@ part of the gateway.
 
 ## Decisions
 
+- A [hosted server](../../../hosting/README.md) runs its own Ollama with
+  `bge-m3`, for every account. It has no way to the internet.
 - The server you chose is used if it has `bge-m3` under any name, else the
   Ollama that the computer's settings name.
 - One model, `bge-m3`, for every account and every note. Numbers from two

@@ -5,8 +5,9 @@ Commands run on the server, as root, in `/opt/sonder`. Read the warning in
 
 ## Before you start
 
-- A server with Ubuntu, 4 GB of memory or more (8 GB leaves room for search by
-  meaning, #312).
+- A server with Ubuntu, 8 GB of memory, which leaves room for search by
+  meaning. What that uses has not been measured yet: see below.
+- About 15 GB of free disk before your writing: Ollama's image alone takes 9 GB.
 - A domain name.
 - A private bucket at a storage company other than the server's. For
   Backblaze B2: set its lifecycle to **Keep only the last version** (otherwise
@@ -33,7 +34,8 @@ Commands run on the server, as root, in `/opt/sonder`. Read the warning in
    ```
 
    **Save a copy of `.env` in your password manager.**
-5. Start it: `docker compose up -d --build`. Open `https://your-domain`.
+5. Start it: `docker compose up -d --build`. The first time, this downloads
+   Ollama and the model for search by meaning. Open `https://your-domain`.
 6. Make the first backup: `./hosting/nightly.sh`. Then run it every night:
 
    ```sh
@@ -66,7 +68,7 @@ Try the first one: `docker compose stop api`, wait for the email, then
 ```sh
 ./hosting/nightly.sh
 git pull
-docker compose pull db caddy
+docker compose pull db caddy meaning
 docker compose up -d --build
 curl https://your-domain/api/health/ready
 ```
@@ -102,6 +104,24 @@ brings one back. Over data that is already there, first run
   `nmap -Pn -p- your-domain` shows only 22, 80 and 443.
 - **HOST-14:** on a second, clean server, restore as above, and open a note and
   a picture. Delete that server afterwards.
+
+## The memory search by meaning uses
+
+This starts only the model, with the real one, on any computer with Docker. It
+is kept apart from a Sonder already there. In PowerShell:
+
+```powershell
+$env:SONDER_DB_PASSWORD = "unused"
+$env:SONDER_DOMAIN = "localhost"
+$try = "-p", "sondertry", "-f", "compose.yaml", "-f", "compose.hosted.yaml"
+docker compose @try up -d meaning
+docker compose @try exec meaning ollama run bge-m3 "wanting power"
+docker stats --no-stream sondertry-meaning-1
+docker compose @try down -v
+Remove-Item Env:SONDER_DB_PASSWORD, Env:SONDER_DOMAIN
+```
+
+`MEM USAGE` is the figure. The last lines remove what was made.
 
 ## A forgotten password
 

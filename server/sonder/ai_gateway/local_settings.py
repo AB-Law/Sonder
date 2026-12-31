@@ -52,19 +52,27 @@ class LocalSettings:
         self._transport = transport
 
     async def status(self, owner: AccountId) -> LocalStatus:
+        if self._settings.hosted:
+            return await self._hosted_status(owner)
         saved = await self._saved(owner)
         server = saved or await self._default(owner)
         state, is_ollama, search_model = await self._look(server, saved is not None)
-        found = LocalStatus(
+        return LocalStatus(
             **server.model_dump(exclude={"locked_key"}),
             state=state,
             is_ollama=is_ollama,
             search_model=search_model,
         )
-        if not self._settings.hosted:
-            return found
-        # Where the server's own model is, is nobody's business but its owner's.
-        return found.model_copy(update={"address": "", "can_choose": False})
+
+    async def _hosted_status(self, owner: AccountId) -> LocalStatus:
+        """No model reads notes there. Where search's one is, is not told."""
+        server = await self._default(owner)
+        return LocalStatus(
+            **server.model_dump(exclude={"address", "locked_key"}),
+            address="",
+            state=LocalState.OFF,
+            can_choose=False,
+        )
 
     async def _look(self, server: Server, saved: bool) -> tuple[LocalState, bool, str]:
         """The state, whether it is Ollama, and its model for search."""
@@ -122,6 +130,9 @@ class LocalSettings:
 
     async def local_model(self, owner: AccountId) -> Provider:
         """The model for private text. Raises ModelUnavailableError."""
+        # A hosted server's Ollama is for search by meaning only.
+        if self._settings.hosted:
+            raise ModelUnavailableError
         if saved := await self._saved(owner):
             return await self._own(saved).local_provider()
         # With nothing chosen, it is the Ollama that the computer's settings name.
