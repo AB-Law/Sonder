@@ -1,0 +1,37 @@
+/* "Your views over time", after docs/design/screens/views. Every view looks the same. */
+.topic-views {
+  display: grid;
+  gap: 8px;
+}
+
+.topic-views-about {
+  color: var(--color-quiet);
+}
+
+.view-what {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.view-what time {
+  font-weight: 600;
+}
+
+.details .view-quote,
+.view-quote {
+  color: var(--color-ink);
+  font: 400 16px/1.5 var(--font-writing);
+  text-decoration: none;
+}
+
+.view-from {
+  margin-top: 4px;
+  color: var(--color-quiet);
+  font-size: 12px;
+  /* A note's name is its first line, which can be the whole of the view. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
