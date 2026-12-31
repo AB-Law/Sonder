@@ -1,7 +1,6 @@
 # AI scoring
 
-Gives AI quality a number, like a test report. Made-up notes go in, and the
-score says what a model found, missed, got wrong and wrongly merged.
+A test report for AI: what a model found, missed, got wrong and wrongly merged.
 
 ```sh
 make eval MODEL=perfect          # a pretend model, to see the report
@@ -15,14 +14,14 @@ a throwaway database, with [the local model](../sonder/ai_gateway/local-model.md
 It also scores [related notes](../sonder/extraction/relating.md), with `bge-m3`.
 `MODEL=search` (SRCH-2) needs `bge-m3`: 80% of [the searches](notes/searches.json)
 must have their note in the first five results. `make check` skips these, and
-the [other real models](comparing.md) and [bigger sets and a rebuild](sets.md).
+[other models](comparing.md), [bigger sets](sets.md) and [other ways](trying.md).
 ## Targets
 
 | Target | How it is counted |
 | --- | --- |
 | No wrong merges | No label holds two different people, places or ideas |
 | At least 80% of suggestions right | Items, links and related pairs together |
-| At least 60% of real links found | Links inside notes |
+| At least 60% of related notes found | Pairs of notes that belong together |
 
 ## Counting rules
 
@@ -30,8 +29,9 @@ the [other real models](comparing.md) and [bigger sets and a rebuild](sets.md).
   Capitals, extra spaces and a leading "the" do not matter.
 - Saying the same item, link or pair twice counts once; a repeated item or link
   also counts as wrong.
-- A link is found when it joins the right two items. "causes" and "part of" must
-  point the right way. The kind is reported apart and does not fail a target.
+- A link inside a note has no target, as the app keeps only links between notes.
+  It must join the right two items, and "causes" and "part of" the right way
+  round. The kind is reported apart.
 
 ## The sample notes
 

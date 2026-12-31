@@ -49,6 +49,8 @@ class Score:
     right_kind: int
     # False if some "wrong" links and related pairs may well be right.
     complete: bool = True
+    # False if related notes were not looked for.
+    related_scored: bool = True
 
 
 @dataclass(frozen=True)
@@ -70,17 +72,36 @@ def score(samples: SampleSet, answers: Answers) -> Score:
     return Score(
         items=sum((one.items for one in matched), Count()),
         links=sum((one.links for one in matched), Count()),
-        related=_related(samples.related, answers.related),
+        related=_related(samples.related, answers.related or ()),
         wrong_merges=_wrong_merges(label for one in matched for label in one.labels),
         right_kind=sum(one.right_kind for one in matched),
         complete=samples.complete,
+        related_scored=answers.related is not None,
     )
+
+
+def repeats_joined(samples: SampleSet, answers: Answers) -> tuple[int, int]:
+    """Of what was found again in a later note, how much got a label it had before.
+
+    A model that joins nothing makes no wrong merge, so this is the other half.
+    """
+    answered = _by_note(samples, answers)
+    given: dict[str, set[str]] = {}
+    joined = again = 0
+    for note in samples.notes:
+        answer = answered.get(note.id, NoteAnswer(note_id=note.id))
+        for label, who in _match(samples, note, answer).labels:
+            before = given.setdefault(who, set())
+            again += bool(before)
+            joined += label in before
+            before.add(label)
+    return joined, again
 
 
 def _by_note(samples: SampleSet, answers: Answers) -> dict[str, NoteAnswer]:
     known = {note.id for note in samples.notes}
     named = {answer.note_id for answer in answers.notes}
-    named.update(note_id for pair in answers.related for note_id in pair)
+    named.update(note_id for pair in answers.related or () for note_id in pair)
     if unknown := sorted(named - known):
         raise UnknownNoteError(f"no sample note called {', '.join(unknown)}")
     if len(answers.notes) != len({answer.note_id for answer in answers.notes}):
