@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="../library/library.css" />
     <link rel="stylesheet" href="settings.css" />
   </head>
-  <body data-page="ai/settings" data-place="settings" data-states="ready no-key bad-key local-off cap-reached loading failed">
+  <body data-page="ai/settings" data-place="settings" data-states="ready views-off no-key bad-key local-off cap-reached loading failed">
     <main class="page">
       <header class="head">
         <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
@@ -25,7 +25,7 @@
               <a href="#later">General</a>
               <a href="settings.html" aria-current="page">AI</a>
             </nav>
-            <div data-when="ready no-key bad-key local-off cap-reached">
+            <div data-when="ready views-off no-key bad-key local-off cap-reached">
               <h1>AI</h1>
               <p class="lead">Journal and Inbox text stays on this computer unless you allow one page at a time.</p>
               <p class="banner" data-when="cap-reached" role="status">You have reached this month's limit. Cloud AI is paused until 1 January, or until you raise the limit. AI on this computer still works.</p>
@@ -43,7 +43,7 @@
                <label><span>Key</span><input type="password" value="" placeholder="Only if the server asks for one"></label>
                <label><span>Thinking</span><select><option>Off (recommended)</option><option>Low</option><option>Medium</option><option>High</option></select><small class="meta">Also Low, Medium, High, or type your own</small></label>
                <label class="tick"><input type="checkbox" checked><span><b>This model runs on my own computer.</b><br><span class="meta">Sonder can only check this for Ollama. In LM Studio, switch LM Link off, or it may run the model on another computer.</span></span></label>
-               <div class="state"><div class="words"><strong data-when="ready no-key bad-key cap-reached">Running</strong><strong class="trouble" data-when="local-off">Not running</strong><p class="meta" data-when="ready no-key bad-key cap-reached">Reads every note you have not marked “No AI”.</p><p class="meta" data-when="local-off">Open the program that runs your model, such as LM Studio.</p><p class="meta">Search by meaning uses <b>text-embedding-bge-m3</b>, found at this address.</p></div>
+               <div class="state"><div class="words"><strong data-when="ready views-off no-key bad-key cap-reached">Running</strong><strong class="trouble" data-when="local-off">Not running</strong><p class="meta" data-when="ready views-off no-key bad-key cap-reached">Reads every note you have not marked “No AI”.</p><p class="meta" data-when="local-off">Open the program that runs your model, such as LM Studio.</p><p class="meta">Search by meaning uses <b>text-embedding-bge-m3</b>, found at this address.</p></div>
                <button class="tool lined" type="button">Test</button><button class="primary" type="button">Save</button></div>
               </div></section>
 
@@ -54,11 +54,11 @@
                   <li>
                     <div class="words">
                       <strong>Anthropic (Claude)</strong>
-                      <p class="meta" data-when="ready local-off cap-reached">Key saved, ends in 4f2a</p>
+                      <p class="meta" data-when="ready views-off local-off cap-reached">Key saved, ends in 4f2a</p>
                       <p class="meta" data-when="no-key">No key</p>
                       <p class="meta trouble" data-when="bad-key" role="alert">Anthropic refused the key that ends in 4f2a. Replace it with a working one.</p>
                     </div>
-                    <span class="actions" data-when="ready local-off cap-reached bad-key">
+                    <span class="actions" data-when="ready views-off local-off cap-reached bad-key">
                       <button class="tool lined" type="button" data-say="The key works.">Test</button>
                       <button class="tool lined" type="button" data-key="Anthropic">Replace</button>
                       <button class="tool lined" type="button" data-remove="Anthropic">Remove</button>
@@ -72,7 +72,7 @@
                 </ul>
               </section>
 
-              <section aria-labelledby="use-name" data-when="ready bad-key local-off cap-reached">
+              <section aria-labelledby="use-name" data-when="ready views-off bad-key local-off cap-reached">
                 <h2 id="use-name">Which cloud AI to use</h2>
                 <div class="filters">
                   <label>Company<select id="company"><option>Anthropic</option><option disabled>OpenAI (add a key first)</option></select></label>
@@ -81,17 +81,26 @@
                 <p class="meta">If it fails, Sonder does not switch to the other company by itself.</p>
               </section>
 
-              <section aria-labelledby="spend-name" data-when="ready bad-key local-off cap-reached">
+              <section aria-labelledby="spend-name" data-when="ready views-off bad-key local-off cap-reached">
                 <h2 id="spend-name">Monthly limit</h2>
-                <p data-when="ready bad-key local-off"><strong>$1.84</strong> spent of $5.00 in December</p>
+                <p data-when="ready views-off bad-key local-off"><strong>$1.84</strong> spent of $5.00 in December</p>
                 <p data-when="cap-reached"><strong>$5.00</strong> spent of $5.00 in December</p>
-                <progress max="5" value="1.84" aria-label="Spent this month" data-when="ready bad-key local-off"></progress>
+                <progress max="5" value="1.84" aria-label="Spent this month" data-when="ready views-off bad-key local-off"></progress>
                 <progress max="5" value="5" aria-label="Spent this month" data-when="cap-reached"></progress>
                 <form class="filters" id="cap">
                   <label>Limit in US dollars<input type="number" min="0" step="1" value="5" /></label>
                   <button class="tool lined">Save</button>
                 </form>
                 <p class="meta">One limit for both companies. The amount is Sonder's estimate; the company's bill is the final word.</p>
+              </section>
+
+              <section class="finding" aria-labelledby="views-name">
+                <h2 id="views-name">Finding your views</h2>
+                <p class="meta">AI picks out what you have said you think about a topic, so the topic’s note can show it over time. Private words are read on this computer only.</p>
+                <label class="switch-row"><input type="checkbox" role="switch" id="find-views" checked> Find my views</label>
+                <p data-when="ready bad-key local-off cap-reached"><strong>$0.12</strong> of this month’s spending went on finding views</p>
+                <p data-when="views-off"><strong>$0.12</strong> went on finding views this month, before it was turned off</p>
+                <p class="meta" data-when="views-off" id="off-note">Off. No new views are found. Views already found stay.</p>
               </section>
 
               <section aria-labelledby="again-name">
@@ -102,7 +111,7 @@
 
               <section aria-labelledby="jobs-name">
                 <h2 id="jobs-name">Waiting and failed</h2>
-                <ul class="rows" data-when="ready bad-key">
+                <ul class="rows" data-when="ready views-off bad-key">
                   <li>
                     <div class="words"><a href="privacy.html">The lighthouse keeper</a><p class="meta trouble">Failed after 3 tries: the AI did not answer in time.</p></div>
                     <button class="tool lined" type="button" data-retry>Try again</button>

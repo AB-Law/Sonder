@@ -1,0 +1,30 @@
+/* "Your views over time" in the Details panel. Every view looks the same. */
+.details .views ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.details .views h2 {
+  margin-top: 26px;
+}
+
+.details .views li .what {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.views time {
+  font-weight: 600;
+}
+
+.views .quote {
+  color: var(--ink);
+  font: 400 16px/1.5 var(--writing);
+}
+
+.details .views .from {
+  margin-top: 4px;
+  font-size: 12px;
+}
