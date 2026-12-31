@@ -22,6 +22,8 @@ A zipped folder of Markdown is imported by
 ## The files
 
 - [image_kinds.py](image_kinds.py): which files are kept.
+- [storage_service.py](storage_service.py): the hosted
+  [storage limit](storage.md).
 - [files.py](files.py): the image files on disk.
 - [repository.py](repository.py): the database queries.
 - [deletion.py](deletion.py): deleting a note, in one transaction. It is here

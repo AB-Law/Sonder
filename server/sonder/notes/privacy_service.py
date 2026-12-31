@@ -49,7 +49,8 @@ async def announce_privacy(
         "owner_id": str(changed.owner_id),
         "note_id": str(changed.note_id),
     }
-    await queue_job(session, Job(PRIVACY_CHANGED_JOB, arguments))
+    job = Job(PRIVACY_CHANGED_JOB, arguments, lock=f"notes:{owner}")
+    await queue_job(session, job)
 
 
 async def _state(

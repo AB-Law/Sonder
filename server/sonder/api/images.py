@@ -16,6 +16,7 @@ from sonder.library.service import (
     ImageTooLargeError,
     NotAnImageError,
 )
+from sonder.library.storage_service import Storage
 
 # The status and words for each refusal. None repeats what was sent.
 _REFUSALS: dict[type[ImageError], tuple[int, str]] = {
@@ -66,7 +67,7 @@ async def _body_within_limit(request: Request) -> bytes:
     return bytes(data)
 
 
-def images_router(images: Images) -> APIRouter:
+def images_router(images: Images, storage: Storage) -> APIRouter:
     router = APIRouter(tags=["images"])
 
     @router.put(
@@ -77,11 +78,14 @@ def images_router(images: Images) -> APIRouter:
             status.HTTP_409_CONFLICT: {},
             status.HTTP_413_CONTENT_TOO_LARGE: {},
             status.HTTP_415_UNSUPPORTED_MEDIA_TYPE: {},
+            status.HTTP_507_INSUFFICIENT_STORAGE: {},
         },
         openapi_extra=_FILE_BODY,
     )
     async def add(note_id: UUID, image_id: UUID, owner: Owner, r: Request) -> None:
-        await images.add(owner, note_id, image_id, await _body_within_limit(r))
+        data = await _body_within_limit(r)
+        await storage.check(owner, len(data))
+        await images.add(owner, note_id, image_id, data)
 
     @router.get(
         "/images/{image_id}",

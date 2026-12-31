@@ -31,7 +31,14 @@ function Ready({ value, controls }: { value: Everything; controls: Controls }) {
       </p>
       <Banners {...value} />
       {/* A saved change starts the form again from what was stored. */}
-      <LocalSection key={JSON.stringify(local)} local={local} change={change} />
+      {/* A hosted server's own model is not yours to choose. */}
+      {local.can_choose !== false && (
+        <LocalSection
+          key={JSON.stringify(local)}
+          local={local}
+          change={change}
+        />
+      )}
       <KeysSection keys={settings.keys} change={change} refresh={refresh} />
       {hasKey && (
         <>

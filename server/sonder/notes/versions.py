@@ -60,7 +60,8 @@ async def announce(
         "note_id": str(saved.note_id),
         "version_id": str(saved.version_id),
     }
-    await queue_job(session, Job(NOTE_SAVED_JOB, arguments))
+    # One at a time for each account, so two saves cannot line up the same work.
+    await queue_job(session, Job(NOTE_SAVED_JOB, arguments, lock=f"notes:{owner}"))
 
 
 def check_same(

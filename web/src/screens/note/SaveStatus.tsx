@@ -7,6 +7,7 @@ const LABELS: Record<SaveStatus, string> = {
   saving: "Saving…",
   saved: "Saved",
   offline: "Not saved",
+  full: "Not saved",
   "signed-out": "Not saved",
   refused: "Not saved",
 };
@@ -15,6 +16,7 @@ const LABELS: Record<SaveStatus, string> = {
 const KEPT: Partial<Record<SaveStatus, string>> = {
   offline:
     "Sonder is offline. Keep writing: this is sent when the connection is back.",
+  full: "Your account is full. Delete something to make room, and this is sent.",
   "signed-out":
     "You are signed out. Sign in again in another tab, and this is sent.",
   refused: "Sonder could not save this text. Copy it before you leave.",
@@ -24,13 +26,15 @@ const KEPT: Partial<Record<SaveStatus, string>> = {
 const ONLY_HERE: Partial<Record<SaveStatus, string>> = {
   offline:
     "Sonder is offline, and this browser could not keep your text. Keep this page open.",
+  full: "Your account is full, and this browser could not keep your text. Keep this page open.",
   "signed-out":
     "You are signed out. Sign in again in another tab, and keep this page open.",
   refused: KEPT.refused ?? "",
 };
 
 function label({ status, kept }: SaveState): string {
-  const waiting = status === "offline" || status === "signed-out";
+  const waiting =
+    status === "offline" || status === "full" || status === "signed-out";
   return waiting && kept ? "Saved on this device" : LABELS[status];
 }
 

@@ -65,6 +65,12 @@ def count_markdown(source: Path) -> int:
     return count
 
 
+def unpacked_bytes(source: Path) -> int:
+    """What the Markdown files of a checked zip add up to."""
+    with ZipFile(source) as archive:
+        return sum(entry.file_size for entry in markdown_entries(archive))
+
+
 def read_file(archive: ZipFile, entry: ZipInfo) -> MarkdownFile:
     try:
         with archive.open(entry) as opened:

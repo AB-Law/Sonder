@@ -16,6 +16,7 @@ x-server-settings: &server-settings
   SONDER_DATABASE_URL: postgresql://sonder:${SONDER_DB_PASSWORD:?Set SONDER_DB_PASSWORD in .env}@db:5432/sonder
   SONDER_HOSTED: "true"
   SONDER_SECURE_COOKIE: "true"
+  SONDER_STORAGE_LIMIT_MB: ${SONDER_STORAGE_LIMIT_MB:-2048}
 
 x-database-login: &database-login
   PGPASSWORD: ${SONDER_DB_PASSWORD:?Set SONDER_DB_PASSWORD in .env}

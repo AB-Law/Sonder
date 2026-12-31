@@ -7,17 +7,14 @@ import type { Content, SaveRequest, Unsent } from "../../shared/unsentStore";
 import { contentOf, type Doc } from "./doc";
 import { keepSafe, warnBeforeLeaving, type Keeper } from "./keeping";
 import { sendSave } from "./noteApi";
+import { NOT_SENT, type SaveStatus } from "./saveStatusKinds";
 
 export const PAUSE_MS = 800;
 /** Typing without a pause is still saved this often. */
 export const LONGEST_WAIT_MS = 5000;
 export const RETRY_MS = 3000;
 
-export type SaveStatus =
-  "untouched" | "saving" | "saved" | "offline" | "signed-out" | "refused";
-
-/** A save that ended this way did not reach the app. */
-const NOT_SENT = new Set<SaveStatus>(["offline", "signed-out", "refused"]);
+export type { SaveStatus };
 
 export interface SaveState {
   status: SaveStatus;

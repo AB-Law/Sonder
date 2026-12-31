@@ -23,13 +23,19 @@ class Job:
     """Work for the background worker: the name of a task and what to pass it.
 
     It does not start before `delay` has passed. Of the jobs that are ready, a
-    higher priority runs first.
+    higher priority runs first. Jobs with the same lock run one at a time.
     """
 
     name: str
     arguments: Mapping[str, str]
     delay: timedelta = timedelta()
     priority: int = 0
+    lock: str | None = None
+
+
+def account_lock(owner: int) -> str:
+    """For slow work, such as AI: each account has one such job running."""
+    return f"account:{owner}"
 
 
 async def queue_job(session: AsyncSession, job: Job) -> None:
@@ -41,6 +47,9 @@ async def queue_job(session: AsyncSession, job: Job) -> None:
         connection=pooled.driver_connection,
         schedule_in={"seconds": int(job.delay.total_seconds())},
         priority=job.priority,
+        lock=job.lock,
+        # A job waiting for later must not hold up the ones ready now.
+        lock_mode="mutex",
     )
     await deferrer.defer_async(**job.arguments)
 

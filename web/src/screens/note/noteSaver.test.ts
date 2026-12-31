@@ -100,6 +100,7 @@ test("a save with no answer is sent again unchanged, then the rest", async () =>
 test.each([
   [401, "signed-out"],
   [500, "offline"],
+  [507, "full"],
   [422, "refused"],
 ])("an answer of %i shows as %s", async (status, shown) => {
   fakeApi({ [VERSIONS]: { status } });

@@ -8,7 +8,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
-from sonder.database.service import Job, queue_job
+from sonder.database.service import Job, account_lock, queue_job
 from sonder.extraction import repository
 from sonder.extraction.schemas import AI_JOB, Status
 from sonder.extraction.tables import AiJobRow
@@ -23,7 +23,8 @@ async def schedule(session: AsyncSession, row: AiJobRow, delay: timedelta) -> No
     row.ticket += 1
     key = repository.key_of(row)
     arguments = {name: str(value) for name, value in key.model_dump().items()}
-    await queue_job(session, Job(AI_JOB, arguments, delay, AI_PRIORITY))
+    lock = account_lock(row.owner_id)
+    await queue_job(session, Job(AI_JOB, arguments, delay, AI_PRIORITY, lock))
 
 
 @dataclass(frozen=True)

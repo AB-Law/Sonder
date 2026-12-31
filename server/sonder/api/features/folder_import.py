@@ -16,6 +16,7 @@ from sonder.library.folder_import_service import (
     NotAZipError,
     ZipTooLargeError,
 )
+from sonder.library.storage_service import Storage
 from sonder.settings import Settings
 
 _CODES: dict[type[FolderRefusedError], int] = {
@@ -49,7 +50,7 @@ def folder_import_router(imports: FolderImports) -> APIRouter:
     @router.post(
         "",
         status_code=status.HTTP_202_ACCEPTED,
-        responses={code: {} for code in _CODES.values()},
+        responses={code: {} for code in (*_CODES.values(), 507)},
         openapi_extra=_FILE_BODY,
     )
     async def start(
@@ -73,5 +74,6 @@ def add_routes_with_settings(
     app: FastAPI, database: Database, settings: Settings
 ) -> None:
     app.add_exception_handler(FolderRefusedError, _refused)
-    imports = FolderImports(database, settings.files_dir)
+    storage = Storage(database, settings)
+    imports = FolderImports(database, settings.files_dir, storage)
     app.include_router(folder_import_router(imports))

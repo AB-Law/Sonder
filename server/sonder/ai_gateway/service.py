@@ -4,6 +4,7 @@ from sonder.ai_gateway.account_models import AccountModels
 from sonder.ai_gateway.cloud import CloudProvider
 from sonder.ai_gateway.cloud_models import DEFAULT_CLOUD_MODELS
 from sonder.ai_gateway.cloud_settings import CloudSettings
+from sonder.ai_gateway.fixed_server import FixedServerError
 from sonder.ai_gateway.gateway import AiGateway
 from sonder.ai_gateway.key_vault import KeyVault
 from sonder.ai_gateway.local_models import (
@@ -81,6 +82,7 @@ __all__ = [
     "Company",
     "Embedder",
     "Embeddings",
+    "FixedServerError",
     "GatewayError",
     "InvalidAnswerError",
     "KeyCheckResult",

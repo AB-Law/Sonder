@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     database_url: PostgresDsn = Field(default_factory=_local_database)
     # One server that several people use. Off, it allows exactly one account.
     hosted: bool = False
+    # What one account can keep on a hosted server, in MB: notes, pictures and
+    # waiting imports.
+    storage_limit_mb: int = Field(default=2048, ge=1)
     # Turn on when the app is served over https. Some browsers drop a secure
     # cookie on a plain http address, even on this computer.
     secure_cookie: bool = False

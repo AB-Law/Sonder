@@ -7,6 +7,7 @@ from pydantic import BaseModel, HttpUrl, SecretStr, ValidationError
 
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway import server_repository, setting_repository
+from sonder.ai_gateway.fixed_server import FixedServerError
 from sonder.ai_gateway.key_vault import KeyVault
 from sonder.ai_gateway.local_models import DEFAULT_LOCAL_MODEL
 from sonder.ai_gateway.ollama import OllamaProvider
@@ -54,12 +55,16 @@ class LocalSettings:
         saved = await self._saved(owner)
         server = saved or await self._default(owner)
         state, is_ollama, search_model = await self._look(server, saved is not None)
-        return LocalStatus(
+        found = LocalStatus(
             **server.model_dump(exclude={"locked_key"}),
             state=state,
             is_ollama=is_ollama,
             search_model=search_model,
         )
+        if not self._settings.hosted:
+            return found
+        # Where the server's own model is, is nobody's business but its owner's.
+        return found.model_copy(update={"address": "", "can_choose": False})
 
     async def _look(self, server: Server, saved: bool) -> tuple[LocalState, bool, str]:
         """The state, whether it is Ollama, and its model for search."""
@@ -78,7 +83,8 @@ class LocalSettings:
         return state, is_ollama, search_model
 
     async def choose(self, owner: AccountId, choice: ServerChoice) -> LocalStatus:
-        """Raises BadAddressError."""
+        """Raises BadAddressError, or FixedServerError on a hosted server."""
+        self._check_can_choose()
         server = self._as_server(choice, await self._current(owner))
         async with self._database.transaction() as session:
             await server_repository.save(session, owner, server)
@@ -86,6 +92,7 @@ class LocalSettings:
 
     async def models(self, owner: AccountId, at: ServerAddress) -> tuple[str, ...]:
         """What the server at an address has. Raises a GatewayError."""
+        self._check_can_choose()
         chosen = await self._current(owner)
         choice = ServerChoice(
             **at.model_dump(), message_type=chosen.message_type, model=chosen.model
@@ -94,6 +101,7 @@ class LocalSettings:
 
     async def test(self, owner: AccountId, choice: ServerChoice) -> KeyCheckResult:
         """Asks the model a fixed question. No note text is sent."""
+        self._check_can_choose()
         own = self._own(self._as_server(choice, await self._current(owner)))
         prompt = Prompt(task="test_server", texts=("Say it works.",), shape=_Works)
         try:
@@ -133,7 +141,15 @@ class LocalSettings:
                 found = await self._own(saved).embedder()
         return found or OllamaEmbedder(self._default_url(), self._transport)
 
+    def _check_can_choose(self) -> None:
+        # The server would call whatever address was typed, inside its network.
+        if self._settings.hosted:
+            raise FixedServerError
+
     async def _saved(self, owner: AccountId) -> Server | None:
+        # One chosen before the server was hosted is not used.
+        if self._settings.hosted:
+            return None
         async with self._database.transaction() as session:
             return await server_repository.saved(session, owner)
 

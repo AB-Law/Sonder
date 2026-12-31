@@ -1,9 +1,11 @@
 """Builds the job queue and runs the worker."""
 
 from collections.abc import Collection
+from datetime import UTC, datetime
 
 import httpx2
 from procrastinate import App, PsycopgConnector, RetryStrategy
+from procrastinate.jobs import Status
 
 from sonder.accounts.service import Accounts
 from sonder.ai_gateway.service import AccountModels
@@ -36,6 +38,10 @@ from sonder.worker.jobs import (
 
 # A file that could not be removed is tried again, further apart each time.
 REMOVAL_ATTEMPTS = 10
+
+# Jobs that run side by side. An account has one slow job at a time, so this is
+# how many accounts can be served before one has to wait for another.
+JOB_SLOTS = 8
 
 
 def create_worker_app(
@@ -75,11 +81,25 @@ async def run_worker(
     app = create_worker_app(settings, queue, steps, imports)
     try:
         async with app.open_async():
+            await _release_abandoned(app)
             await queue.resume()
             await Rebuilds(database, models).resume()
             for owner in await Accounts(database).owner_ids():
                 await queue.catch_up(owner)
                 await imports.resume(owner)
-            await app.run_worker_async(wait=wait)
+            # Without waiting, a worker stops as soon as it finds nothing free,
+            # which would leave the jobs behind a lock. So it takes one at a time.
+            slots = JOB_SLOTS if wait else 1
+            await app.run_worker_async(wait=wait, concurrency=slots)
     finally:
         await database.close()
+
+
+async def _release_abandoned(app: App) -> None:
+    """Queue again what a stopped worker was doing, which still holds its lock.
+
+    There is one worker, so as it starts no job is really running.
+    """
+    for job in await app.job_manager.list_jobs_async(status=Status.DOING.value):
+        if job.id is not None:
+            await app.job_manager.retry_job_by_id_async(job.id, datetime.now(UTC))

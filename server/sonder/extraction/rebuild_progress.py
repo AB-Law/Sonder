@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
-from sonder.database.service import Job, queue_job
+from sonder.database.service import Job, account_lock, queue_job
 from sonder.extraction.rebuild_schemas import REBUILD_JOB, RebuildState, StepKey
 from sonder.extraction.rebuild_tables import RebuildNoteRow, RebuildRow
 from sonder.extraction.wanting import AI_PRIORITY
@@ -38,7 +38,8 @@ async def schedule(session: AsyncSession, row: RebuildRow, seconds: float = 0) -
     key = StepKey(owner=row.owner_id, set_id=row.set_id, ticket=row.ticket)
     arguments = {name: str(value) for name, value in key.model_dump().items()}
     delay = timedelta(seconds=seconds)
-    await queue_job(session, Job(REBUILD_JOB, arguments, delay, AI_PRIORITY))
+    lock = account_lock(row.owner_id)
+    await queue_job(session, Job(REBUILD_JOB, arguments, delay, AI_PRIORITY, lock))
 
 
 class Progress:

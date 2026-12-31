@@ -29,6 +29,8 @@ export type SaveReply =
   /** Worth sending again: nothing answered, or the sign-in ran out. */
   | { kind: "offline" }
   | { kind: "signed-out" }
+  /** A hosted account with no room left. Sent again once there is. */
+  | { kind: "full" }
   /** The app will never accept this one. */
   | { kind: "refused" };
 
@@ -37,6 +39,9 @@ const REFUSALS = new Set([404, 409, 422]);
 function failure(response: Response | undefined): SaveReply {
   if (response?.status === 401) {
     return { kind: "signed-out" };
+  }
+  if (response?.status === 507) {
+    return { kind: "full" };
   }
   return { kind: REFUSALS.has(response?.status ?? 0) ? "refused" : "offline" };
 }
