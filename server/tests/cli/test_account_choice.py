@@ -1,12 +1,15 @@
 """With several accounts, a command is told which one it acts on."""
 
+import asyncio
 from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
 
+from sonder.accounts.invitations_service import Invitations
 from sonder.api.app import create_app
 from sonder.cli import account_choice, queue_ai, reset_password
+from sonder.database.service import Database
 from sonder.settings import Settings
 from tests.cli.test_reset_password import NEW, OLD, typing
 from tests.conftest import empty_database, migrate
@@ -21,9 +24,19 @@ def two_people() -> Iterator[Settings]:
         hosted = settings.model_copy(update={"hosted": True})
         with TestClient(create_app(hosted)) as client:
             for name in ("asha", "bala"):
+                code = asyncio.run(make_invitation(hosted))
                 person = {"name": name, "email": f"{name}@example.com"}
-                client.post("/auth/register", json={**person, "password": OLD})
+                sent = {**person, "password": OLD, "invitation": code}
+                assert client.post("/auth/register", json=sent).status_code == 201
         yield hosted
+
+
+async def make_invitation(settings: Settings) -> str:
+    database = Database(settings.database_url)
+    try:
+        return (await Invitations(database).make()).get_secret_value()
+    finally:
+        await database.close()
 
 
 def can_sign_in(settings: Settings, name: str, password: str) -> bool:

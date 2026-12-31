@@ -47,6 +47,8 @@ class NewAccount(Frozen):
     email: Email
     # SecretStr shows as stars if it is ever printed or logged.
     password: SecretStr
+    # The code a hosted server asks for. A copy that is not hosted ignores it.
+    invitation: SecretStr | None = None
 
 
 class Credentials(Frozen):
@@ -112,6 +114,14 @@ class WhichAccountError(AccountError):
 
 class UnknownAccountError(AccountError):
     """No account has that email."""
+
+
+class InvitationError(AccountError):
+    """A hosted server was given no invitation that can be used."""
+
+
+class TooManyAttemptsError(AccountError):
+    """Too many wrong tries lately. Trying again later works."""
 
 
 class WrongCredentialsError(AccountError):

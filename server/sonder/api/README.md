@@ -33,6 +33,9 @@ Answers web requests. It checks the input, calls a module and returns a typed re
   https only.
 - A route takes `Owner` from [session.py](session.py) to know whose things to
   use. It never reads an owner from the request body or address.
+- A request may name the account its screen shows, in the `Sonder-Account`
+  header. It is refused if the cookie belongs to another, so an old tab never
+  writes into the account that signed in after it.
 - A save from a stale version succeeds, and the reply carries the other text as
   `unseen`, so the app can show both.
 - Another account's note is answered as not found. Creating one with its ID says

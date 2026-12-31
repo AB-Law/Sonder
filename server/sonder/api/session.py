@@ -3,6 +3,7 @@
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Annotated
+from urllib.parse import unquote
 
 from fastapi import Cookie, Depends, HTTPException, Request, Response, status
 
@@ -26,6 +27,13 @@ PUBLIC_PATHS = frozenset(
         "/auth/sign-out",
     }
 )
+
+# The app names the account its screen belongs to, by email, URL encoded. The
+# cookie is shared by every tab, so an old tab could otherwise write what one
+# account typed into another that signed in since.
+ACCOUNT_HEADER = "Sonder-Account"
+# Set on the refusal, so the app knows to open itself again.
+CHANGED_HEADER = "Sonder-Account-Changed"
 
 Token = Annotated[str | None, Cookie(alias=COOKIE_NAME)]
 
@@ -59,6 +67,17 @@ async def signed_in_account(accounts: Accounts, token: str | None) -> Account:
     return account
 
 
+def _check_same_account(request: Request, account: Account) -> None:
+    """Refuses a request made for an account the cookie no longer belongs to."""
+    meant = request.headers.get(ACCOUNT_HEADER)
+    if meant is not None and unquote(meant) != account.email:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            "Another account is signed in to this browser now.",
+            headers={CHANGED_HEADER: "true"},
+        )
+
+
 def require_sign_in(accounts: Accounts) -> Callable[..., Awaitable[None]]:
     """A check that the app runs before every route.
 
@@ -67,7 +86,9 @@ def require_sign_in(accounts: Accounts) -> Callable[..., Awaitable[None]]:
 
     async def check(request: Request, token: Token = None) -> None:
         if request.url.path not in PUBLIC_PATHS:
-            request.state.account = await signed_in_account(accounts, token)
+            account = await signed_in_account(accounts, token)
+            _check_same_account(request, account)
+            request.state.account = account
 
     return check
 

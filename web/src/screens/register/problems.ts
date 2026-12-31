@@ -36,8 +36,18 @@ function passwordProblem(password: string): string | undefined {
     : undefined;
 }
 
-export function findProblems(account: NewAccountWritable): Problems {
+function invitationProblem(code: string): string | undefined {
+  return code.trim() === "" ? "Paste your invitation code." : undefined;
+}
+
+export function findProblems(
+  account: NewAccountWritable,
+  invitationNeeded: boolean,
+): Problems {
   const found = {
+    invitation: invitationNeeded
+      ? invitationProblem(account.invitation ?? "")
+      : undefined,
     name: nameProblem(account.name),
     email: emailProblem(account.email),
     password: passwordProblem(account.password),
