@@ -206,6 +206,16 @@ export function ItemRow({
   );
 }
 
+/**
+ * The focus was on the button that is now gone, so it is on nothing. If you have
+ * moved it elsewhere while the answer was on its way, it stays there.
+ */
+function takeLostFocus(button: HTMLButtonElement | null) {
+  if (document.activeElement === document.body) {
+    button?.focus();
+  }
+}
+
 /** Takes the row's place, and takes the focus its button had. */
 export function AnsweredRow({
   answer,
@@ -222,7 +232,7 @@ export function AnsweredRow({
         <button
           type="button"
           className="found-undo"
-          autoFocus
+          ref={takeLostFocus}
           onClick={() => {
             onUndo(answer);
           }}

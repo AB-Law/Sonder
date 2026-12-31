@@ -133,6 +133,43 @@ test("the four keys do nothing while typing in a field", async () => {
   expect(screen.queryByText(/AI will not ask/)).toBeNull();
 });
 
+/** Presses the key in the same moment as the words reach the page. */
+function pressOnceShown(words: string, key: string) {
+  return new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (screen.queryByText(words)) {
+        observer.disconnect();
+        // Not fireEvent, which would let React catch up first.
+        document.body.dispatchEvent(
+          new KeyboardEvent("keydown", { key, bubbles: true }),
+        );
+        resolve();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+}
+
+test("a key works as soon as the question is shown", async () => {
+  fakeApi(answers());
+  const pressed = pressOnceShown("Are these the same person?", "e");
+  render(<ReviewScreen />);
+  await pressed;
+
+  expect(await screen.findByText("Which name should stay?")).toBeDefined();
+});
+
+test("U works as soon as the answer is shown", async () => {
+  const api = await open();
+  const pressed = pressOnceShown("Approved.", "u");
+  press("a");
+  await pressed;
+
+  await waitFor(() => {
+    expect(api.map((one) => one.path)).toContain(TAKE_BACK.split(" ")[1]);
+  });
+});
+
 test("skipping puts a question at the back", async () => {
   const other = {
     ...ADA,
