@@ -20,14 +20,17 @@ class CanonNotes:
     def __init__(self, database: Database) -> None:
         self._database = database
 
-    async def beside(self, owner: AccountId, note_id: UUID) -> frozenset[UUID]:
-        """The other canon notes of each space where this note is canon.
+    async def beside(
+        self, owner: AccountId, note_id: UUID
+    ) -> dict[UUID, tuple[UUID, ...]]:
+        """The other canon notes of each space where this note is canon, each
+        with the spaces the two share.
 
         A space with status labels off has no canon notes.
         """
         mine, other = aliased(SpaceMemberRow), aliased(SpaceMemberRow)
         query = (
-            select(other.object_id)
+            select(other.object_id, mine.space_id)
             .join(mine, mine.space_id == other.space_id)
             .join(SpaceRow, SpaceRow.id == mine.space_id)
             .where(
@@ -40,6 +43,11 @@ class CanonNotes:
                 other.object_id != note_id,
                 other.status == NoteStatus.CANON.value,
             )
+            .order_by(SpaceRow.created_at, SpaceRow.id)
         )
         async with self._database.transaction() as session:
-            return frozenset(await session.scalars(query))
+            rows = await session.execute(query)
+            shared: dict[UUID, tuple[UUID, ...]] = {}
+            for note, space in rows:
+                shared[note] = (*shared.get(note, ()), space)
+            return shared

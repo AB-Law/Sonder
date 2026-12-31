@@ -23,7 +23,7 @@ MY_ID, THEIR_ID = AccountId(1), AccountId(2)
 
 def beside(settings: Settings, owner: AccountId, note: str) -> set[str]:
 
-    async def ask() -> frozenset[UUID]:
+    async def ask() -> dict[UUID, tuple[UUID, ...]]:
         database = Database(settings.database_url)
         try:
             return await CanonNotes(database).beside(owner, UUID(note))

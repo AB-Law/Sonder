@@ -9,7 +9,8 @@ So far it holds links between notes, where their boxes sit on each map, and
 [notes near a note](near.md) for its graph, and the
 [views you state](stated_views.md) about topics, and the
 [graph of a space](space_graph.md), and the
-[graph of everything](clusters.md) in groups.
+[graph of everything](clusters.md) in groups, and
+[possible contradictions](contradictions.md).
 
 ## Public functions
 

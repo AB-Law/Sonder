@@ -4,6 +4,7 @@ from datetime import datetime
 from uuid import UUID
 
 from sonder.graph.connection_schemas import ArchivedConnection
+from sonder.graph.contradiction_schemas import ArchivedContradiction
 from sonder.graph.found_schemas import FoundKind
 from sonder.graph.reason_service import Reason
 from sonder.graph.schemas import Frozen, Link, MapPosition
@@ -75,3 +76,5 @@ class GraphArchive(Frozen):
     connections: tuple[ArchivedConnection, ...] = ()
     # Older exports have none.
     views: tuple[ArchivedView, ...] = ()
+    # Older exports have none.
+    contradictions: tuple[ArchivedContradiction, ...] = ()
