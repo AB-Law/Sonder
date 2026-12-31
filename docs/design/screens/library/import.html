@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Sonder import</title>
+    <link rel="stylesheet" href="../../shared/tokens.css" />
+    <link rel="stylesheet" href="../../shared/menu.css" />
+    <link rel="stylesheet" href="../../shared/app.css" />
+    <link rel="stylesheet" href="../../shared/editor.css" />
+    <link rel="stylesheet" href="../../shared/list.css" />
+    <link rel="stylesheet" href="library.css" />
+    <link rel="stylesheet" href="import.css" />
+  </head>
+  <body data-page="library/import" data-place="library" data-states="choose ready ready-pdf progress done all-good nothing-new pdf-done pdf-scanned refused failed offline">
+    <main class="page">
+      <header class="head">
+        <button class="tool menu-button" type="button" data-icon="menu" aria-label="Show or hide the menu"></button>
+        <span class="path">Library / Import</span>
+        <span class="status trouble" role="status" data-when="offline">Offline</span>
+      </header>
+      <div class="body">
+        <div class="writing">
+          <div class="listing">
+            <nav class="sub" aria-label="Library">
+              <a href="library.html">Notes</a>
+              <a href="types.html">Types</a>
+              <a href="import.html" aria-current="page">Import</a>
+            </nav>
+
+            <div data-when="choose ready ready-pdf refused offline">
+              <h1>Import</h1>
+              <p class="lead">Bring in a zipped folder of Markdown files, or one PDF.</p>
+              <p class="banner" data-when="offline" role="status">You are offline. Importing needs Sonder to be reachable.</p>
+              <p class="banner trouble" data-when="refused" role="alert"><strong>holiday.rar was not imported.</strong> Choose a .zip or a .pdf file.</p>
+
+              <div class="pick" data-when="choose refused offline">
+                <button class="primary" type="button" id="choose">Choose a file</button>
+                <p class="meta">A zip up to 500 MB, or a PDF up to 25 MB. You can also drop it here.</p>
+              </div>
+
+              <div class="picked" data-when="ready ready-pdf">
+                <div class="words">
+                  <strong data-when="ready">my-notes.zip</strong>
+                  <strong data-when="ready-pdf">river-study.pdf</strong>
+                  <p class="meta" data-when="ready">48 MB</p>
+                  <p class="meta" data-when="ready-pdf">2 MB · becomes one note, and the file is kept with it</p>
+                </div>
+                <button class="tool lined" type="button" data-go="choose">Choose another</button>
+              </div>
+
+              <label class="allow">
+                <input type="checkbox" id="allow" />
+                <span><strong>Let cloud AI read what I import</strong>
+                <small>Left unticked, only AI on this computer reads it. Journal pages stay on this computer even if you tick this. You can change any note later in its Details.</small></span>
+              </label>
+
+              <button class="primary" type="button" data-when="ready ready-pdf" data-go="progress">Import</button>
+            </div>
+
+            <div data-when="progress">
+              <h1>Importing</h1>
+              <p class="lead">my-notes.zip</p>
+              <progress max="145" value="64" aria-labelledby="count"></progress>
+              <p id="count" role="status">Read 64 of 145 files</p>
+              <p class="meta">You can go elsewhere in Sonder. This carries on, and the result will be here.</p>
+            </div>
+
+            <div data-when="done all-good nothing-new pdf-done">
+              <h1 data-when="done">Imported, with problems</h1>
+              <h1 data-when="all-good pdf-done">Imported</h1>
+              <h1 data-when="nothing-new">Nothing new to import</h1>
+              <p class="lead" data-when="done all-good nothing-new">my-notes.zip · cloud AI not allowed</p>
+              <p class="lead" data-when="pdf-done">river-study.pdf · cloud AI not allowed</p>
+
+              <dl class="counts" data-when="done all-good nothing-new">
+                <div><dt>Notes added</dt><dd data-when="done">128</dd><dd data-when="all-good">131</dd><dd data-when="nothing-new">0</dd></div>
+                <div><dt>Journal pages added</dt><dd data-when="done all-good">14</dd><dd data-when="nothing-new">0</dd></div>
+                <div><dt>Already here</dt><dd data-when="done all-good">0</dd><dd data-when="nothing-new">145</dd></div>
+                <div data-when="done"><dt>Not imported</dt><dd>3</dd></div>
+              </dl>
+              <p data-when="nothing-new">Everything in this file is already in Sonder. No copies were made.</p>
+
+              <section data-when="done" aria-labelledby="failed-name">
+                <h2 id="failed-name">Not imported (3)</h2>
+                <ul class="rows">
+                  <li><div class="words"><strong class="file">notes/harbour.md</strong><p class="meta">The file is damaged and could not be read.</p></div></li>
+                  <li><div class="words"><strong class="file">notes/The minister.md</strong><p class="meta">Changed since you last imported it. Your note was left as it is.</p></div><a href="../writing/writing.html">Open your note</a></li>
+                  <li><div class="words"><strong class="file">journal/2026-03-04.md</strong><p class="meta">That day already has a journal page. Yours was left as it is.</p></div><a href="../today/today.html">Open that day</a></li>
+                </ul>
+              </section>
+
+              <section data-when="done" aria-labelledby="words-name">
+                <h2 id="words-name">Imported, but something is missing (2)</h2>
+                <ul class="rows">
+                  <li><div class="words"><a href="../writing/writing.html">A walk by the canal</a><p class="meta">The link to “old-map.md” found no file. It stays as words.</p></div></li>
+                  <li><div class="words"><a href="../writing/writing.html">The Hidden Thames</a><p class="meta">The picture “cover.png” is not in the zip.</p></div></li>
+                </ul>
+              </section>
+
+              <section data-when="pdf-done" aria-labelledby="added-name">
+                <h2 id="added-name">Added</h2>
+                <ul class="rows">
+                  <li><div class="words"><a href="../writing/writing.html">river-study</a><p class="meta">The text of 12 pages</p></div><a href="#later">Open the PDF</a></li>
+                </ul>
+              </section>
+
+              <div class="next">
+                <a class="primary" href="library.html">Open the Library</a>
+                <button class="tool lined" type="button" data-go="choose">Import another file</button>
+              </div>
+            </div>
+
+            <div data-when="pdf-scanned" role="alert">
+              <h1>Nothing was imported</h1>
+              <p class="lead">old-letter.pdf</p>
+              <p>This PDF has no text in it. It is probably a scanned picture, and Sonder cannot read text from pictures yet.</p>
+              <button class="primary" type="button" data-go="choose">Choose another file</button>
+            </div>
+
+            <div data-when="failed" role="alert">
+              <h1>The import stopped</h1>
+              <p class="lead">my-notes.zip</p>
+              <p>Sonder stopped answering. Notes already brought in are kept. Import the same file again to get the rest; nothing is copied twice.</p>
+              <button class="primary" type="button" data-go="ready">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="../../shared/shell.js"></script>
+    <script type="module" src="import.js"></script>
+    <script type="module" src="../../review/page.js"></script>
+  </body>
+</html>
