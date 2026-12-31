@@ -27,7 +27,7 @@ Each entry also says how long ago its note was edited. A journal page says
 
 - [Backlinks.tsx](Backlinks.tsx): the list, read by
   [backlinkApi.ts](backlinkApi.ts) each time the panel opens.
-- [linkedSentence.ts](linkedSentence.ts): picks the sentence by this note's name.
+- [linkedSentence.ts](../../shared/linkedSentence.ts): picks the sentence by this note's name.
   A link made under an earlier name shows its whole paragraph.
 - A link made on a map has no sentence, and the list says so.
 - A link AI made is marked, and [can be removed](found.md) from here.
@@ -36,7 +36,7 @@ Each entry also says how long ago its note was edited. A journal page says
   to say more about each source.
 
 Tests: [Backlinks.test.tsx](Backlinks.test.tsx) covers loading, empty and error
-states, and [linkedSentence.test.ts](linkedSentence.test.ts) the sentence.
+states, and [linkedSentence.test.ts](../../shared/linkedSentence.test.ts) the sentence.
 
 ## Rules that must stay true
 

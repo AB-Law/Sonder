@@ -1,8 +1,8 @@
 /** One link: who made it, the sentence it came from, and changing it. */
 import { AiMark } from "../../../shared/AiMark";
 import { notePath, openNote } from "../../../shared/noteAddress";
-import { linkedSentence } from "../linkedSentence";
-import { asKind, KINDS } from "./kinds";
+import { linkedSentence } from "../../../shared/linkedSentence";
+import { asKind, KINDS } from "../../../shared/linkKinds";
 import { otherName, phrase, type MapLink } from "./links";
 import { openSentence } from "./openSentence";
 import type { LinkChanges } from "./useLinks";

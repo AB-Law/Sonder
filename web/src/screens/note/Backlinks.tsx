@@ -10,7 +10,7 @@ import { editedWhen } from "../../shared/editedWhen";
 import { useLoad } from "../../shared/useLoad";
 import { readLinkedHere, type Source } from "./backlinkApi";
 import { putLinkBack, removeAiLink } from "./foundApi";
-import { linkedSentence } from "./linkedSentence";
+import { linkedSentence } from "../../shared/linkedSentence";
 import "./found.css";
 
 /** A journal page is named by its day already, so it says what it is instead. */

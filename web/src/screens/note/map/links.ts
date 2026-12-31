@@ -5,7 +5,7 @@ import type {
   OutgoingLink,
   Paragraph,
 } from "../../../api/client";
-import { KINDS } from "./kinds";
+import { KINDS } from "../../../shared/linkKinds";
 
 export type Source =
   | { kind: "sentence"; passageId: string; text: string }

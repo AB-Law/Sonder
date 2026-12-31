@@ -1,6 +1,6 @@
 /** "Add a note": find one by name, or make it, and link it. */
 import { ChoiceLabel } from "../ChoiceLabel";
-import { asKind, KINDS } from "./kinds";
+import { asKind, KINDS } from "../../../shared/linkKinds";
 import { useAddLink, type Adding } from "./useAddLink";
 
 const LIST = "map-choices";

@@ -1,0 +1,178 @@
+/* The drawing and the list, after docs/design/screens/graph/graph.css. */
+.graph-board {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  overflow: clip;
+}
+
+.graph-yours {
+  color: var(--color-control);
+}
+
+.graph-ai {
+  color: var(--color-accent);
+}
+
+.graph-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* Only its buttons take the pointer, so the rest pans and zooms the drawing. */
+.graph-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.graph-dot,
+.graph-words {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.graph-dot {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: max-content;
+  min-width: 44px;
+  max-width: calc(190px * var(--unscale, 1));
+  padding: 2px;
+  border-radius: 8px;
+  font-size: calc(13px * var(--unscale, 1));
+  line-height: 1.3;
+  /* The mark, not the whole button, sits on the line's end. */
+  transform: translate(-50%, -17px);
+  z-index: 2;
+}
+
+.graph-name {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--color-page);
+}
+
+.graph-middle .graph-name {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.graph-middle .type-mark {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.graph-words {
+  z-index: 1;
+  min-height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--color-page);
+  color: var(--color-quiet);
+  font-size: calc(12px * var(--unscale, 1));
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* Crowded: far out, only the nearest are named until chosen or zoomed in. */
+.graph-layer[data-close="false"]
+  .graph-dot[data-near="false"]:not(:hover, :focus-visible)
+  .graph-name,
+.graph-layer[data-close="false"]
+  .graph-words[data-near="false"]:not([data-chosen="true"]) {
+  display: none;
+}
+
+/* Very far out, only the middle note and what is pointed at are named. */
+.graph-layer[data-far="true"]
+  .graph-dot:not(.graph-middle, :hover, :focus-visible)
+  .graph-name,
+.graph-layer[data-far="true"] .graph-words:not([data-chosen="true"]) {
+  display: none;
+}
+
+.graph-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.graph-list > li {
+  padding: 8px 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.graph-list p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-quiet);
+}
+
+.graph-list ul {
+  padding-left: 40px;
+  color: var(--color-quiet);
+}
+
+.graph-list button {
+  min-height: 32px;
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.graph-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--color-quiet);
+  font-size: 14px;
+}
+
+.graph-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.graph-key .type-mark {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+
+.graph-line {
+  width: 26px;
+  border-top: 2px solid var(--color-control);
+}
+
+.graph-line-ai {
+  border-top: 2px dashed var(--color-accent);
+}
+
+@media (max-width: 720px) {
+  .graph-board {
+    min-height: 420px;
+  }
+
+  .graph-dot {
+    max-width: calc(110px * var(--unscale, 1));
+    font-size: calc(12px * var(--unscale, 1));
+  }
+
+  /* Too little room for every word: the middle note's links keep theirs. */
+  .graph-words[data-middle="false"]:not([data-chosen="true"]) {
+    display: none;
+  }
+
+  .graph-list button {
+    min-height: 44px;
+  }
+}

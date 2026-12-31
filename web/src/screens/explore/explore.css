@@ -1,0 +1,159 @@
+/* Explore, after docs/design/screens/graph/graph.css. */
+.explore {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--bar-height, 0px));
+}
+
+.explore-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px;
+}
+
+.explore-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.explore-graph {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  overflow: auto;
+  padding: 0 20px 12px;
+}
+
+.explore-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.explore-top h1,
+.explore-blank h1 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+
+.explore-bar {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.explore-tool {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-page);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.explore-tool[aria-pressed="true"] {
+  background: var(--color-selected);
+  color: var(--color-accent);
+}
+
+.explore-tool:disabled {
+  color: var(--color-quiet);
+  cursor: default;
+}
+
+.explore-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 14px;
+}
+
+.explore-quiet {
+  color: var(--color-quiet);
+}
+
+.explore-blank {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px;
+  color: var(--color-quiet);
+  text-align: center;
+}
+
+.explore-picked {
+  display: flex;
+  flex: 0 0 288px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  overflow: auto;
+  padding: 16px 20px;
+  border-left: 1px solid var(--color-line);
+  background: var(--color-panel);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.explore-picked h2 {
+  font-weight: 600;
+}
+
+.explore-quote {
+  font-family: var(--font-writing);
+  font-size: 17px;
+}
+
+.explore-quote mark {
+  background: none;
+  color: var(--color-accent);
+}
+
+@media (max-width: 720px) {
+  .explore-head {
+    padding: 6px 10px;
+  }
+
+  /* The chosen note or link sits above the drawing. */
+  .explore-body {
+    flex-direction: column;
+  }
+
+  .explore-graph {
+    padding: 0 12px 8px;
+  }
+
+  .explore-picked {
+    flex: 0 0 auto;
+    max-height: 45%;
+    order: -1;
+    border-left: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .explore-top h1 {
+    font-size: 23px;
+  }
+
+  .explore-bar {
+    margin-left: 0;
+  }
+
+  .explore-tool {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useRef } from "react";
 import type { Place } from "../../../api/client";
 import { AiMark } from "../../../shared/AiMark";
 import { at, Box, type Move } from "./Box";
-import { KINDS } from "./kinds";
+import { KINDS } from "../../../shared/linkKinds";
 import { boardSize, type MapBox, type Spread } from "./layout";
 import { edge, useBoxSizes } from "./lineEnds";
 import { phrase, type MapLink } from "./links";
