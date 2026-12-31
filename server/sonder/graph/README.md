@@ -8,7 +8,8 @@ So far it holds links between notes, where their boxes sit on each map, and
 [connections](connections.md) of the "Me" page, and the
 [notes near a note](near.md) for its graph, and the
 [views you state](stated_views.md) about topics, and the
-[graph of a space](space_graph.md).
+[graph of a space](space_graph.md), and the
+[graph of everything](clusters.md) in groups.
 
 ## Public functions
 
