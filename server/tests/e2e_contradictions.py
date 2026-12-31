@@ -10,7 +10,6 @@ from uuid import UUID
 
 from pydantic import PostgresDsn
 
-from sonder.accounts.service import AccountId
 from sonder.database.service import Database, sqlalchemy_url
 from sonder.graph.contradiction_service import (
     Contradictions,
@@ -20,6 +19,7 @@ from sonder.graph.contradiction_service import (
 from sonder.notes.service import Notes
 from sonder.settings import Settings
 from tests.e2e_api import DATABASE
+from tests.e2e_owner import only_owner
 
 
 async def main(note_id: UUID, other_id: UUID) -> None:
@@ -28,7 +28,7 @@ async def main(note_id: UUID, other_id: UUID) -> None:
     )
     database = Database(PostgresDsn(url.render_as_string(hide_password=False)))
     # A copy of Sonder has one account.
-    owner = AccountId(1)
+    owner = await only_owner(database)
     lines: list[Line] = []
     for one in (note_id, other_id):
         first = (await Notes(database).latest(owner, one)).paragraphs[0]

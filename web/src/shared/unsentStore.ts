@@ -125,3 +125,11 @@ export function unsentOf(account: string | null): [string, Unsent][] {
     })
     .sort(([, a], [, b]) => a.at - b.at);
 }
+
+/** For an account that was deleted: nothing of it stays in this browser. */
+export function forgetUnsentOf(account: string | null): void {
+  const prefix = prefixOf(account);
+  Object.keys(window.localStorage)
+    .filter((key) => key.startsWith(prefix))
+    .forEach(removeUnsent);
+}

@@ -89,6 +89,9 @@ just before the update, with `--replace`.
 
 3. Sign in again. Then do steps 5 and 6.
 
+A backup still holds accounts that were deleted after it was made, and restoring
+brings them back. Note who has deleted an account since, and delete those again.
+
 `docker compose run --rm offsite list` shows older copies, and `fetch <id>`
 brings one back. Over data that is already there, first run
 `docker compose stop api worker` and add `--replace` after the file name.

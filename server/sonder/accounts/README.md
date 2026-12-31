@@ -25,6 +25,10 @@ Sign-in, preferences and consent. Consent is not built yet.
 `make(lasts)`, which gives a new invitation code. Only the
 [cli](../cli/README.md) calls it.
 
+[deletion_service.py](deletion_service.py) has `confirm_password`, then
+`remove_account`, which removes the account and every row it owns in the
+caller's transaction. Only the [library](../library/README.md) calls them.
+
 The data and errors are in [schemas.py](schemas.py). `Account.id`, an
 `AccountId`, names the owner of stored writing and is not sent to the browser.
 
@@ -42,6 +46,8 @@ The data and errors are in [schemas.py](schemas.py). `Account.id`, an
 
 ## Decisions
 
+- Deleting an account needs the password again, with the same limits as signing
+  in. Counts of wrong tries are hashes, and are gone after 15 minutes.
 - Passwords have 15 to 1024 characters, with no rules about symbols. Length
   matters most. See [passwords.py](passwords.py).
 - The browser holds a random token and the database holds only its hash, so
@@ -63,7 +69,9 @@ The data and errors are in [schemas.py](schemas.py). `Account.id`, an
 [tests/accounts](../../tests/accounts/test_sign_in.py) and
 [test_preferences.py](../../tests/api/test_preferences.py), and the reset in
 [tests/cli](../../tests/cli/test_reset_password.py). Test case IDs start
-with `ACCT`. Invitations and the limits are in
+with `ACCT`. Deleting an account is in
+[test_account_deletion.py](../../tests/library/test_account_deletion.py)
+(`HOST-7`). Invitations and the limits are in
 [test_invitations.py](../../tests/api/test_invitations.py), `HOST`.
 
 ## Where to look next

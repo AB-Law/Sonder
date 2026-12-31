@@ -53,6 +53,19 @@ async def locked_password_hash(session: AsyncSession, account_id: int) -> str | 
     )
 
 
+async def lock_account(session: AsyncSession, account_id: int) -> str | None:
+    """The hash now. No row can be added for the account until the end."""
+    return await session.scalar(
+        select(AccountRow.password_hash)
+        .where(AccountRow.id == account_id)
+        .with_for_update()
+    )
+
+
+async def remove_account(session: AsyncSession, account_id: int) -> None:
+    await session.execute(delete(AccountRow).where(AccountRow.id == account_id))
+
+
 async def set_password_hash(
     session: AsyncSession, account_id: int, password_hash: str
 ) -> bool:

@@ -10,6 +10,9 @@ Owns the connection to PostgreSQL. It knows nothing about notes or any other fea
 - `Job` and `queue_job()` in the same file: queue work for the background worker
   inside an open transaction, so the job exists only if the change does. A job
   can be given a delay and a priority.
+- [owned_rows_service.py](owned_rows_service.py): removes every row and job of
+  one account. A table is covered if it has `owner_id` or `account_id`, or links
+  to one that does.
 - `Base` in the same file: the parent of every table class.
 - `sqlalchemy_url()` in the same file, used by migrations.
 

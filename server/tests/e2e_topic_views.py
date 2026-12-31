@@ -11,12 +11,12 @@ from uuid import UUID
 
 from pydantic import PostgresDsn
 
-from sonder.accounts.service import AccountId
 from sonder.database.service import Database, sqlalchemy_url
 from sonder.graph.stated_view_service import NewView, StatedViews, Topic
 from sonder.notes.service import Notes
 from sonder.settings import Settings
 from tests.e2e_api import DATABASE
+from tests.e2e_owner import only_owner
 
 
 async def main(topic_id: UUID, note_ids: list[UUID]) -> None:
@@ -25,7 +25,7 @@ async def main(topic_id: UUID, note_ids: list[UUID]) -> None:
     )
     database = Database(PostgresDsn(url.render_as_string(hide_password=False)))
     # A copy of Sonder has one account.
-    owner = AccountId(1)
+    owner = await only_owner(database)
     notes = Notes(database)
     name = (await notes.latest(owner, topic_id)).paragraphs[0].text
     topic = Topic(name=name, note_id=topic_id)
