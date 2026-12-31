@@ -53,6 +53,10 @@ function answers(situation: Situation = {}) {
     "GET /ai/spending": { status: 200, body: spending },
     "GET /ai/local": { status: 200, body: status },
     "GET /ai/jobs": { status: 200, body: jobs },
+    "GET /ai/views": {
+      status: 200,
+      body: { on: true, spent_microdollars: 0 },
+    },
   };
 }
 
