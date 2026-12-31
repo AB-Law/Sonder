@@ -11,6 +11,7 @@ from sonder.graph import (
     decisions,
     found_repository,
     reason_service,
+    stated_view_repository,
 )
 from sonder.graph.result_sets import in_every_set
 from sonder.graph.suggestion_tables import SuggestionRow
@@ -39,6 +40,7 @@ async def _forget(session: AsyncSession, owner: AccountId, note_id: UUID) -> Non
     await found_repository.forget(session, owner, note_id)
     await decisions.forget(session, owner, note_id)
     await connection_repository.forget(session, owner, note_id)
+    await stated_view_repository.forget(session, owner, note_id)
     await session.execute(
         delete(LinkRow).where(
             LinkRow.owner_id == owner,

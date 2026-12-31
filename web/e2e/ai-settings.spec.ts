@@ -40,3 +40,23 @@ test("your own model is chosen and kept", async ({ page }) => {
   await expect(own.getByLabel("Model name")).toHaveValue("qwen/qwen3.5-9b");
   await expect(own.getByText("Not running")).toBeVisible();
 });
+
+test("finding your views is switched off and on by keyboard", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/#preferences/ai");
+  const views = page.getByRole("region", { name: "Finding your views" });
+  const find = views.getByRole("switch", { name: "Find my views" });
+  await expect(find).toBeChecked();
+  await expect(views.getByText("$0.00")).toBeVisible();
+
+  await find.press("Space");
+  await expect(page.getByText("Finding your views is off.")).toBeVisible();
+  await page.reload();
+  await expect(find).not.toBeChecked();
+
+  await find.press("Space");
+  await expect(page.getByText("Finding your views is on.")).toBeVisible();
+  await expect(find).toBeFocused();
+});

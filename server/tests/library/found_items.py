@@ -13,6 +13,7 @@ from sonder.graph.service import (
     NewSuggestion,
     NoteFindings,
 )
+from sonder.graph.stated_view_service import NewView, StatedViews, Topic
 from sonder.settings import Settings
 
 
@@ -58,6 +59,21 @@ def add_connection(
         async with database.transaction() as session:
             await Connections(database).store_in(
                 session, AccountId(1), first.note_id, (found,)
+            )
+        await database.close()
+
+    asyncio.run(main())
+
+
+def add_view(settings: Settings, note: str, paragraph: str) -> None:
+    async def main() -> None:
+        database = Database(settings.database_url)
+        view = NewView(
+            topic=Topic(name="note"), passage_id=UUID(paragraph), quote="note"
+        )
+        async with database.transaction() as session:
+            await StatedViews(database).store_in(
+                session, AccountId(1), UUID(note), (view,)
             )
         await database.close()
 

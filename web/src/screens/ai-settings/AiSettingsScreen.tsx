@@ -11,6 +11,7 @@ import { KeysSection } from "./KeysSection";
 import { LimitSection } from "./LimitSection";
 import { LocalSection } from "./LocalSection";
 import { useAiSettings } from "./useAiSettings";
+import { ViewsSection } from "./ViewsSection";
 
 const HEADING = "font-display text-[44px] leading-none";
 
@@ -38,6 +39,7 @@ function Ready({ value, controls }: { value: Everything; controls: Controls }) {
           <LimitSection spending={spending} change={change} />
         </>
       )}
+      <ViewsSection change={change} />
       <AgainSection />
       <JobsSection
         jobs={jobs}

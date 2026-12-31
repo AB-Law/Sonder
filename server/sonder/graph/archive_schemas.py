@@ -7,6 +7,7 @@ from sonder.graph.connection_schemas import ArchivedConnection
 from sonder.graph.found_schemas import FoundKind
 from sonder.graph.reason_service import Reason
 from sonder.graph.schemas import Frozen, Link, MapPosition
+from sonder.graph.stated_view_schemas import ArchivedView
 from sonder.graph.suggestion_schemas import SuggestionState
 
 
@@ -72,3 +73,5 @@ class GraphArchive(Frozen):
     suggestions: tuple[ArchivedSuggestion, ...] = ()
     # Older exports have none.
     connections: tuple[ArchivedConnection, ...] = ()
+    # Older exports have none.
+    views: tuple[ArchivedView, ...] = ()

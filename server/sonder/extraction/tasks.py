@@ -9,6 +9,7 @@ from sonder.extraction.embedding import EmbedNote
 from sonder.extraction.linking import ReadAndLink
 from sonder.extraction.relating import RelateNotes
 from sonder.extraction.schemas import NoteTask
+from sonder.extraction.viewing import FindViews
 from sonder.settings import Settings
 
 
@@ -24,6 +25,8 @@ def note_tasks(
         EmbedNote(database, models),
         # After the two above: it compares what they kept.
         RelateNotes(database, models),
+        # It goes by the topics the first one found.
+        FindViews(database, models),
         # Last: it goes by what the others found.
         FindConnections(database, models),
     )
