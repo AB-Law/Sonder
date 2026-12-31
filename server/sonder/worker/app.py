@@ -70,7 +70,7 @@ async def run_worker(
         async with app.open_async():
             await queue.resume()
             await Rebuilds(database, models).resume()
-            if owner := await Accounts(database).owner_id():
+            for owner in await Accounts(database).owner_ids():
                 await queue.catch_up(owner)
             await app.run_worker_async(wait=wait)
     finally:

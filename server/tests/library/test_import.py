@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from sonder.api.app import create_app
-from sonder.cli import import_json
+from sonder.cli import account_choice, import_json
 from sonder.library.service import Export
 from sonder.settings import Settings
 from tests.conftest import empty_database, migrate
@@ -99,10 +99,12 @@ def sonder(me: TestClient, target: Settings, tmp_path: Path) -> Sonder:
     return Sonder(me, target, tmp_path)
 
 
-def load(target: Settings, folder: Path, zipped: bytes) -> int:
+def load(
+    target: Settings, folder: Path, zipped: bytes, email: str | None = None
+) -> int:
     source = folder / "export.zip"
     source.write_bytes(zipped)
-    return import_json.run(target, source)
+    return import_json.run(target, source, email)
 
 
 def image_files(settings: Settings) -> list[Path]:
@@ -253,7 +255,7 @@ def test_port_9_the_import_belongs_to_one_account(
     exported: bytes, tmp_path: Path
 ) -> None:
     with two_signed_in_accounts() as settings:
-        assert load(settings, tmp_path, exported) == 0
+        assert load(settings, tmp_path, exported, "1@example.com") == 0
         for them in signed_in(settings, THEIRS):
             assert read(download(them))[0].notes.notes == ()
         for mine in signed_in(settings, MINE):
@@ -267,7 +269,7 @@ def test_port_10_it_needs_an_account(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     assert load(target, tmp_path, exported) == 1
-    assert import_json.NO_ACCOUNT in capsys.readouterr().err
+    assert account_choice.NO_ACCOUNT in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("data", [b"not a zip", b""])

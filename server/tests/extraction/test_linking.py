@@ -243,7 +243,8 @@ def test_the_command_queues_notes_written_before_the_task(
     async def story(copy: Copy) -> None:
         note = await copy.write("An old note")
 
-        assert await asyncio.to_thread(queue_ai.run, copy.settings) == 0
+        email = f"{OWNER}@example.com"
+        assert await asyncio.to_thread(queue_ai.run, copy.settings, email) == 0
 
         assert "Looked at 1 notes" in capsys.readouterr().out
         assert await copy.job(note) == ("waiting", 0)

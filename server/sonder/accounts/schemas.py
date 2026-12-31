@@ -99,7 +99,19 @@ class AccountError(Exception):
 
 
 class RegistrationClosedError(AccountError):
-    """This copy already has its one account."""
+    """This copy is not hosted, and already has its one account."""
+
+
+class EmailTakenError(AccountError):
+    """Another account on this server has that email."""
+
+
+class WhichAccountError(AccountError):
+    """There are several accounts, and a command was not told which."""
+
+
+class UnknownAccountError(AccountError):
+    """No account has that email."""
 
 
 class WrongCredentialsError(AccountError):

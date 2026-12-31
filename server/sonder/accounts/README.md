@@ -6,14 +6,17 @@ Sign-in, preferences and consent. Consent is not built yet.
 
 `Accounts` in [service.py](service.py):
 
-- `register(new)` creates the one account and signs in.
+- `register(new)` creates an account and signs in. Only one, unless the server
+  is [hosted](../../../docs/decisions/0004-hosted-mode.md).
 - `sign_in(credentials)` signs a browser in and returns its token.
 - `sign_out(token)` ends that sign-in.
-- `reset_password(new)` sets a new password without the old one and ends every
-  sign-in. Only [cli](../cli/README.md) calls it.
+- `reset_password(owner, new)` sets a new password without the old one and ends
+  that account's sign-ins. Only [cli](../cli/README.md) calls it.
 - `signed_in(token)` gives the account, or nothing.
-- `is_registered()` says whether the account exists.
-- `owner_id()` names the account, for a [cli](../cli/README.md) command.
+- `is_registered()` says whether there is any account.
+- `owner_ids()` names every account, for the [worker](../worker/README.md).
+- `for_command(email)` gives the account a [cli](../cli/README.md) command acts
+  on.
 - `preferences(owner)` and `set_preferences(owner, chosen)` read and replace the
   theme and time zone.
 
@@ -22,7 +25,8 @@ The data and errors are in [schemas.py](schemas.py). `Account.id`, an
 
 ## Rules that must stay true
 
-1. One account per copy. The database refuses a second one.
+1. A copy that is not hosted has one account at most, even if two register at
+   once. No two accounts share an email.
 2. A password is never stored, logged or sent back. Only its Argon2 hash is kept.
 3. A refused sign-in never says whether the email or the password was wrong.
 4. Consent to send private text to a cloud model is off until you turn it on.

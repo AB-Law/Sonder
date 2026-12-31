@@ -8,7 +8,7 @@ from datetime import date
 from uuid import UUID, uuid4
 
 import pytest
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway.service import (
@@ -19,7 +19,7 @@ from sonder.ai_gateway.service import (
     StandInProvider,
     Usage,
 )
-from sonder.database.service import Database, sqlalchemy_url
+from sonder.database.service import Database
 from sonder.extraction.service import (
     Findings,
     FoundItem,
@@ -130,15 +130,9 @@ Work = Callable[[Setup], Awaitable[None]]
 
 @pytest.fixture(scope="module")
 def settings() -> Iterator[Settings]:
-    """A copy allows one account, so this database has that limit taken off."""
+    """A database with two accounts."""
     with empty_database() as database:
         migrate(database)
-        engine = create_engine(sqlalchemy_url(database.database_url))
-        with engine.begin() as connection:
-            connection.execute(
-                text("ALTER TABLE account DROP CONSTRAINT ck_account_only_one")
-            )
-        engine.dispose()
         add_account(database, OWNER)
         add_account(database, OTHER)
         yield database
