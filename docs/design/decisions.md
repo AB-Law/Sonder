@@ -23,6 +23,7 @@ Part of [Screen designs](README.md).
   history. Deleting can be undone at once.
 - **Search:** exact words, with type and date filters. It finds journal and Inbox
   text too, inside your own copy.
+- **Import (proposed, #317):** see [its page](screens/library/import.md).
 - **Types:** none are built in. Nothing offers to rename or delete a type or a
   field yet. Changing a note's type keeps its text.
 - **Collections and labels:** removing one never removes a note.
