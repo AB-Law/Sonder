@@ -2,7 +2,7 @@ import { Suspense, useState, type ComponentType } from "react";
 
 import type { DayEditorProps } from "../../shared/dayEditor";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
-import { title, todayIn } from "./dates";
+import { title, todayIn } from "../../shared/dates";
 import { DayBody } from "./DayBody";
 import { DayHeader } from "./DayHeader";
 import { useDay, type DayState } from "./useDay";

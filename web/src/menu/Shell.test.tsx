@@ -45,6 +45,7 @@ test("it lists only what exists", () => {
 
   expect(names).toEqual([
     "Sonder",
+    "Home",
     "Today",
     "Inbox",
     "Library",
@@ -116,7 +117,7 @@ test("More holds the rest, and Escape closes it", () => {
   expect(bar.queryByRole("link", { name: "Settings" })).toBeNull();
 
   fireEvent.click(more);
-  expect(bar.getByRole("link", { name: "Start screen" })).toBeDefined();
+  expect(bar.getByRole("link", { name: "Home" })).toBeDefined();
   fireEvent.keyDown(document, { key: "Escape" });
 
   expect(more.getAttribute("aria-expanded")).toBe("false");
@@ -143,7 +144,7 @@ test("each address belongs to one place", () => {
   expect(placeOf("/", "#search")).toBe("search");
   expect(placeOf("/today", "#inbox")).toBe("inbox");
   expect(placeOf("/", "#preferences")).toBe("settings");
-  expect(placeOf("/", "")).toBeNull();
+  expect(placeOf("/", "")).toBe("home");
   expect(placeOf("/notes/abc", "#paragraph-1")).toBeNull();
 });
 
