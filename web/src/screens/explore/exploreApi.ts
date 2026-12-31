@@ -5,23 +5,13 @@ import {
   type NearGraph,
   type NearMatch,
 } from "../../api/client";
-import { allGroups } from "../../shared/groupApi";
-import {
-  asQuery,
-  typeChoices,
-  type Choices,
-  type Filters,
-} from "../../shared/graph/filters";
+import { asQuery, type Filters } from "../../shared/graph/filters";
 import type { Graph } from "../../shared/graph/model";
+import { linkOf, readMarking, type Marking } from "../../shared/graph/reading";
 import { savesDone } from "../../shared/pendingSaves";
-import { allTypes } from "../../shared/typeApi";
 
-export interface Explored {
+export interface Explored extends Marking {
   graph: Graph;
-  /** Every type a dot can have, in the order their marks are given. */
-  typeNames: string[];
-  /** What the filters offer. */
-  choices: Choices;
   /** Notes within two links, not counting the middle one. */
   total: number;
   /** Where the next ones start, or null when there are none. */
@@ -39,15 +29,7 @@ function graphOf({ notes, links }: NearGraph): Graph {
       type: note.type_name,
       steps: note.steps,
     })),
-    links: links.map((link) => ({
-      id: link.id,
-      from: link.from_note_id,
-      to: link.to_note_id,
-      kind: link.kind,
-      origin: link.origin,
-      passageId: link.passage_id,
-      passageText: link.passage_text,
-    })),
+    links: links.map(linkOf),
   };
 }
 
@@ -59,27 +41,22 @@ export async function readNear(
   // Twice: the links of what was just written are sent after its text is.
   await savesDone();
   await savesDone();
-  const [near, types, tags] = await Promise.all([
+  const [near, marking] = await Promise.all([
     graphNearNote({
       path: { note_id: noteId },
       query: { after, ...asQuery(filters) },
     }),
-    allTypes(),
-    allGroups("tags"),
+    readMarking(),
   ]);
   if (near.response?.status === 404) {
     return "missing";
   }
-  if (!near.data || !types || !tags) {
+  if (!near.data || !marking) {
     return null;
   }
   return {
+    ...marking,
     graph: graphOf(near.data),
-    typeNames: [...types.map((type) => type.name), "Journal", "Inbox"],
-    choices: {
-      types: typeChoices(types),
-      tags: tags.map(({ id, name }) => ({ value: id, label: name })),
-    },
     total: near.data.total,
     next: near.data.next,
   };

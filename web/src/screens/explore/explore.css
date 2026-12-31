@@ -12,22 +12,6 @@
   padding: 8px 20px;
 }
 
-.explore-body {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-
-.explore-graph {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  overflow: auto;
-  padding: 0 20px 12px;
-}
-
 .explore-top {
   display: flex;
   flex-wrap: wrap;
@@ -54,15 +38,6 @@
   cursor: pointer;
 }
 
-.explore-more {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 8px 14px;
-  font-size: 14px;
-}
-
 .explore-quiet {
   color: var(--color-quiet);
 }
@@ -78,54 +53,9 @@
   text-align: center;
 }
 
-.explore-picked {
-  display: flex;
-  flex: 0 0 288px;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  overflow: auto;
-  padding: 16px 20px;
-  border-left: 1px solid var(--color-line);
-  background: var(--color-panel);
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-.explore-picked h2 {
-  font-weight: 600;
-}
-
-.explore-quote {
-  font-family: var(--font-writing);
-  font-size: 17px;
-}
-
-.explore-quote mark {
-  background: none;
-  color: var(--color-accent);
-}
-
 @media (max-width: 720px) {
   .explore-head {
     padding: 6px 10px;
-  }
-
-  /* The chosen note or link sits above the drawing. */
-  .explore-body {
-    flex-direction: column;
-  }
-
-  .explore-graph {
-    padding: 0 12px 8px;
-  }
-
-  .explore-picked {
-    flex: 0 0 auto;
-    max-height: 45%;
-    order: -1;
-    border-left: 0;
-    border-bottom: 1px solid var(--color-line);
   }
 
   .explore-top h1 {

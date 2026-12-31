@@ -1,6 +1,7 @@
 /**
- * Where each note goes: the middle one at 0, 0, the others on rings around it,
- * nearest first. A note two steps out sits towards the one that leads to it.
+ * Where each note goes: the middle one, if there is one, at 0, 0, the others on
+ * rings around it, nearest first. A note two steps out sits towards the one
+ * that leads to it.
  */
 import type { Graph, GraphNote } from "./model";
 

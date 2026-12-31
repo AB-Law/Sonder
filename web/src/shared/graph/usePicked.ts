@@ -1,7 +1,7 @@
 /** What is chosen, and where the focus goes back to when it is closed. */
 import { useRef, useState } from "react";
 
-import type { OnPick, Picked } from "../../shared/graph/model";
+import type { OnPick, Picked } from "./model";
 
 export function usePicked() {
   const [picked, setPicked] = useState<Picked | null>(null);

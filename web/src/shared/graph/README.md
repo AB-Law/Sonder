@@ -2,12 +2,20 @@
 
 The drawing and the list of notes and links, after the
 [graph design](../../../../docs/design/screens/graph/README.md). The
-[explore screen](../../screens/explore/README.md) uses them, and the space and
-everything views are to.
+[explore screen](../../screens/explore/README.md) and a
+[space's graph](../../screens/spaces/README.md) use them, and the everything
+view is to.
 
 ## The files
 
 - [model.ts](model.ts): what is drawn and listed.
+- [GraphView.tsx](GraphView.tsx): a graph's whole screen below its heading: the
+  bar, the drawing or list, the key and the chosen note or link
+  ([PickedPanel.tsx](PickedPanel.tsx) with [usePicked.ts](usePicked.ts)). A
+  screen gives it the notes, links and its own search.
+- [useFind.ts](useFind.ts): search by name. A match on another page opens it.
+- [useAsked.ts](useAsked.ts): pages and filters. [reading.ts](reading.ts): the
+  types, tags and links every graph reads.
 - [GraphBoard.tsx](GraphBoard.tsx): the drawing. [drawing.ts](drawing.ts) draws
   the lines, zoom and panning with [Cytoscape.js](https://js.cytoscape.org) (MIT),
   and [useDrawing.ts](useDrawing.ts) keeps it to the screen and the theme.
@@ -26,9 +34,14 @@ everything views are to.
    colour alone.
 2. The list has every note and link the drawing has.
 3. Nothing is animated, and where dots are is not saved.
+4. No more than one page of 500 notes is drawn, and every link shows its source
+   sentence, or says why it has none.
 
 ## Decisions
 
+- Changing a filter goes back to the first page. The graph last read stays up
+  while the next one is read, so the focus is not lost.
+- Search only moves; it never hides. Enter again goes to the next match.
 - Dots and words are real buttons over the canvas, so keyboard and screen
   readers reach them; a canvas alone has nothing to focus.
 - Names and words keep their size when the drawing shrinks. On a crowded graph
