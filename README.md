@@ -69,10 +69,10 @@ This writes your notes and images to one file in `backups/`. It is not
 encrypted. To restore it, see [backup](backup/README.md).
 ## Take your writing out
 
-While signed in, open <http://127.0.0.1:47310/api/export/markdown> to download
-your notes as Markdown files, or
-<http://127.0.0.1:47310/api/export/json> for [everything, as data](server/sonder/library/export.md).
-The files are not encrypted, and they include your journal.
+Open Settings. Under "Your data", download your notes as Markdown files, or
+[everything, as data](server/sonder/library/export.md). The files are not
+encrypted, and they include your journal. "Delete account" is there too: it
+removes everything, apart from backup files you made.
 
 A JSON export can be [loaded into an empty Sonder](server/sonder/library/export.md#load-it-again).
 

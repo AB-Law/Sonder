@@ -18,6 +18,7 @@ from sonder.extraction.service import (
     Timing,
     note_tasks,
 )
+from sonder.library.account_deletion_service import ACCOUNT_REMOVED_JOB
 from sonder.library.folder_import_service import FOLDER_IMPORT_JOB, FolderImports
 from sonder.library.service import IMAGE_REMOVED_JOB
 from sonder.notes.service import (
@@ -27,6 +28,7 @@ from sonder.notes.service import (
 )
 from sonder.settings import Settings
 from sonder.worker.jobs import (
+    account_remover,
     ai_job,
     folder_importer,
     image_remover,
@@ -56,6 +58,8 @@ def create_worker_app(
     app.task(name=FOLDER_IMPORT_JOB)(folder_importer(imports))
     retry = RetryStrategy(max_attempts=REMOVAL_ATTEMPTS, exponential_wait=2)
     app.task(name=IMAGE_REMOVED_JOB, retry=retry)(image_remover(settings.files_dir))
+    files_removal = account_remover(settings.files_dir)
+    app.task(name=ACCOUNT_REMOVED_JOB, retry=retry)(files_removal)
     return app
 
 

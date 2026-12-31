@@ -17,6 +17,8 @@ x-server-settings: &server-settings
   SONDER_HOSTED: "true"
   SONDER_SECURE_COOKIE: "true"
   SONDER_STORAGE_LIMIT_MB: ${SONDER_STORAGE_LIMIT_MB:-2048}
+  # Told to whoever deletes their account.
+  SONDER_BACKUP_DAYS: ${SONDER_BACKUP_DAYS:-30}
 
 x-database-login: &database-login
   PGPASSWORD: ${SONDER_DB_PASSWORD:?Set SONDER_DB_PASSWORD in .env}

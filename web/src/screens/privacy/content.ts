@@ -87,10 +87,7 @@ export const SECTIONS: readonly Section[] = [
         text: "You can download your writing at any time, as Markdown or JSON.",
       },
       {
-        text: "Deleting a note removes it, its earlier versions and what AI made from it. Text or pictures you copied into other notes stay there. There is no undo.",
-      },
-      {
-        text: "A single journal page cannot be deleted yet. You can empty it, but its earlier versions stay until you delete your account.",
+        text: "Deleting a note or a journal page removes it, its earlier versions and what AI made from it. Text or pictures you copied into other notes stay there. There is no undo.",
       },
       {
         text: "Deleting your account removes everything you stored, including your pictures and AI key.",

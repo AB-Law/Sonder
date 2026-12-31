@@ -16,6 +16,7 @@ from sonder.graph.related_service import NewRelated, Quoted, RelatedNotes
 from sonder.notes.service import Notes
 from sonder.settings import Settings
 from tests.e2e_api import DATABASE
+from tests.e2e_owner import only_owner
 
 REASON = "Both are about rivers under roads."
 
@@ -32,7 +33,7 @@ async def main(note_id: UUID, other_id: UUID) -> None:
     )
     database = Database(PostgresDsn(url.render_as_string(hide_password=False)))
     # A copy of Sonder has one account.
-    owner = AccountId(1)
+    owner = await only_owner(database)
     new = NewRelated(
         to_note_id=other_id,
         reason=REASON,

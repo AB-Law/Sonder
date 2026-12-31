@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     # What one account can keep on a hosted server, in MB: notes, pictures and
     # waiting imports.
     storage_limit_mb: int = Field(default=2048, ge=1)
+    # How long the hosted server's copies away from it are kept. The same name
+    # is read by hosting/offsite.sh.
+    backup_days: int = Field(default=30, ge=1)
     # Where the privacy page sends questions, such as an email address.
     contact: str = ""
     # Turn on when the app is served over https. Some browsers drop a secure

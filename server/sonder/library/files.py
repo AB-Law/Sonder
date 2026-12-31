@@ -25,8 +25,11 @@ class ImageFiles:
         path = self._path(owner, image_id)
         await asyncio.to_thread(path.unlink, missing_ok=True)
 
+    def folder_of(self, owner: AccountId) -> Path:
+        return self._root / str(int(owner))
+
     def _path(self, owner: AccountId, image_id: UUID) -> Path:
-        return self._root / str(int(owner)) / str(image_id)
+        return self.folder_of(owner) / str(image_id)
 
 
 def _write(path: Path, data: bytes) -> None:

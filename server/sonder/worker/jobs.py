@@ -8,6 +8,7 @@ from uuid import UUID
 from sonder.accounts.service import AccountId
 from sonder.extraction.rebuild_service import RebuildSteps, StepKey
 from sonder.extraction.service import AiQueue, JobKey
+from sonder.library.account_deletion_service import remove_account_files
 from sonder.library.folder_import_service import FolderImports
 from sonder.library.service import remove_image_file
 from sonder.notes.service import NoteDeleted, NoteSaved, PrivacyChanged
@@ -28,6 +29,15 @@ def image_remover(files: Path) -> Callable[[str, str], Awaitable[None]]:
         await remove_image_file(files, AccountId(int(owner_id)), UUID(image_id))
 
     return image_removed
+
+
+def account_remover(files: Path) -> Callable[[str], Awaitable[None]]:
+    """The job that removes the files of an account that was deleted."""
+
+    async def account_removed(owner_id: str) -> None:
+        await remove_account_files(files, AccountId(int(owner_id)))
+
+    return account_removed
 
 
 def folder_importer(imports: FolderImports) -> Callable[[str, str], Awaitable[None]]:

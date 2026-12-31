@@ -32,13 +32,13 @@ def _fill(connection: Connection, middle: UUID, count: int) -> None:
         for number in range(count)
     ]
     for statement in (
-        "INSERT INTO object (id, owner_id) VALUES (:note, 1)",
+        "INSERT INTO object (id, owner_id) SELECT :note, id FROM account",
         "INSERT INTO object_version (id, object_id, number, content) "
         "VALUES (:version, :note, 1, CAST(:content AS jsonb))",
         "INSERT INTO passage (object_id, id, position, text, changed_in_id) "
         "VALUES (:note, :passage, 0, :words, :version)",
         "INSERT INTO link (id, owner_id, from_id, to_id, kind, origin, review_state) "
-        "VALUES (:link, 1, :note, :middle, 'causes', :origin, 'accepted')",
+        "SELECT :link, id, :note, :middle, 'causes', :origin, 'accepted' FROM account",
     ):
         connection.execute(text(statement), rows)
 

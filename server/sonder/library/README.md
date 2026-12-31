@@ -16,6 +16,10 @@ and `Imports` classes, and their data and errors, defined in [schemas.py](schema
 | `Exports.write(owner, format, target)` | [Everything, as a zip](export.md) |
 | `Imports.load(owner, zip)` | [Loads a JSON export](export.md#load-it-again) into an empty Sonder |
 
+`AccountDeletion.delete(owner, password, address)` in
+[account_deletion_service.py](account_deletion_service.py) deletes an account.
+Its rows go at once, and a job then removes its pictures and waiting zips.
+
 A zipped folder of Markdown is imported by
 [`FolderImports`](folder_import.md).
 
@@ -41,8 +45,10 @@ A zipped folder of Markdown is imported by
 1. An export keeps everything needed to import it again.
 2. Importing the same folder twice creates no duplicates.
 3. No account can read or add to another's images.
-4. A kept image is never changed, and is deleted only with its note, so old
-   versions of a note keep it.
+4. A kept image is never changed, and is deleted only with its note or its
+   account, so old versions of a note keep it.
+5. After an account is deleted, no row or file of it remains, apart from the
+   job queue's record of jobs that were running, which holds only IDs.
 
 ## Decisions
 

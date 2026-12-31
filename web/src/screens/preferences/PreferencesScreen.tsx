@@ -5,6 +5,7 @@ import { PrimaryButton } from "../../shared/PrimaryButton";
 import { SettingsTabs } from "../../shared/SettingsTabs";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { PreferencesForm } from "./PreferencesForm";
+import { YourData } from "./YourData";
 
 function Body({ controls }: { controls: PreferencesControls }) {
   const { state, retry, save } = controls;
@@ -48,6 +49,7 @@ export function PreferencesScreen({
         Preferences
       </h1>
       <Body controls={controls} />
+      <YourData />
     </main>
   );
 }

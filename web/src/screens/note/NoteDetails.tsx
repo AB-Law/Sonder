@@ -15,8 +15,8 @@ import "./details.css";
 interface Props {
   noteId: string;
   stored: boolean;
-  /** A journal page has no type, and is not deleted from here. */
-  journal?: boolean;
+  /** For a journal page, its date in words. Such a page has no type. */
+  journal?: string | undefined;
   open: boolean;
   onOpen: (open: boolean) => void;
 }
@@ -49,7 +49,8 @@ function FromAi({
 }
 
 /** What the panel holds. */
-function Parts({ noteId, stored, journal = false }: Props) {
+function Parts({ noteId, stored, journal: day }: Props) {
+  const journal = day !== undefined;
   return (
     <>
       {stored && <Reader noteId={noteId} />}
@@ -68,7 +69,7 @@ function Parts({ noteId, stored, journal = false }: Props) {
           History
         </button>
       )}
-      {!journal && stored && <DeleteNote noteId={noteId} />}
+      {stored && <DeleteNote noteId={noteId} day={day} />}
     </>
   );
 }

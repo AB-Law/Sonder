@@ -1,8 +1,8 @@
 # Export
 
-Everything the signed-in person has written, as a zip file. While signed in,
-open `/api/export/markdown` or `/api/export/json` on the web app's address. There
-is no button yet.
+Everything the signed-in person has written, as a zip file. The buttons are
+under Settings, General, "Your data". They open `/api/export/markdown` and
+`/api/export/json`.
 
 ## Markdown
 
