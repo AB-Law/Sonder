@@ -23,7 +23,9 @@ export function ChoiceList(props: Props) {
       hidden={hidden}
     >
       {choices.map((choice, at) => (
-        <li
+        // A false alarm: a row never has the focus. The box or text above handles
+        // Enter and the arrows for it.
+        <li // NOSONAR (typescript:S1082)
           key={choice.kind === "note" ? choice.target.noteId : choice.kind}
           id={`${id}-${String(at)}`}
           role="option"
