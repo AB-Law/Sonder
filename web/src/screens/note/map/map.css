@@ -1,7 +1,5 @@
 /* The map of a note, after docs/design/screens/writing. */
-.map-bar,
-.map-picked,
-.map-row {
+.map-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -95,12 +93,65 @@
   color: var(--color-quiet);
 }
 
+/* The picked link sits beside the drawing, or above it where there is no room. */
+.map-body {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  min-height: 0;
+}
+
+.map-graph {
+  display: flex;
+  flex: 999 1 360px;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+}
+
 .map-picked {
-  margin: 0 20px 8px;
-  padding: 8px 14px;
-  border: 1px solid var(--color-control);
-  border-radius: 10px;
+  display: flex;
+  flex: 1 0 280px;
+  flex-direction: column;
+  align-items: flex-start;
+  order: 2;
+  gap: 8px;
+  padding: 12px 20px;
+  border-left: 1px solid var(--color-line);
   background: var(--color-panel);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.map-picked h2 {
+  font-weight: 600;
+}
+
+.map-picked label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.map-quote {
+  font-family: var(--font-writing);
+  font-size: 17px;
+}
+
+.map-quote mark {
+  background: none;
+  color: var(--color-accent);
+}
+
+.map-note {
+  color: var(--color-quiet);
+}
+
+.map-more {
+  padding: 4px 20px;
+  text-align: center;
+  font-size: 14px;
 }
 
 .map-scroll {
@@ -125,6 +176,10 @@
 .map-lines line {
   stroke: var(--color-control);
   stroke-width: 1.5;
+}
+
+.map-lines path {
+  fill: var(--color-control);
 }
 
 .map-lines line.by-ai {
@@ -181,13 +236,26 @@
 }
 
 .map-list {
+  flex: 1;
   overflow: auto;
-  padding: 0 20px;
+  padding: 0 20px 8px;
+}
+
+.map-list h2 {
+  padding: 12px 0 4px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .map-list li {
-  padding: 12px 0;
+  padding: 4px 0;
   border-top: 1px solid var(--color-line);
+}
+
+.map-list button {
+  min-height: 44px;
+  text-align: left;
+  cursor: pointer;
 }
 
 @media (max-width: 720px) {

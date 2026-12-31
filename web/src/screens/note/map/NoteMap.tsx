@@ -1,4 +1,4 @@
-/** A note and what it links to: loading, failed, not stored or the map. */
+/** A note and its links both ways: loading, failed, not stored or the map. */
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useLinksChanged } from "../../../shared/linksChanged";

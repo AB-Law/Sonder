@@ -2,11 +2,15 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { signIn } from "./signIn";
 
-async function createNote(page: Page, words: string): Promise<string> {
+async function createNote(
+  page: Page,
+  words: string,
+  paragraphId: string = crypto.randomUUID(),
+): Promise<string> {
   const id = crypto.randomUUID();
   const paragraph = {
     type: "paragraph",
-    attrs: { id: crypto.randomUUID() },
+    attrs: { id: paragraphId },
     content: [{ type: "text", text: words }],
   };
   const made = await page.request.post("/api/notes", {
@@ -58,7 +62,52 @@ test("a note is linked on its map, moved, renamed and unlinked by keyboard", asy
 
   await page.getByRole("button", { name: "List" }).press("Enter");
   await page
+    .getByRole("button", { name: "Why cities forget causes Buried streams" })
+    .press("Enter");
+  await page
     .getByRole("button", { name: "Remove link to Buried streams" })
     .press("Enter");
-  await expect(page.getByText("This note links to nothing yet.")).toBeVisible();
+  await expect(
+    page.getByText("Nothing is linked to or from this note yet."),
+  ).toBeVisible();
+});
+
+// GRPH-2
+test("each link on the map opens its sentence, or says you made it", async ({
+  page,
+}) => {
+  await signIn(page);
+  const here = await createNote(page, "Floods of the old town");
+  const passage = crypto.randomUUID();
+  const source = await createNote(
+    page,
+    "Nobody remembers. Floods of the old town began here.",
+    passage,
+  );
+  const other = await createNote(page, "Sluice gates");
+  for (const link of [
+    { from_note_id: source, to_note_id: here, passage_id: passage },
+    { from_note_id: here, to_note_id: other },
+  ]) {
+    const made = await page.request.post("/api/links", {
+      data: { link_id: crypto.randomUUID(), ...link },
+    });
+    expect(made.ok()).toBe(true);
+  }
+  await page.goto(`/notes/${here}#map`);
+  const panel = page.getByRole("region", { name: "Link" });
+
+  await page
+    .getByRole("button", { name: /relates to Sluice gates, show source/ })
+    .press("Enter");
+  await expect(panel).toContainText("You made this link.");
+  await expect(panel).toContainText("It has no sentence");
+  await panel.press("Escape");
+
+  await page
+    .getByRole("button", { name: /to Floods of the old town, show source/ })
+    .press("Enter");
+  await expect(panel).toContainText("“Floods of the old town began here.”");
+  await panel.getByRole("button", { name: "Open the sentence" }).press("Enter");
+  await expect(page).toHaveURL(`/notes/${source}#paragraph-${passage}`);
 });

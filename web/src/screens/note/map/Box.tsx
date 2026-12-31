@@ -46,6 +46,7 @@ export function Box({ box, onMove }: { box: MapBox; onMove: Move }) {
   return (
     <button
       type="button"
+      data-box={box.id}
       className={box.center ? "map-box map-center" : "map-box"}
       style={at(box.place)}
       aria-describedby={HELP_ID}

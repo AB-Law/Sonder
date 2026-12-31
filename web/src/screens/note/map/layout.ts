@@ -1,5 +1,6 @@
 /** Where each box goes. The middle of the map is 0, 0, in pixels. */
-import type { OutgoingLink, Place } from "../../../api/client";
+import type { Place } from "../../../api/client";
+import { otherName, type MapLink } from "./links";
 
 export interface MapBox {
   id: string;
@@ -33,7 +34,10 @@ export const NARROW: Spread = {
 };
 
 const FARTHEST = 2000;
-const CROWDED = 8;
+/** How many boxes the first ring holds. The next holds twice as many. */
+const RING = 9;
+/** No more linked notes than this get a box. The list has them all. */
+export const MOST_BOXES = 50;
 
 function within(value: number): number {
   return Math.max(-FARTHEST, Math.min(FARTHEST, value));
@@ -43,32 +47,46 @@ export function moved(from: Place, x: number, y: number): Place {
   return { x: within(from.x + x), y: within(from.y + y) };
 }
 
-/** A box never placed goes on a ring around the middle, further when crowded. */
+/** A box never placed goes on a ring around the middle, or one further out. */
 function onRing(index: number, count: number, spread: Spread): Place {
-  const angle = -0.75 * Math.PI + (index * 2 * Math.PI) / count;
-  const grow = Math.max(1, count / CROWDED);
+  let ring = 1;
+  let before = 0;
+  while (index >= before + ring * RING) {
+    before += ring * RING;
+    ring += 1;
+  }
+  const here = Math.min(ring * RING, count - before);
+  const angle = -0.75 * Math.PI + ((index - before) * 2 * Math.PI) / here;
   return {
-    x: Math.round(Math.cos(angle) * spread.across * grow),
-    y: Math.round(Math.sin(angle) * spread.down * grow),
+    x: Math.round(Math.cos(angle) * spread.across * ring),
+    y: Math.round(Math.sin(angle) * spread.down * ring),
   };
 }
 
 export interface Drawing {
   noteId: string;
   name: string;
-  links: OutgoingLink[];
+  links: MapLink[];
   /** Saved places, and those moved since. */
   places: ReadonlyMap<string, Place>;
   spread: Spread;
 }
 
-/** One box for the note, and one for each note it links to. */
-export function boxesFor(drawing: Drawing): MapBox[] {
+export interface Boxes {
+  boxes: MapBox[];
+  /** How many notes are linked, with a box or not. */
+  linked: number;
+}
+
+/** One box for the note, and one for each note linked either way. */
+export function boxesFor(drawing: Drawing): Boxes {
   const { noteId, name, links, places, spread } = drawing;
-  const targets = new Map(
-    links.map(({ link, target_name }) => [link.to_note_id, target_name]),
-  );
-  targets.delete(noteId);
+  const others = new Map(links.map((each) => [each.otherId, each]));
+  others.delete(noteId);
+  // Those you have placed come first, so the limit never hides them.
+  const kept = [...others]
+    .sort(([a], [b]) => Number(places.has(b)) - Number(places.has(a)))
+    .slice(0, MOST_BOXES);
   const center: MapBox = {
     id: noteId,
     name: name || "Untitled",
@@ -76,14 +94,14 @@ export function boxesFor(drawing: Drawing): MapBox[] {
     center: true,
     removed: false,
   };
-  const others = [...targets].map(([id, target], index) => ({
+  const boxes = kept.map(([id, each], index) => ({
     id,
-    name: target === null ? "Deleted note" : target || "Untitled",
-    place: places.get(id) ?? onRing(index, targets.size, spread),
+    name: otherName(each),
+    place: places.get(id) ?? onRing(index, kept.length, spread),
     center: false,
-    removed: target === null,
+    removed: each.otherName === null,
   }));
-  return [center, ...others];
+  return { boxes: [center, ...boxes], linked: others.size };
 }
 
 /** How big the board must be for every box to be reachable. */

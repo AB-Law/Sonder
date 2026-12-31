@@ -15,9 +15,12 @@ export function linkedSentence(paragraph: string, name: string): Sentence {
     return { before: paragraph.trim(), link: "", after: "" };
   }
   const end = at + name.length;
-  // A full stop inside the name must not cut it, so its words are stood in for.
+  // A full stop inside the name must not cut it, so it is stood in for. The
+  // letters stay: a sentence is not seen to start at a small one.
   const masked =
-    paragraph.slice(0, at) + "x".repeat(name.length) + paragraph.slice(end);
+    paragraph.slice(0, at) +
+    name.replace(/[.!?\n]/g, "x") +
+    paragraph.slice(end);
   let from = 0;
   let to = paragraph.length;
   for (const { index, segment } of sentences.segment(masked)) {

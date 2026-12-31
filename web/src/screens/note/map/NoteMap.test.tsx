@@ -12,6 +12,7 @@ import { NoteMap } from "./NoteMap";
 
 const NOTE = "/notes/n1";
 const LINKS = "/notes/n1/links";
+const BACK = "/notes/n1/backlinks";
 const MAP = "/notes/n1/map";
 
 afterEach(cleanup);
@@ -33,6 +34,7 @@ function link(
       to_note_id: to,
       kind: "relates_to",
       passage_id,
+      origin: "you",
     },
     target_name: name,
   };
@@ -41,6 +43,7 @@ function link(
 const STORED = {
   [NOTE]: ok({ paragraphs: [{ id: "p1", text: "Why cities" }] }),
   [LINKS]: ok([link("l1", "n2", "Rivers")]),
+  [BACK]: ok([]),
   [MAP]: ok([{ note_id: "n2", x: 100, y: 40 }]),
 };
 
@@ -51,12 +54,21 @@ async function open(answers: Parameters<typeof fakeApi>[0] = {}) {
   return sent;
 }
 
+function pickRow(words: string) {
+  fireEvent.click(screen.getByRole("button", { name: words }));
+}
+
 function changes(sent: ReturnType<typeof fakeApi>) {
   return sent.filter(({ method }) => method !== "GET");
 }
 
 test("it says it is loading", () => {
-  fakeApi({ [NOTE]: "never", [LINKS]: "never", [MAP]: "never" });
+  fakeApi({
+    [NOTE]: "never",
+    [LINKS]: "never",
+    [BACK]: "never",
+    [MAP]: "never",
+  });
   render(<NoteMap noteId="n1" />);
 
   expect(screen.getByRole("status").textContent).toBe("Loading the map…");
@@ -76,7 +88,12 @@ test("when nothing answers it says so, and can try again", async () => {
 
 test("a note not stored yet asks for some writing first", async () => {
   const missing = { status: 404 };
-  fakeApi({ [NOTE]: missing, [LINKS]: missing, [MAP]: missing });
+  fakeApi({
+    [NOTE]: missing,
+    [LINKS]: missing,
+    [BACK]: missing,
+    [MAP]: missing,
+  });
   render(<NoteMap noteId="n1" />);
 
   expect(await screen.findByText(/Write something first/)).toBeDefined();
@@ -86,7 +103,9 @@ test("a note with no links shows its own box and says so", async () => {
   await open({ [LINKS]: ok([]) });
 
   expect(screen.getByRole("button", { name: "Why cities" })).toBeDefined();
-  expect(screen.getByText("This note links to nothing yet.")).toBeDefined();
+  expect(
+    screen.getByText("Nothing is linked to or from this note yet."),
+  ).toBeDefined();
 });
 
 test("a box is moved with the arrow keys and saved", async () => {
@@ -147,12 +166,13 @@ test("a link is removed in the list view", async () => {
   const sent = await open({ "DELETE /links/l1": { status: 204 } });
 
   fireEvent.click(screen.getByRole("button", { name: "List" }));
+  pickRow("Why cities relates to Rivers");
   fireEvent.click(
     screen.getByRole("button", { name: "Remove link to Rivers" }),
   );
 
   await waitFor(() => {
-    expect(screen.queryByRole("link", { name: "Rivers" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /to Rivers/ })).toBeNull();
   });
   expect(changes(sent)[0]?.path).toBe("/links/l1");
   expect(document.activeElement?.textContent).toBe("List");
@@ -254,6 +274,7 @@ test("a link made in the text is not removed from the map", async () => {
   await open({ [LINKS]: ok([inText]) });
 
   fireEvent.click(screen.getByRole("button", { name: "List" }));
+  pickRow("Why cities relates to Rivers");
 
   expect(screen.getByText(/remove it there/)).toBeDefined();
   expect(screen.queryByRole("button", { name: /Remove link/ })).toBeNull();
