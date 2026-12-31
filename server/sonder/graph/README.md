@@ -78,7 +78,8 @@ LINK-3 and two accounts.
 [test_maps.py](../../tests/graph/test_maps.py) covers map positions. [test_findings.py](../../tests/graph/test_findings.py)
 covers found items and REVW-1. [test_merging.py](../../tests/graph/test_merging.py) covers merging and
 splitting, REVW-2 and STOR-2. [test_near.py](../../tests/graph/test_near.py)
-covers GRPH-1 and GRPH-3. Still to come: GRPH-2.
+covers GRPH-1 and GRPH-3. GRPH-2 is checked in the browser, on the
+[note map](../../../web/src/screens/note/map/README.md).
 
 ## Where to look next
 

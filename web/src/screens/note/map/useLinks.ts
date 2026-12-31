@@ -1,26 +1,31 @@
 /** Adding, renaming and removing links, and saying whether that worked. */
 import { useRef } from "react";
 
-import type { LinkKind, OutgoingLink } from "../../../api/client";
+import type { Link, LinkKind } from "../../../api/client";
 import { announceLinksChanged } from "../../../shared/linksChanged";
 import type { Target } from "../linkApi";
-import type { LinkChanges } from "./LinkRow";
+import type { MapLink } from "./links";
 import { addLink, removeLink, renameLink } from "./mapApi";
 
 export const SAVED = "Saved";
 export const NOT_SAVED = "That was not saved. Try again.";
 const ALREADY = "That link is already on the map.";
 
-type Change = (links: OutgoingLink[]) => OutgoingLink[];
+type Change = (links: MapLink[]) => MapLink[];
 /** The change to show, or the words for why there is none. */
 type Outcome = Change | string;
+
+export interface LinkChanges {
+  rename: (linkId: string, kind: LinkKind) => void;
+  remove: (linkId: string) => void;
+}
 
 export type AddTarget = Pick<Target, "noteId" | "name">;
 
 interface Options {
   noteId: string;
   /** The links as the backend has them now. */
-  current: () => OutgoingLink[];
+  current: () => MapLink[];
   /** Puts the change on the screen once the backend has it. */
   apply: (change: Change) => void;
   say: (words: string) => void;
@@ -32,7 +37,8 @@ async function added(
   kind: LinkKind,
 ): Promise<Outcome> {
   const there = current().some(
-    ({ link }) => link.to_note_id === target.noteId && link.kind === kind,
+    ({ link, incoming }) =>
+      !incoming && link.to_note_id === target.noteId && link.kind === kind,
   );
   if (there) {
     return ALREADY;
@@ -42,16 +48,27 @@ async function added(
     ? (links) => [
         // A read of the map may have brought it already.
         ...links.filter((each) => each.link.id !== link.id),
-        { link, target_name: target.name },
+        {
+          link,
+          otherId: target.noteId,
+          otherName: target.name,
+          incoming: false,
+          source: { kind: "none" },
+        },
       ]
     : NOT_SAVED;
 }
 
 /** As the backend keeps a renamed link: AI's becomes yours, out of the text. */
-function asYours(link: OutgoingLink["link"], kind: LinkKind) {
+function asYours(each: MapLink, kind: LinkKind): MapLink {
+  const link: Link = { ...each.link, kind };
   return link.origin === "ai"
-    ? { ...link, kind, origin: "you" as const, passage_id: null }
-    : { ...link, kind };
+    ? {
+        ...each,
+        link: { ...link, origin: "you", passage_id: null },
+        source: { kind: "none" },
+      }
+    : { ...each, link };
 }
 
 async function renamed(linkId: string, kind: LinkKind): Promise<Outcome> {
@@ -59,11 +76,7 @@ async function renamed(linkId: string, kind: LinkKind): Promise<Outcome> {
     return NOT_SAVED;
   }
   return (links) =>
-    links.map((each) =>
-      each.link.id === linkId
-        ? { ...each, link: asYours(each.link, kind) }
-        : each,
-    );
+    links.map((each) => (each.link.id === linkId ? asYours(each, kind) : each));
 }
 
 async function removed(linkId: string): Promise<Outcome> {
