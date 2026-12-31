@@ -102,6 +102,7 @@ Docker and `make`.
 | [web](web/README.md) | The app in your browser |
 | [browser tests](web/e2e/README.md) | Playwright tests of the whole app |
 | [backup](backup/README.md) | Copies your data to one file and back |
+| [hosting](hosting/README.md) | Puts one Sonder online for invited people |
 | [server](server/README.md) | The backend: layers and how to change it |
 | [api](server/sonder/api/README.md) | Answers web requests |
 | [worker](server/sonder/worker/README.md) | Runs background jobs |
