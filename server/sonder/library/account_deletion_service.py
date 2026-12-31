@@ -11,7 +11,7 @@ from pydantic import SecretStr
 
 from sonder.accounts.deletion_service import confirm_password, remove_account
 from sonder.accounts.service import AccountId
-from sonder.database.service import Database, Job, queue_job
+from sonder.database.service import Database, Job, account_lock, queue_job
 from sonder.library.files import ImageFiles
 from sonder.library.folder_import_service import waiting_folder
 
@@ -30,7 +30,10 @@ class AccountDeletion:
             await remove_account(session, confirmed)
             # Queued after the account's other jobs are gone, and kept with the
             # rows: a file that cannot be removed now is tried again.
-            job = Job(ACCOUNT_REMOVED_JOB, {"owner_id": str(owner)})
+            # The lock makes it wait for a slow job of the account that is running,
+            # which could otherwise write a file after the folders are gone.
+            arguments = {"owner_id": str(owner)}
+            job = Job(ACCOUNT_REMOVED_JOB, arguments, lock=account_lock(owner))
             await queue_job(session, job)
 
 

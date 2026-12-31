@@ -9,6 +9,12 @@ server asks for one, and how much it thinks.
 With nothing chosen, Sonder uses `gemma4:12b` in Ollama, or what
 `SONDER_OLLAMA_URL` and `SONDER_OLLAMA_MODEL` name.
 
+## On a hosted server
+
+Nobody chooses a server, or sees the address of the server's own model. The
+server would otherwise call whatever address a person typed, inside its own
+network. An address chosen before it was hosted is not used.
+
 ## Set up Ollama
 
 1. Install Ollama from <https://ollama.com/download>.
@@ -83,3 +89,5 @@ From Docker, an address typed as `localhost` is read as this computer
 - [openai_style.py](openai_style.py), [anthropic_style.py](anthropic_style.py)
   and [ollama.py](ollama.py): the message types.
 - [server_address.py](server_address.py): reading a typed address.
+- [fixed_server.py](fixed_server.py): the refusal on a hosted server, tested by
+  [test_hosted_model_server.py](../../tests/api/test_hosted_model_server.py).

@@ -9,6 +9,7 @@ from sonder.ai_gateway.service import (
     BadAddressError,
     CloudSettings,
     Company,
+    FixedServerError,
     GatewayError,
     KeyCheckResult,
     ModelChoice,
@@ -58,6 +59,7 @@ async def ai_refused(_request: Request, error: Exception) -> JSONResponse:
     codes: dict[type[GatewayError], int] = {
         NoKeyError: status.HTTP_404_NOT_FOUND,
         BadAddressError: status.HTTP_422_UNPROCESSABLE_CONTENT,
+        FixedServerError: status.HTTP_403_FORBIDDEN,
         UnknownModelError: status.HTTP_422_UNPROCESSABLE_CONTENT,
         UnpricedModelError: status.HTTP_422_UNPROCESSABLE_CONTENT,
     }

@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.exc import DataError
 
 from sonder.accounts.service import AccountId, Accounts
-from sonder.database.service import Database, Job, queue_job
+from sonder.database.service import Database, Job, account_lock, queue_job
 from sonder.library import folder_import_repository as repository
 from sonder.library.folder_import_schemas import (
     FOLDER_IMPORT_JOB,
@@ -38,7 +38,9 @@ from sonder.library.folder_zip import (
     count_markdown,
     markdown_entries,
     read_file,
+    unpacked_bytes,
 )
+from sonder.library.storage_service import Storage, StorageFullError
 from sonder.notes.service import NoteError
 
 __all__ = [
@@ -62,10 +64,15 @@ logger = logging.getLogger(__name__)
 class FolderImports:
     """Every method takes the owner, and touches only that account's things."""
 
-    def __init__(self, database: Database, folder: Path) -> None:
+    def __init__(
+        self, database: Database, folder: Path, storage: Storage | None = None
+    ) -> None:
         self._database = database
         self._accounts = Accounts(database)
         self._folder = folder
+        self._storage = storage
+        # Whose zip is arriving now.
+        self._arriving: set[AccountId] = set()
 
     async def start(
         self,
@@ -75,11 +82,33 @@ class FolderImports:
         *,
         cloud_allowed: bool,
     ) -> ImportReport:
-        """Keeps the zip and queues the work. Raises FolderRefusedError."""
+        """Keeps the zip and queues the work.
+
+        Raises FolderRefusedError, or StorageFullError if it would not fit.
+        """
+        # One at a time, or uploads side by side would each fill the room.
+        if owner in self._arriving:
+            raise ImportRunningError
+        self._arriving.add(owner)
+        try:
+            return await self._start(owner, file_name, data, cloud_allowed)
+        finally:
+            self._arriving.discard(owner)
+
+    async def _start(
+        self,
+        owner: AccountId,
+        file_name: str,
+        data: AsyncIterable[bytes],
+        cloud_allowed: bool,
+    ) -> ImportReport:
+        room = None if self._storage is None else await self._storage.room(owner)
+        if room == 0:
+            raise StorageFullError
         run_id = uuid4()
         zipped = self._zip(owner, run_id)
         try:
-            await _save(zipped, data)
+            await _save(zipped, data, room)
             report = ImportReport(
                 file_name=PurePosixPath(file_name.replace("\\", "/")).name,
                 cloud_allowed=cloud_allowed,
@@ -87,6 +116,12 @@ class FolderImports:
                 total=await asyncio.to_thread(count_markdown, zipped),
                 started_at=datetime.now(UTC),
             )
+            # The notes it makes stay, so what is unpacked must fit too.
+            if (
+                room is not None
+                and await asyncio.to_thread(unpacked_bytes, zipped) > room
+            ):
+                raise StorageFullError
             async with self._database.transaction() as session:
                 await repository.lock_owner(session, owner)
                 if await repository.running(session, owner):
@@ -207,10 +242,11 @@ def _is_running(row: ImportRunRow, run_id: UUID) -> bool:
 
 
 def _job(owner: AccountId, run_id: UUID) -> Job:
-    return Job(FOLDER_IMPORT_JOB, {"owner_id": str(owner), "run_id": str(run_id)})
+    arguments = {"owner_id": str(owner), "run_id": str(run_id)}
+    return Job(FOLDER_IMPORT_JOB, arguments, lock=account_lock(owner))
 
 
-async def _save(target: Path, data: AsyncIterable[bytes]) -> None:
+async def _save(target: Path, data: AsyncIterable[bytes], room: int | None) -> None:
     """Writes as it arrives, and stops at the limit."""
     await asyncio.to_thread(target.parent.mkdir, parents=True, exist_ok=True)
     size = 0
@@ -219,4 +255,6 @@ async def _save(target: Path, data: AsyncIterable[bytes]) -> None:
             size += len(chunk)
             if size > MAX_ZIP_BYTES:
                 raise ZipTooLargeError
+            if room is not None and size > room:
+                raise StorageFullError
             await asyncio.to_thread(made.write, chunk)

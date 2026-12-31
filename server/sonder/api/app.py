@@ -16,6 +16,7 @@ from sonder.api.accounts import accounts_router
 from sonder.api.errors import invalid_request
 from sonder.api.features import add_feature_routes
 from sonder.api.health import health_router
+from sonder.api.limits import BodyLimit, storage_full
 from sonder.api.preferences import preferences_router
 from sonder.api.privacy_contact import privacy_contact_router
 from sonder.api.routes_ai import add_ai_routes
@@ -25,6 +26,7 @@ from sonder.api.routes_spaces import add_space_routes
 from sonder.api.routes_writing import add_writing_routes
 from sonder.api.session import SessionCookie, require_sign_in
 from sonder.database.service import Database
+from sonder.library.storage_service import Storage, StorageFullError
 from sonder.settings import Settings
 
 
@@ -52,15 +54,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         dependencies=[Depends(require_sign_in(accounts))],
     )
     app.add_exception_handler(RequestValidationError, invalid_request)
+    app.add_exception_handler(StorageFullError, storage_full)
+    if settings.hosted:
+        app.add_middleware(BodyLimit)
+    storage = Storage(database, settings)
     app.include_router(health_router(database))
     cookie = SessionCookie(secure=settings.secure_cookie)
     app.include_router(accounts_router(accounts, cookie))
     app.include_router(privacy_contact_router(settings.contact))
     app.include_router(preferences_router(accounts))
-    add_writing_routes(app, database)
+    add_writing_routes(app, database, storage)
     add_knowledge_routes(app, database, settings)
     add_space_routes(app, database)
-    add_library_routes(app, database, settings)
+    add_library_routes(app, database, settings, storage)
     add_ai_routes(app, database, settings)
     add_feature_routes(app, database, settings)
     return app

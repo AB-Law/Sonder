@@ -12,6 +12,18 @@ Runs slow background jobs, such as the AI work on a saved note, so that writing 
 - `python -m sonder.worker` starts it, from [__main__.py](__main__.py).
 - [jobs.py](jobs.py) holds the function that runs for each job.
 
+## Sharing between accounts
+
+An account has one slow job at a time (AI reading, a rebuild, a folder import),
+held by a lock named after it (`account_lock` in the database module). Eight jobs
+run side by side, so one account's long line of work leaves seven places for
+others. With more than eight accounts busy at once, the next one waits. Saves
+and privacy changes have a lock of their own for each account.
+
+A worker that stopped part way leaves its job holding the lock. As it starts,
+the worker queues such jobs again. This counts on there being one worker.
+[test_sharing.py](../../tests/worker/test_sharing.py) covers HOST-11.
+
 ## Rules that must stay true
 
 1. No business rules here. A job calls the module that owns the work.

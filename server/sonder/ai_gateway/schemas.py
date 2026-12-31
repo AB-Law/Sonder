@@ -181,6 +181,8 @@ class LocalStatus(Frozen):
     is_ollama: bool = False
     # The model at this address that search by meaning uses. Empty if none.
     search_model: str = ""
+    # Not on a hosted server, where the address is not told either.
+    can_choose: bool = True
 
 
 class ServerModels(Frozen):

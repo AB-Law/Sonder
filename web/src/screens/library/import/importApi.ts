@@ -20,6 +20,7 @@ const REFUSALS = new Map([
   [413, TOO_BIG],
   [415, "This is not a zip file that can be read."],
   [422, "There is no Markdown file in this zip."],
+  [507, "There is no room left in your account for this."],
 ]);
 const NO_ANSWER = "Sonder did not answer. Try again.";
 
