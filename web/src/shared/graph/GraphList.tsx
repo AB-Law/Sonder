@@ -55,6 +55,7 @@ export function GraphList({ graph, marks, onPick }: Props) {
             <TypeMark mark={marks.get(note.type ?? "") ?? NO_TYPE} />
             <button
               type="button"
+              data-note={note.id}
               onClick={(event) => {
                 onPick({ kind: "note", id: note.id }, event.currentTarget);
               }}

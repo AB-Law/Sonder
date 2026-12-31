@@ -84,14 +84,14 @@ def _title() -> LateralFromClause:
     return _first_name().lateral("title")
 
 
-def _named(words: str) -> ColumnElement[bool]:
+def named(words: str) -> ColumnElement[bool]:
     """Notes whose name holds these letters, ignoring capitals."""
     needle = unicodedata.normalize("NFC", " ".join(words.split())).lower()
     name = _first_name().correlate(ObjectRow).scalar_subquery()
     return name.contains(needle, autoescape=True)
 
 
-def _in_group(owner: AccountId, kind: GroupKind, group_id: UUID) -> ColumnElement[bool]:
+def in_group(owner: AccountId, kind: GroupKind, group_id: UUID) -> ColumnElement[bool]:
     return exists(
         select(GroupMemberRow.object_id)
         .join(GroupRow, GroupRow.id == GroupMemberRow.group_id)
@@ -119,15 +119,15 @@ def _filters(owner: AccountId, query: ListQuery) -> list[ColumnElement[bool]]:
     if query.world_id is not None:
         filters.append(ObjectRow.world_id == query.world_id)
     if query.name:
-        filters.append(_named(query.name))
+        filters.append(named(query.name))
     if query.untyped:
         filters.append(ObjectRow.type_id.is_(None))
     if query.type_id is not None:
         filters.append(ObjectRow.type_id == query.type_id)
     if query.label_id is not None:
-        filters.append(_in_group(owner, GroupKind.TAG, query.label_id))
+        filters.append(in_group(owner, GroupKind.TAG, query.label_id))
     if query.collection_id is not None:
-        filters.append(_in_group(owner, GroupKind.COLLECTION, query.collection_id))
+        filters.append(in_group(owner, GroupKind.COLLECTION, query.collection_id))
     return filters
 
 

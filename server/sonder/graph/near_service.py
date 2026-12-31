@@ -1,12 +1,14 @@
 """The data for one note's graph: the notes within two links of it. See near.md."""
 
 from collections.abc import Collection
+from dataclasses import dataclass
 from uuid import UUID
 
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph import near_repository, near_walk
-from sonder.graph.near_walk import MOST_NOTES, Page, Reached
+from sonder.graph.filters import GraphFilter, links_by, wanted_notes
+from sonder.graph.near_walk import MOST_NOTES, Edge, Page, Reached
 from sonder.graph.schemas import (
     Frozen,
     LinkedNoteNotFoundError,
@@ -14,9 +16,18 @@ from sonder.graph.schemas import (
     Origin,
 )
 from sonder.notes.card_service import NoteCard, note_cards, world_keys
+from sonder.notes.match_service import notes_named
 from sonder.notes.service import NoteReferences
 
-__all__ = ["MOST_NOTES", "NearGraph", "NearLink", "NearNote", "NearNotes"]
+__all__ = [
+    "MOST_NOTES",
+    "GraphFilter",
+    "NearGraph",
+    "NearLink",
+    "NearMatch",
+    "NearNote",
+    "NearNotes",
+]
 
 
 class NearNote(NoteCard):
@@ -48,6 +59,24 @@ class NearGraph(Frozen):
     next: int | None
 
 
+class NearMatch(Frozen):
+    """A note found by name, and the page it is on."""
+
+    note_id: UUID
+    # Send it as `after` to get the page that draws it.
+    after: int
+
+
+@dataclass(frozen=True, slots=True)
+class _Around:
+    """The graph around a note, narrowed, before a page of it is chosen."""
+
+    centre: str
+    edges: list[Edge]
+    worlds: dict[str, str]
+    ranked: tuple[Reached, ...]
+
+
 class NearNotes:
     """Reads only the owner's notes and links. Another account's are not there."""
 
@@ -56,20 +85,56 @@ class NearNotes:
         self._notes = NoteReferences(database)
 
     async def of_note(
-        self, owner: AccountId, note_id: UUID, after: int = 0
+        self,
+        owner: AccountId,
+        note_id: UUID,
+        after: int = 0,
+        filters: GraphFilter | None = None,
     ) -> NearGraph:
         """Raises LinkedNoteNotFoundError if there is no such note."""
+        near = await self._around(owner, note_id, filters or GraphFilter())
+        page = near_walk.page(near.centre, near.ranked, after)
+        shown = {one.note_id for one in page.notes}
+        home = near.worlds[near.centre]
+        link_ids = near_walk.drawn(shown, near.edges, near.worlds, home)
+        return await self._graph(
+            owner, page, [UUID(x) for x in link_ids], len(near.ranked)
+        )
+
+    async def find(
+        self,
+        owner: AccountId,
+        note_id: UUID,
+        name: str,
+        filters: GraphFilter | None = None,
+    ) -> NearMatch | None:
+        """The best note with this in its name, among all that `filters` leave.
+
+        Raises LinkedNoteNotFoundError if there is no such note.
+        """
+        near = await self._around(owner, note_id, filters or GraphFilter())
+        async with self._database.transaction() as session:
+            named = await notes_named(session, owner, name)
+        for place, one in enumerate(near.ranked):
+            if one.note_id in named:
+                return NearMatch(note_id=UUID(one.note_id), after=place)
+        return None
+
+    async def _around(
+        self, owner: AccountId, note_id: UUID, filters: GraphFilter
+    ) -> _Around:
         async with self._database.transaction() as session:
             edges = await near_repository.accepted_edges(session, owner)
             worlds = await world_keys(session, owner)
+            wanted = await wanted_notes(session, owner, filters)
         centre = str(note_id)
         if centre not in worlds:
             raise LinkedNoteNotFoundError(note_id)
-        ranked = near_walk.walk(centre, edges, worlds)
-        page = near_walk.page(centre, ranked, after)
-        shown = {one.note_id for one in page.notes}
-        link_ids = near_walk.drawn(shown, edges, worlds, worlds[centre])
-        return await self._graph(owner, page, [UUID(x) for x in link_ids], len(ranked))
+        followed = links_by(edges, filters)
+        ranked = near_walk.walk(centre, followed, worlds)
+        if wanted is not None:
+            ranked = near_walk.only(ranked, wanted)
+        return _Around(centre, followed, worlds, ranked)
 
     async def _graph(
         self,

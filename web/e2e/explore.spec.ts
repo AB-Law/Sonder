@@ -213,3 +213,41 @@ test("GRPH-1: 3,000 links show at most 500 notes, with more to see", async ({
     neighbours("clear", middle);
   }
 });
+
+test("GRPH-6: search and filters work by keyboard", async ({ page }) => {
+  await signIn(page);
+  const stamp = String(Date.now());
+  const middle = await createNote(page, `Delta ${stamp}`);
+  neighbours("fill", middle, 600);
+  try {
+    const heron = await createNote(page, `Heron ${stamp}`);
+    await link(page, middle, heron);
+    await giveType(page, heron, "Wader");
+    await page.goto(`/#explore/${middle}`);
+    await expect(page.locator(".graph-dot")).toHaveCount(500);
+
+    // One link, so it is past the first 500 whichever way its ID sorts.
+    const box = page.getByRole("searchbox", { name: "Find in this graph" });
+    await box.fill(`heron ${stamp}`);
+    await box.press("Enter");
+    const dot = page.getByRole("button", { name: `Heron ${stamp}, Wader` });
+    await expect(dot).toBeFocused();
+
+    await page.getByRole("button", { name: "Filters" }).press("Enter");
+    const type = page.getByRole("combobox", { name: "Type" });
+    await type.focus();
+    await type.selectOption({ label: "Wader" });
+    await expect(page.locator(".graph-dot")).toHaveCount(2);
+    await expect(type).toBeFocused();
+
+    const links = page.getByRole("combobox", { name: "Links" });
+    await links.selectOption({ label: "AI’s" });
+    await expect(page.locator(".graph-dot")).toHaveCount(1);
+    await expect(page.getByText("Nothing here matches.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Clear" }).press("Enter");
+    await expect(page.locator(".graph-dot")).toHaveCount(500);
+  } finally {
+    neighbours("clear", middle);
+  }
+});
