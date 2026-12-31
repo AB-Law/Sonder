@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     # Where compose.yaml puts its database on this computer.
     db_port: int = Field(default=47312, ge=1, le=65535)
     database_url: PostgresDsn = Field(default_factory=_local_database)
+    # One server that several people use. Off, it allows exactly one account.
+    hosted: bool = False
     # Turn on when the app is served over https. Some browsers drop a secure
     # cookie on a plain http address, even on this computer.
     secure_cookie: bool = False

@@ -9,6 +9,7 @@ from sonder.accounts.service import (
     Account,
     Accounts,
     Credentials,
+    EmailTakenError,
     NewAccount,
     PasswordLengthError,
     RegistrationClosedError,
@@ -18,7 +19,7 @@ from sonder.api.session import SessionCookie, Token, signed_in_account
 
 
 class Registration(BaseModel):
-    """Whether the account can still be created, so the app knows what to show."""
+    """Whether the first account is still to be made, so the app knows what to show."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -50,6 +51,10 @@ def _add_registration_routes(
         except RegistrationClosedError:
             raise HTTPException(
                 status.HTTP_409_CONFLICT, "This copy already has an account."
+            ) from None
+        except EmailTakenError:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, "That email already has an account."
             ) from None
         except PasswordLengthError:
             raise HTTPException(

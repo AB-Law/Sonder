@@ -1,49 +1,65 @@
 """Reads and writes the account tables, inside a transaction the caller opens."""
 
+from collections.abc import Sequence
 from datetime import timedelta
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from sonder.accounts.tables import ACCOUNT_ID, AccountRow, SignInRow
+from sonder.accounts.tables import AccountRow, SignInRow
+
+# A number of our own for the lock that lets one first account through.
+_FIRST_ACCOUNT_LOCK = 308
+
+
+async def lock_first_account(session: AsyncSession) -> None:
+    """Held until the transaction ends, so two cannot both be the first."""
+    await session.execute(select(func.pg_advisory_xact_lock(_FIRST_ACCOUNT_LOCK)))
 
 
 async def add_account(
     session: AsyncSession, name: str, email: str, password_hash: str
-) -> bool:
-    """False if there is already an account. Safe when two arrive at once."""
-    added = await session.scalar(
+) -> int | None:
+    """The new ID, or None if the email is taken. Safe when two arrive at once."""
+    return await session.scalar(
         insert(AccountRow)
-        .values(id=ACCOUNT_ID, name=name, email=email, password_hash=password_hash)
-        .on_conflict_do_nothing()
+        .values(name=name, email=email, password_hash=password_hash)
+        .on_conflict_do_nothing(index_elements=[AccountRow.email])
         .returning(AccountRow.id)
     )
-    return added is not None
 
 
-async def account(session: AsyncSession) -> AccountRow | None:
-    return await session.get(AccountRow, ACCOUNT_ID)
+async def account_ids(session: AsyncSession) -> Sequence[int]:
+    """Oldest first."""
+    found = await session.scalars(select(AccountRow.id).order_by(AccountRow.id))
+    return found.all()
+
+
+async def account_with_email(session: AsyncSession, email: str) -> AccountRow | None:
+    return await session.scalar(select(AccountRow).where(AccountRow.email == email))
 
 
 async def account_of(session: AsyncSession, account_id: int) -> AccountRow | None:
     return await session.get(AccountRow, account_id)
 
 
-async def locked_password_hash(session: AsyncSession) -> str | None:
+async def locked_password_hash(session: AsyncSession, account_id: int) -> str | None:
     """The hash now, which cannot change until this transaction ends."""
     return await session.scalar(
         select(AccountRow.password_hash)
-        .where(AccountRow.id == ACCOUNT_ID)
+        .where(AccountRow.id == account_id)
         .with_for_update(read=True)
     )
 
 
-async def set_password_hash(session: AsyncSession, password_hash: str) -> bool:
-    """False if there is no account to change."""
+async def set_password_hash(
+    session: AsyncSession, account_id: int, password_hash: str
+) -> bool:
+    """False if there is no such account."""
     changed = await session.scalar(
         update(AccountRow)
-        .where(AccountRow.id == ACCOUNT_ID)
+        .where(AccountRow.id == account_id)
         .values(password_hash=password_hash)
         .returning(AccountRow.id)
     )
@@ -61,12 +77,12 @@ async def set_preferences(
 
 
 async def add_sign_in(
-    session: AsyncSession, token_hash: bytes, lasts: timedelta
+    session: AsyncSession, account_id: int, token_hash: bytes, lasts: timedelta
 ) -> None:
     await session.execute(
         insert(SignInRow).values(
             token_hash=token_hash,
-            account_id=ACCOUNT_ID,
+            account_id=account_id,
             # The database's clock sets the end, and the same clock checks it.
             expires_at=func.now() + lasts,
         )

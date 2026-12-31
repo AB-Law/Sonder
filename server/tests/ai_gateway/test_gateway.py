@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from pydantic import BaseModel, HttpUrl
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 
 from sonder.ai_gateway.service import (
     AiGateway,
@@ -26,7 +26,7 @@ from sonder.ai_gateway.service import (
     StandInProvider,
     UnreadablePassageError,
 )
-from sonder.database.service import Database, sqlalchemy_url
+from sonder.database.service import Database
 from sonder.notes.service import (
     DailyPages,
     NewNote,
@@ -70,15 +70,9 @@ Work = Callable[[Setup], Awaitable[None]]
 
 @pytest.fixture(scope="module")
 def two_accounts() -> Iterator[Settings]:
-    """A copy allows one account, so this database has that limit taken off."""
+    """A database with two accounts."""
     with empty_database() as settings:
         migrate(settings)
-        engine = create_engine(sqlalchemy_url(settings.database_url))
-        with engine.begin() as connection:
-            connection.execute(
-                text("ALTER TABLE account DROP CONSTRAINT ck_account_only_one")
-            )
-        engine.dispose()
         add_account(settings, OWNER)
         add_account(settings, OTHER)
         yield settings

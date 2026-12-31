@@ -4,9 +4,9 @@ import asyncio
 from collections.abc import Awaitable, Callable, Iterator
 
 import pytest
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 
-from sonder.database.service import Database, sqlalchemy_url
+from sonder.database.service import Database
 from sonder.settings import Settings
 from tests.accounts_in_database import OTHER, OWNER, add_account
 from tests.conftest import empty_database, migrate
@@ -17,15 +17,9 @@ Work = Callable[[Setup], Awaitable[None]]
 
 @pytest.fixture(scope="module")
 def two_accounts() -> Iterator[Settings]:
-    """A copy allows one account, so this database has that limit taken off."""
+    """A database with two accounts."""
     with empty_database() as settings:
         migrate(settings)
-        engine = create_engine(sqlalchemy_url(settings.database_url))
-        with engine.begin() as connection:
-            connection.execute(
-                text("ALTER TABLE account DROP CONSTRAINT ck_account_only_one")
-            )
-        engine.dispose()
         add_account(settings, OWNER)
         add_account(settings, OTHER)
         yield settings

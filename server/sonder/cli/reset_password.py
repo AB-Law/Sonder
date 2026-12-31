@@ -1,5 +1,7 @@
 """Set a new password: `python -m sonder.cli.reset_password`.
 
+With several accounts, add `--account <email>`.
+
 The password is only ever typed at a hidden prompt. It is never an argument, so
 it cannot end up in the shell's history or the list of running programs.
 """
@@ -20,13 +22,19 @@ from sonder.accounts.service import (
     NoAccountError,
     PasswordLengthError,
 )
+from sonder.cli.account_choice import (
+    NO_ACCOUNT,
+    NoSuchChoiceError,
+    account_line,
+    chosen_account,
+    split_account,
+)
 from sonder.database.service import Database
 from sonder.settings import Settings
 
 Ask = Callable[[str], str]
 
 RULE = f"A password has {PASSWORD_MIN_LENGTH} to {PASSWORD_MAX_LENGTH} characters."
-NO_ACCOUNT = "There is no account yet. Create it in the web app."
 NOT_HIDDEN = "Run this in a terminal that can hide what you type."
 NO_DATABASE = "The database did not answer. Check that it is running, then try again."
 
@@ -53,26 +61,31 @@ def _new_password(ask: Ask) -> SecretStr:
     return SecretStr(first)
 
 
-def _reset(runner: asyncio.Runner, accounts: Accounts, ask: Ask) -> None:
-    if not runner.run(accounts.is_registered()):
-        raise _NotChangedError(NO_ACCOUNT)
+def _reset(
+    runner: asyncio.Runner, accounts: Accounts, ask: Ask, email: str | None
+) -> None:
+    try:
+        account = runner.run(chosen_account(accounts, email))
+    except NoSuchChoiceError as reason:
+        raise _NotChangedError(str(reason)) from None
+    print(account_line(account))
     print(RULE)
     # Asked between the runs: inside one, Ctrl+C would not stop the prompt.
     password = _new_password(ask)
     try:
-        runner.run(accounts.reset_password(password))
+        runner.run(accounts.reset_password(account.id, password))
     except PasswordLengthError:
         raise _NotChangedError(RULE) from None
     except NoAccountError:
         raise _NotChangedError(NO_ACCOUNT) from None
 
 
-def run(settings: Settings, ask: Ask = ask_hidden) -> int:
+def run(settings: Settings, ask: Ask = ask_hidden, email: str | None = None) -> int:
     """Returns the exit status: 0 only if the password was changed."""
     database = Database(settings.database_url)
     with asyncio.Runner() as runner:
         try:
-            _reset(runner, Accounts(database), ask)
+            _reset(runner, Accounts(database), ask, email)
         except _NotChangedError as reason:
             print(f"{reason} Nothing was changed.", file=sys.stderr)
             return 1
@@ -85,19 +98,22 @@ def run(settings: Settings, ask: Ask = ask_hidden) -> int:
             return 1
         finally:
             runner.run(database.close())
-    print("Password changed. Every browser is signed out. Sign in with the new one.")
+    print(
+        "Password changed. Its browsers are all signed out. Sign in with the new one."
+    )
     return 0
 
 
 def main(arguments: list[str]) -> int:
-    if arguments:
+    chosen = split_account(arguments)
+    if chosen.rest:
         # Not repeated back: someone may have typed the password here.
         print(
-            "This command takes no arguments. It asks for the password.",
+            "This command only takes --account <email>. It asks for the password.",
             file=sys.stderr,
         )
         return 2
-    return run(Settings())
+    return run(Settings(), email=chosen.email)
 
 
 if __name__ == "__main__":
