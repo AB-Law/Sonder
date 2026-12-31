@@ -7,17 +7,12 @@ from uuid import UUID
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph import near_repository, near_walk
+from sonder.graph.drawn_links import NearLink, read_links
 from sonder.graph.filters import GraphFilter, links_by, wanted_notes
 from sonder.graph.near_walk import MOST_NOTES, Edge, Page, Reached
-from sonder.graph.schemas import (
-    Frozen,
-    LinkedNoteNotFoundError,
-    LinkKind,
-    Origin,
-)
+from sonder.graph.schemas import Frozen, LinkedNoteNotFoundError
 from sonder.notes.card_service import NoteCard, note_cards, world_keys
 from sonder.notes.match_service import notes_named
-from sonder.notes.service import NoteReferences
 
 __all__ = [
     "MOST_NOTES",
@@ -34,19 +29,6 @@ class NearNote(NoteCard):
     id: UUID
     # 0 for the note in the middle.
     steps: int
-
-
-class NearLink(Frozen):
-    id: UUID
-    from_note_id: UUID
-    to_note_id: UUID
-    kind: LinkKind
-    # Who made it.
-    origin: Origin
-    # The paragraph of the first note that holds it, if it was ever in the text.
-    passage_id: UUID | None
-    # Null with a passage ID means that paragraph has been removed.
-    passage_text: str | None
 
 
 class NearGraph(Frozen):
@@ -82,7 +64,6 @@ class NearNotes:
 
     def __init__(self, database: Database) -> None:
         self._database = database
-        self._notes = NoteReferences(database)
 
     async def of_note(
         self,
@@ -152,33 +133,9 @@ class NearNotes:
                 # A note can be deleted between the two reads.
                 if note_id in cards
             ),
-            links=await self._links(owner, link_ids),
+            links=await read_links(self._database, owner, link_ids),
             total=total,
             next=page.next,
-        )
-
-    async def _links(
-        self, owner: AccountId, link_ids: Collection[UUID]
-    ) -> tuple[NearLink, ...]:
-        async with self._database.transaction() as session:
-            rows = await near_repository.by_ids(session, owner, link_ids)
-        texts = await self._notes.paragraph_texts(
-            owner,
-            {(row.from_id, row.passage_id) for row in rows if row.passage_id},
-        )
-        return tuple(
-            NearLink(
-                id=row.id,
-                from_note_id=row.from_id,
-                to_note_id=row.to_id,
-                kind=LinkKind(row.kind),
-                origin=Origin(row.origin),
-                passage_id=row.passage_id,
-                passage_text=texts.get((row.from_id, row.passage_id))
-                if row.passage_id
-                else None,
-            )
-            for row in rows
         )
 
 
