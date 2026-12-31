@@ -90,6 +90,12 @@ DOCUMENT = block(
     ),
     paragraph(words("# not a heading, *stars* &amp; <tags> file_name_ [x] | `")),
     block("blockquote", paragraph(words("said"))),
+    paragraph(
+        {
+            **words("a site"),
+            "marks": [{"type": "link", "attrs": {"href": "https://x.org/a_(b)"}}],
+        }
+    ),
     block(
         "bulletList",
         item(paragraph(words("parent")), paragraph(words("more"))),
