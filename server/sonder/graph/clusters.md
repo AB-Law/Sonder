@@ -43,8 +43,9 @@ which the API asks [spaces](../spaces/graph_members_service.py) for.
   [space's graph](space_graph.md), by all their links, those to other groups
   included.
 - Links between groups are given for one page of groups only.
-- Opening a group groups everything again. At 5,000 notes and 30,000 links that
-  is quick enough not to cache.
+- The split of the last few sets of links is kept in memory, so opening a group
+  does not do it again. It is keyed by the links themselves, so it cannot be out
+  of date. The first opening after a restart does the split, and takes longer.
 
 ## The files
 

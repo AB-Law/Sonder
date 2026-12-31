@@ -5,7 +5,8 @@ numbers only and a fixed order, so the same links always give the same groups.
 """
 
 from collections import deque
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
+from functools import lru_cache
 
 from sonder.graph.near_walk import Edge, Key
 
@@ -13,21 +14,29 @@ from sonder.graph.near_walk import Edge, Key
 _Links = list[dict[int, int]]
 
 
-def communities(edges: Collection[Edge]) -> list[list[Key]]:
+def communities(edges: Collection[Edge]) -> Sequence[Sequence[Key]]:
     """The linked notes, in groups. A note with no link is in none."""
-    notes = sorted({end for edge in edges for end in (edge.from_id, edge.to_id)})
+    # In order, so that the order the links arrive in changes nothing.
+    return _of_pairs(tuple(sorted((edge.from_id, edge.to_id) for edge in edges)))
+
+
+# Opening a group asks for the same groups again. The key is every link's two
+# note IDs, so changed links are never answered from here, and no text is held.
+@lru_cache(maxsize=4)
+def _of_pairs(pairs: tuple[tuple[Key, Key], ...]) -> tuple[tuple[Key, ...], ...]:
+    notes = sorted({end for pair in pairs for end in pair})
     place = {note: index for index, note in enumerate(notes)}
     links: _Links = [{} for _ in notes]
     degrees = [0] * len(notes)
-    # In order, so that the order the links arrive in changes nothing.
-    for a, b in sorted((place[edge.from_id], place[edge.to_id]) for edge in edges):
+    for source, target in pairs:
+        a, b = place[source], place[target]
         degrees[a] += 1
         degrees[b] += 1
         if a != b:
             links[a][b] = links[a].get(b, 0) + 1
             links[b][a] = links[b].get(a, 0) + 1
-    labels = _merged(links, degrees)
-    return [[notes[index] for index in group] for group in _joined(labels, links)]
+    groups = _joined(_merged(links, degrees), links)
+    return tuple(tuple(notes[index] for index in group) for group in groups)
 
 
 def _merged(links: _Links, degrees: list[int]) -> list[int]:

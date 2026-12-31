@@ -12,7 +12,11 @@ export function GraphKey({
   graph: Graph;
   marks: Map<string, Mark>;
 }) {
-  const types = [...new Set(graph.notes.map((note) => note.type))];
+  const types = [
+    ...new Set(
+      graph.notes.filter((note) => !note.group).map((note) => note.type),
+    ),
+  ];
   return (
     <div className="graph-key">
       <span>

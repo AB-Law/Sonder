@@ -259,4 +259,4 @@ async def separate_names(session: AsyncSession, owner: AccountId) -> dict[UUID, 
             SpaceRow.owner_id == owner, SpaceRow.kept_separate
         )
     )
-    return {space_id: name for space_id, name in rows}
+    return dict(rows.tuples().all())

@@ -18,7 +18,7 @@ import { GraphList } from "./GraphList";
 import type { Graph, OnPick, Picked } from "./model";
 import { PickedPanel } from "./PickedPanel";
 import { typeMarks, type Mark } from "./typeMarks";
-import { useFind, type Search } from "./useFind";
+import { useFind, type Found, type Search } from "./useFind";
 import { usePicked } from "./usePicked";
 import "./graphView.css";
 
@@ -97,7 +97,7 @@ function Drawn({
   );
 }
 
-interface Props {
+interface Props<F extends Found> {
   graph: Graph;
   /** Every type a dot can have, in the order their marks are given. */
   typeNames: string[];
@@ -105,9 +105,11 @@ interface Props {
   choices: Choices;
   filters: Filters;
   onFilters: (filters: Filters) => void;
-  search: Search;
+  search: Search<F>;
   /** Reads the page that starts here. */
-  onPage: (after: number) => void;
+  onPage: (after: number, found: F) => void;
+  /** Opens a dot that is a group of notes. */
+  onGroup?: (groupId: string) => void;
   /** Above the bar. */
   heading: ReactNode;
   /** Said when there is nothing to draw, or empty. */
@@ -116,13 +118,13 @@ interface Props {
   more: ReactNode;
 }
 
-export function GraphView(props: Props) {
+export function GraphView<F extends Found>(props: Props<F>) {
   const { graph, filters, onFilters } = props;
   const marks = useMemo(() => typeMarks(props.typeNames), [props.typeNames]);
   const [asList, toggle] = useReducer((list: boolean) => !list, false);
   const zoom = useRef<Zoom>(null);
   const body = useRef<HTMLDivElement>(null);
-  const { picked, pick, close } = usePicked();
+  const { picked, pick, close } = usePicked(graph, props.onGroup);
   const { said, find, forget } = useFind({
     graph,
     search: props.search,
