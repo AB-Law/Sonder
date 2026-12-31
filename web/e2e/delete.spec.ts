@@ -39,3 +39,30 @@ test("a note is deleted for good after a question, and links say so", async ({
   await page.goto(source);
   await expect(text).toContainText(`${name} (deleted)`);
 });
+
+test("a journal page is deleted by keyboard, and its day starts again", async ({
+  page,
+}) => {
+  await signIn(page);
+  const text = page.getByRole("textbox", { name: "Page text" });
+  // A day long past, which no other test writes on.
+  const day = "/today/2020-03-01";
+
+  await page.goto(day);
+  await text.click();
+  await page.keyboard.type("Burnt the letter.");
+  await expect(page.getByRole("status")).toHaveText("Saved");
+
+  await page.getByRole("button", { name: "Details" }).press("Enter");
+  await page.getByRole("button", { name: "Delete page" }).press("Enter");
+  await expect(
+    page.getByRole("heading", {
+      name: "Delete the journal page of Sunday, 1 March 2020?",
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Delete for good" }).press("Enter");
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.goto(day);
+  await expect(text).toHaveText("");
+});

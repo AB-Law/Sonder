@@ -35,6 +35,7 @@ what works today. Its addresses are `/today` and `/today/2026-12-20`.
 - Formatting stays closed until asked for, or Escape is pressed in the text.
 - The Details panel and the line saying who may read the page come from the
   writing screen, through the same hand-in as the editor.
+- Details holds "Delete page" ([deleting](../note/deleting.md)).
 - Still to come from the design: the side menu.
 
 ## Tests

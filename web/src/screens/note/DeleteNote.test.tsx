@@ -60,3 +60,15 @@ test("if nothing answers, the note and its changes are kept", async () => {
   expect(await screen.findByRole("alert")).toBeDefined();
   expect(unsentOf(SAM)).toHaveLength(1);
 });
+
+test("a journal page is named by its date before it is deleted", () => {
+  render(<DeleteNote noteId={NOTE} day="Sunday, 27 December 2026" />);
+  fireEvent.click(screen.getByRole("button", { name: "Delete page" }));
+
+  expect(
+    screen.getByRole("heading", {
+      name: "Delete the journal page of Sunday, 27 December 2026?",
+    }),
+  ).toBeDefined();
+  expect(screen.getByText("This cannot be undone.")).toBeDefined();
+});
