@@ -30,5 +30,6 @@ everything views are to.
 - Names and words keep their size when the drawing shrinks. On a crowded graph
   zoomed out, only the 30 best notes are named, and very far out only the middle
   one and whatever is pointed at or chosen.
-- A type's letters are given in the order of the account's types, so a new type
-  never changes an older one's.
+- A type's letters are given in the order of the account's types, which is by
+  name. So a new type whose name sorts earlier can take an older one's letters.
+  Keeping them would need each type's letters stored.

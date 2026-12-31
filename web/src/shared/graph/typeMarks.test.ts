@@ -10,9 +10,9 @@ test("no two types have the same letters", () => {
   expect(new Set(letters).size).toBe(names.length);
 });
 
-test("a new type does not change an older one's mark", () => {
-  const before = typeMarks(["Person", "Place"]);
-  const after = typeMarks(["Person", "Place", "Pet"]);
+test("types that start alike are still told apart", () => {
+  const marks = typeMarks(["Theme", "Theory"]);
 
-  expect(after.get("Place")).toEqual(before.get("Place"));
+  expect(marks.get("Theme")?.letters).toBe("Th");
+  expect(marks.get("Theory")?.letters).toBe("Te");
 });

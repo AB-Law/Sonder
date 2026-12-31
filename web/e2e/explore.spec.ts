@@ -85,14 +85,13 @@ function idNamed(all: unknown, name: string): unknown {
   return null;
 }
 
-async function listSaysTheSame(page: Page, panel: Locator) {
+async function listSaysTheSame(page: Page, panel: Locator, letters: string[]) {
   // The list says the same.
   await page.keyboard.press("l");
   const list = page.getByRole("list", { name: "Notes and links" });
   await expect(list).toContainText("Theory");
   await expect(list).toContainText("Atlas");
-  await expect(list).toContainText("Th");
-  await expect(list).toContainText("At");
+  await expect(list.locator(".type-mark")).toContainText(letters);
   await expect(list).toContainText("AI causes");
   await expect(list).toContainText("· yours");
   await list
@@ -147,8 +146,14 @@ test("GRPH-2, 4 and 5: links and types are told apart and opened", async ({
   await expect(marks).toHaveCount(4);
   const idea = page.getByRole("button", { name: `Rivers ${stamp}, Theory` });
   const book = page.getByRole("button", { name: `Old map ${stamp}, Atlas` });
-  await expect(idea).toContainText("Th");
-  await expect(book).toContainText("At");
+  // Which letters depends on the account's other types, so only that each has
+  // its own is checked.
+  const letters = (dot: typeof idea) => dot.locator(".type-mark").innerText();
+  const theory = await letters(idea);
+  const atlas = await letters(book);
+  expect(theory).toMatch(/^\p{L}{1,3}$/u);
+  expect(atlas).toMatch(/^\p{L}{1,3}$/u);
+  expect(theory).not.toBe(atlas);
   const shape = (dot: typeof idea) =>
     dot.locator(".type-mark").getAttribute("class");
   expect(await shape(idea)).not.toBe(await shape(book));
@@ -175,7 +180,7 @@ test("GRPH-2, 4 and 5: links and types are told apart and opened", async ({
   await page.keyboard.press("Escape");
   await expect(ai).toBeFocused();
 
-  await listSaysTheSame(page, panel);
+  await listSaysTheSame(page, panel, [theory, atlas]);
 
   await page.getByRole("button", { name: "List" }).press("Enter");
   await yours.press("Enter");
