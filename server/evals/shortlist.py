@@ -7,6 +7,7 @@ is free unless `--model` is given, which then compares them too. See trying.md.
 
 import argparse
 import asyncio
+import json
 import sys
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from pathlib import Path
@@ -155,8 +156,10 @@ def _run[Result](work: Callable[[Database], Awaitable[Result]]) -> Result:
         return asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop)
 
 
-def _count(samples: SampleSet, embedder: Embedder) -> None:
+def _count(samples: SampleSet, embedder: Embedder, file: Path | None) -> None:
     ranked = _run(lambda database: ranked_notes(database, embedder, samples))
+    if file is not None:
+        file.write_text(json.dumps(ranked), encoding="utf-8")
     total = len(samples.related)
     for name, choose in WAYS.items():
         found = reached(samples.related, ranked, choose)
@@ -184,7 +187,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     parser.add_argument("--model", choices=REAL, help="also ask it about each pair")
     add_options(parser)
     parser.add_argument("--kept-aside", action="store_true")
-    parser.add_argument("--save", type=Path, help="where the model's pairs go")
+    parser.add_argument("--save", type=Path, help="where the pairs go")
     options = parser.parse_args(arguments)
     if options.model and options.save is None:
         parser.error("--model needs --save")
@@ -195,7 +198,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
             provider = chosen(options.model, options.name, options.url)
             _compare(samples, provider, embedder, options.save)
         else:
-            _count(samples, embedder)
+            _count(samples, embedder, options.save)
     except GatewayError as error:
         print(f"Could not compare the notes: {error}", file=sys.stderr)
         return 2
