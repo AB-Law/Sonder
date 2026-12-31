@@ -81,7 +81,7 @@ test("a list that did not load can be asked for again", async () => {
   answers[URL] = ok(THREE);
   press("Try again");
 
-  await screen.findByText("14 January 2026");
+  expect(await screen.findByText("14 January 2026")).toBeDefined();
 });
 
 test("answers stay where their views were, in any order, and undo", async () => {
@@ -128,5 +128,7 @@ test("an answer that was not saved says so", async () => {
 
   press("Not my view: the one from 3 June 2026");
 
-  await screen.findByText("That was not saved. Try again.");
+  expect(
+    await screen.findByText("That was not saved. Try again."),
+  ).toBeDefined();
 });

@@ -18,7 +18,10 @@ function dateOf(view: DatedView): string {
 }
 
 /** Your words. Pressing them opens the paragraph they are in. */
-function Quote({ noteId, view }: { noteId: string; view: DatedView }) {
+function Quote({
+  noteId,
+  view,
+}: Readonly<{ noteId: string; view: DatedView }>) {
   const words = `“${view.quote}”`;
   if (view.note_id === noteId) {
     return (
@@ -70,7 +73,7 @@ interface RowProps {
   focus: ((button: HTMLButtonElement | null) => void) | undefined;
 }
 
-function ViewRow({ noteId, view, at, onAnswer, focus }: RowProps) {
+function ViewRow({ noteId, view, at, onAnswer, focus }: Readonly<RowProps>) {
   const reject = async () =>
     (await rejectView(view.view_id))
       ? {
@@ -126,7 +129,7 @@ function useReturningFocus(undo: (answer: Answer) => void) {
   };
 }
 
-function Section({ children }: { children: ReactNode }) {
+function Section({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <section className="topic-views" aria-labelledby="topic-views-name">
       <h2 id="topic-views-name">Your views over time</h2>
@@ -135,7 +138,7 @@ function Section({ children }: { children: ReactNode }) {
   );
 }
 
-function Listed({ noteId }: { noteId: string }) {
+function Listed({ noteId }: Readonly<{ noteId: string }>) {
   const { state, retry, answers, answer, undo, failed } = useTopicViews(noteId);
   const { focusFor, onUndo } = useReturningFocus(undo);
   // Nothing while loading, so that other notes never flicker.
@@ -195,7 +198,7 @@ function Listed({ noteId }: { noteId: string }) {
   );
 }
 
-export function TopicViews({ noteId }: { noteId: string }) {
+export function TopicViews({ noteId }: Readonly<{ noteId: string }>) {
   // Answers are about one note, and go when the panel shows another.
   return <Listed key={noteId} noteId={noteId} />;
 }

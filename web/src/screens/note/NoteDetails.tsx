@@ -34,7 +34,10 @@ function Filing({ noteId, stored }: { noteId: string; stored: boolean }) {
   );
 }
 
-function FromAi({ noteId, journal }: { noteId: string; journal: boolean }) {
+function FromAi({
+  noteId,
+  journal,
+}: Readonly<{ noteId: string; journal: boolean }>) {
   return (
     <>
       {/* A journal page is a day, not a topic. */}
