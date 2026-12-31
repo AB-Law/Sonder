@@ -124,3 +124,20 @@ test("a hosted server takes the code from an invitation link", async () => {
   expect(sent[0]?.body).toContain('"invitation":"a-code"');
   window.history.replaceState(null, "", "/");
 });
+
+test("a hosted server links to the privacy page in a new tab", () => {
+  render(
+    <RegisterScreen invitationNeeded onSignedIn={vi.fn()} onSignIn={vi.fn()} />,
+  );
+
+  const link = screen.getByRole("link", { name: /Privacy/ });
+
+  expect(link.getAttribute("href")).toBe("#privacy");
+  expect(link.getAttribute("target")).toBe("_blank");
+});
+
+test("your own copy has no privacy link", () => {
+  show();
+
+  expect(screen.queryByRole("link", { name: /Privacy/ })).toBeNull();
+});
