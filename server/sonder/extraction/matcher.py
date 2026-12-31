@@ -34,6 +34,10 @@ from sonder.graph.service import (
 from sonder.graph.service import Findings as StoredFindings
 from sonder.notes.service import NoteNotFoundError, NoteReferences
 
+# When in doubt between items of one name, one is taken only if it has been
+# mentioned this many times as often as the others together.
+MUCH_MORE = 4
+
 
 @dataclass(frozen=True)
 class _Match:
@@ -185,19 +189,21 @@ def _decide(
 
 
 def _item_meant(judged: list[tuple[Candidate, Judgement]]) -> UUID | None:
-    """The one item of this name that the model called the same.
+    """The item of this name that the model called the same, if it did.
 
-    If it called none so, the only one that it did not rule out: a name comes
-    back far more often than two people share it.
+    If not, the one it did not rule out: a name comes back far more often than
+    two people share it. Another item for each doubt would only add to them.
     """
     named = [(c, j) for c, j in judged if c.same_name and c.entity_id]
     sure = [c for c, j in named if j.verdict is Verdict.SAME]
     if sure:
-        return sure[0].entity_id if len(sure) == 1 else None
-    left = [(c, j) for c, j in named if j.verdict is not Verdict.DIFFERENT]
-    if len(left) == 1 and left[0][1].asked:
-        return left[0][0].entity_id
-    return None
+        return max(sure, key=lambda c: c.mentions).entity_id
+    left = [c for c, j in named if j.verdict is not Verdict.DIFFERENT and j.asked]
+    if not left:
+        return None
+    most = max(left, key=lambda c: c.mentions)
+    others = sum(c.mentions for c in left) - most.mentions
+    return most.entity_id if most.mentions >= MUCH_MORE * others else None
 
 
 def _mention(item: FoundItem, entity_id: UUID | None) -> NewMention:

@@ -243,6 +243,30 @@ def test_the_only_one_of_a_name_is_meant_unless_the_model_says_not(
     run(work)
 
 
+def test_in_doubt_the_item_mentioned_far_more_often_is_meant(
+    run: Callable[[Work], None],
+) -> None:
+    async def work(setup: Setup) -> None:
+        setup.cloud.verdict = "unsure"
+        often = [await setup.note(f"Ro came by for tea, day {n}.") for n in range(4)]
+        for note in often:
+            await setup.read_and_store(note, "Ro", "Ro")
+        setup.cloud.verdict = "different"
+        once = await setup.note("Ro repaired the boiler at the office.")
+        await setup.read_and_store(once, "Ro", "Ro")
+        setup.cloud.verdict = "unsure"
+        later = await setup.note("Ro rang me from the train.")
+        matches = await setup.read_and_store(later, "Ro", "Ro")
+        assert await setup.entities(later) == await setup.entities(often[0])
+        # You are asked about the other one.
+        asked = {s.target_entity_id for s in matches.found.suggestions}
+        assert asked == await setup.entities(once)
+        # Only the three newest mentions of each are shown.
+        assert len(setup.cloud.received[-1].texts) == 1 + 3 + 1
+
+    run(work)
+
+
 def test_an_item_no_model_may_read_is_not_joined_by_its_name(
     run: Callable[[Work], None],
 ) -> None:

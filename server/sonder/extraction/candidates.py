@@ -20,6 +20,8 @@ from sonder.notes.service import (
 
 # A note's name line, and the next one, which usually says who or what it is.
 NOTE_PASSAGES = 2
+# How many mentions of an item are shown. One alone often says little of who it is.
+ITEM_PASSAGES = 3
 
 
 @dataclass(frozen=True)
@@ -31,6 +33,8 @@ class Candidate:
     passages: tuple[ParagraphKey, ...]
     note_id: UUID | None = None
     entity_id: UUID | None = None
+    # How often an item has been mentioned.
+    mentions: int = 0
 
 
 @dataclass(frozen=True)
@@ -62,8 +66,9 @@ class Candidates:
         return [
             Candidate(
                 same_name=any(same_name(item.name, x) for x in _names(other)),
-                passages=await self._mention(place.owner, other.passages),
+                passages=await self._mentions(place.owner, other.passages),
                 entity_id=other.entity_id,
+                mentions=len(other.passages),
             )
             for other in known
             if other.kind.value == item.type.value
@@ -99,11 +104,11 @@ class Candidates:
         )
         return keys if readable else ()
 
-    async def _mention(
+    async def _mentions(
         self, owner: AccountId, keys: tuple[ParagraphKey, ...]
     ) -> tuple[ParagraphKey, ...]:
-        """The most private mention AI may read, so that it decides where the
-        whole comparison runs. The newest, among equals."""
+        """The most private mentions AI may read, so that they decide where the
+        whole comparison runs. The newest of them."""
         levels = await self._references.paragraph_privacy(owner, keys)
         readable = [
             key
@@ -113,8 +118,9 @@ class Candidates:
         if not readable:
             return ()
         wanted = strictest(levels[key] for key in readable)
-        key = next(key for key in readable if levels[key] is wanted)
-        return await self._with_what_follows(owner, key)
+        shown = [key for key in readable if levels[key] is wanted][:ITEM_PASSAGES]
+        found = [await self._with_what_follows(owner, key) for key in shown]
+        return tuple(dict.fromkeys(key for keys in found for key in keys))
 
     async def _with_what_follows(
         self, owner: AccountId, key: ParagraphKey

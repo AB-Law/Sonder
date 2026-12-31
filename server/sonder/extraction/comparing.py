@@ -68,7 +68,8 @@ def _judged(
     said: dict[ParagraphKey, Verdict],
     why: dict[ParagraphKey, str],
 ) -> Judgement:
-    verdict = _one([said[key] for key in candidate.passages])
+    each = [said[key] for key in candidate.passages]
+    verdict = _any(each) if candidate.entity_id else _one(each)
     # The reason of a paragraph that was judged so, if one was.
     best = next(
         (key for key in candidate.passages if said[key] is verdict),
@@ -77,8 +78,19 @@ def _judged(
     return Judgement(verdict, why.get(best, ""))
 
 
+def _any(said: list[Verdict]) -> Verdict:
+    """An item's mentions are of one thing, so fitting one of them is enough.
+
+    It is different if half of them do not fit: a mention may say very little.
+    """
+    if Verdict.SAME in said:
+        return Verdict.SAME
+    unfit = said.count(Verdict.DIFFERENT)
+    return Verdict.DIFFERENT if 2 * unfit >= len(said) else Verdict.UNSURE
+
+
 def _one(said: list[Verdict]) -> Verdict:
-    """A candidate's paragraphs together. Disagreement is not sure."""
+    """A note's paragraphs together. Disagreement is not sure."""
     if Verdict.SAME in said:
         return Verdict.UNSURE if Verdict.DIFFERENT in said else Verdict.SAME
     return Verdict.DIFFERENT if Verdict.DIFFERENT in said else Verdict.UNSURE
