@@ -1,0 +1,150 @@
+{
+ "answerable": [
+  {
+   "question": "What have I written about ambition?",
+   "notes": [
+    "idea-03"
+   ]
+  },
+  {
+   "question": "What did I write about sleeping badly?",
+   "notes": [
+    "journal-01"
+   ]
+  },
+  {
+   "question": "Where does Sam work now?",
+   "notes": [
+    "journal-03"
+   ]
+  },
+  {
+   "question": "What did Priya say about the soil?",
+   "notes": [
+    "journal-02"
+   ]
+  },
+  {
+   "question": "Why do I keep agreeing to extra work?",
+   "notes": [
+    "journal-08"
+   ]
+  },
+  {
+   "question": "What has helped me sleep through the night?",
+   "notes": [
+    "journal-09"
+   ]
+  },
+  {
+   "question": "What did Tom say about the boiler?",
+   "notes": [
+    "journal-10"
+   ]
+  },
+  {
+   "question": "What did I think about moving to Leeds?",
+   "notes": [
+    "journal-13"
+   ]
+  },
+  {
+   "question": "What did Grandma Rose say about a lighthouse keeper?",
+   "notes": [
+    "journal-14"
+   ]
+  },
+  {
+   "question": "What was my idea for saving seed at the allotment?",
+   "notes": [
+    "idea-02"
+   ]
+  },
+  {
+   "question": "How could the standing water be fixed?",
+   "notes": [
+    "idea-04",
+    "journal-02"
+   ]
+  },
+  {
+   "question": "Why do I want to record Grandma Rose?",
+   "notes": [
+    "idea-05"
+   ]
+  },
+  {
+   "question": "What rule did I think of for new things at work?",
+   "notes": [
+    "idea-06"
+   ]
+  },
+  {
+   "question": "Who was the keeper before Mara?",
+   "notes": [
+    "story-01"
+   ]
+  },
+  {
+   "question": "What did Aldous Finch want?",
+   "notes": [
+    "story-02",
+    "story-03"
+   ]
+  },
+  {
+   "question": "Who rowed out to Gull Rock that winter?",
+   "notes": [
+    "story-04"
+   ]
+  },
+  {
+   "question": "What did the last page of the logbook say?",
+   "notes": [
+    "story-05"
+   ]
+  },
+  {
+   "question": "What job does Jonas Reed do?",
+   "notes": [
+    "story-10"
+   ]
+  },
+  {
+   "question": "What did I note about caffeine and deep sleep?",
+   "notes": [
+    "book-02"
+   ]
+  },
+  {
+   "question": "What did I take from the book Stoner?",
+   "notes": [
+    "book-03"
+   ]
+  }
+ ],
+ "never_written": [
+  "What have I written about sailing?",
+  "What did I decide about buying a car?",
+  "What have I said about learning Spanish?",
+  "What did the doctor tell me about my knee?",
+  "What have I written about my holiday in Japan?",
+  "What did I think of the new film at the cinema?",
+  "What are my plans for retirement savings?",
+  "What did I write about adopting a dog?",
+  "What happened at the wedding?",
+  "What have I noted about playing the guitar?"
+ ],
+ "needs_every_note": [
+  "What themes keep coming back in my notes?",
+  "Which characters in my stories are alike?",
+  "What do I write about most often?",
+  "Are there recurring patterns in my journal?",
+  "Which of my ideas are similar to each other?",
+  "Summarise everything I have written this year.",
+  "What seems to matter to me more than anything else, looking across it all?",
+  "How have my worries changed over all my entries?",
+  "Who turns up in my writing more than anyone?",
+  "Do any two people I describe remind you of each other?"
+ ]
+}
