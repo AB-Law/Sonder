@@ -9,6 +9,7 @@ import {
   linksRemove,
   type OutgoingLink,
 } from "../../api/client";
+import { keepUntilSaved } from "../../shared/pendingSaves";
 import { mentionsIn, type Mentions } from "./linkMentions";
 import { learnNames } from "./linkNames";
 import type { Content } from "./noteApi";
@@ -98,6 +99,8 @@ export function syncLinks(noteId: string, content: Content): Promise<void> {
   // One at a time, so that two saves cannot both make the same link.
   const next = (queues.get(noteId) ?? Promise.resolve()).then(run, run);
   queues.set(noteId, next);
+  // A screen outside this one waits for the links as it does for the text.
+  keepUntilSaved(next);
   return next;
 }
 

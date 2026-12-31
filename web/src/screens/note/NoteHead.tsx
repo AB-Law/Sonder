@@ -1,4 +1,5 @@
 /** The bar above a note: the way home, "Saved", the views and Details. */
+import { openExplore } from "../../shared/exploreAddress";
 import { openHistory } from "../../shared/historyAddress";
 import { openHome } from "../../shared/noteAddress";
 import type { View } from "../../shared/viewAddress";
@@ -38,15 +39,26 @@ export function NoteHead(props: Props) {
         }}
       />
       {stored && (
-        <button
-          type="button"
-          className="note-tool"
-          onClick={() => {
-            openHistory(noteId);
-          }}
-        >
-          History
-        </button>
+        <>
+          <button
+            type="button"
+            className="note-tool"
+            onClick={() => {
+              openExplore(noteId);
+            }}
+          >
+            Explore
+          </button>
+          <button
+            type="button"
+            className="note-tool"
+            onClick={() => {
+              openHistory(noteId);
+            }}
+          >
+            History
+          </button>
+        </>
       )}
       <NoteDetails
         noteId={noteId}

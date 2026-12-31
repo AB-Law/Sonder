@@ -24,7 +24,7 @@ beside the text in Split, at `#split`.
 - [layout.ts](layout.ts): where boxes go; [drag.ts](drag.ts): following a pointer.
 - [usePlaces.ts](usePlaces.ts) with [positionSaver.ts](positionSaver.ts): moves.
 - [useLinks.ts](useLinks.ts): link changes; [mapApi.ts](mapApi.ts): the calls.
-- [kinds.ts](kinds.ts): the words for what a link can say.
+- [linkKinds.ts](../../../shared/linkKinds.ts): the words for what a link can say.
 
 ## Rules that must stay true
 

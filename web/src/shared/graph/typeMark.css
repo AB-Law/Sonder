@@ -1,0 +1,46 @@
+/* After the .mark shapes of docs/design/screens/graph/graph.css. */
+.type-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background: var(--color-ink);
+  color: var(--color-page);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.type-mark-circle {
+  border-radius: 50%;
+}
+
+.type-mark-square {
+  border-radius: 4px;
+}
+
+.type-mark-diamond {
+  width: 34px;
+  height: 34px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.type-mark-hexagon {
+  width: 34px;
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+}
+
+.type-mark-triangle {
+  align-items: end;
+  width: 36px;
+  height: 34px;
+  padding-bottom: 3px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.type-mark-pentagon {
+  width: 34px;
+  height: 33px;
+  clip-path: polygon(50% 0, 100% 38%, 81% 100%, 19% 100%, 0 38%);
+}

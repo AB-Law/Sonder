@@ -10,6 +10,7 @@ import { InboxScreen } from "./screens/inbox/InboxScreen";
 import { useAiSettingsRequested } from "./shared/aiSettingsAddress";
 import { useAssistantRequested } from "./shared/assistantAddress";
 import { useConflictAddress } from "./shared/conflictAddress";
+import { useExploreAddress } from "./shared/exploreAddress";
 import { useHistoryAddress } from "./shared/historyAddress";
 import { useInboxRequested } from "./shared/inboxAddress";
 import { useRebuildRequested } from "./shared/rebuildAddress";
@@ -61,6 +62,13 @@ const NoteScreen = lazy(() =>
 // It shows text as the editor does, so it is fetched with it.
 const HistoryPage = lazy(() =>
   import("./HistoryPage").then((page) => ({ default: page.HistoryPage })),
+);
+
+// The drawing library is large, so it is fetched when first needed.
+const ExploreScreen = lazy(() =>
+  import("./screens/explore/ExploreScreen").then((screen) => ({
+    default: screen.ExploreScreen,
+  })),
 );
 
 const ConflictPage = lazy(() =>
@@ -173,6 +181,20 @@ function useSpacesPlace() {
   return all ? <SpacesScreen /> : null;
 }
 
+/** One space or the graph around one note, or null anywhere else. */
+function useSpacesOrExplorePlace() {
+  const spaces = useSpacesPlace();
+  const explored = useExploreAddress();
+  if (!explored) {
+    return spaces;
+  }
+  return (
+    <Suspense fallback={<OpeningScreen />}>
+      <ExploreScreen key={explored} noteId={explored} />
+    </Suspense>
+  );
+}
+
 /** A screen of Settings, or null anywhere else. */
 function useSettingsPlace(preferences: ReturnType<typeof usePreferences>) {
   const general = usePreferencesRequested();
@@ -222,7 +244,7 @@ export function Member({ account, onSignedOut }: Props) {
   const library = useLibraryPlace();
   const asking = useAskingPlace();
   const waiting = useWaitingPlace();
-  const spaces = useSpacesPlace();
+  const spaces = useSpacesOrExplorePlace();
   useSearchShortcut();
   const { state } = preferences;
   useTheme(state.kind === "ready" ? state.preferences.theme : "system");

@@ -1,0 +1,59 @@
+/** What a graph draws and lists, whichever screen it is on. See README.md. */
+import type { LinkKind, Origin } from "../../api/client";
+import { KINDS } from "../linkKinds";
+
+export interface GraphNote {
+  id: string;
+  /** Empty if nothing is written. */
+  name: string;
+  /** Null for a note with no type. */
+  type: string | null;
+  /** Links from the middle note: 0 is the middle note itself. */
+  steps: number;
+}
+
+export interface GraphLink {
+  id: string;
+  from: string;
+  to: string;
+  kind: LinkKind;
+  origin: Origin;
+  /** The paragraph of the first note that held it, if it was in the text. */
+  passageId: string | null;
+  /** Null with a passage ID means that paragraph has been removed. */
+  passageText: string | null;
+}
+
+export interface Graph {
+  /** Best first, the middle note first of all. */
+  notes: GraphNote[];
+  links: GraphLink[];
+}
+
+/** What was chosen on the drawing or in the list. */
+export interface Picked {
+  kind: "note" | "link";
+  id: string;
+}
+
+export type OnPick = (picked: Picked, opener: HTMLElement | null) => void;
+
+export function noteName(note: GraphNote | undefined): string {
+  // An empty name is no name.
+  const name = note?.name ?? "";
+  return name === "" ? "Untitled" : name;
+}
+
+/** The link read the way it points, such as "Rivers causes Floods". */
+export function sayLink(
+  link: GraphLink,
+  notes: Map<string, GraphNote>,
+): string {
+  const from = noteName(notes.get(link.from));
+  const to = noteName(notes.get(link.to));
+  return `${from} ${KINDS[link.kind]} ${to}`;
+}
+
+export function byId(notes: GraphNote[]): Map<string, GraphNote> {
+  return new Map(notes.map((note) => [note.id, note]));
+}
