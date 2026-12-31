@@ -18,8 +18,8 @@ Sign-up in hosted mode needs a single-use invitation, made on the server with
 `python -m sonder.cli.invite`. Do not put a hosted server where others can reach
 it until the security check (#315) is done.
 
-The licence's rule against hosting is the owner's to change, and this record
-does not change it.
+The [licence](../../LICENSE) stops other people from hosting Sonder. It does not
+limit its owner, so a server the owner runs fits it unchanged.
 
 ## Rejected
 
