@@ -13,6 +13,10 @@ everything views are to.
   and [useDrawing.ts](useDrawing.ts) keeps it to the screen and the theme.
 - [places.ts](places.ts): where notes go; [arrows.ts](arrows.ts): arrow keys.
 - [GraphList.tsx](GraphList.tsx) and [GraphKey.tsx](GraphKey.tsx).
+- [GraphBar.tsx](GraphBar.tsx): the search box, the filters, zoom and "List",
+  with [filters.ts](filters.ts): what is chosen, what the server is asked for
+  and which drawn notes match a name. The server narrows the graph before
+  choosing its 500 ([near.md](../../../../server/sonder/graph/near.md)).
 - [typeMarks.ts](typeMarks.ts) and [TypeMark.tsx](TypeMark.tsx): the mark of a
   type. It needs nothing else here, so other screens can use it.
 
