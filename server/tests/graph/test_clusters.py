@@ -23,7 +23,7 @@ def real(*names: str) -> Notes:
 def test_two_tight_groups_with_one_link_between_them_stay_apart() -> None:
     linked = edges(*clique("abcd"), *clique("wxyz"), ("d", "w"))
 
-    assert clusters.communities(linked) == [list("abcd"), list("wxyz")]
+    assert clusters.communities(linked) == (tuple("abcd"), tuple("wxyz"))
 
 
 def test_the_same_links_give_the_same_groups_in_any_order() -> None:
