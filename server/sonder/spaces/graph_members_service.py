@@ -1,4 +1,4 @@
-"""Public: which notes are in a space, for its graph. Nothing here writes."""
+"""Public: what the graphs ask of spaces. Nothing here writes."""
 
 from uuid import UUID
 
@@ -21,3 +21,8 @@ class GraphMembers:
                 raise SpaceNotFoundError(space_id)
             rows = await repository.members(session, owner, space_id)
             return [row.object_id for row in rows]
+
+    async def separate(self, owner: AccountId) -> dict[UUID, str]:
+        """The name of each separate space, by its world's ID, which is its own."""
+        async with self._database.transaction() as session:
+            return await repository.separate_names(session, owner)

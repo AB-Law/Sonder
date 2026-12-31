@@ -250,3 +250,13 @@ async def members(
         .order_by(SpaceMemberRow.added_at, SpaceMemberRow.object_id)
     )
     return list(rows)
+
+
+async def separate_names(session: AsyncSession, owner: AccountId) -> dict[UUID, str]:
+    """The names of the spaces that are kept separate."""
+    rows = await session.execute(
+        select(SpaceRow.id, SpaceRow.name).where(
+            SpaceRow.owner_id == owner, SpaceRow.kept_separate
+        )
+    )
+    return {space_id: name for space_id, name in rows}
