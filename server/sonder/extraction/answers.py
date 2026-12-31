@@ -19,7 +19,8 @@ class Strict(BaseModel):
 class ReadItem(Strict):
     type: ItemType
     name: str = Field(
-        description="One to four words for it, taken from the passage. Not a sentence."
+        description="One to four words for it. A person or place is named as in the "
+        "passage, an idea in plain words. Not a sentence."
     )
     quote: str = Field(description=_QUOTE)
 
@@ -41,10 +42,14 @@ class NoteReading(Strict):
     A place is somewhere particular that a person can go: a named town, street
     or building, or one the writer treats as their own, such as "the office".
 
-    An idea is something the passages are really about, that could come up again
-    in another note: a belief, a theme, a plan, a habit, a problem, or a named
-    work or event. Leave out errands, shopping, everyday objects and passing
-    details. Most short notes have very few ideas, and many have none.
+    An idea is a subject the writer could come back to in other notes: a part of
+    their health, a habit, a sport, a hobby or class, a project and its parts, a
+    duty at work, a plan, a worry, a regular event, a belief, or a named work.
+    Give it even when the passages touch on it in only a word or two: "My back
+    went again" is about back pain, and "Watered the beans" is about gardening.
+    Name it in the plainest one or two words, the same ones you would use for any
+    other note about it: "gardening", not "a good day for beans". Leave out
+    errands, shopping, and anything that only happened once.
 
     Give each thing once. Never list a part of a name, or the same thing again
     in other words.

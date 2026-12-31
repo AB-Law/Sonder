@@ -45,7 +45,7 @@ studio | place | Clay Room | the studio; pottery studio
 hospital | place | Ruby Hall | the hospital
 skerry | place | Skerry | the island
 lighthouse | place | lighthouse | the light
-sleep | idea | bad sleep | poor sleep; insomnia; sleeping badly; not sleeping
+sleep | idea | bad sleep | sleep; poor sleep; insomnia; sleeping badly; not sleeping
 scan | idea | Nani's scan | the scan; scan
 flat | idea | flat plan | the flat; flat with Ro; flat share
 flaky | idea | flaky tests | flaky test; flakiness
