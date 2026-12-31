@@ -8,6 +8,7 @@ from uuid import UUID
 from sonder.accounts.service import AccountId
 from sonder.extraction.rebuild_service import RebuildSteps, StepKey
 from sonder.extraction.service import AiQueue, JobKey
+from sonder.library.folder_import_service import FolderImports
 from sonder.library.service import remove_image_file
 from sonder.notes.service import NoteDeleted, NoteSaved, PrivacyChanged
 
@@ -27,6 +28,15 @@ def image_remover(files: Path) -> Callable[[str, str], Awaitable[None]]:
         await remove_image_file(files, AccountId(int(owner_id)), UUID(image_id))
 
     return image_removed
+
+
+def folder_importer(imports: FolderImports) -> Callable[[str, str], Awaitable[None]]:
+    """The job that reads a zipped folder into notes."""
+
+    async def import_folder(owner_id: str, run_id: str) -> None:
+        await imports.run(AccountId(int(owner_id)), UUID(run_id))
+
+    return import_folder
 
 
 def note_saved(queue: AiQueue) -> Callable[[str, str, str], Awaitable[None]]:

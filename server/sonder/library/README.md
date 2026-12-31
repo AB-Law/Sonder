@@ -16,8 +16,8 @@ and `Imports` classes, and their data and errors, defined in [schemas.py](schema
 | `Exports.write(owner, format, target)` | [Everything, as a zip](export.md) |
 | `Imports.load(owner, zip)` | [Loads a JSON export](export.md#load-it-again) into an empty Sonder |
 
-Importing a folder of Markdown is not built yet. Reading one file is:
-[reading Markdown](markdown_reading.md).
+A zipped folder of Markdown is imported by
+[`FolderImports`](folder_import.md).
 
 ## The files
 
@@ -30,6 +30,7 @@ Importing a folder of Markdown is not built yet. Reading one file is:
   [markdown.py](markdown.py) and [file_names.py](file_names.py): the export.
 - [import_service.py](import_service.py) and [import_file.py](import_file.py):
   the import.
+- `folder_*.py`: the [import of a folder](folder_import.md).
 - [tables.py](tables.py): the `image` table, made by migration
   [issue51](../../migrations/versions/issue51_images_in_notes.py).
 
@@ -63,7 +64,8 @@ two accounts and which files are refused. BACK-1 is in [backup](../../../backup/
 SAVE-8, and [test_markdown.py](../../tests/library/test_markdown.py) the text
 and file names. PORT-2 is checked by hand.
 [test_import.py](../../tests/library/test_import.py) covers PORT-1 and PORT-5 to
-PORT-11. PORT-3, PORT-4 and BACK-1 are still to come.
+PORT-11, and [test_folder_import.py](../../tests/library/test_folder_import.py)
+PORT-3 and PORT-4. BACK-1 is still to come.
 
 ## Where to look next
 
