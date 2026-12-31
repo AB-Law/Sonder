@@ -23,6 +23,7 @@ Runs slow background jobs, such as the AI work on a saved note, so that writing 
 - Procrastinate keeps the job queue in PostgreSQL, so there is no second server to run.
 - "note saved" and "privacy changed" go to the
   [AI queue](../extraction/README.md). "note deleted" only writes a log line.
+- "import folder" [reads an uploaded zip](../library/folder_import.md) into notes.
 - "image removed" deletes a deleted picture's file, and is tried 10 times. In
   Docker the worker shares the `files` volume with the API.
 

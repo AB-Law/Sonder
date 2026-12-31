@@ -26,6 +26,8 @@ Other modules use only [service.py](service.py): the `Notes`, `NoteTypes` and
 modules `names`, `paragraph_texts`, `edit_times`, `journal_notes` and
 `inbox_notes` for note IDs. A note's name is its first paragraph with words, cut
 at 200 characters. `FirstSaved` gives the day words were first saved in a note. Export reads with `read_notes_archive`, import uses `restore_notes_archive`.
+The [folder import](../library/folder_import.md) stores a file as a note with
+[`receive_note`](incoming_service.py), which writes over nothing you have written.
 [Spaces](../spaces/README.md) uses `lock_note`, `ensure_note_types`,
 `NoteTypes.all` and `NoteList.summaries` (type and first lines of chosen notes).
 `owner` is the signed-in `AccountId`. A refusal raises `NoteError`, changes nothing.
