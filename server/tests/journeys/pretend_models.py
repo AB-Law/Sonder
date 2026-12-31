@@ -69,6 +69,8 @@ class PretendModel:
             return self.scripted.pop(0)
         if task == "read_note":
             return _read(passages, self.forgets)
+        if task == "find_views":
+            return json.dumps({"views": []})
         answers = {
             "relate_notes": _connect,
             "find_connections": _connect,

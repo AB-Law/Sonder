@@ -5,7 +5,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 
 from sonder.settings import Settings
-from tests.library.found_items import add_connection, add_found_items
+from tests.library.found_items import add_connection, add_found_items, add_view
 from tests.library.holdings import Holding
 from tests.library.writing import new_note, paragraph
 
@@ -17,6 +17,7 @@ def write(client: TestClient, settings: Settings) -> None:
     other = new_note(client, paragraph("Other note", said))
     add_found_items(settings, other, said)
     add_connection(settings, (note, linked), (other, said))
+    add_view(settings, other, said)
     link = {"link_id": str(uuid4()), "from_note_id": note, "to_note_id": other}
     assert client.post("/links", json=link).is_success
     place = {"x": 1.5, "y": -2}
@@ -33,6 +34,7 @@ HOLDING = Holding(
             "decision",
             "suggestion",
             "connection",
+            "stated_view",
         }
     ),
     # A new set of AI results is not finished. Only the current one is exported.

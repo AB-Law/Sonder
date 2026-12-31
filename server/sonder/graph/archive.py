@@ -21,6 +21,7 @@ from sonder.graph.archive_schemas import (
 from sonder.graph.connection_archive import read_connections
 from sonder.graph.found_schemas import Decision, FoundKind
 from sonder.graph.schemas import MapPosition
+from sonder.graph.stated_view_archive import read_views
 from sonder.graph.suggestion_schemas import SuggestionState
 from sonder.graph.suggestion_tables import SuggestionRow
 from sonder.graph.views import to_link
@@ -39,6 +40,7 @@ async def read_graph_archive(session: AsyncSession, owner: AccountId) -> GraphAr
     )
     return GraphArchive(
         connections=await read_connections(session, owner),
+        views=await read_views(session, owner),
         links=tuple(
             ArchivedLink(
                 **to_link(row).model_dump(),

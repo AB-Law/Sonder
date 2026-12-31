@@ -6,7 +6,8 @@ So far it holds links between notes, where their boxes sit on each map, and
 [merging](merging.md) of what was found, [related notes](related.md) and the
 [two sets of AI results](result_sets.md), and the
 [connections](connections.md) of the "Me" page, and the
-[notes near a note](near.md) for its graph.
+[notes near a note](near.md) for its graph, and the
+[views you state](stated_views.md) about topics.
 
 ## Public functions
 
