@@ -80,7 +80,7 @@ class OpenAiStyleProvider:
             model=self._model,
             messages=(
                 Message(role="system", content=instructions(prompt)),
-                Message(role="user", content=prompt.passages()),
+                Message(role="user", content=prompt.message()),
             ),
             response_format=_Format(
                 json_schema={"name": "answer", "strict": True, "schema": shape}

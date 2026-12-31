@@ -10,6 +10,7 @@ Other modules use only [service.py](service.py).
 | Method | Does |
 | --- | --- |
 | `AiGateway.ask(owner, AiRequest, shape)` | Checks, calls one model, returns its answer as `shape` |
+| `AiGateway.ask_question(owner, QuestionRequest, shape)` | A [typed question](questions.md), answered where asked |
 | `AiGateway.embed(owner, AiRequest)` | [Embeddings](embeddings.md), only ever on your own computer |
 | `AiGateway.calls(owner)` | The record of the owner's calls |
 | `CloudSettings` | Saves, tests and removes [keys](cloud-models.md), and chooses the model |

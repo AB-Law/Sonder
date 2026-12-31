@@ -20,7 +20,7 @@ from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.settings import ModelSettings
 
 from sonder.ai_gateway.prices import MAX_ANSWER_TOKENS, PRICES, Price
-from sonder.ai_gateway.providers import PASSAGES_ARE_DATA, Prompt, Reply
+from sonder.ai_gateway.providers import Prompt, Reply
 from sonder.ai_gateway.schemas import (
     Company,
     KeyCheckResult,
@@ -129,8 +129,8 @@ class CloudProvider:
             model,
             [
                 ModelRequest.user_text_prompt(
-                    prompt.passages(),
-                    instructions=f"Task: {prompt.task}. {PASSAGES_ARE_DATA}",
+                    prompt.message(),
+                    instructions=f"Task: {prompt.task}. {prompt.notice()}",
                 )
             ],
             model_settings=settings,
