@@ -84,7 +84,9 @@ function ViewRow({ noteId, view, at, onAnswer, focus }: RowProps) {
         <AiMark /> <time dateTime={view.day}>{dateOf(view)}</time>
       </p>
       <Quote noteId={noteId} view={view} />
-      <p className="view-from" id={`view-from-${view.view_id}`}>{source(noteId, view)}</p>
+      <p className="view-from" id={`view-from-${view.view_id}`}>
+        {source(noteId, view)}
+      </p>
       <div className="found-choices">
         <button
           type="button"
