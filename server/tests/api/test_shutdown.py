@@ -23,7 +23,8 @@ def test_the_database_is_closed_when_shutdown_fails(
         async with app.router.lifespan_context(app):
             raise RuntimeError("shutdown failed")
 
+    stopping = stop_with_an_error()
     with pytest.raises(RuntimeError, match="shutdown failed"):
-        asyncio.run(stop_with_an_error())
+        asyncio.run(stopping)
 
     assert len(closed) == 1
