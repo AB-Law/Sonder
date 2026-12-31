@@ -1,20 +1,20 @@
 # AI scoring
 
 A test report for AI: what a model found, missed, got wrong and wrongly merged.
-
 ```sh
-make eval MODEL=perfect          # a pretend model, to see the report
+make eval MODEL=perfect          # a pretend model
 make eval ANSWERS=answers.json   # score a file of answers
 make db && make eval MODEL=local # your own model
 make db && make eval MODEL=search # score search by meaning
+make eval MODEL=assistant        # answers with quotes, after make db
 make db && cd server && uv run python -m evals.connections # the "Me" page
 ```
 `MODEL=local` has [extraction](../sonder/extraction/README.md) read the notes in
 a throwaway database, with [the local model](../sonder/ai_gateway/local-model.md).
 It also scores [related notes](../sonder/extraction/relating.md), with `bge-m3`.
 `MODEL=search` (SRCH-2) needs `bge-m3`: 80% of [the searches](notes/searches.json)
-must have their note in the first five results. `make check` skips these, and
-[other models](comparing.md), [bigger sets](sets.md) and [other ways](trying.md).
+must be in the first five. [asking.py](asking.py) asks [40 questions](notes/questions.json).
+See [models](comparing.md), [sets](sets.md) and [other ways](trying.md).
 ## Targets
 
 | Target | How it is counted |

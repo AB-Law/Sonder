@@ -58,5 +58,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     add_space_routes(app, database)
     add_library_routes(app, database, settings)
     add_ai_routes(app, database, settings)
-    add_feature_routes(app, database)
+    add_feature_routes(app, database, settings)
     return app
