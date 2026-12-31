@@ -4,7 +4,8 @@ Chat with citations, and the Home page. It is in the features layer.
 
 ## Public functions
 
-Nothing yet. This module is a placeholder. Other modules will use only its `service.py`.
+[The Home page's data](home.md) is `Home` in [home_service.py](home_service.py).
+The chat is not built yet; other modules will use its `service.py`.
 
 ## Rules that must stay true
 
@@ -13,11 +14,11 @@ Nothing yet. This module is a placeholder. Other modules will use only its `serv
 
 ## Decisions
 
-- Not built yet. See [the layer rule](../../README.md#layers).
+- The chat is not built yet. See [the layer rule](../../README.md#layers).
 
 ## Tests
 
-No tests yet. Its planned test cases are ASST-1 to ASST-3.
+[Home's tests](home.md#tests). The chat's planned test cases are ASST-1 to ASST-3.
 
 ## Where to look next
 
