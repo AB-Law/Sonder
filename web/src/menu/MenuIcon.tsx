@@ -1,5 +1,6 @@
 /* The shapes of the design's menu, in docs/design/shared/shell.js. */
 const SHAPES = {
+  home: "M4 11l8-7 8 7M6 10v10h12V10",
   today: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   inbox: "M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5",
   library: "M5 4v16M10 4v16M15 5l4 15",

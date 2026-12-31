@@ -3,13 +3,13 @@ import { MenuIcon } from "./MenuIcon";
 import { follow } from "./navigation";
 import { PlaceLink } from "./PlaceLink";
 import {
+  HOME,
   INBOX,
   LIBRARY,
   REVIEW,
   SEARCH,
   SETTINGS,
   SPACES,
-  START_ADDRESS,
   TODAY,
   type PlaceId,
 } from "./places";
@@ -26,10 +26,10 @@ export function SideMenu({ id, shown, current, capture }: Props) {
   return (
     <nav id={id} className="side-menu" aria-label="Main" hidden={!shown}>
       <a
-        href={START_ADDRESS}
+        href={HOME.address}
         className="side-menu-brand"
         onClick={(event) => {
-          follow(event, START_ADDRESS);
+          follow(event, HOME.address);
         }}
       >
         Sonder
@@ -44,7 +44,7 @@ export function SideMenu({ id, shown, current, capture }: Props) {
         <span>Capture</span>
         {capture.letter && <kbd aria-hidden="true">C</kbd>}
       </button>
-      {[TODAY, INBOX, LIBRARY, SPACES, REVIEW, SEARCH].map((place) => (
+      {[HOME, TODAY, INBOX, LIBRARY, SPACES, REVIEW, SEARCH].map((place) => (
         <PlaceLink key={place.id} place={place} current={current} withKeys />
       ))}
       <PlaceLink

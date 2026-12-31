@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-import { format } from "./dates";
+import { format } from "../../shared/dates";
 import { Month } from "./Month";
 
 interface Props {

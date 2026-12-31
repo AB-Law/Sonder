@@ -15,7 +15,7 @@ what works today. Its addresses are `/today` and `/today/2026-12-20`.
 - [useDay.ts](useDay.ts): opens the page. [useWritten.ts](useWritten.ts): which
   days have writing.
 - [useDayKeys.ts](useDayKeys.ts): `[` and `]`.
-- [dates.ts](dates.ts): sums with calendar days.
+- [dates.ts](../../shared/dates.ts): sums with calendar days.
 - [dayApi.ts](dayApi.ts): the daily page calls, as named outcomes.
 
 ## Rules that must stay true

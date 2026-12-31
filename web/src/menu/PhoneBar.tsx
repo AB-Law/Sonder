@@ -1,15 +1,14 @@
 import { captureKeys, type CaptureControl } from "./captureControl";
 import { MenuIcon } from "./MenuIcon";
-import { follow } from "./navigation";
 import { PlaceLink } from "./PlaceLink";
 import {
+  HOME,
   INBOX,
   LIBRARY,
   REVIEW,
   SEARCH,
   SETTINGS,
   SPACES,
-  START_ADDRESS,
   TODAY,
   type PlaceId,
 } from "./places";
@@ -47,7 +46,9 @@ export function PhoneBar({ current, capture }: Props) {
           type="button"
           aria-expanded={open}
           aria-current={
-            [LIBRARY, SPACES, REVIEW, SETTINGS].some(({ id }) => id === current)
+            [HOME, LIBRARY, SPACES, REVIEW, SETTINGS].some(
+              ({ id }) => id === current,
+            )
               ? "true"
               : undefined
           }
@@ -58,19 +59,11 @@ export function PhoneBar({ current, capture }: Props) {
         </button>
         {open && (
           <div className="phone-sheet">
+            <PlaceLink place={HOME} current={current} onFollow={close} />
             <PlaceLink place={LIBRARY} current={current} onFollow={close} />
             <PlaceLink place={SPACES} current={current} onFollow={close} />
             <PlaceLink place={REVIEW} current={current} onFollow={close} />
             <PlaceLink place={SETTINGS} current={current} onFollow={close} />
-            <a
-              href={START_ADDRESS}
-              onClick={(event) => {
-                follow(event, START_ADDRESS);
-                close();
-              }}
-            >
-              Start screen
-            </a>
           </div>
         )}
       </div>

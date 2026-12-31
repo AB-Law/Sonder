@@ -50,6 +50,6 @@ test("what is typed by keyboard is there after a reload", async ({ page }) => {
   await expect(text).toContainText("them.");
 
   await page.getByRole("button", { name: "← Home" }).click();
-  await page.getByRole("button", { name: "Continue your last note" }).click();
+  await page.getByRole("link", { name: "Rivers" }).first().click();
   await expect(text.locator("h1")).toHaveText("Rivers");
 });
