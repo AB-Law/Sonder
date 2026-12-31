@@ -18,8 +18,9 @@ uv run python -m evals.shortlist --embed-name text-embedding-bge-m3
 - [known_names.py](known_names.py): the model is told what earlier notes mention
   and says which of them it means. It costs money with OpenAI.
 - [shortlist.py](shortlist.py): how many related pairs are among the few notes
-  the app compares, which is free. `--save` keeps how close each note is. `--model openai --save related.json` then asks
-  the model about them. `--kept-aside` looks for the held-back pairs.
+  the app compares, which is free. `--save` keeps how close each note is.
+  `--model openai --save related.json` then asks the model about them.
+  `--kept-aside` looks for the held-back pairs.
 
 ## Pass marks
 
