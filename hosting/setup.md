@@ -18,7 +18,8 @@ Commands run on the server, as root, in `/opt/sonder`. Read the warning in
 1. At the server company, let in only TCP 22, 80 and 443, and UDP 443. Use its
    firewall: Docker goes around `ufw`. Sign in with an SSH key, not a password,
    and turn on automatic security updates.
-2. Point the domain's `A` record (and `AAAA`, if the server has IPv6) at it.
+2. Point the domain's `A` record at it. Add no `AAAA` record: over IPv6, Docker
+   would hide each visitor's address from Sonder.
 3. Install [Docker Engine](https://docs.docker.com/engine/install/ubuntu/). It
    starts at boot, and so then does Sonder.
 4. Get Sonder and fill in the settings:

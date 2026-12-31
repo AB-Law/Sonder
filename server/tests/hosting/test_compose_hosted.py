@@ -85,6 +85,16 @@ def test_the_server_uses_its_own_password(hosted: dict[str, Service]) -> None:
         assert hosted[name].environment["PGPASSWORD"] == PASSWORD
 
 
+def test_only_the_api_takes_a_forwarded_address(hosted: dict[str, Service]) -> None:
+    trusted = {
+        name: service.environment["FORWARDED_ALLOW_IPS"]
+        for name, service in hosted.items()
+        if "FORWARDED_ALLOW_IPS" in service.environment
+    }
+
+    assert trusted == {"api": "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+
+
 @pytest.mark.parametrize("missing", sorted(SETTINGS))
 def test_nothing_starts_without_its_settings(missing: str, empty: Path) -> None:
     settings = {k: v for k, v in SETTINGS.items() if k != missing}

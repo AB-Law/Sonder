@@ -33,7 +33,11 @@ services:
   api:
     <<: *kept
     ports: !reset []
-    environment: *server-settings
+    environment:
+      <<: *server-settings
+      # Takes the visitor's address from Caddy, through web. Safe only while the
+      # api publishes no port. Docker's networks are private ones; never "*".
+      FORWARDED_ALLOW_IPS: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
 
   worker:
     <<: *kept

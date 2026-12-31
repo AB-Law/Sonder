@@ -24,6 +24,7 @@ To set it up, update it or restore it, follow [the steps](setup.md).
 3. The sign-in cookie is sent over HTTPS only.
 4. A backup leaves the server only encrypted.
 5. No request log is kept by Caddy.
+6. The server takes a visitor's address only from its own proxies.
 
 ## Decisions
 
