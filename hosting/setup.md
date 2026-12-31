@@ -40,6 +40,14 @@ Commands run on the server, as root, in `/opt/sonder`. Read the warning in
    echo '30 2 * * * root /opt/sonder/hosting/nightly.sh >>/var/log/sonder-nightly.log 2>&1' >/etc/cron.d/sonder
    ```
 
+## Invite someone
+
+```sh
+docker compose run --rm api python -m sonder.cli.invite
+```
+
+It works once and lasts 7 days. Make your own account this way first.
+
 ## Alerts
 
 - **The site is down:** at a monitor such as

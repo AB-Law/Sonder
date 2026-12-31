@@ -4,8 +4,8 @@ One server on the internet that invited people use in the browser
 ([hosted mode](../docs/decisions/0004-hosted-mode.md)). Running your own copy
 with `docker compose up` is unchanged.
 
-**Do not put it where others can reach it** until invitations (#309) and the
-security check (#315) are done: until then anyone who finds it can sign up.
+**Do not put it where others can reach it** until the security check (#315)
+is done.
 
 To set it up, update it or restore it, follow [the steps](setup.md).
 
