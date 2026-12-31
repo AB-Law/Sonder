@@ -15,7 +15,9 @@ from sonder.library.folder_import_schemas import (
     ProblemReason,
     ZipTooLargeError,
 )
+from sonder.library.schemas import MAX_IMAGE_BYTES
 
+_PICTURES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp"})
 # What the zip library raises for a file that is cut short, altered or encrypted.
 _UNREADABLE = (BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError)
 
@@ -25,6 +27,8 @@ class MarkdownFile:
     path: str
     text: str
     sha256: str
+    # The time of day the zip has for it, with no time zone.
+    zipped_at: tuple[int, ...]
 
 
 class UnreadableFileError(Exception):
@@ -65,10 +69,30 @@ def count_markdown(source: Path) -> int:
     return count
 
 
+def file_entries(archive: ZipFile) -> dict[str, ZipInfo]:
+    """Every file by its path, for links and pictures to be found in."""
+    return {entry.filename: entry for entry in archive.infolist() if not entry.is_dir()}
+
+
 def unpacked_bytes(source: Path) -> int:
-    """What the Markdown files of a checked zip add up to."""
+    """What a checked zip's Markdown and pictures add up to."""
     with ZipFile(source) as archive:
-        return sum(entry.file_size for entry in markdown_entries(archive))
+        notes = sum(entry.file_size for entry in markdown_entries(archive))
+        pictures = sum(
+            entry.file_size
+            for name, entry in file_entries(archive).items()
+            if PurePosixPath(name).suffix.lower() in _PICTURES
+        )
+    return notes + pictures
+
+
+def read_picture(archive: ZipFile, entry: ZipInfo) -> bytes:
+    """A file that may be a picture. One too big comes back one byte over."""
+    try:
+        with archive.open(entry) as opened:
+            return opened.read(MAX_IMAGE_BYTES + 1)
+    except (*_UNREADABLE, ValueError, OSError):
+        raise UnreadableFileError(ProblemReason.DAMAGED) from None
 
 
 def read_file(archive: ZipFile, entry: ZipInfo) -> MarkdownFile:
@@ -86,4 +110,4 @@ def read_file(archive: ZipFile, entry: ZipInfo) -> MarkdownFile:
         raise UnreadableFileError(ProblemReason.DAMAGED) from None
     if "\x00" in text:
         raise UnreadableFileError(ProblemReason.DAMAGED)
-    return MarkdownFile(entry.filename, text, sha256(data).hexdigest())
+    return MarkdownFile(entry.filename, text, sha256(data).hexdigest(), entry.date_time)

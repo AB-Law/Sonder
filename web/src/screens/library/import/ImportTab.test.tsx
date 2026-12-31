@@ -145,3 +145,31 @@ test("when the last import cannot be read, it says so", async () => {
     "your last import did not open",
   );
 });
+
+test("what came in without a link or picture is listed", async () => {
+  fakeApi(
+    last({
+      ...REPORT,
+      missing: [
+        {
+          path: "notes/walk.md",
+          note_id: "11111111-1111-4111-8111-111111111111",
+          kind: "link",
+          what: "old-map.md",
+          name: "A walk by the canal",
+        },
+      ],
+      missing_total: 1,
+    }),
+  );
+  render(<ImportTab />);
+
+  await screen.findByRole("heading", { name: "Imported, with problems" });
+  screen.getByRole("heading", {
+    name: "Imported, but something is missing (1)",
+  });
+  screen.getByRole("link", { name: "A walk by the canal" });
+  screen.getByText(
+    "The link to “old-map.md” found no file. It stays as words.",
+  );
+});

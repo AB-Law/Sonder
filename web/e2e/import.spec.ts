@@ -19,7 +19,7 @@ function zipWithOneBadFile(title: string): Buffer {
     "import io, sys, zipfile",
     "made = io.BytesIO()",
     "with zipfile.ZipFile(made, 'w') as zipped:",
-    "    zipped.writestr(f'notes/{sys.argv[1]}.md', f'# {sys.argv[1]}\\nWords.')",
+    "    zipped.writestr(f'notes/{sys.argv[1]}.md', f'# {sys.argv[1]}\\n[Words](gone.md).')",
     "    zipped.writestr('notes/broken.md', bytes([255, 254, 0, 1]))",
     "sys.stdout.buffer.write(made.getvalue())",
   ].join("\n");
@@ -53,6 +53,9 @@ test("IMP-6: a zip with one bad file, by keyboard, names it", async ({
     page.getByRole("heading", { name: "Imported, with problems" }),
   ).toBeVisible();
   await expect(page.getByText("notes/broken.md")).toBeVisible();
+  await expect(
+    page.getByText("The link to “gone.md” found no file. It stays as words."),
+  ).toBeVisible();
 
   // The result stays when you come back.
   await page.getByRole("link", { name: "Notes" }).press("Enter");

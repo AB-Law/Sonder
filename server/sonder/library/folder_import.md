@@ -1,6 +1,7 @@
 # Importing a folder
 
-Turns a zipped folder of Markdown into notes. The screen for it is not built yet.
+Turns a zipped folder of Markdown into notes. The screen for it is the
+[import tab](../../../web/src/screens/library/import/README.md).
 
 ## Public functions
 
@@ -20,7 +21,15 @@ the zip as the body, and `GET /import/folder`.
 
 - [folder_zip.py](folder_zip.py): reading the zip.
 - [folder_note.py](folder_note.py): the dates, day, name and privacy of a file.
-- [folder_tally.py](folder_tally.py): one file taken in and counted.
+- [folder_tally.py](folder_tally.py): one file taken in and counted, with its
+  pictures.
+- [folder_plan.py](folder_plan.py): which note each file becomes, read first so
+  that links can name it.
+- [folder_refs.py](folder_refs.py): what an address in a file leads to.
+- [folder_connect.py](folder_connect.py): the last step, giving new notes their
+  links, and with [folder_properties.py](folder_properties.py) their tags,
+  collections, type and fields.
+- [folder_labels.py](folder_labels.py): which of a file's fields can be used.
 - [folder_import_tables.py](folder_import_tables.py): `import_run` and
   `imported_file`, made by migration
   [issue319](../../migrations/versions/issue319_import_a_folder.py).
@@ -58,12 +67,27 @@ The words are read as [reading Markdown](markdown_reading.md) says.
   can be 2 MB. The zip is read, never unpacked, and is deleted afterwards.
 - `imported_file` keeps fingerprints of paths and words, never the words. It is
   not in the JSON export. A database backup holds it.
-- Pictures, links between files, tags, collections, types and fields do not
-  come yet ([issue 320](https://github.com/AB-Law/Sonder/issues/320)). A file
-  imported before then is not read again for them.
+- A standard Markdown link to another `.md` file becomes a link between the
+  notes. It is read from the file's folder, or else from the top of the zip.
+  `[[Wiki links]]` stay as words.
+- Words of a link that only name the note give way to it. Other words stay,
+  with the link after them in brackets.
+- A picture in the zip is kept once, however many notes show it.
+- `tags`, `collections`, `type` and the values under `fields` are given to the
+  note. A tag or type you have is used again. A new field is a number or a date
+  only if every value of it in the zip is one, and text otherwise. Fields of
+  your own, such as `mood:`, stay as words.
+- The links an export lists come back with their kind, but not those AI found:
+  they are not yours to have made. Spaces do not come back. The
+  [JSON export](export.md) keeps both.
+- What a note lacks is reported, and the first 200 are listed. The note's name
+  is read when the report is asked for, so the report holds none.
+- Only files this run adds are connected. A file imported before is not read
+  again, so adding a missing file later does not mend a link to it.
 
 ## Tests
 
 [test_folder_import.py](../../tests/library/test_folder_import.py) covers PORT-3
-and PORT-4, and [test_import_privacy.py](../../tests/journeys/test_import_privacy.py)
-IMP-3.
+and PORT-4, [test_folder_connections.py](../../tests/library/test_folder_connections.py)
+IMP-4 and IMP-5, and
+[test_import_privacy.py](../../tests/journeys/test_import_privacy.py) IMP-3.

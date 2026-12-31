@@ -10,7 +10,8 @@ server's side is [importing a folder](../../../../../server/sonder/library/folde
 - [ChooseFile.tsx](ChooseFile.tsx): picking or dropping a zip, and the cloud box.
 - [Progress.tsx](Progress.tsx): sending, then the count of files.
 - [Report.tsx](Report.tsx): the counts, with [Problems.tsx](Problems.tsx), or
-  that it stopped.
+  that it stopped. [Missing.tsx](Missing.tsx) lists the notes that lack a
+  link, picture or field.
 - [useImport.ts](useImport.ts) moves between the steps, and
   [importApi.ts](importApi.ts) calls the server.
 - [Heading.tsx](Heading.tsx): each step's title, which takes the keyboard.
@@ -21,8 +22,6 @@ server's side is [importing a folder](../../../../../server/sonder/library/folde
 - The last report is what the tab opens on, until another file is chosen.
 - An upload is kept outside the screen, so coming back still shows it.
 - PDF is not offered yet ([issue 324](https://github.com/AB-Law/Sonder/issues/324)).
-  Missing links and pictures are not reported until the server counts them
-  ([issue 320](https://github.com/AB-Law/Sonder/issues/320)).
 
 ## Tests
 

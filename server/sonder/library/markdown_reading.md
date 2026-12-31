@@ -8,7 +8,8 @@ reads text and nothing else: no database, no files, and nothing is fetched.
 `read_markdown(markdown, picture)` in
 [markdown_reading.py](markdown_reading.py) gives a `ReadNote`: the note, the
 fields from the top of the file, and the links an export lists at the end.
-`picture` gives the ID of the image kept for a path, or None.
+`picture` gives the ID of the image kept for a path, and `note` the note another
+file becomes. Both may give None.
 
 ## The files
 
@@ -31,6 +32,7 @@ fields from the top of the file, and the links an export lists at the end.
 | Headings of level 4 to 6 | Level 3, the smallest there is |
 | A line break inside a paragraph | A line break, as it looks in the file |
 | A web address link | A link |
+| A link to another file of the folder | A link to its note |
 | Any other link | Its words, then the address |
 | A picture with no kept image | Its description and path |
 | HTML, but `<u>`, `<mark>` and `<br>` | As typed |

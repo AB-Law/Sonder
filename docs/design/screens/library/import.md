@@ -45,4 +45,4 @@ through the steps.
 - #319 must count progress and keep the last report, so the screen can ask for
   both after you come back.
 - #319 also sets the zip limit, and must keep journal pages local.
-- Missing links and pictures are reported once #320 is built.
+- Missing links and pictures are reported since #320.

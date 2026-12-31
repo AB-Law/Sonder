@@ -10,6 +10,7 @@ from markdown_it.token import Token
 from markdown_it.tree import SyntaxTreeNode
 
 from sonder.library.editor_nodes import (
+    NOTE_LINK,
     PICTURE,
     EditorNode,
     heading,
@@ -17,7 +18,7 @@ from sonder.library.editor_nodes import (
     node,
     paragraph,
 )
-from sonder.library.markdown_words import Picture, read_words
+from sonder.library.markdown_words import Lookups, read_words
 
 # The editor has three sizes of heading.
 _SMALLEST_HEADING = 3
@@ -25,8 +26,8 @@ _TICKS = {"[ ]": False, "[x]": True, "[X]": True}
 
 
 class Blocks:
-    def __init__(self, picture: Picture, used_labels: frozenset[str]) -> None:
-        self._picture = picture
+    def __init__(self, lookups: Lookups, used_labels: frozenset[str]) -> None:
+        self._lookups = lookups
         self._used = used_labels
         self._writers: Mapping[str, Callable[[SyntaxTreeNode], list[EditorNode]]] = {
             "paragraph": self._paragraph,
@@ -57,7 +58,7 @@ class Blocks:
             if child.token is not None
             for token in child.token.children or []
         ]
-        return read_words(tokens, self._picture)
+        return read_words(tokens, self._lookups)
 
     def _paragraph(self, block: SyntaxTreeNode) -> list[EditorNode]:
         return _around_pictures(self._words(block))
@@ -133,9 +134,13 @@ def _around_pictures(words: Sequence[EditorNode]) -> list[EditorNode]:
         parts = list(run)
         if is_picture:
             made += parts
-        elif any(str(part.get("text", "")).strip() for part in parts):
+        elif any(_shows(part) for part in parts):
             made.append(paragraph(parts))
     return made
+
+
+def _shows(part: EditorNode) -> bool:
+    return part["type"] == NOTE_LINK or bool(str(part.get("text", "")).strip())
 
 
 def _opened(blocks: list[EditorNode]) -> list[EditorNode]:
