@@ -13,15 +13,19 @@ import { dotThatWay } from "./arrows";
 import type { Drawing } from "./drawing";
 import {
   byId,
+  countWords,
+  isAi,
+  isCount,
+  kindOf,
+  linkName,
   noteName,
-  sayLink,
   type Graph,
   type GraphNote,
   type OnPick,
 } from "./model";
 import { NARROW, placesFor, WIDE, type Place } from "./places";
-import { TypeMark } from "./TypeMark";
-import { NO_TYPE, type Mark } from "./typeMarks";
+import { DotMark } from "./DotMark";
+import type { Mark } from "./typeMarks";
 import { useDrawing } from "./useDrawing";
 import "./graph.css";
 
@@ -42,13 +46,13 @@ interface Props {
 interface DotProps {
   note: GraphNote;
   place: Place;
-  mark: Mark;
+  marks: Map<string, Mark>;
   near: boolean;
   onPick: OnPick;
   onFocus: () => void;
 }
 
-function Dot({ note, place, mark, near, onPick, onFocus }: DotProps) {
+function Dot({ note, place, marks, near, onPick, onFocus }: DotProps) {
   return (
     <button
       type="button"
@@ -56,14 +60,17 @@ function Dot({ note, place, mark, near, onPick, onFocus }: DotProps) {
       data-near={near}
       className={note.steps === 0 ? "graph-dot graph-middle" : "graph-dot"}
       style={{ left: place.x, top: place.y }}
-      aria-label={`${noteName(note)}, ${note.type ?? "No type"}`}
+      aria-label={`${noteName(note)}, ${kindOf(note)}`}
       onFocus={onFocus}
       onClick={(event) => {
         onPick({ kind: "note", id: note.id }, event.currentTarget);
       }}
     >
-      <TypeMark mark={mark} />
+      <DotMark note={note} marks={marks} />
       <span className="graph-name">{noteName(note)}</span>
+      {note.group?.separate && (
+        <span className="graph-separate">Separate space</span>
+      )}
     </button>
   );
 }
@@ -84,17 +91,17 @@ function Words({ graph, chosen, onPick }: Omit<Props, "ref" | "marks">) {
         data-near={near.has(link.from) && near.has(link.to)}
         data-chosen={chosen === link.id}
         className="graph-words"
-        aria-label={`${sayLink(link, notes)}, ${link.origin === "ai" ? "AI's link" : "your link"}`}
+        aria-label={linkName(link, notes)}
         onClick={(event) => {
           onPick({ kind: "link", id: link.id }, event.currentTarget);
         }}
       >
-        {link.origin === "ai" && (
+        {isAi(link) && (
           <>
             <AiMark />{" "}
           </>
         )}
-        {KINDS[link.kind]}
+        {isCount(link) ? countWords(link) : KINDS[link.kind]}
       </button>
     );
   });
@@ -132,7 +139,7 @@ export function GraphBoard({ graph, marks, chosen, onPick, ref }: Props) {
             key={note.id}
             note={note}
             place={places.get(note.id) ?? { x: 0, y: 0 }}
-            mark={marks.get(note.type ?? "") ?? NO_TYPE}
+            marks={marks}
             near={index < ALWAYS_NAMED}
             onPick={onPick}
             onFocus={() => {

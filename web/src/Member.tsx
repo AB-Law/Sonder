@@ -10,7 +10,10 @@ import { InboxScreen } from "./screens/inbox/InboxScreen";
 import { useAiSettingsRequested } from "./shared/aiSettingsAddress";
 import { useAssistantRequested } from "./shared/assistantAddress";
 import { useConflictAddress } from "./shared/conflictAddress";
-import { useExploreAddress } from "./shared/exploreAddress";
+import {
+  useEverythingRequested,
+  useExploreAddress,
+} from "./shared/exploreAddress";
 import { useHistoryAddress } from "./shared/historyAddress";
 import { useInboxRequested } from "./shared/inboxAddress";
 import { useRebuildRequested } from "./shared/rebuildAddress";
@@ -69,6 +72,12 @@ const HistoryPage = lazy(() =>
 const ExploreScreen = lazy(() =>
   import("./screens/explore/ExploreScreen").then((screen) => ({
     default: screen.ExploreScreen,
+  })),
+);
+
+const EverythingScreen = lazy(() =>
+  import("./screens/explore/everything/EverythingScreen").then((screen) => ({
+    default: screen.EverythingScreen,
   })),
 );
 
@@ -188,22 +197,24 @@ function useSpacesPlace() {
   return all ? <SpacesScreen /> : null;
 }
 
-/** The graph of a space or around one note, or null anywhere else. */
-function useGraphPlace() {
+/** The graph of a space, around one note or of everything, if asked for. */
+function useGraphScreen() {
   const space = useSpaceGraphRequested();
   const explored = useExploreAddress();
-  if (!space && !explored) {
-    return null;
+  const everything = useEverythingRequested();
+  if (space) {
+    return <SpaceGraphScreen key={space} id={space} />;
   }
-  return (
-    <Suspense fallback={<OpeningScreen />}>
-      {space ? (
-        <SpaceGraphScreen key={space} id={space} />
-      ) : (
-        explored && <ExploreScreen key={explored} noteId={explored} />
-      )}
-    </Suspense>
-  );
+  if (explored) {
+    return <ExploreScreen key={explored} noteId={explored} />;
+  }
+  return everything ? <EverythingScreen /> : null;
+}
+
+/** A graph, or null anywhere else. */
+function useGraphPlace() {
+  const graph = useGraphScreen();
+  return graph && <Suspense fallback={<OpeningScreen />}>{graph}</Suspense>;
 }
 
 /** The screens of spaces and graphs, or null anywhere else. */

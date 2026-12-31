@@ -3,7 +3,7 @@ import type { NearLink } from "../../api/client";
 import { allGroups } from "../groupApi";
 import { allTypes } from "../typeApi";
 import { typeChoices, type Choices } from "./filters";
-import type { GraphLink } from "./model";
+import type { NoteLink } from "./model";
 
 export interface Marking {
   /** Every type a dot can have, in the order their marks are given. */
@@ -26,7 +26,7 @@ export async function readMarking(): Promise<Marking | null> {
   };
 }
 
-export function linkOf(link: NearLink): GraphLink {
+export function linkOf(link: NearLink): NoteLink {
   return {
     id: link.id,
     from: link.from_note_id,

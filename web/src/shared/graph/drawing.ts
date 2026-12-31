@@ -4,7 +4,7 @@
  */
 import cytoscape, { type Core, type ElementDefinition } from "cytoscape";
 
-import type { Graph } from "./model";
+import { isAi, isCount, type Graph } from "./model";
 import type { Place } from "./places";
 
 const ZOOM_STEP = 1.3;
@@ -26,11 +26,12 @@ function elements(
   return [
     ...graph.notes.map((note) => ({
       data: { id: note.id },
+      classes: note.group ? "group" : "",
       position: { ...(places.get(note.id) ?? { x: 0, y: 0 }) },
     })),
     ...graph.links.map((link) => ({
       data: { id: link.id, source: link.from, target: link.to },
-      classes: link.origin === "ai" ? "by-ai" : "",
+      classes: isCount(link) ? "counted" : isAi(link) ? "by-ai" : "",
     })),
   ];
 }
@@ -42,6 +43,7 @@ function styles(colours: Colours): cytoscape.StylesheetStyle[] {
       selector: "node",
       style: { width: 40, height: 40, "background-opacity": 0 },
     },
+    { selector: "node.group", style: { width: 66, height: 66 } },
     {
       selector: "edge",
       style: {
@@ -61,6 +63,8 @@ function styles(colours: Colours): cytoscape.StylesheetStyle[] {
         "target-arrow-color": colours.ai,
       },
     },
+    // A count of links points neither way.
+    { selector: "edge.counted", style: { "target-arrow-shape": "none" } },
   ];
 }
 

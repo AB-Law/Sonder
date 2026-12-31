@@ -1,4 +1,4 @@
-/** The graph around one note has an address, /#explore/<id>. */
+/** The graph of everything is at /#explore, around one note /#explore/<id>. */
 import { useSyncExternalStore } from "react";
 
 import { goTo, onAddressChange } from "./noteAddress";
@@ -16,4 +16,12 @@ function exploredNote(): string | null {
 /** The note the address explores, or null anywhere else. */
 export function useExploreAddress(): string | null {
   return useSyncExternalStore(onAddressChange, exploredNote);
+}
+
+function atEverything(): boolean {
+  return window.location.hash === "#explore";
+}
+
+export function useEverythingRequested(): boolean {
+  return useSyncExternalStore(onAddressChange, atEverything);
 }
