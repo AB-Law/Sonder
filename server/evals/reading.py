@@ -57,17 +57,14 @@ async def read_samples(
 
 async def scoring_account(database: Database) -> AccountId:
     accounts = Accounts(database)
-    await accounts.register(
+    signed_in = await accounts.register(
         NewAccount(
             name="Scoring",
             email="scoring@example.com",
             password=SecretStr(uuid4().hex),
         )
     )
-    owner = await accounts.owner_id()
-    if owner is None:
-        raise RuntimeError("The scoring account was not made.")
-    return owner
+    return signed_in.account.id
 
 
 async def save_sample(notes: Notes, owner: AccountId, sample: Note) -> UUID:

@@ -20,17 +20,11 @@ THEIRS = "their browser"
 
 @contextmanager
 def two_signed_in_accounts() -> Generator[Settings]:
-    """A copy allows one account, so this database has that limit taken off.
-
-    Sign-in only knows the first account, so both sessions are stored directly.
-    """
+    """Both sessions are stored directly, so neither needs a password."""
     with empty_database() as settings:
         migrate(settings)
         engine = create_engine(sqlalchemy_url(settings.database_url))
         with engine.begin() as connection:
-            connection.execute(
-                text("ALTER TABLE account DROP CONSTRAINT ck_account_only_one")
-            )
             for account_id, token in enumerate((MINE, THEIRS), start=1):
                 connection.execute(
                     text(

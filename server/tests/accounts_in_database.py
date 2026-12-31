@@ -7,7 +7,7 @@ from sonder.database.service import sqlalchemy_url
 from sonder.settings import Settings
 
 OWNER = AccountId(1)
-# A copy allows one account. Tests of ownership add this one as well.
+# Tests of ownership add this one as well.
 OTHER = AccountId(2)
 
 
@@ -18,9 +18,9 @@ def add_account(settings: Settings, account_id: AccountId = OWNER) -> None:
         connection.execute(
             text(
                 "INSERT INTO account (id, name, email, password_hash) "
-                "VALUES (:id, 'Test', 'test@example.com', 'not a hash') "
+                "VALUES (:id, 'Test', :email, 'not a hash') "
                 "ON CONFLICT DO NOTHING"
             ),
-            {"id": account_id},
+            {"id": account_id, "email": f"{account_id}@example.com"},
         )
     engine.dispose()

@@ -86,19 +86,9 @@ Run = Callable[[Work], None]
 
 @pytest.fixture(scope="module")
 def two_accounts() -> Iterator[Settings]:
-    """A copy allows one account, so this database has that limit taken off."""
+    """A database with two accounts."""
     with empty_database() as settings:
         migrate(settings)
-
-        async def prepare() -> None:
-            database = Database(settings.database_url)
-            async with database.transaction() as session:
-                await session.execute(
-                    text("ALTER TABLE account DROP CONSTRAINT ck_account_only_one")
-                )
-            await database.close()
-
-        asyncio.run(prepare())
         add_account(settings, OWNER)
         add_account(settings, OTHER)
         yield settings

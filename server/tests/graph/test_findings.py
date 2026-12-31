@@ -49,23 +49,12 @@ WORDS = "Priya met Arun in Madurai to talk about ambition."
 
 @pytest.fixture(scope="module")
 def settings() -> Iterator[Settings]:
-    """A copy allows one account, so this database has that limit taken off."""
+    """A database with two accounts."""
     with empty_database() as database:
         migrate(database)
-        engine_settings = database
-        asyncio.run(_allow_two_accounts(engine_settings))
         add_account(database, OWNER)
         add_account(database, OTHER)
         yield database
-
-
-async def _allow_two_accounts(settings: Settings) -> None:
-    database = Database(settings.database_url)
-    async with database.transaction() as session:
-        await session.execute(
-            text("ALTER TABLE account DROP CONSTRAINT ck_account_only_one")
-        )
-    await database.close()
 
 
 @dataclass(frozen=True)
