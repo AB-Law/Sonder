@@ -1,14 +1,22 @@
 /** Search by name: moves to a drawn match, or to the page that draws one. */
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-import { drawnMatches, type Filters } from "../../shared/graph/filters";
-import type { Graph } from "../../shared/graph/model";
-import { findNear } from "./exploreApi";
+import { drawnMatches } from "./filters";
+import type { Graph } from "./model";
+
+/** A note found by name that is not drawn, and the page that draws it. */
+export interface Found {
+  note_id: string;
+  after: number;
+}
+
+/** Null when no note has the name, and "failed" when nothing answered. */
+export type Search = (words: string) => Promise<Found | null | "failed">;
 
 interface Asked {
-  noteId: string;
   graph: Graph;
-  filters: Filters;
+  /** Looks among the notes that are not drawn. */
+  search: Search;
   /** Holds the buttons of the drawing or the list. */
   body: RefObject<HTMLElement | null>;
   onPage: (after: number) => void;
@@ -39,7 +47,7 @@ function useMoveTo(graph: Graph, body: Asked["body"]) {
   return moving;
 }
 
-export function useFind({ noteId, graph, filters, body, onPage }: Asked) {
+export function useFind({ graph, search, body, onPage }: Asked) {
   const [said, setSaid] = useState("");
   // Enter again with the same words goes on to the next match.
   const last = useRef({ words: "", at: -1 });
@@ -62,7 +70,7 @@ export function useFind({ noteId, graph, filters, body, onPage }: Asked) {
       move.to(next);
       return;
     }
-    const found = await findNear(noteId, words, filters);
+    const found = await search(words);
     if (ask !== asking.current) {
       return;
     }

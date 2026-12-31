@@ -34,6 +34,7 @@ import { useNoteAddress } from "./shared/noteAddress";
 import { keepUntilSaved } from "./shared/pendingSaves";
 import { useSearchRequested, useSearchShortcut } from "./shared/searchAddress";
 import {
+  useSpaceGraphRequested,
   useSpaceRequested,
   useSpacesRequested,
   useTimelineRequested,
@@ -68,6 +69,12 @@ const HistoryPage = lazy(() =>
 const ExploreScreen = lazy(() =>
   import("./screens/explore/ExploreScreen").then((screen) => ({
     default: screen.ExploreScreen,
+  })),
+);
+
+const SpaceGraphScreen = lazy(() =>
+  import("./screens/spaces/graph/SpaceGraphScreen").then((screen) => ({
+    default: screen.SpaceGraphScreen,
   })),
 );
 
@@ -167,7 +174,7 @@ function useUnsent(email: string) {
   }, [email]);
 }
 
-/** One space, its timeline, the list of spaces, or null anywhere else. */
+/** One space or its timeline, the list of spaces, or null anywhere else. */
 function useSpacesPlace() {
   const all = useSpacesRequested();
   const one = useSpaceRequested();
@@ -181,18 +188,29 @@ function useSpacesPlace() {
   return all ? <SpacesScreen /> : null;
 }
 
-/** One space or the graph around one note, or null anywhere else. */
-function useSpacesOrExplorePlace() {
-  const spaces = useSpacesPlace();
+/** The graph of a space or around one note, or null anywhere else. */
+function useGraphPlace() {
+  const space = useSpaceGraphRequested();
   const explored = useExploreAddress();
-  if (!explored) {
-    return spaces;
+  if (!space && !explored) {
+    return null;
   }
   return (
     <Suspense fallback={<OpeningScreen />}>
-      <ExploreScreen key={explored} noteId={explored} />
+      {space ? (
+        <SpaceGraphScreen key={space} id={space} />
+      ) : (
+        explored && <ExploreScreen key={explored} noteId={explored} />
+      )}
     </Suspense>
   );
+}
+
+/** The screens of spaces and graphs, or null anywhere else. */
+function useSpacesOrExplorePlace() {
+  const spaces = useSpacesPlace();
+  const graph = useGraphPlace();
+  return spaces ?? graph;
 }
 
 /** A screen of Settings, or null anywhere else. */

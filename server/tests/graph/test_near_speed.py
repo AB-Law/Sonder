@@ -33,7 +33,7 @@ def client(two_accounts: Settings) -> Iterator[TestClient]:
     yield from signed_in(two_accounts, MINE)
 
 
-def _fill(settings: Settings) -> UUID:
+def filled(settings: Settings) -> UUID:
     """Made-up notes and links put straight in. Gives the note with 3,000 links."""
     made = random.Random(1)  # noqa: S311 -- the same made-up graph each run
     notes = [UUID(int=made.getrandbits(128)) for _ in range(NOTES)]
@@ -84,7 +84,7 @@ def _fill(settings: Settings) -> UUID:
 def test_grph_1_a_note_with_3000_links_is_quick(
     client: TestClient, two_accounts: Settings
 ) -> None:
-    middle = _fill(two_accounts)
+    middle = filled(two_accounts)
 
     # So that the clock does not pay for the thousands of rows made above.
     gc.collect()

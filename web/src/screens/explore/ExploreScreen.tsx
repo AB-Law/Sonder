@@ -2,16 +2,16 @@
  * The graph around one note (/#explore/<id>): loading, failed, not there, empty
  * or drawn.
  */
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 
-import { countOf, NO_FILTERS, type Filters } from "../../shared/graph/filters";
+import { countOf, type Filters } from "../../shared/graph/filters";
+import { useAsked } from "../../shared/graph/useAsked";
 import { LIBRARY_ADDRESS } from "../../shared/libraryAddress";
 import { openNote } from "../../shared/noteAddress";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
-import { useLoad } from "../../shared/useLoad";
 import { Explorer } from "./Explorer";
-import { readNear, type Read } from "./exploreApi";
+import { readNear } from "./exploreApi";
 import "./explore.css";
 
 function Page({ noteId, children }: { noteId: string; children: ReactNode }) {
@@ -46,33 +46,12 @@ function Nothing({ title, words }: { title: string; words: string }) {
   );
 }
 
-interface Asked {
-  after: number;
-  filters: Filters;
-}
-
-/**
- * Reads the graph as asked. The last one read stays up meanwhile, so that the
- * search box and filters are not taken from under the person using them.
- */
-function useGraph(noteId: string) {
-  const [asked, setAsked] = useState<Asked>({ after: 0, filters: NO_FILTERS });
-  const load = useCallback(
-    () => readNear(noteId, asked.after, asked.filters),
-    [noteId, asked],
-  );
-  const { state, retry } = useLoad(load);
-  const [last, setLast] = useState<Read | null>(null);
-  if (state.kind === "ready" && state.value !== last) {
-    setLast(state.value);
-  }
-  const shown =
-    state.kind === "loading" && last ? { kind: "ready", value: last } : state;
-  return { asked, setAsked, state: shown, retry };
-}
-
 function Content({ noteId }: { noteId: string }) {
-  const { asked, setAsked, state, retry } = useGraph(noteId);
+  const read = useCallback(
+    (after: number, filters: Filters) => readNear(noteId, after, filters),
+    [noteId],
+  );
+  const { after, filters, state, retry, showPage, narrow } = useAsked(read);
 
   if (state.kind === "loading") {
     return (
@@ -81,7 +60,7 @@ function Content({ noteId }: { noteId: string }) {
       </p>
     );
   }
-  if (state.kind === "failed" || !("value" in state)) {
+  if (state.kind === "failed") {
     return (
       <div role="alert" className="explore-blank">
         <h1>The graph did not open</h1>
@@ -90,8 +69,9 @@ function Content({ noteId }: { noteId: string }) {
       </div>
     );
   }
-  const read = state.value;
-  if (read === "missing") {
+  // What it was read with: newer filters may still be on their way.
+  const { value: explored, filters: answered } = state.value;
+  if (explored === "missing") {
     return (
       <Nothing
         title="There is no such note"
@@ -99,7 +79,7 @@ function Content({ noteId }: { noteId: string }) {
       />
     );
   }
-  if (read.total === 0 && countOf(asked.filters) === 0) {
+  if (explored.total === 0 && countOf(answered) === 0) {
     return (
       <Nothing
         title="Nothing to explore yet"
@@ -107,19 +87,14 @@ function Content({ noteId }: { noteId: string }) {
       />
     );
   }
-  const showPage = (after: number) => {
-    setAsked({ after, filters: asked.filters });
-  };
   return (
     <Explorer
       noteId={noteId}
-      explored={read}
-      filters={asked.filters}
-      onFilters={(filters) => {
-        setAsked({ after: 0, filters });
-      }}
+      explored={explored}
+      filters={filters}
+      onFilters={narrow}
       onFirst={
-        asked.after > 0
+        after > 0
           ? () => {
               showPage(0);
             }

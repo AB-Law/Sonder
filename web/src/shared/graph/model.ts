@@ -8,7 +8,10 @@ export interface GraphNote {
   name: string;
   /** Null for a note with no type. */
   type: string | null;
-  /** Links from the middle note: 0 is the middle note itself. */
+  /**
+   * Links from the middle note: 0 is the middle note itself. A graph with no
+   * middle note, such as a space's, gives every note 1.
+   */
   steps: number;
 }
 
@@ -25,7 +28,7 @@ export interface GraphLink {
 }
 
 export interface Graph {
-  /** Best first, the middle note first of all. */
+  /** Best first, the middle note first of all if there is one. */
   notes: GraphNote[];
   links: GraphLink[];
 }

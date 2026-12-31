@@ -1,6 +1,6 @@
 /** The chosen note or link: what it is, and where to go from it. */
-import { AiMark } from "../../shared/AiMark";
-import { openExplore } from "../../shared/exploreAddress";
+import { AiMark } from "../AiMark";
+import { openExplore } from "../exploreAddress";
 import {
   byId,
   noteName,
@@ -9,18 +9,18 @@ import {
   type GraphLink,
   type GraphNote,
   type Picked,
-} from "../../shared/graph/model";
-import { linkedSentence } from "../../shared/linkedSentence";
-import { openNote } from "../../shared/noteAddress";
+} from "./model";
+import { linkedSentence } from "../linkedSentence";
+import { openNote } from "../noteAddress";
 
 function NotePanel({ note }: { note: GraphNote }) {
   return (
     <>
       <h2>{noteName(note)}</h2>
-      <p className="explore-quiet">{note.type ?? "No type"}</p>
+      <p className="graph-quiet">{note.type ?? "No type"}</p>
       <button
         type="button"
-        className="explore-tool"
+        className="graph-tool"
         onClick={() => {
           openNote(note.id);
         }}
@@ -30,7 +30,7 @@ function NotePanel({ note }: { note: GraphNote }) {
       {note.steps > 0 && (
         <button
           type="button"
-          className="explore-tool"
+          className="graph-tool"
           onClick={() => {
             openExplore(note.id);
           }}
@@ -52,7 +52,7 @@ function Source({
   const { passageId, passageText } = link;
   if (passageId === null || !passageText) {
     return (
-      <p className="explore-quiet">
+      <p className="graph-quiet">
         {passageId === null
           ? "It has no sentence: it was not made in the text."
           : "The paragraph it came from has been removed."}
@@ -63,15 +63,15 @@ function Source({
   const sentence = linkedSentence(passageText, notes.get(link.to)?.name ?? "");
   return (
     <>
-      <blockquote className="explore-quote">
+      <blockquote className="graph-quote">
         “{sentence.before}
         {sentence.link && <mark>{sentence.link}</mark>}
         {sentence.after}”
       </blockquote>
-      <p className="explore-quiet">In {noteName(notes.get(link.from))}</p>
+      <p className="graph-quiet">In {noteName(notes.get(link.from))}</p>
       <button
         type="button"
-        className="explore-tool"
+        className="graph-tool"
         onClick={() => {
           openNote(link.from, passageId);
         }}
@@ -120,7 +120,7 @@ export function PickedPanel({ graph, picked, onClose }: Props) {
     <aside
       // A new choice takes the focus again.
       key={picked.id}
-      className="explore-picked"
+      className="graph-picked"
       aria-label="Selected"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
@@ -128,12 +128,7 @@ export function PickedPanel({ graph, picked, onClose }: Props) {
         }
       }}
     >
-      <button
-        type="button"
-        className="explore-tool"
-        autoFocus
-        onClick={onClose}
-      >
+      <button type="button" className="graph-tool" autoFocus onClick={onClose}>
         Close
       </button>
       {note && <NotePanel note={note} />}

@@ -1,0 +1,41 @@
+/* A space's graph, after docs/design/screens/graph/graph.html. */
+.space-graph {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--bar-height, 0px));
+}
+
+.space-graph-head {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding-top: 12px;
+}
+
+/* Outside the drawing's column, the heading needs its own edges. */
+.space-graph > .space-graph-head {
+  padding-inline: 20px;
+}
+
+.space-graph-blank {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px;
+  color: var(--color-quiet);
+  text-align: center;
+}
+
+.space-graph-blank h1,
+.space-graph-blank h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+}
+
+@media (max-width: 720px) {
+  .space-graph > .space-graph-head {
+    padding-inline: 12px;
+  }
+}
