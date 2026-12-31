@@ -25,6 +25,7 @@ Had a {coffee|coffee} with {~the others|team}, so no {sleep|sleep}.
 
 - `{words|id}` must be found. `{~words|id}` is fine to suggest, but missing it
   is no fault.
+- A book or film title is marked as the work, an idea, not as its author.
 - `> id kind id` is a link. Both ends must be marked in that note.
 - `~ id` says the note is related to another.
 - "She" and "he" are not marked.

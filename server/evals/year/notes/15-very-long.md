@@ -9,7 +9,7 @@ I know that one. I did the three o'clock shift from February to November. I didn
 
 {Kabir|kabir}, obviously. {Kabir|kabir} can't hold water.
 
-So I told him what did work, and it was embarrassing how short the list was. Somebody noticing and not making a speech. Something on a Monday that you have to turn up to. The pool. Being told the number, actually told, instead of guessing at it. He thought about that and said the {hip|fall} physio had given them a number and nobody had written it down.
+So I told him what did work, and it was embarrassing how short the list was. Somebody noticing and not making a speech. Something on a Monday that you have to turn up to. The pool. Being told the number, actually told, instead of guessing at it. He thought about that and said the {hip|fall} {~physio|physio} had given them a number and nobody had written it down.
 
 We wrote it down. It's on the fridge now under the magnet from {Whitby|whitby}: how far she should be walking by January, with the frame, and by April, maybe, without. {Mum|mum} can look at that instead of at the ceiling.
 
@@ -19,7 +19,7 @@ On the drive to the station he did the thing where he keeps both hands on the wh
 
 What I want to remember: he has been looking after her quietly and nobody is looking after him. {Kabir|kabir} is in {Pune|pune} being useful for once. {Meera masi|meera} has her own lot. That leaves me, and I'm two hours away with a job and a winter.
 
-So, small and actual, not a speech. Ring him on a {Wednesday|sunday}, not her, and ask about the freezer he wants. Go over once a month until February. When I'm at {Nani|nani}'s, send him the walking videos directly and don't make {Mum|mum} be the post office for everything.
+So, small and actual, not a speech. Ring him on a {Wednesday|sunday}, not her, and ask about the freezer he wants. Go over once a month until February. When I'm at {Nani|nani}'s, send him the walking videos directly and don't make {Mum|mum} be the post {~office|office} for everything.
 
 And ask him if he'd come to the {concert|concert} next year. He'd hate it. He'd wear a tie.
 ~ m11-20

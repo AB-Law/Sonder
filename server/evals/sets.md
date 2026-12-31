@@ -19,7 +19,7 @@ the year takes many times as long as one on the samples.
 
 - Something only fine to mention counts neither way. So does an idea in LitBank.
 - The link and related lists are not complete, so "share right" counts people
-  and things only. The share of real links found is as before.
+  and things only. The share of related notes found is as before.
 
 ## Merges across notes
 

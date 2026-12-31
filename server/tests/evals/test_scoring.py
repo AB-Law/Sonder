@@ -14,7 +14,7 @@ from evals.schemas import (
     NoteKind,
     SampleSet,
 )
-from evals.scoring import Count, Score, UnknownNoteError, score
+from evals.scoring import Count, Score, UnknownNoteError, repeats_joined, score
 from sonder.graph.service import LinkKind
 
 SAM = ExpectedItem(who="sam-brother", type=ItemType.PERSON, name="Sam")
@@ -44,7 +44,9 @@ def answer_a(*items: FoundItem, links: tuple[Link, ...] = ()) -> NoteAnswer:
     return NoteAnswer(note_id="a", items=items, links=links)
 
 
-def scored(*notes: NoteAnswer, related: tuple[tuple[str, str], ...] = ()) -> Score:
+def scored(
+    *notes: NoteAnswer, related: tuple[tuple[str, str], ...] | None = ()
+) -> Score:
     return score(SAMPLES, Answers(notes=notes, related=related))
 
 
@@ -128,6 +130,37 @@ def test_an_unmatched_pair_of_notes_is_wrong() -> None:
 def test_answers_about_unknown_or_repeated_notes_are_refused(answers: Answers) -> None:
     with pytest.raises(UnknownNoteError):
         score(SAMPLES, answers)
+
+
+def test_links_inside_notes_have_no_target_but_related_notes_do() -> None:
+    notes = (
+        answer_a(person("Sam", "1"), place("Leeds")),
+        NoteAnswer(note_id="b", items=(person("Sam", "2"),)),
+    )
+
+    assert passed(scored(*notes, related=(("a", "b"),)))
+    not_looked_for = scored(*notes, related=None)
+    assert not passed(not_looked_for)
+    assert "related notes found: not scored" in report(not_looked_for)
+
+
+def test_repeats_joined_counts_what_was_found_again_under_its_old_label() -> None:
+    samples = SampleSet(
+        notes=tuple(
+            Note(id=name, kind=NoteKind.JOURNAL, text="", items=(SAM,))
+            for name in ("a", "b", "c")
+        ),
+        related=(),
+    )
+    labels = {"a": "1", "b": "1", "c": "2"}
+    answers = Answers(
+        notes=tuple(
+            NoteAnswer(note_id=note, items=(person("Sam", label),))
+            for note, label in labels.items()
+        )
+    )
+
+    assert repeats_joined(samples, answers) == (1, 2)
 
 
 def test_the_report_names_each_target() -> None:

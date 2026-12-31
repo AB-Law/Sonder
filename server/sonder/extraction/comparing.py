@@ -20,6 +20,8 @@ class Judgement:
 
     verdict: Verdict
     reason: str = ""
+    # False if no model was asked, so that "unsure" is not its answer.
+    asked: bool = True
 
 
 def paragraphs_read(
@@ -43,7 +45,7 @@ async def compare(
     All candidates go in one request, so one private paragraph keeps the whole
     comparison on your computer. If any cannot be read by AI, none is sent.
     """
-    unsure = (Judgement(Verdict.UNSURE),) * len(candidates)
+    unsure = (Judgement(Verdict.UNSURE, asked=False),) * len(candidates)
     if len(candidates) > MOST_COMPARED or not all(c.passages for c in candidates):
         return unsure
     keys = list(dict.fromkeys(key for c in candidates for key in c.passages))

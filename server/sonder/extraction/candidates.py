@@ -6,7 +6,7 @@ from uuid import UUID
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.extraction.findings import FoundItem
-from sonder.extraction.name_rules import alike, same_name, words_of
+from sonder.extraction.name_rules import NAME_WORDS, alike, same_name, words_of
 from sonder.graph.service import KnownItem, KnownItems
 from sonder.notes.service import (
     ListQuery,
@@ -113,4 +113,15 @@ class Candidates:
         if not readable:
             return ()
         wanted = strictest(levels[key] for key in readable)
-        return (next(key for key in readable if levels[key] is wanted),)
+        key = next(key for key in readable if levels[key] is wanted)
+        return await self._with_what_follows(owner, key)
+
+    async def _with_what_follows(
+        self, owner: AccountId, key: ParagraphKey
+    ) -> tuple[ParagraphKey, ...]:
+        """A name on a line of its own does not say who it is. The next may."""
+        texts = await self._references.paragraph_texts(owner, (key,))
+        if len(texts.get(key, "").split()) > NAME_WORDS:
+            return (key,)
+        opening = await self._opening(owner, key[0])
+        return opening if key in opening else (key,)

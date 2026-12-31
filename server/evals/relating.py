@@ -24,16 +24,8 @@ async def related_pairs(
     ids: Mapping[str, UUID],
 ) -> tuple[tuple[str, str], ...]:
     """The pairs of sample notes the model connects. Raises a GatewayError."""
-    await _set_types(database, owner, samples, ids)
-    notes, meanings = Notes(database), Meanings(database)
-    for note_id in ids.values():
-        note = await notes.latest(owner, note_id)
-        passages = tuple((note_id, p.id) for p in note.paragraphs)
-        made = await gateway.embed(
-            owner, AiRequest(task="embed_note", passages=passages)
-        )
-        async with database.transaction() as session:
-            await meanings.replace_in(session, owner, note_id, made)
+    await prepare(database, gateway, owner, samples, ids)
+    notes = Notes(database)
     relater = NoteRelater(database, gateway)
     called = {note_id: sample for sample, note_id in ids.items()}
     connected: set[frozenset[str]] = set()
@@ -48,6 +40,26 @@ async def related_pairs(
             connected.add(frozenset(pair))
             pairs.append(pair)
     return tuple(pairs)
+
+
+async def prepare(
+    database: Database,
+    gateway: AiGateway,
+    owner: AccountId,
+    samples: SampleSet,
+    ids: Mapping[str, UUID],
+) -> None:
+    """Gives each note its type, and keeps what its paragraphs mean."""
+    await _set_types(database, owner, samples, ids)
+    notes, meanings = Notes(database), Meanings(database)
+    for note_id in ids.values():
+        note = await notes.latest(owner, note_id)
+        passages = tuple((note_id, p.id) for p in note.paragraphs)
+        made = await gateway.embed(
+            owner, AiRequest(task="embed_note", passages=passages)
+        )
+        async with database.transaction() as session:
+            await meanings.replace_in(session, owner, note_id, made)
 
 
 async def _set_types(

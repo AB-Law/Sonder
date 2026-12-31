@@ -83,4 +83,5 @@ class Answers(Strict):
     """Everything a model suggested for the sample notes."""
 
     notes: tuple[NoteAnswer, ...] = ()
-    related: tuple[tuple[str, str], ...] = ()
+    # None when related notes were not looked for.
+    related: tuple[tuple[str, str], ...] | None = None

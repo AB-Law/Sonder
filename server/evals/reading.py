@@ -49,7 +49,7 @@ async def read_samples(
         else:
             entities = await _match_and_keep(database, gateway, owner, found)
             answered.append(_answer(sample.id, found, entities))
-    related: tuple[tuple[str, str], ...] = ()
+    related: tuple[tuple[str, str], ...] | None = None
     if embedder is not None:
         related = await related_pairs(database, gateway, owner, samples, ids)
     return Answers(notes=tuple(answered), related=related)

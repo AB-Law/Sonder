@@ -53,6 +53,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         action="store_true",
         help="only the notes held back to confirm a result",
     )
+    parser.add_argument("--save", type=Path, help="keep the answers in this file")
     parser.add_argument(
         "--related",
         action="store_true",
@@ -69,12 +70,19 @@ def main(arguments: Sequence[str] | None = None) -> int:
         return _score_search(load_set(chosen_set, whole=True), embedder)
     samples = load_set(chosen_set, kept_aside=options.kept_aside)
     try:
-        result = score(samples, _answers(samples, options))
+        answers = _answers(samples, options)
+        if options.save is not None:
+            save(answers, options.save)
+        result = score(samples, answers)
     except (OSError, ValidationError, UnknownNoteError, GatewayError) as error:
         print(f"Could not score the answers: {error}", file=sys.stderr)
         return 2
     print(report(result))
     return 0 if passed(result) else 1
+
+
+def save(answers: Answers, file: Path) -> None:
+    file.write_text(answers.model_dump_json(indent=1), encoding="utf-8")
 
 
 def _score_search(samples: SampleSet, embedder: Embedder | None) -> int:

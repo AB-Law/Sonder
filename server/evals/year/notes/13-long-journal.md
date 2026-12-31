@@ -32,7 +32,7 @@ I've been reading about three month follow ups. I am going to stop reading about
 
 What went well: we found the clock change bug before a customer did. We found it because I ran the {checklist|checklist} a second time out of spite. That's not a process, that's a mood.
 
-What went badly: the date was set before anyone knew what was in it. {Martin|martin} set it in January in a room with no testers. Two changes went in after the {freeze|freeze}, one of them at 6pm, both "tiny". The refund fix broke gift vouchers because nobody, including me, had a voucher in their {test data|testdata}. {Dev|dev-work} is a good developer and was asked to do three weeks of work in nine days, and what I wrote on his ticket was short, and I owe him a coffee.
+What went badly: the date was set before anyone knew what was in it. {Martin|martin} set it in January in a room with no testers. Two changes went in after the {freeze|freeze}, one of them at 6pm, both "tiny". The refund fix broke gift vouchers because nobody, including me, had a voucher in their {test data|testdata}. {Dev|dev-work} is a good developer and was asked to do three weeks of work in nine days, and what I wrote on his ticket was short, and I owe him a {~coffee|coffee}.
 
 What I'd change: freeze means freeze, and if something has to go in, the person who wants it says out loud what we are not going to test instead. Every money path gets a voucher, a refund, and a rebook in the data. The person who sets the date has to have asked {Farah|farah} first.
 
@@ -162,7 +162,7 @@ Pub. {Yusuf|yusuf} came!! Nobody had told me. {Farah|farah} said she didn't know
 ## l12 journal
 End of year, sat at the table with the window open a crack.
 
-I read January. January me is very tired and very funny about it and doesn't know anyone. I mean that literally: no {Anya|anya}, no {Jo|jo}, no {Yusuf|yusuf}. {Mr Okafor|okafor} is "next door". The whole plan for not being lonely was one person and one {flat|flat}, and when the {Bristol job|bristoljob} happened the plan was zero.
+I read January. January me is very tired and very funny about it and doesn't know anyone. I mean that literally: no {Anya|anya}, no {Jo|jo}, no {Yusuf|yusuf}. {Mr Okafor|okafor} is "next door". The whole plan for not being {~lonely|lonely} was one person and one {flat|flat}, and when the {Bristol job|bristoljob} happened the plan was zero.
 
 What I'd keep from the year. Say it in week one. Go through the held door. {Swimming|swimming} is not optional. When {Nani|nani} tells a story about a shoe, write it down that day.
 

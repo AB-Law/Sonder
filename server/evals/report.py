@@ -3,7 +3,7 @@
 from evals.scoring import Count, Score
 
 LEAST_RIGHT = 0.8
-LEAST_LINKS_FOUND = 0.6
+LEAST_RELATED_FOUND = 0.6
 INCOMPLETE = (
     "This set does not list every link and related pair, "
     "so the share right counts people and things only."
@@ -22,10 +22,10 @@ def right_share(score: Score) -> float:
     return total.found / suggested if suggested else 0.0
 
 
-def links_share(score: Score) -> float:
-    """Of the real links, how many were found."""
-    real = score.links.found + score.links.missed
-    return score.links.found / real if real else 0.0
+def related_share(score: Score) -> float:
+    """Of the notes that belong together, how many were connected."""
+    real = score.related.found + score.related.missed
+    return score.related.found / real if real else 0.0
 
 
 def targets(score: Score) -> tuple[tuple[str, bool], ...]:
@@ -34,13 +34,14 @@ def targets(score: Score) -> tuple[tuple[str, bool], ...]:
         f"At least 80% of suggestions right: {right_share(score):.0%}",
         right_share(score) >= LEAST_RIGHT,
     )
-    if not score.links.found + score.links.missed:
+    if not score.related.found + score.related.missed:
         return merges, right
-    links = (
-        f"At least 60% of real links found: {links_share(score):.0%}",
-        links_share(score) >= LEAST_LINKS_FOUND,
+    found = f"{related_share(score):.0%}" if score.related_scored else "not scored"
+    related = (
+        f"At least 60% of related notes found: {found}",
+        related_share(score) >= LEAST_RELATED_FOUND,
     )
-    return merges, right, links
+    return merges, right, related
 
 
 def passed(score: Score) -> bool:
@@ -52,7 +53,7 @@ def report(score: Score) -> str:
         [
             f"{'':<20}{'found':>7}{'missed':>8}{'wrong':>7}",
             _row("People and things", score.items),
-            _row("Links", score.links),
+            _row("Links inside notes", score.links),
             _row("Related notes", score.related),
             f"Links with the right kind: {score.right_kind} of {score.links.found}",
             *([] if score.complete else [INCOMPLETE]),

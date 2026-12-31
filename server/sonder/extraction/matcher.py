@@ -7,7 +7,12 @@ from sonder.accounts.service import AccountId
 from sonder.ai_gateway.service import AiGateway
 from sonder.database.service import Database
 from sonder.extraction.candidates import Candidate, Candidates, Place
-from sonder.extraction.comparing import Judgement, compare, paragraphs_read
+from sonder.extraction.comparing import (
+    MOST_COMPARED,
+    Judgement,
+    compare,
+    paragraphs_read,
+)
 from sonder.extraction.findings import Findings, FoundItem
 from sonder.extraction.match_answers import Verdict
 from sonder.extraction.matches import Matches
@@ -138,6 +143,9 @@ class NameMatcher:
             asked += await self._candidates.items(note.place, item, note.known)
         if not asked:
             return _Match(note_id=kept[0] if kept else None)
+        if len(asked) > MOST_COMPARED:
+            # Those that share only part of the name must not crowd out the rest.
+            asked = [c for c in asked if c.same_name] or asked
         found = (note.place.note_id, item.paragraph_id)
         # Read before the model is asked, so a reason is stamped with what it saw.
         read = paragraphs_read(found, asked)
@@ -153,15 +161,11 @@ class NameMatcher:
 def _decide(
     item: FoundItem, judged: list[tuple[Candidate, Judgement, Reason | None]]
 ) -> _Match:
-    """Sure means one, with the same name, that the model called the same.
-
-    Two such of one sort, notes or items, are both left to you.
-    """
+    """A note is linked only if the model called it the same. Two are left to you."""
     sure = [c for c, j, _ in judged if j.verdict is Verdict.SAME and c.same_name]
     notes = [c.note_id for c in sure if c.note_id]
-    items = [c.entity_id for c in sure if c.entity_id]
     note_id = notes[0] if len(notes) == 1 else None
-    entity_id = items[0] if len(items) == 1 else None
+    entity_id = _item_meant([(c, j) for c, j, _ in judged])
     taken = {note_id, entity_id} - {None}
     suggestions = tuple(
         NewSuggestion(
@@ -178,6 +182,22 @@ def _decide(
         and (c.note_id or c.entity_id) not in taken
     )
     return _Match(entity_id, note_id, suggestions)
+
+
+def _item_meant(judged: list[tuple[Candidate, Judgement]]) -> UUID | None:
+    """The one item of this name that the model called the same.
+
+    If it called none so, the only one that it did not rule out: a name comes
+    back far more often than two people share it.
+    """
+    named = [(c, j) for c, j in judged if c.same_name and c.entity_id]
+    sure = [c for c, j in named if j.verdict is Verdict.SAME]
+    if sure:
+        return sure[0].entity_id if len(sure) == 1 else None
+    left = [(c, j) for c, j in named if j.verdict is not Verdict.DIFFERENT]
+    if len(left) == 1 and left[0][1].asked:
+        return left[0][0].entity_id
+    return None
 
 
 def _mention(item: FoundItem, entity_id: UUID | None) -> NewMention:
