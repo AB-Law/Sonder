@@ -154,3 +154,39 @@ test("offline, it shows what was last read and says so", async () => {
   show("other@example.com");
   expect(await screen.findByText("Home did not load")).toBeDefined();
 });
+
+test("connections show both quotes, and none found hides them", async () => {
+  const note = (id: string, name: string) => ({
+    note_id: id,
+    name,
+    passage_id: LATER,
+    quote: `Words from ${name}`,
+  });
+  const found = {
+    connection_id: IDEA,
+    state: "suggested",
+    reason: "Both are about rivers.",
+    level: "local_only",
+    found_at: "2026-12-28T10:00:00Z",
+    notes: [note(IDEA, "Cities"), note(DRAFT, "Walks")],
+  };
+  const answers: Parameters<typeof fakeApi>[0] = {
+    "/home": { status: 200, body: FULL },
+    "/ai/local": { status: 200, body: { state: "running" } },
+    "/home/connections": { status: 200, body: { connections: [found] } },
+  };
+  fakeApi(answers);
+  show();
+  await screen.findByText("Both are about rivers.");
+  expect(screen.getByRole("link", { name: "Walks" })).toBeDefined();
+  fireEvent.click(
+    screen.getByRole("link", { name: "All connections on “Me”" }),
+  );
+  expect(window.location.hash).toBe("#library/me");
+  cleanup();
+
+  answers["/home/connections"] = { status: 200, body: { connections: [] } };
+  show();
+  await screen.findByRole("link", { name: "Chapter four" });
+  expect(screen.queryByText("Connections")).toBeNull();
+});

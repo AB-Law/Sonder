@@ -24,6 +24,8 @@ test("register, sign out and sign in again, by keyboard", async ({ page }) => {
   await expect(page.getByText("Unfinished ideas", { exact: true })).toHaveCount(
     0,
   );
+  // HOME-7: none found, so no section.
+  await expect(page.getByText("Connections", { exact: true })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Sign out" }).press("Enter");
   await expect(

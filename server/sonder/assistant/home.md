@@ -10,6 +10,10 @@ answers more of them. The routes are in
 [api/features/home.py](../api/features/home.py): `GET /home` and
 `GET /home/unfinished`. Without a saved time zone `GET /home` answers 409.
 
+`TopConnections` in
+[home_connections_service.py](home_connections_service.py) answers the
+connections, at `GET /home/connections?local_runs=true`.
+
 It reads notes through [recent_service.py](../notes/recent_service.py) and
 spaces through [membership_service.py](../spaces/membership_service.py).
 
@@ -22,6 +26,7 @@ spaces through [membership_service.py](../spaces/membership_service.py).
 - **Unfinished ideas**, newest first: Inbox thoughts captured 3 or more days ago,
   and drafts in a space not edited for 14 days. See
   [unfinished.py](unfinished.py).
+- **Connections:** the 3 newest from "Me" that are not rejected. Kept ones count.
 
 ## Decisions
 
@@ -32,6 +37,9 @@ spaces through [membership_service.py](../spaces/membership_service.py).
 - "Show more" uses a count to skip, not a cursor: the list is worked out whole
   each time, and is short.
 - Home lists your own notes from any world, and never links across them.
+- Home finds no connections and answers none. While AI on this computer is off it
+  shows no unanswered one from private notes, as "Me" does. The web app says
+  whether it is on, so this module asks no model server.
 
 ## Tests
 
@@ -39,3 +47,5 @@ spaces through [membership_service.py](../spaces/membership_service.py).
 HOME-3 and HOME-9 with two accounts.
 [test_home_speed.py](../../tests/assistant/test_home_speed.py) keeps `GET /home`
 under half a second with 5,000 notes.
+[test_home_connections.py](../../tests/assistant/test_home_connections.py)
+covers HOME-6.

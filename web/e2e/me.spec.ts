@@ -1,26 +1,7 @@
-import { execFileSync } from "node:child_process";
-
 import { expect, test, type Page } from "@playwright/test";
 
+import { connect } from "./connect";
 import { signIn } from "./signIn";
-
-/** There is no model here, so what one would find is stored directly. */
-function connect(note: string, other: string, reason: string) {
-  execFileSync(
-    "uv",
-    [
-      "run",
-      "--frozen",
-      "python",
-      "-m",
-      "tests.e2e_connections",
-      note,
-      other,
-      reason,
-    ],
-    { cwd: "../server" },
-  );
-}
 
 async function write(page: Page, line: string) {
   await page.goto("/");

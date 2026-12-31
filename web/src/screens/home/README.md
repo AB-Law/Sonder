@@ -8,6 +8,7 @@ The first screen after signing in, at `/`. It follows the
 
 - Today's journal page: its first line, and a link to open or start it.
 - Recent work and unfinished ideas. "Show more" reads the rest of the ideas.
+- The top three connections from "Me", with both quotes and a link there.
 - "New note" at the top and "Sign out" at the foot.
 
 ## Decisions
@@ -18,7 +19,8 @@ The first screen after signing in, at `/`. It follows the
   that says which day it is.
 - Without a connection it shows the page as last read, kept in memory only,
   because it holds journal writing.
-- Connections from "Me" are not on it yet (issue #271).
+- Connections are read on their own, after the page. Offline they are left out,
+  as in the design. A quote is named by its note, as on "Me".
 
 ## Tests
 

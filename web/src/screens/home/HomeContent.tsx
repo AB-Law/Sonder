@@ -2,6 +2,7 @@
 import type { HomePage } from "../../api/client";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import type { Loaded } from "../../shared/useLoad";
+import { ConnectionsSection } from "./ConnectionsSection";
 import { RecentSection } from "./RecentSection";
 import { TodaySection } from "./TodaySection";
 import { UnfinishedSection } from "./UnfinishedSection";
@@ -61,6 +62,7 @@ export function HomeContent({ state, timeZone, onRetry }: Props) {
     <div>
       <TodaySection today={state.value.today} />
       <Lists page={state.value} timeZone={timeZone} />
+      <ConnectionsSection />
     </div>
   );
 }
