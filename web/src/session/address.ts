@@ -12,6 +12,9 @@ export const FORGOTTEN_PASSWORD_ADDRESS = "#forgotten-password";
 export const FRONT_PAGE_ADDRESS = "#";
 export const PREFERENCES_ADDRESS = "#preferences";
 export const HOME_ADDRESS = "#";
+// An invitation link is this, then the code. What follows "#" is not sent to
+// the server with the page, so the code is in no server log.
+const INVITATION_ADDRESS = "#invitation=";
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener("hashchange", onChange);
@@ -25,8 +28,27 @@ function asksForAccount(): boolean {
   return (
     hash === REGISTER_ADDRESS ||
     hash === SIGN_IN_ADDRESS ||
-    hash === FORGOTTEN_PASSWORD_ADDRESS
+    hash === FORGOTTEN_PASSWORD_ADDRESS ||
+    hash.startsWith(INVITATION_ADDRESS)
   );
+}
+
+function asksToJoin(): boolean {
+  const { hash } = window.location;
+  return hash === REGISTER_ADDRESS || hash.startsWith(INVITATION_ADDRESS);
+}
+
+/** True when the visitor asked to create an account. */
+export function useJoinRequested(): boolean {
+  return useSyncExternalStore(subscribe, asksToJoin);
+}
+
+/** The code of the invitation link that was opened, or nothing. */
+export function invitationInAddress(): string {
+  const { hash } = window.location;
+  return hash.startsWith(INVITATION_ADDRESS)
+    ? hash.slice(INVITATION_ADDRESS.length)
+    : "";
 }
 
 /** True when the visitor asked for a form rather than the front page. */

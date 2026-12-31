@@ -103,3 +103,24 @@ test("the password can be shown and hidden", () => {
   fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
   expect(screen.getByLabelText("Password")).toHaveProperty("type", "password");
 });
+
+test("a hosted server takes the code from an invitation link", async () => {
+  window.history.replaceState(null, "", "#invitation=a-code");
+  const sent = fakeApi({ "/auth/register": { status: 403 } });
+  render(
+    <RegisterScreen invitationNeeded onSignedIn={vi.fn()} onSignIn={vi.fn()} />,
+  );
+
+  expect(screen.getByText(/can read what you store/)).toBeDefined();
+  expect(screen.getByLabelText("Invitation code")).toHaveProperty(
+    "value",
+    "a-code",
+  );
+  send();
+
+  expect((await screen.findByRole("alert")).textContent).toMatch(
+    /cannot be used/,
+  );
+  expect(sent[0]?.body).toContain('"invitation":"a-code"');
+  window.history.replaceState(null, "", "/");
+});

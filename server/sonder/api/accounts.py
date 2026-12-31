@@ -1,6 +1,6 @@
 """Endpoints to register, sign in, sign out and see who is signed in."""
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, ConfigDict
 
 from sonder.accounts.service import (
@@ -10,9 +10,11 @@ from sonder.accounts.service import (
     Accounts,
     Credentials,
     EmailTakenError,
+    InvitationError,
     NewAccount,
     PasswordLengthError,
     RegistrationClosedError,
+    TooManyAttemptsError,
     WrongCredentialsError,
 )
 from sonder.api.session import SessionCookie, Token, signed_in_account
@@ -24,6 +26,20 @@ class Registration(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     open: bool
+    # On a hosted server every sign-up needs one.
+    invitation_needed: bool
+
+
+def _address(request: Request) -> str:
+    """Where the request came from, to count wrong tries against."""
+    return request.client.host if request.client else "unknown"
+
+
+def _too_many() -> HTTPException:
+    return HTTPException(
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        "Too many wrong tries. Wait 15 minutes, then try again.",
+    )
 
 
 def accounts_router(accounts: Accounts, cookie: SessionCookie) -> APIRouter:
@@ -38,16 +54,32 @@ def _add_registration_routes(
 ) -> None:
     @router.get("/registration")
     async def registration() -> Registration:
-        return Registration(open=not await accounts.is_registered())
+        return Registration(
+            open=not await accounts.is_registered(),
+            invitation_needed=accounts.hosted,
+        )
 
     @router.post(
         "/register",
         status_code=status.HTTP_201_CREATED,
-        responses={status.HTTP_409_CONFLICT: {}},
+        responses={
+            status.HTTP_403_FORBIDDEN: {},
+            status.HTTP_409_CONFLICT: {},
+            status.HTTP_429_TOO_MANY_REQUESTS: {},
+        },
     )
-    async def register(new: NewAccount, response: Response) -> Account:
+    async def register(
+        new: NewAccount, request: Request, response: Response
+    ) -> Account:
         try:
-            signed_in = await accounts.register(new)
+            signed_in = await accounts.register(new, _address(request))
+        except InvitationError:
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN,
+                "That invitation cannot be used. It may be used up or expired.",
+            ) from None
+        except TooManyAttemptsError:
+            raise _too_many() from None
         except RegistrationClosedError:
             raise HTTPException(
                 status.HTTP_409_CONFLICT, "This copy already has an account."
@@ -69,10 +101,20 @@ def _add_registration_routes(
 def _add_sign_in_routes(
     router: APIRouter, accounts: Accounts, cookie: SessionCookie
 ) -> None:
-    @router.post("/sign-in", responses={status.HTTP_401_UNAUTHORIZED: {}})
-    async def sign_in(credentials: Credentials, response: Response) -> Account:
+    @router.post(
+        "/sign-in",
+        responses={
+            status.HTTP_401_UNAUTHORIZED: {},
+            status.HTTP_429_TOO_MANY_REQUESTS: {},
+        },
+    )
+    async def sign_in(
+        credentials: Credentials, request: Request, response: Response
+    ) -> Account:
         try:
-            signed_in = await accounts.sign_in(credentials)
+            signed_in = await accounts.sign_in(credentials, _address(request))
+        except TooManyAttemptsError:
+            raise _too_many() from None
         except WrongCredentialsError:
             raise HTTPException(
                 status.HTTP_401_UNAUTHORIZED, "Wrong email or password."

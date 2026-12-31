@@ -15,6 +15,9 @@ Each command says which account it acts on. With several accounts
   `docker compose run --rm api python -m sonder.cli.reset_password`.
   Without it, in `server/`:
   `uv run python -m sonder.cli.reset_password`.
+- `python -m sonder.cli.invite` in [invite.py](invite.py) makes a single-use
+  invitation to a hosted server. It lasts 7 days, or `--days <number>` up to 30.
+  It acts on no account. Run it the same two ways as `reset_password`.
 - `python -m sonder.cli.import_json <file.zip>` in
   [import_json.py](import_json.py) loads a JSON export into an empty account. See
   [how to run it](../library/export.md#load-it-again).

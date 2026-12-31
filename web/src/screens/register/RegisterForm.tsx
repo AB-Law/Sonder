@@ -8,7 +8,11 @@ interface Props {
   registration: ReturnType<typeof useRegistration>;
 }
 
-const NOTICES = {
+const NOTICES: Partial<Record<Props["registration"]["status"], string>> = {
+  "not-invited":
+    "That invitation cannot be used. It may be used up or expired. Ask for a new one.",
+  "too-many": "Too many wrong tries. Wait 15 minutes, then try again.",
+  taken: "That email already has an account. Sign in instead.",
   invalid: "The account was not created. Check each box, then try again.",
   unreachable:
     "Sonder is not answering, so the account was not created. Check that it is running, then try again.",
@@ -17,13 +21,22 @@ const NOTICES = {
 export function RegisterForm({ registration }: Props) {
   const { values, problems, status, submit, change } = registration;
   const creating = status === "creating";
+  const notice = NOTICES[status];
 
   return (
     <>
-      {(status === "invalid" || status === "unreachable") && (
-        <Notice>{NOTICES[status]}</Notice>
-      )}
+      {notice !== undefined && <Notice>{notice}</Notice>}
       <form noValidate onSubmit={submit} className="grid gap-4.5">
+        {registration.invitationNeeded && (
+          <Field
+            label="Invitation code"
+            name="invitation"
+            autoComplete="off"
+            value={values.invitation ?? ""}
+            onChange={change("invitation")}
+            problem={problems.invitation}
+          />
+        )}
         <Field
           label="Name"
           name="name"

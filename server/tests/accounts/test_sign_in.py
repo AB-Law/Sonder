@@ -20,11 +20,17 @@ def sign_in(client: TestClient, email: str, password: str) -> tuple[int, object]
 
 
 def test_acct_5_register_sign_out_and_sign_in_again(client: TestClient) -> None:
-    assert client.get("/auth/registration").json() == {"open": True}
+    assert client.get("/auth/registration").json() == {
+        "open": True,
+        "invitation_needed": False,
+    }
     registered = client.post("/auth/register", json=REGISTRATION)
     assert (registered.status_code, registered.json()) == (201, ACCOUNT)
     assert client.get("/auth/me").json() == ACCOUNT
-    assert client.get("/auth/registration").json() == {"open": False}
+    assert client.get("/auth/registration").json() == {
+        "open": False,
+        "invitation_needed": False,
+    }
 
     assert client.post("/auth/sign-out").status_code == 204
     assert client.get("/auth/me").status_code == 401

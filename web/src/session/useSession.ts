@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { Account } from "../api/client";
 import { clearAddress, goToSignIn } from "./address";
-import { openSession, type Opening } from "./accountApi";
+import { isInvitationNeeded, openSession, type Opening } from "./accountApi";
 
 /** How often the app is asked again while it does not answer. */
 const ASK_AGAIN_MS = 3000;
@@ -48,7 +48,12 @@ export function useSession(): SessionControls {
     },
     showSignIn: () => {
       goToSignIn();
-      setSession({ kind: "sign-in" });
+      setSession({ kind: "sign-in", invitationNeeded: false });
+      void isInvitationNeeded().then((invitationNeeded) => {
+        setSession((now) =>
+          now.kind === "sign-in" ? { ...now, invitationNeeded } : now,
+        );
+      });
     },
   };
 }

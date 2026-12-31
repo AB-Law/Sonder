@@ -16,7 +16,8 @@ and `Imports` classes, and their data and errors, defined in [schemas.py](schema
 | `Exports.write(owner, format, target)` | [Everything, as a zip](export.md) |
 | `Imports.load(owner, zip)` | [Loads a JSON export](export.md#load-it-again) into an empty Sonder |
 
-Importing a folder of Markdown is not built yet.
+Importing a folder of Markdown is not built yet. Reading one file is:
+[reading Markdown](markdown_reading.md).
 
 ## The files
 

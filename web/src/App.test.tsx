@@ -84,3 +84,22 @@ test("a failed sign-out says you are still signed in", async () => {
 
   expect(await screen.findByText(/still signed in/)).toBeDefined();
 });
+
+test("on a hosted server with accounts, sign-in leads to an invitation", async () => {
+  window.history.replaceState(null, "", "#sign-in");
+  fakeApi({
+    "/auth/me": SIGNED_OUT,
+    "/auth/registration": {
+      status: 200,
+      body: { open: false, invitation_needed: true },
+    },
+  });
+  render(<App />);
+
+  fireEvent.click(
+    await screen.findByRole("link", { name: "I have an invitation" }),
+  );
+
+  expect(await heading("Create your account")).toBeDefined();
+  expect(screen.getByLabelText("Invitation code")).toBeDefined();
+});

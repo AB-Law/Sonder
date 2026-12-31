@@ -14,9 +14,9 @@ every query was already limited to one owner.
 A copy without the setting still allows exactly one account, so 0003 stands for
 those.
 
-Sign-up in hosted mode is not yet limited to invited people. Do not put a hosted
-server where others can reach it until invitations (#309) and the security
-check (#315) are done.
+Sign-up in hosted mode needs a single-use invitation, made on the server with
+`python -m sonder.cli.invite`. Do not put a hosted server where others can reach
+it until the security check (#315) is done.
 
 The licence's rule against hosting is the owner's to change, and this record
 does not change it.
