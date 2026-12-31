@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     # How long the hosted server's copies away from it are kept. The same name
     # is read by hosting/offsite.sh.
     backup_days: int = Field(default=30, ge=1)
+    # Where the privacy page sends questions, such as an email address.
+    contact: str = ""
     # Turn on when the app is served over https. Some browsers drop a secure
     # cookie on a plain http address, even on this computer.
     secure_cookie: bool = False

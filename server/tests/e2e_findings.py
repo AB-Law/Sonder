@@ -13,7 +13,6 @@ from uuid import UUID
 
 from pydantic import PostgresDsn
 
-from sonder.accounts.service import AccountId
 from sonder.database.service import Database, sqlalchemy_url
 from sonder.graph.service import (
     Findings,
@@ -26,6 +25,7 @@ from sonder.graph.service import (
 from sonder.notes.service import Notes
 from sonder.settings import Settings
 from tests.e2e_api import DATABASE
+from tests.e2e_owner import only_owner
 
 # A spec that must not meet another's note of this name gives its own.
 PERSON = os.environ.get("E2E_PERSON", "Ada Okafor")
@@ -38,7 +38,7 @@ async def main(note_id: UUID, target_id: UUID, asked_id: UUID | None) -> None:
     plain = url.set(drivername="postgresql").render_as_string(hide_password=False)
     database = Database(PostgresDsn(plain))
     # A copy of Sonder has one account.
-    owner = AccountId(1)
+    owner = await only_owner(database)
     note = await Notes(database).latest(owner, note_id)
     said = next(p for p in note.paragraphs if PERSON in p.text)
     person = NewMention(

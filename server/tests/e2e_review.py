@@ -11,7 +11,6 @@ from uuid import UUID
 
 from pydantic import PostgresDsn
 
-from sonder.accounts.service import AccountId
 from sonder.database.service import Database, sqlalchemy_url
 from sonder.graph.reason_service import stamp
 from sonder.graph.service import (
@@ -24,6 +23,7 @@ from sonder.graph.service import (
 from sonder.notes.service import Notes
 from sonder.settings import Settings
 from tests.e2e_api import DATABASE
+from tests.e2e_owner import only_owner
 
 REASON = "Both are about the same walk."
 
@@ -32,7 +32,7 @@ async def _store(
     database: Database, note_id: UUID, name: str, item: UUID | None
 ) -> None:
     # A copy of Sonder has one account.
-    owner = AccountId(1)
+    owner = await only_owner(database)
     note = await Notes(database).latest(owner, note_id)
     said = next(p for p in note.paragraphs if name in p.text)
     mention = NewMention(
@@ -64,7 +64,9 @@ async def main(name: str, full: UUID, short: UUID) -> None:
     )
     database = Database(PostgresDsn(url.render_as_string(hide_password=False)))
     await _store(database, full, f"{name} Lane", None)
-    (mention,) = (await Findings(database).of_note(AccountId(1), full)).mentions
+    (mention,) = (
+        await Findings(database).of_note(await only_owner(database), full)
+    ).mentions
     await _store(database, short, name, mention.entity_id)
     await database.close()
 

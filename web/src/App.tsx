@@ -4,6 +4,7 @@ import { Shell } from "./menu/Shell";
 import { Capture } from "./screens/capture/Capture";
 import { FrontPageScreen } from "./screens/front-page/FrontPageScreen";
 import { OpeningScreen } from "./screens/opening/OpeningScreen";
+import { PrivacyScreen } from "./screens/privacy/PrivacyScreen";
 import { RegisterScreen } from "./screens/register/RegisterScreen";
 import { ForgottenPasswordScreen } from "./screens/sign-in/ForgottenPasswordScreen";
 import { SignInScreen } from "./screens/sign-in/SignInScreen";
@@ -11,6 +12,7 @@ import {
   useAccountRequested,
   useJoinRequested,
   usePasswordHelpRequested,
+  usePrivacyRequested,
 } from "./session/address";
 import { useSession } from "./session/useSession";
 
@@ -51,6 +53,12 @@ function Visitor(props: VisitorProps) {
 /** Picks the screen for who is at the browser. */
 export function App() {
   const { session, retry, signedIn, showSignIn } = useSession();
+  const privacyRequested = usePrivacyRequested();
+
+  // Read before signing up, so it does not wait to learn who is here.
+  if (privacyRequested) {
+    return <PrivacyScreen />;
+  }
 
   switch (session.kind) {
     case "loading":

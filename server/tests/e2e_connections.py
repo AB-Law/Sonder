@@ -17,6 +17,7 @@ from sonder.graph.connection_service import Connections, NewConnection, Side
 from sonder.notes.service import Notes
 from sonder.settings import Settings
 from tests.e2e_api import DATABASE
+from tests.e2e_owner import only_owner
 
 
 async def _side(database: Database, owner: AccountId, note_id: UUID) -> Side:
@@ -31,7 +32,7 @@ async def main(note_id: UUID, other_id: UUID, reason: str) -> None:
     )
     database = Database(PostgresDsn(url.render_as_string(hide_password=False)))
     # A copy of Sonder has one account.
-    owner = AccountId(1)
+    owner = await only_owner(database)
     new = NewConnection(
         one=await _side(database, owner, note_id),
         other=await _side(database, owner, other_id),
