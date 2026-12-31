@@ -47,6 +47,8 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 routes are private.
 [test_notes.py](../../tests/api/test_notes.py) covers the note routes, including
 SAVE-3, stale saves and a second account.
+[test_shutdown.py](../../tests/api/test_shutdown.py) covers closing the database
+when shutting down fails.
 
 ## Where to look next
 
