@@ -6,6 +6,8 @@ import type { Version } from "../api/client";
 
 export interface DayEditorProps {
   noteId: string;
+  /** The page's date in words, with its year. */
+  day: string;
   versionId: string;
   content: Version["content"];
   /** Where "Saved" shows, in the screen's header. */

@@ -40,7 +40,7 @@ function Editable(props: DayEditorProps) {
       {createPortal(<DayAbout noteId={props.noteId} />, props.aboutSlot)}
       {createPortal(
         <NoteDetails
-          journal
+          journal={props.day}
           noteId={props.noteId}
           stored
           open={details}

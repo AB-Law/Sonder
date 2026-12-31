@@ -80,3 +80,13 @@ export function title(day: string, today: string): string {
   });
   return `${weekdayName}, ${date}`;
 }
+
+/** "Sunday, 27 December 2026", for where the day must not be mistaken. */
+export function fullTitle(day: string): string {
+  return format(day, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}

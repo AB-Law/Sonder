@@ -2,7 +2,7 @@ import { Suspense, useState, type ComponentType } from "react";
 
 import type { DayEditorProps } from "../../shared/dayEditor";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
-import { title, todayIn } from "../../shared/dates";
+import { fullTitle, title, todayIn } from "../../shared/dates";
 import { DayBody } from "./DayBody";
 import { DayHeader } from "./DayHeader";
 import { useDay, type DayState } from "./useDay";
@@ -71,6 +71,7 @@ function Page(props: PageProps) {
       <Editor
         key={note.version.id}
         noteId={note.version.note_id}
+        day={fullTitle(day)}
         versionId={note.version.id}
         content={note.version.content}
         statusSlot={statusSlot}
