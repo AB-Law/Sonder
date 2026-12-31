@@ -14,7 +14,9 @@ export function GraphKey({
 }) {
   const types = [
     ...new Set(
-      graph.notes.filter((note) => !note.group).map((note) => note.type),
+      graph.notes
+        .filter((note) => !note.group && !note.found)
+        .map((note) => note.type),
     ),
   ];
   return (
@@ -26,6 +28,12 @@ export function GraphKey({
         <i className="graph-line graph-line-ai" aria-hidden="true" />
         <AiMark /> AI’s link
       </span>
+      {graph.notes.some((note) => note.found) && (
+        <span>
+          <i className="found-mark found-key" aria-hidden="true" /> Found by AI,
+          no note
+        </span>
+      )}
       {types.map((type) => (
         <span key={type ?? ""}>
           <TypeMark mark={marks.get(type ?? "") ?? NO_TYPE} />{" "}

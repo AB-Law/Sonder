@@ -17,6 +17,8 @@ export type Search<F extends Found = Found> = (
 
 interface Asked<F extends Found> {
   graph: Graph;
+  /** The graph as read, which may say where to start. */
+  read: Graph;
   /** Looks among the notes that are not drawn. */
   search: Search<F>;
   /** Holds the buttons of the drawing or the list. */
@@ -25,7 +27,11 @@ interface Asked<F extends Found> {
 }
 
 /** Focuses a note's button, now or once the page that draws it is read. */
-function useMoveTo(graph: Graph, body: RefObject<HTMLElement | null>) {
+function useMoveTo(
+  graph: Graph,
+  read: Graph,
+  body: RefObject<HTMLElement | null>,
+) {
   // Found on a page that is not drawn yet.
   const wanted = useRef<string | null>(null);
   const [moving] = useState(() => ({
@@ -49,15 +55,16 @@ function useMoveTo(graph: Graph, body: RefObject<HTMLElement | null>) {
 
   // A graph may say where to start, as after a group is opened or closed.
   useEffect(() => {
-    if (graph.focus) {
-      moving.to(graph.focus);
+    if (read.focus) {
+      moving.to(read.focus);
     }
-  }, [graph, moving]);
+  }, [read, moving]);
   return moving;
 }
 
 export function useFind<F extends Found>({
   graph,
+  read,
   search,
   body,
   onPage,
@@ -65,7 +72,7 @@ export function useFind<F extends Found>({
   const [said, setSaid] = useState("");
   // Enter again with the same words goes on to the next match.
   const last = useRef({ words: "", at: -1 });
-  const move = useMoveTo(graph, body);
+  const move = useMoveTo(graph, read, body);
   // Only the newest search may move the graph.
   const asking = useRef(0);
 

@@ -13,6 +13,9 @@ The drawing and the list of notes and links, after the
   ([PickedPanel.tsx](PickedPanel.tsx) with [usePicked.ts](usePicked.ts)). A
   screen gives it the notes, links and its own search.
 - [useFind.ts](useFind.ts): search by name. A match on another page opens it.
+- [useFinds.ts](useFinds.ts) with [finds.ts](finds.ts): "Show what AI found",
+  from [POST /graph/finds](../../../../server/sonder/graph/finds.md), with
+  [found.css](found.css).
 - [useAsked.ts](useAsked.ts): pages and filters. [reading.ts](reading.ts): the
   types, tags and links every graph reads.
 - [GraphBoard.tsx](GraphBoard.tsx): the drawing. [drawing.ts](drawing.ts) draws
@@ -39,6 +42,9 @@ The drawing and the list of notes and links, after the
 
 ## Decisions
 
+- "Show what AI found" is off whenever a graph opens. Finds are dashed hollow
+  marks with "AI", joined to their notes by "mentioned in". They are drawn
+  after the notes, up to 500 dots, and a type, tag or "Mine" filter hides them.
 - Changing a filter goes back to the first page. The graph last read stays up
   while the next one is read, so the focus is not lost.
 - Search only moves; it never hides. Enter again goes to the next match.

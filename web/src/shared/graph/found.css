@@ -1,0 +1,26 @@
+/* What AI found with no note: empty inside, dashed edge, slanted name. */
+.found-mark {
+  border: 2px dashed var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-page);
+  color: var(--color-accent);
+}
+
+/* Beats the letters' own filled look. */
+.type-mark.found-mark {
+  background: var(--color-page);
+  color: var(--color-accent);
+}
+
+.found-key {
+  width: 18px;
+  height: 18px;
+}
+
+.graph-dot[data-found="true"] .graph-name {
+  font-style: italic;
+}
+
+.graph-layer[data-far="true"] .graph-dot[data-found="true"] .ai-mark {
+  display: none;
+}
