@@ -13,7 +13,7 @@ from pydantic import PostgresDsn
 from sonder.database.service import sqlalchemy_url
 from sonder.settings import Settings
 from sonder.worker.app import run_worker
-from tests.e2e_api import DATABASE
+from tests.e2e_api import DATABASE, FILES
 from tests.extraction.builders import AT_ONCE
 from tests.journeys.pretend_models import (
     PretendCompanies,
@@ -22,13 +22,13 @@ from tests.journeys.pretend_models import (
 )
 
 
-async def read_what_was_saved(files: Path) -> None:
+async def read_what_was_saved(keys: Path) -> None:
     server = sqlalchemy_url(Settings().database_url)
     url = server.set(drivername="postgresql", database=DATABASE)
     settings = Settings(
         database_url=PostgresDsn(url.render_as_string(hide_password=False)),
-        files_dir=files,
-        secret_file=files / "ai-keys.key",
+        files_dir=FILES,
+        secret_file=keys / "ai-keys.key",
     )
     connection = one_connection(PretendOllama(), PretendCompanies())
     await run_worker(settings, wait=False, timing=AT_ONCE, transport=connection)

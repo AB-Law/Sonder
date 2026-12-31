@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     # What one account can keep on a hosted server, in MB: notes, pictures and
     # waiting imports.
     storage_limit_mb: int = Field(default=2048, ge=1)
+    # Where the privacy page sends questions, such as an email address.
+    contact: str = ""
     # Turn on when the app is served over https. Some browsers drop a secure
     # cookie on a plain http address, even on this computer.
     secure_cookie: bool = False

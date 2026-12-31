@@ -1,4 +1,5 @@
 import {
+  IMPORT_ADDRESS,
   LIBRARY_ADDRESS,
   ME_ADDRESS,
   TYPES_ADDRESS,
@@ -6,6 +7,7 @@ import {
 } from "../../shared/libraryAddress";
 import { openHome } from "../../shared/noteAddress";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
+import { ImportTab } from "./import/ImportTab";
 import { MeTab } from "./me/MeTab";
 import { NotesTab } from "./NotesTab";
 import { BUTTON, CHOSEN } from "../../shared/controlStyles";
@@ -15,11 +17,15 @@ const TABS = [
   ["me", "Me", ME_ADDRESS],
   ["notes", "Notes", LIBRARY_ADDRESS],
   ["types", "Types", TYPES_ADDRESS],
+  ["import", "Import", IMPORT_ADDRESS],
 ] as const;
 
 function Tab({ place }: { place: LibraryPlace }) {
   if (place.tab === "me") {
     return <MeTab />;
+  }
+  if (place.tab === "import") {
+    return <ImportTab />;
   }
   return place.tab === "types" ? (
     <TypesTab />
