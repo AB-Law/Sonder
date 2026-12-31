@@ -21,6 +21,9 @@ interface Props {
   choices: Choices;
   /** Enter in the search box. */
   onFind: (words: string) => void;
+  /** "Show what AI found". */
+  showFound: boolean;
+  onShowFound: (show: boolean) => void;
 }
 
 function Find({ onFind }: Pick<Props, "onFind">) {
@@ -181,6 +184,17 @@ export function GraphBar(props: Props) {
         >
           Filters{narrowed > 0 && ` (${String(narrowed)})`}
         </button>
+        <label className="graph-found">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={props.showFound}
+            onChange={(event) => {
+              props.onShowFound(event.target.checked);
+            }}
+          />
+          Show what AI found
+        </label>
         <Views {...props} />
       </div>
       {open && <Panel {...props} />}
