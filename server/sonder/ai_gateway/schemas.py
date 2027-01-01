@@ -14,6 +14,8 @@ from pydantic import (
     WithJsonSchema,
 )
 
+from sonder.ai_gateway.runs_on import RunsOn
+
 # A short name for the job, such as "find_people". Its shape keeps note text
 # from being passed in, or recorded, under this name.
 TaskName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z_]{0,49}$")]
@@ -116,8 +118,9 @@ class AiSettings(Frozen):
     company: Company
     model: str
     keys: tuple[SavedKey, ...]
-    # The models that can be chosen: those with a price.
     models: tuple[ModelChoice, ...]
+    runs_on: RunsOn
+    can_choose_where: bool = True
 
 
 class Spending(Frozen):

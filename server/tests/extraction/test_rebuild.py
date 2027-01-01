@@ -9,7 +9,13 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy import text
 
-from sonder.ai_gateway.service import AccountModels, CloudSettings, Company, KeyVault
+from sonder.ai_gateway.service import (
+    AccountModels,
+    CloudSettings,
+    Company,
+    KeyVault,
+    RunsOn,
+)
 from sonder.extraction.rebuild_service import (
     Choice,
     NotReadyError,
@@ -339,6 +345,7 @@ def test_the_cost_is_shown_and_the_limit_pauses_it(tell: Tell) -> None:
         await cloud.save_key(
             OWNER, Company.ANTHROPIC, SecretStr(KEYS[Company.ANTHROPIC])
         )
+        await cloud.set_runs_on(OWNER, RunsOn.CLOUD)
         await cloud.set_cap(OWNER, 0)
 
         options = await RebuildEstimates(copy.database, copy.accounts).options(OWNER)
