@@ -17,6 +17,7 @@ from sonder.api.errors import invalid_request
 from sonder.api.features import add_feature_routes
 from sonder.api.health import health_router
 from sonder.api.limits import BodyLimit, limit_use, storage_full
+from sonder.api.nosniff import NoSniff
 from sonder.api.preferences import preferences_router
 from sonder.api.privacy_contact import privacy_contact_router
 from sonder.api.rate_limit import RateLimit
@@ -67,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(StorageFullError, storage_full)
     if settings.hosted:
         app.add_middleware(BodyLimit)
+    app.add_middleware(NoSniff)
     app.include_router(health_router(database))
     cookie = SessionCookie(secure=settings.secure_cookie)
     app.include_router(accounts_router(accounts, cookie))

@@ -23,9 +23,19 @@ By reading the code and with tests, on a computer with made-up data.
 The browser tests were run once against the built app behind nginx with these
 headers, and the policy blocked nothing.
 
+## Scanned with ZAP
+
+ZAP 2.17.1 was run on 1 January 2027 against a copy with made-up notes, safe
+scans first and then attacking ones, over plain http and without Caddy. It
+reported no SQL injection or cross-site scripting. It found an old nginx, the
+nginx version being told, and an error when a rebuild was cancelled as it
+started, all since fixed. The policy still allows inline styles, which the
+editor and graph need. The fixed copy has not been scanned again.
+
 ## Not checked
 
-- No scanner, such as ZAP, has been run against the running app.
+- ZAP did not get a file past the upload checks, reach anything that needs an
+  AI model, or try sign-out or account deletion.
 - Nothing on a real server: HTTPS, the certificate, which ports are open, and
   whether the visitor's address arrives through Caddy.
 - The Docker images were not built or scanned here.

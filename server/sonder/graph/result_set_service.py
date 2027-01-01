@@ -61,6 +61,18 @@ class ResultSets:
             )
             return found.one()
 
+    async def hold(self, session: AsyncSession, owner: AccountId, set_id: UUID) -> bool:
+        """Keeps the new set from being thrown away until the transaction ends.
+
+        False if it is already gone.
+        """
+        found = await session.scalar(
+            select(ResultSetRow.id)
+            .where(ResultSetRow.owner_id == owner, ResultSetRow.id == set_id)
+            .with_for_update(read=True, key_share=True)
+        )
+        return found is not None
+
     async def discard(self, owner: AccountId, set_id: UUID) -> None:
         """Throw the new set away. The current one is not touched.
 
