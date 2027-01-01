@@ -1,10 +1,18 @@
 /** Today's journal page: its date, its first line, and the way to it. */
+import type { ReactNode } from "react";
+
 import type { Today } from "../../api/client";
 import { title } from "../../shared/dates";
 import { PRIMARY } from "../../shared/primaryStyle";
 import { followInApp } from "./RowLink";
 
-export function TodaySection({ today }: { today: Today }) {
+interface Props {
+  today: Today;
+  /** What else can be started, beside the day's own button. */
+  children: ReactNode;
+}
+
+export function TodaySection({ today, children }: Props) {
   return (
     <section
       aria-labelledby="today-title"
@@ -18,15 +26,18 @@ export function TodaySection({ today }: { today: Today }) {
           {today.written ? today.first_line : "Nothing written today yet."}
         </p>
       </div>
-      <a
-        href="/today"
-        className={`${PRIMARY} inline-flex items-center justify-center max-[720px]:w-full`}
-        onClick={(event) => {
-          followInApp(event, "/today");
-        }}
-      >
-        {today.written ? "Open today’s page" : "Start today’s page"}
-      </a>
+      <div className="flex flex-wrap gap-3 max-[720px]:w-full">
+        {children}
+        <a
+          href="/today"
+          className={`${PRIMARY} inline-flex items-center justify-center max-[720px]:flex-1`}
+          onClick={(event) => {
+            followInApp(event, "/today");
+          }}
+        >
+          {today.written ? "Open today’s page" : "Start today’s page"}
+        </a>
+      </div>
     </section>
   );
 }

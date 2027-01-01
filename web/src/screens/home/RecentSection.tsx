@@ -33,6 +33,9 @@ export function RecentSection({ recent, calendar }: Props) {
                 }
                 name={recentName(work, calendar)}
               />
+              {work.preview && (
+                <p className="line-clamp-1 text-quiet">{work.preview}</p>
+              )}
             </div>
             <p className="text-[13px] text-quiet">
               {recentLine(work, calendar)}

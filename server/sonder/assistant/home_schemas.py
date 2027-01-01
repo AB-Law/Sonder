@@ -21,6 +21,8 @@ class Today(Frozen):
 class RecentWork(Frozen):
     note_id: UUID
     name: str
+    # A line of its writing. A journal page is named by its day, so this is its first.
+    preview: str
     type_name: str | None
     space_name: str | None
     # The day it is the journal page of. Empty for any other note.

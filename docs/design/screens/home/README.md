@@ -28,5 +28,8 @@ Run `python3 -m http.server 4173` in `docs/design`, open
 - **Connections:** the top three from "Me", with the AI mark and both quotes.
   Keep and Reject stay on "Me".
 - **Empty sections are hidden,** not shown empty.
-- **Kept from the start screen:** "New note" at the top, "Sign out" at the foot.
+- **Wide screens:** two columns. Recent work, with a line of each, is on the
+  left. The Inbox, unfinished ideas and connections are on the right.
+- **One gold button:** today's page. "New note" is beside it, plain. "Sign out"
+  is at the foot of Settings. The pictures here are from before this.
 - **Menu:** "Home" first; on a phone, first under More.

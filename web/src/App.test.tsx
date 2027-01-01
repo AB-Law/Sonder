@@ -66,6 +66,7 @@ test("signing out leads to the sign-in screen", async () => {
     "/auth/me": { status: 200, body: ACCOUNT },
     "/auth/sign-out": { status: 204 },
   });
+  window.history.replaceState(null, "", "#preferences");
   render(<App />);
 
   fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
@@ -78,6 +79,7 @@ test("a failed sign-out says you are still signed in", async () => {
     "/auth/me": { status: 200, body: ACCOUNT },
     "/auth/sign-out": "down",
   });
+  window.history.replaceState(null, "", "#preferences");
   render(<App />);
 
   fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));

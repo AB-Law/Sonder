@@ -54,9 +54,7 @@ const FULL = {
 };
 
 function show(email = "sam@example.com") {
-  render(
-    <HomeScreen email={email} timeZone="UTC" ready onSignedOut={vi.fn()} />,
-  );
+  render(<HomeScreen email={email} timeZone="UTC" ready />);
 }
 
 function answer(body: unknown) {

@@ -5,7 +5,7 @@ import {
   TYPES_ADDRESS,
   type LibraryPlace,
 } from "../../shared/libraryAddress";
-import { openHome } from "../../shared/noteAddress";
+import { WIDE_PAGE } from "../../shared/pageStyle";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { ImportTab } from "./import/ImportTab";
 import { MeTab } from "./me/MeTab";
@@ -38,15 +38,11 @@ export function LibraryScreen({ place }: { place: LibraryPlace }) {
   useDocumentTitle("Library · Sonder");
 
   return (
-    <main className="arrive mx-auto grid max-w-170 content-start gap-5 px-5 py-9">
-      <button
-        type="button"
-        className="min-h-11 cursor-pointer justify-self-start text-accent underline"
-        onClick={openHome}
+    <main className={`${WIDE_PAGE} relative`}>
+      <nav
+        aria-label="Library"
+        className="flex gap-1 lg:absolute lg:top-9 lg:right-10"
       >
-        Back to Sonder
-      </button>
-      <nav aria-label="Library" className="flex gap-1">
         {TABS.map(([tab, name, address]) => (
           <a
             key={tab}
@@ -58,7 +54,14 @@ export function LibraryScreen({ place }: { place: LibraryPlace }) {
           </a>
         ))}
       </nav>
-      <Tab place={place} />
+      {place.tab === "notes" ? (
+        <Tab place={place} />
+      ) : (
+        // These read better as one column, so they keep to a narrower one.
+        <div className="grid w-full max-w-170 content-start gap-5">
+          <Tab place={place} />
+        </div>
+      )}
     </main>
   );
 }
