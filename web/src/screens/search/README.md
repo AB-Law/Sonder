@@ -1,12 +1,14 @@
 # Search screen
 
-Finds notes by words and by meaning, at `#search`. Ctrl K (Command K on a Mac) opens it
-from any signed-in screen. It follows the
+Finds notes by words and by meaning. Ctrl K (Command K on a Mac), or "Search"
+in the menu, opens a box over the screen you are on. All results, with filters,
+are on a screen at `#search`. It follows the
 [search design](../../../../docs/design/screens/search/search.html) and
 the [search by meaning design](../../../../docs/design/screens/ai/meaning.html).
 
 ## The files
 
+- [SearchBox.tsx](SearchBox.tsx): the box over a screen.
 - [SearchScreen.tsx](SearchScreen.tsx): the box and what is under it.
 - [useSearch.ts](useSearch.ts): searches when typing pauses, or on Enter.
 - [FilterBar.tsx](FilterBar.tsx) and [filters.ts](filters.ts): type and date.
@@ -29,6 +31,10 @@ The shortcut and the address are in
 
 ## Decisions
 
+- The box shows the first six results and has no filters. It fills a phone's
+  screen.
+- What is typed in the box is forgotten when it closes, unless it is taken to
+  the search screen.
 - The date filter, and the date a result shows, are of the note's last edit.
 - A result names the note's spaces, then its type, then the date. One with
   neither shows the date alone.
@@ -42,6 +48,7 @@ The shortcut and the address are in
 
 ## Tests
 
+[SearchBox.test.tsx](SearchBox.test.tsx) covers the box,
 [SearchScreen.test.tsx](SearchScreen.test.tsx) covers start, loading, empty and
 error states, both labels, meaning search being off, filters and opening a
 result,

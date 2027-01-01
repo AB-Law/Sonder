@@ -8,19 +8,26 @@ import { findNotes } from "./searchApi";
 /** How long typing has to stop before searching. */
 const PAUSE_MS = 250;
 
-export function useSearch() {
-  const [asked, setAsked] = useState<Asked>(remembered);
+/**
+ * `start` is what the box holds at first, and `keep` is told what it holds, so
+ * that Back can show it again. The box over a screen keeps nothing.
+ */
+export function useSearch(
+  start: () => Asked = remembered,
+  keep: (asked: Asked) => void = remember,
+) {
+  const [asked, setAsked] = useState<Asked>(start);
   const [sent, setSent] = useState(asked);
 
   useEffect(() => {
-    remember(asked);
+    keep(asked);
     const timer = setTimeout(() => {
       setSent(asked);
     }, PAUSE_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [asked]);
+  }, [asked, keep]);
 
   const load = useCallback(async () => {
     const words = sent.words.trim();

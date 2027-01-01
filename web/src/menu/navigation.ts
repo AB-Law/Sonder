@@ -2,7 +2,8 @@
 import { useSyncExternalStore, type MouseEvent } from "react";
 
 import { goTo, onAddressChange } from "../shared/noteAddress";
-import { placeOf, type PlaceId } from "./places";
+import { showSearch } from "../shared/searchAddress";
+import { placeOf, SEARCH, type PlaceId } from "./places";
 
 function currentPlace(): PlaceId | null {
   return placeOf(window.location.pathname, window.location.hash);
@@ -28,6 +29,11 @@ export function follow(event: MouseEvent, address: string): void {
     return;
   }
   event.preventDefault();
+  // Search opens over the screen. Its own address is for all of the results.
+  if (address === SEARCH.address) {
+    showSearch();
+    return;
+  }
   const { pathname, hash } = window.location;
   if (`${pathname}${hash}` !== address) {
     goTo(address, null);
