@@ -32,7 +32,7 @@ export function NotesTab({ chosen }: { chosen: Chosen }) {
       {state.kind !== "ready" ? (
         <Waiting state={state.kind} what="the Library" onRetry={retry} />
       ) : (
-        <>
+        <div className="grid content-start gap-x-10 gap-y-5 lg:grid-cols-[230px_minmax(0,1fr)]">
           <Filters
             choices={state.value}
             chosen={chosen}
@@ -40,8 +40,10 @@ export function NotesTab({ chosen }: { chosen: Chosen }) {
               setAdding(true);
             }}
           />
-          <NoteListing key={notesAddress(chosen)} chosen={chosen} />
-        </>
+          <div className="grid min-w-0 content-start gap-5">
+            <NoteListing key={notesAddress(chosen)} chosen={chosen} />
+          </div>
+        </div>
       )}
       {adding && (
         <NameDialog

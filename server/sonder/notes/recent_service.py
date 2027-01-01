@@ -10,13 +10,13 @@ from sqlalchemy import exists, func, select, true
 
 from sonder.accounts.service import AccountId, Accounts
 from sonder.database.service import Database
-from sonder.notes import daily_repository
+from sonder.notes import daily_repository, list_repository
 from sonder.notes.daily_schemas import NoTimeZoneError
 from sonder.notes.daily_tables import DailyPageRow
 from sonder.notes.inbox_tables import InboxNoteRow
 from sonder.notes.journal_day import day_in
 from sonder.notes.last_edit import last_edit
-from sonder.notes.references import first_words
+from sonder.notes.references import as_name
 from sonder.notes.schemas import Frozen
 from sonder.notes.tables import ObjectRow, PassageRow
 from sonder.notes.type_tables import NoteTypeRow
@@ -25,6 +25,8 @@ from sonder.notes.type_tables import NoteTypeRow
 class RecentNote(Frozen):
     note_id: UUID
     name: str
+    # The paragraph with words after the first. Empty if there is none.
+    preview: str
     type_name: str | None
     # The day it is the journal page of. Empty for any other note.
     journal_day: date | None
@@ -91,14 +93,22 @@ class RecentNotes:
         )
         async with self._database.transaction() as session:
             rows = (await session.execute(query)).all()
-            names = await first_words(session, owner, [row[0] for row in rows])
+            ids = [row[0] for row in rows]
+            lines = await list_repository.first_lines(session, owner, ids)
+        words = {note_id: _first_two(lines.get(note_id, [])) for note_id in ids}
         return tuple(
             RecentNote(
                 note_id=note_id,
-                name=names.get(note_id, ""),
+                name=words[note_id][0],
+                preview=words[note_id][1],
                 type_name=type_name,
                 journal_day=day,
                 edited_at=edited_at,
             )
             for note_id, type_name, day, edited_at in rows
         )
+
+
+def _first_two(lines: list[str]) -> tuple[str, str]:
+    first, second = [*(as_name(line) for line in lines), "", ""][:2]
+    return first, second

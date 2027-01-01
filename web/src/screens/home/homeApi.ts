@@ -2,8 +2,10 @@
 import {
   homeMoreUnfinished,
   homeReadHome,
+  inboxWaiting,
   type HomePage,
   type UnfinishedIdea,
+  type WaitingThought,
 } from "../../api/client";
 import { savesDone } from "../../shared/pendingSaves";
 
@@ -44,4 +46,10 @@ export async function restOfUnfinished(
     more = data.more && data.ideas.length > 0;
   }
   return rest;
+}
+
+/** What is in the Inbox, newest first. Null when it could not be read. */
+export async function readWaiting(): Promise<WaitingThought[] | null> {
+  await savesDone();
+  return (await inboxWaiting()).data ?? null;
 }

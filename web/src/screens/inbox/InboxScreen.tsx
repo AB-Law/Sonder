@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-import { openHome } from "../../shared/noteAddress";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import type { Loaded } from "../../shared/useLoad";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
@@ -138,13 +137,6 @@ export function InboxScreen() {
       ref={main}
       className="arrive mx-auto grid max-w-170 content-start gap-5 px-5 py-9"
     >
-      <button
-        type="button"
-        className="min-h-11 cursor-pointer justify-self-start text-accent underline"
-        onClick={openHome}
-      >
-        Back to Sonder
-      </button>
       <Listing state={state} onRetry={retry} onSort={open} />
       <p role="status" className="text-sm text-quiet">
         {moved}

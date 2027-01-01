@@ -1,13 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 
 import type { Account } from "./api/client";
-import { AiSettingsScreen } from "./screens/ai-settings/AiSettingsScreen";
-import { RebuildScreen } from "./screens/ai-settings/rebuild/RebuildScreen";
+import { useSettingsPlace } from "./settingsPlace";
 import { AssistantScreen } from "./screens/assistant/AssistantScreen";
 import { BackToAnswer } from "./screens/assistant/BackToAnswer";
 import { clearConversation } from "./screens/assistant/conversation";
 import { InboxScreen } from "./screens/inbox/InboxScreen";
-import { useAiSettingsRequested } from "./shared/aiSettingsAddress";
 import { useAssistantRequested } from "./shared/assistantAddress";
 import { useConflictAddress } from "./shared/conflictAddress";
 import {
@@ -16,16 +14,13 @@ import {
 } from "./shared/exploreAddress";
 import { useHistoryAddress } from "./shared/historyAddress";
 import { useInboxRequested } from "./shared/inboxAddress";
-import { useRebuildRequested } from "./shared/rebuildAddress";
 import { ReviewScreen } from "./screens/review/ReviewScreen";
 import { useReviewRequested } from "./shared/reviewAddress";
 // The daily page is styled like a note before the editor has arrived.
 import "./screens/note/note.css";
 import { OpeningScreen } from "./screens/opening/OpeningScreen";
-import { PreferencesScreen } from "./screens/preferences/PreferencesScreen";
 import { HomeScreen } from "./screens/home/HomeScreen";
 import { TodayScreen } from "./screens/today/TodayScreen";
-import { usePreferencesRequested } from "./session/address";
 import { computerTimeZone } from "./session/preferencesApi";
 import {
   usePreferences,
@@ -100,6 +95,8 @@ interface Preferred {
   state: PreferencesState;
 }
 
+type Signed = Pick<Props, "account"> & Preferred;
+
 /**
  * The daily page waits for the preferences, because the first time they save
  * the time zone that says which day it is.
@@ -130,26 +127,25 @@ function NotePast({ email }: { email: string }) {
   ) : null;
 }
 
-function Start({ account, onSignedOut, state }: Props & Preferred) {
+function Start({ account, state }: Signed) {
   const saved = state.kind === "ready" ? state.preferences.time_zone : null;
   return (
     <HomeScreen
       email={account.email}
       timeZone={saved ?? computerTimeZone()}
       ready={state.kind !== "loading"}
-      onSignedOut={onSignedOut}
     />
   );
 }
 
 /** A note, what it was before, or Home. */
-function Writing({ account, onSignedOut, state }: Props & Preferred) {
+function Writing({ account, state }: Signed) {
   const note = useNoteAddress();
   const history = useHistoryAddress();
   const conflict = useConflictAddress();
 
   if (!note && !history && !conflict) {
-    return <Start account={account} onSignedOut={onSignedOut} state={state} />;
+    return <Start account={account} state={state} />;
   }
   return (
     <Suspense fallback={<OpeningScreen />}>
@@ -224,20 +220,6 @@ function useSpacesOrExplorePlace() {
   return spaces ?? graph;
 }
 
-/** A screen of Settings, or null anywhere else. */
-function useSettingsPlace(preferences: ReturnType<typeof usePreferences>) {
-  const general = usePreferencesRequested();
-  const ai = useAiSettingsRequested();
-  const rebuild = useRebuildRequested();
-  if (rebuild) {
-    return <RebuildScreen />;
-  }
-  if (general) {
-    return <PreferencesScreen controls={preferences} />;
-  }
-  return ai ? <AiSettingsScreen /> : null;
-}
-
 /** The conversation is one account's: signing out clears it. */
 function useForgetConversation() {
   useEffect(() => clearConversation, []);
@@ -268,7 +250,7 @@ export function Member({ account, onSignedOut }: Props) {
   useUnsent(account.email);
   useForgetConversation();
   const preferences = usePreferences();
-  const settings = useSettingsPlace(preferences);
+  const settings = useSettingsPlace(preferences, onSignedOut);
   const day = useDayAddress();
   const library = useLibraryPlace();
   const asking = useAskingPlace();
@@ -296,5 +278,5 @@ export function Member({ account, onSignedOut }: Props) {
   if (library) {
     return <LibraryScreen place={library} />;
   }
-  return <Writing account={account} onSignedOut={onSignedOut} state={state} />;
+  return <Writing account={account} state={state} />;
 }

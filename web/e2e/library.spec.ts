@@ -21,7 +21,7 @@ test("a book with fields is tagged and found in a collection", async ({
     page.getByRole("list", { name: "Fields of Book" }),
   ).toContainText("Author");
 
-  await page.getByRole("button", { name: "Back to Sonder" }).press("Enter");
+  await page.getByRole("link", { name: "Home" }).press("Enter");
   await page.getByRole("button", { name: "New note" }).press("Enter");
   const text = page.getByRole("textbox", { name: "Note text" });
   await expect(text).toBeFocused();
@@ -37,7 +37,6 @@ test("a book with fields is tagged and found in a collection", async ({
   await expect(
     page.getByRole("button", { name: "Remove label water" }),
   ).toBeVisible();
-
   // A wide screen opens the note with Details already showing.
   const details = page.getByRole("complementary", { name: "Details" });
   await details.getByLabel("Type").selectOption("Book");
@@ -53,9 +52,12 @@ test("a book with fields is tagged and found in a collection", async ({
   const notes = page.getByRole("list", { name: "Notes" });
   await expect(notes).toContainText("Book · #water");
   await page.getByRole("button", { name: "All notes" }).press("Enter");
-  await page.getByLabel("Order").selectOption("Title A to Z");
+  await page.getByRole("button", { name: "Title A to Z" }).press("Enter");
   await page.getByLabel("Label").selectOption("#water");
-  await page.getByLabel("Type").selectOption("Book");
+  await page
+    .getByRole("group", { name: "Type" })
+    .getByText("Book")
+    .press("Enter");
   await expect(notes.getByRole("listitem")).toHaveCount(1);
   await page.getByRole("link", { name: "The Hidden Thames" }).press("Enter");
   await expect(text).toContainText("The Hidden Thames");

@@ -111,7 +111,8 @@ test("signing out goes back to the computer's theme", async () => {
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
-  fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  window.location.hash = "#preferences";
+  fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
 
   await screen.findByRole("heading", { name: "Welcome back" });
   expect(document.documentElement.dataset.theme).toBeUndefined();

@@ -24,6 +24,9 @@ and [types design](../../../../docs/design/screens/library/types.html).
 
 ## Decisions
 
+- On a wide screen the filters are a column beside the notes. Labels stay in a
+  list that opens, because there can be very many. The other tabs keep to one
+  narrow column.
 - The list is read 50 notes at a time, with "Show more notes" for the next ones.
   The keyboard moves to the first of them.
 - The filters narrow each other, inside the chosen collection too. Journal pages

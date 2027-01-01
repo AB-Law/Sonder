@@ -65,6 +65,7 @@ class Home:
             RecentWork(
                 note_id=note.note_id,
                 name=note.name,
+                preview=note.name if note.journal_day else note.preview,
                 type_name=note.type_name,
                 space_name=spaces.get(note.note_id),
                 journal_day=note.journal_day,
