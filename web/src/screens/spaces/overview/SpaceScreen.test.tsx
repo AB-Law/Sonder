@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 
+import { keepUntilSaved } from "../../../shared/pendingSaves";
 import { fakeApi } from "../../../test/fakeApi";
 import { SpaceScreen } from "./SpaceScreen";
 
@@ -83,6 +84,23 @@ test("lists each block's notes, and says when a block is empty", async () => {
   expect(await screen.findByRole("link", { name: "Maya" })).toBeTruthy();
   expect(screen.getByText("No place yet.")).toBeTruthy();
   expect(headings()).toEqual(["Characters", "Places"]);
+});
+
+test("waits for text still being saved before it reads the notes", async () => {
+  fakeApi(answers([PEOPLE, PLACES]));
+  let saved: () => void = vi.fn();
+  keepUntilSaved(
+    new Promise((resolve) => {
+      saved = () => {
+        resolve();
+      };
+    }),
+  );
+  render(<SpaceScreen id={ID} />);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(screen.queryByRole("link", { name: "Maya" })).toBeNull();
+  saved();
+  expect(await screen.findByRole("link", { name: "Maya" })).toBeTruthy();
 });
 
 test("a space with no blocks says so, and one can be added", async () => {

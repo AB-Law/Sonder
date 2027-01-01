@@ -10,6 +10,7 @@ import {
   type SpaceNote,
   type TimelineEvent,
 } from "../../../api/client";
+import { savesDone } from "../../../shared/pendingSaves";
 
 export interface Timeline {
   space: Space;
@@ -22,6 +23,7 @@ export interface Timeline {
 export async function readTimeline(
   id: string,
 ): Promise<Timeline | "missing" | null> {
+  await savesDone();
   const path = { space_id: id };
   const [space, events, notes] = await Promise.all([
     spacesOne({ path }),

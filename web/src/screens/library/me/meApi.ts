@@ -8,6 +8,7 @@ import {
   type ConnectionChoice,
   type Source,
 } from "../../../api/client";
+import { savesDone } from "../../../shared/pendingSaves";
 
 export type { Connection, ConnectionChoice, Source };
 
@@ -38,6 +39,7 @@ async function readRunning(): Promise<Running | null> {
 }
 
 export async function readMe(): Promise<Me | null> {
+  await savesDone();
   const [{ data }, running] = await Promise.all([
     connectionsListConnections(),
     readRunning(),

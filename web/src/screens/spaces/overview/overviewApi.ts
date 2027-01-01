@@ -7,6 +7,7 @@ import {
   type OverviewBlock,
   type Space,
 } from "../../../api/client";
+import { savesDone } from "../../../shared/pendingSaves";
 import { allTypes } from "../../../shared/typeApi";
 
 export interface Overview {
@@ -20,6 +21,7 @@ export interface Overview {
 export async function readOverview(
   id: string,
 ): Promise<Overview | "missing" | null> {
+  await savesDone();
   const path = { space_id: id };
   const [space, blocks, types] = await Promise.all([
     spacesOne({ path }),

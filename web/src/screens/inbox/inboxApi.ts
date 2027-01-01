@@ -6,10 +6,12 @@ import {
   type WaitingThought,
 } from "../../api/client";
 import { groupNamed } from "../../shared/groupApi";
+import { savesDone } from "../../shared/pendingSaves";
 
 export type Thought = WaitingThought;
 
 export async function waitingThoughts(): Promise<Thought[] | null> {
+  await savesDone();
   return (await inboxWaiting()).data ?? null;
 }
 

@@ -16,10 +16,12 @@ import {
   type Review,
   type Waiting,
 } from "../../api/client";
+import { savesDone } from "../../shared/pendingSaves";
 
 export type { CanMerge, Decided, Review, Waiting };
 
 export async function readReview(): Promise<Review | null> {
+  await savesDone();
   return (await reviewRead()).data ?? null;
 }
 
