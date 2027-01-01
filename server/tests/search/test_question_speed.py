@@ -17,7 +17,7 @@ from tests.accounts_in_database import OWNER
 from tests.extraction.builders import Setup
 from tests.extraction.conftest import Work, run, two_accounts
 
-pytestmark = pytest.mark.integration
+pytestmark = [pytest.mark.integration, pytest.mark.speed]
 __all__ = ["run", "two_accounts"]
 
 NOTES = 5_000

@@ -13,7 +13,7 @@ from sonder.settings import Settings
 from tests.graph.test_near_speed import filled
 from tests.two_accounts import MINE, signed_in, two_signed_in_accounts
 
-pytestmark = pytest.mark.integration
+pytestmark = [pytest.mark.integration, pytest.mark.speed]
 
 
 @pytest.fixture(scope="module")
