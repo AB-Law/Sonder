@@ -3,7 +3,7 @@
 from datetime import date
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -65,6 +65,19 @@ async def first_lines(
         .order_by(DailyPageRow.day, PassageRow.position)
     )
     return tuple((day, line) for day, line in rows)
+
+
+async def blank_pages(session: AsyncSession, owner: AccountId) -> frozenset[UUID]:
+    """The pages with no words."""
+    words = exists().where(
+        PassageRow.object_id == DailyPageRow.note_id,
+        PassageRow.position.is_not(None),
+        PassageRow.text.regexp_match(r"\S"),
+    )
+    found = await session.scalars(
+        select(DailyPageRow.note_id).where(DailyPageRow.owner_id == owner, ~words)
+    )
+    return frozenset(found)
 
 
 async def journal_notes(

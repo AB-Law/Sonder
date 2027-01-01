@@ -52,8 +52,12 @@ function groupDot(group: Cluster, steps: number): GraphNote {
   };
 }
 
-function counted(from: string, to: string, count: number): CountLink {
-  return { id: `${from} ${to}`, from, to, count };
+function counted(
+  from: string,
+  to: string,
+  { count, ai_only: aiOnly }: { count: number; ai_only: boolean },
+): CountLink {
+  return { id: `${from} ${to}`, from, to, count, aiOnly };
 }
 
 /** The open group's notes on the inside, the closed groups around them. */
@@ -62,7 +66,7 @@ function graphOf(groups: Clusters, opened: OpenCluster | null): Graph {
   const drawn = new Set<string>(closed.map((group) => group.id));
   const between = groups.links
     .filter((l) => drawn.has(l.from_group_id) && drawn.has(l.to_group_id))
-    .map((l) => counted(l.from_group_id, l.to_group_id, l.count));
+    .map((l) => counted(l.from_group_id, l.to_group_id, l));
   const notes = (opened?.notes ?? []).map((note) => ({
     id: note.id,
     name: note.name,
@@ -71,7 +75,7 @@ function graphOf(groups: Clusters, opened: OpenCluster | null): Graph {
   }));
   const outward = (opened?.outward ?? [])
     .filter((l) => drawn.has(l.group_id))
-    .map((l) => counted(l.note_id, l.group_id, l.count));
+    .map((l) => counted(l.note_id, l.group_id, l));
   return {
     notes: [
       ...notes,

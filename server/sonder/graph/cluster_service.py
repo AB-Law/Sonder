@@ -33,7 +33,7 @@ from sonder.graph.cluster_schemas import (
 from sonder.graph.drawn_links import read_links
 from sonder.graph.filters import GraphFilter, links_by, wanted_notes
 from sonder.graph.near_walk import Edge, Key
-from sonder.notes.card_service import note_cards, world_keys
+from sonder.notes.card_service import blank_page_keys, note_cards, world_keys
 from sonder.notes.match_service import notes_named
 from sonder.notes.service import NoteReferences
 
@@ -156,9 +156,12 @@ class ClusterGraphs:
         async with self._database.transaction() as session:
             edges = await near_repository.accepted_edges(session, owner)
             worlds = await world_keys(session, owner)
+            blank = await blank_page_keys(session, owner)
             wanted = await wanted_notes(session, owner, filters)
         spaces = {str(world): name for world, name in separate.items()}
-        notes = Notes(worlds, spaces)
+        # A day you only opened is not a note yet.
+        blank -= {end for edge in edges for end in (edge.from_id, edge.to_id)}
+        notes = Notes({k: v for k, v in worlds.items() if k not in blank}, spaces)
         followed = links_by(within_worlds(edges, notes), filters)
         groups = grouped(notes, followed, wanted, linked_only=filters.by is not None)
         return _Grouping(followed, groups, spaces)
@@ -190,12 +193,21 @@ def _cluster(
 def _between(page: Sequence[Group], edges: list[Edge]) -> tuple[ClusterLink, ...]:
     group_of = {note: group.id for group in page for note in group.notes}
     counts: Counter[tuple[Key, Key]] = Counter()
+    yours: set[tuple[Key, Key]] = set()
     for edge in edges:
         a, b = group_of.get(edge.from_id), group_of.get(edge.to_id)
         if a is not None and b is not None and a != b:
-            counts[min(a, b), max(a, b)] += 1
+            pair = min(a, b), max(a, b)
+            counts[pair] += 1
+            if edge.yours:
+                yours.add(pair)
     return tuple(
-        ClusterLink(from_group_id=_public(a), to_group_id=_public(b), count=count)
+        ClusterLink(
+            from_group_id=_public(a),
+            to_group_id=_public(b),
+            count=count,
+            ai_only=(a, b) not in yours,
+        )
         for (a, b), count in sorted(counts.items())
     )
 
@@ -210,11 +222,19 @@ def _outward(
         for note in group.notes
     }
     counts: Counter[tuple[Key, Key]] = Counter()
+    yours: set[tuple[Key, Key]] = set()
     for edge in grouping.edges:
         for note, end in ((edge.from_id, edge.to_id), (edge.to_id, edge.from_id)):
             if note in shown and end in other:
                 counts[note, other[end]] += 1
+                if edge.yours:
+                    yours.add((note, other[end]))
     return tuple(
-        OutwardLinks(note_id=UUID(note), group_id=_public(group), count=count)
+        OutwardLinks(
+            note_id=UUID(note),
+            group_id=_public(group),
+            count=count,
+            ai_only=(note, group) not in yours,
+        )
         for (note, group), count in sorted(counts.items())
     )

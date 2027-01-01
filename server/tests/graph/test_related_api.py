@@ -95,6 +95,9 @@ def test_related_notes_have_a_reason_and_both_quotes(
     assert back["note_id"] == str(here.id)
     # They are listed as related, and not under "Linked here" as well.
     assert client.get(f"/notes/{there.id}/backlinks").json() == []
+    # The map draws every link, so it asks for these too.
+    asked = client.get(f"/notes/{there.id}/backlinks", params={"related": True})
+    assert [each["link"]["from_note_id"] for each in asked.json()] == [str(here.id)]
 
 
 def test_not_related_is_kept_until_it_is_undone(

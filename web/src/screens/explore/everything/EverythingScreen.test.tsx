@@ -28,7 +28,14 @@ function groups(more: Record<string, unknown> = {}) {
         group("s1", "Harbour", 5, "separate"),
         group("unlinked", null, 7, "unlinked"),
       ],
-      links: [{ from_group_id: "a1", to_group_id: "unlinked", count: 3 }],
+      links: [
+        {
+          from_group_id: "a1",
+          to_group_id: "unlinked",
+          count: 3,
+          ai_only: false,
+        },
+      ],
       total: 3,
       notes_total: 14,
       next: null,
@@ -57,7 +64,9 @@ const opened = {
         passage_text: null,
       },
     ],
-    outward: [{ note_id: "n2", group_id: "unlinked", count: 1 }],
+    outward: [
+      { note_id: "n2", group_id: "unlinked", count: 1, ai_only: false },
+    ],
     next: null,
   },
 };

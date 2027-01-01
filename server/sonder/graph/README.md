@@ -23,7 +23,7 @@ in [found.md](found.md).
 | --- | --- |
 | `create(owner, NewLink)` | Stores a link you made |
 | `outgoing(owner, note_id)` | A note's links, with each target's name |
-| `backlinks(owner, note_id)` | What links to a note: paragraph, journal or not, last edit |
+| `backlinks(owner, note_id, related=False)` | What links to a note: paragraph, journal or not, last edit. Related notes only if asked for |
 | `rename(owner, link_id, kind)` | Changes what the link says |
 | `remove(owner, link_id)` | Deletes the link, not the notes. [AI links](found.md) |
 | `forget_note(session, owner, note_id)` | For deletion: all the graph holds of it |
