@@ -25,7 +25,9 @@ which the API asks [spaces](../spaces/graph_members_service.py) for.
    which only "based on" does, groups nothing and is not counted or drawn.
 3. No answer has more than 500 notes or groups: 100 groups, or 400 notes of an
    open group, so that the open group and the closed ones fit in one drawing.
-4. Rejected links, deleted notes and another account's notes are not there.
+4. Rejected links, deleted notes and another account's notes are not there,
+   nor is a journal page with no words and no links.
+5. A counted line says if every link in it is AI's, and is then drawn as AI's.
 
 ## Decisions
 

@@ -33,6 +33,8 @@ class ClusterLink(Frozen):
     from_group_id: GroupId
     to_group_id: GroupId
     count: int
+    # None of the counted links is one you made.
+    ai_only: bool
 
 
 class Clusters(Frozen):
@@ -57,6 +59,8 @@ class OutwardLinks(Frozen):
     note_id: UUID
     group_id: GroupId
     count: int
+    # None of the counted links is one you made.
+    ai_only: bool
 
 
 class OpenCluster(Frozen):

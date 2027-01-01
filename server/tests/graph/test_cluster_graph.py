@@ -101,12 +101,34 @@ def test_links_between_groups_are_counted(me: TestClient) -> None:
     graph = everything(me)
 
     assert [group.count for group in graph.groups] == [4, 4]
-    assert [link.count for link in graph.links] == [1]
+    assert [(link.count, link.ai_only) for link in graph.links] == [(1, False)]
     first = next(g for g in graph.groups if (g.name or "").startswith("Left"))
     inside = opened(me, first.id)
     assert len(inside.notes) == 4
     assert len(inside.links) == 6
     assert [(one.note_id, one.count) for one in inside.outward] == [(UUID(left[0]), 1)]
+
+
+def test_a_count_of_only_ai_links_says_so(me: TestClient, settings: Settings) -> None:
+    left = [written(me, f"Left river {number}") for number in range(4)]
+    right = [written(me, f"Right river {number}") for number in range(4)]
+    for group in (left, right):
+        for place, note in enumerate(group):
+            for other in group[place + 1 :]:
+                linked(me, note, other)
+    relate(settings, left[0], right[0])
+
+    graph = everything(me)
+
+    assert [(link.count, link.ai_only) for link in graph.links] == [(1, True)]
+    first = next(g for g in graph.groups if (g.name or "").startswith("Left"))
+    assert [one.ai_only for one in opened(me, first.id).outward] == [True]
+
+
+def test_a_day_only_opened_is_not_a_note(me: TestClient) -> None:
+    assert me.put("/daily-pages/2027-01-01").is_success
+
+    assert everything(me).groups == ()
 
 
 def test_another_account_sees_none_of_it(me: TestClient, them: TestClient) -> None:

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.notes import list_repository
+from sonder.notes.daily_repository import blank_pages
 from sonder.notes.kind_service import INBOX, JOURNAL, note_kinds
 from sonder.notes.references import first_words
 from sonder.notes.schemas import Frozen
@@ -32,6 +33,11 @@ async def world_keys(session: AsyncSession, owner: AccountId) -> dict[str, str]:
         )
     )
     return {note_id: world_id for note_id, world_id in rows}
+
+
+async def blank_page_keys(session: AsyncSession, owner: AccountId) -> set[str]:
+    """The journal pages with no words, IDs as text."""
+    return {str(note_id) for note_id in await blank_pages(session, owner)}
 
 
 async def note_cards(

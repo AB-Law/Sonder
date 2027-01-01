@@ -36,7 +36,8 @@ takes that back and restores the link with its reason. The endpoints are in
 - If the text later names the other note, the link becomes an ordinary AI link.
   Renaming one makes it yours, and drops the reason.
 - They are not among a note's backlinks: the
-  [panel](../../../web/src/screens/note/related.md) lists them on their own.
+  [panel](../../../web/src/screens/note/related.md) lists them on their own. The
+  [map](../../../web/src/screens/note/map/README.md) asks for them too.
 
 ## Tests
 

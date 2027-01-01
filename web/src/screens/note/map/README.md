@@ -45,8 +45,8 @@ beside the text in Split, at `#split`.
 - The same note is not added twice with the same words.
 - A deleted note keeps its box and link, so the link can be removed. The backend
   does not take a place for it.
-- Related notes that link to this one are not drawn: the backlinks leave them
-  to the [Related panel](../related.md).
+- Related notes that link to this one are drawn too, so the map and Explore
+  agree. The [Related panel](../related.md) says why.
 
 ## Tests
 

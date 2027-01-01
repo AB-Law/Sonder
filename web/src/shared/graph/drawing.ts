@@ -21,7 +21,7 @@ export interface Colours {
 
 function classesOf(link: GraphLink): string {
   if (isCount(link)) {
-    return "counted";
+    return isAi(link) ? "counted by-ai" : "counted";
   }
   if (isMention(link)) {
     return "by-ai mention";

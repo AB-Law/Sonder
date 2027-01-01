@@ -37,6 +37,8 @@ export interface CountLink {
   from: string;
   to: string;
   count: number;
+  /** None of the counted links is one you made. */
+  aiOnly: boolean;
 }
 
 /** Joins a find to a note that mentions it. */
@@ -67,7 +69,10 @@ export function countWords({ count }: CountLink): string {
 }
 
 export function isAi(link: GraphLink): boolean {
-  return isMention(link) || (!isCount(link) && link.origin === "ai");
+  if (isCount(link)) {
+    return link.aiOnly;
+  }
+  return isMention(link) || link.origin === "ai";
 }
 
 /** The words on a link's line. */
