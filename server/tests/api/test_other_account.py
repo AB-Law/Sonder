@@ -105,6 +105,8 @@ def ids_of(settings: Settings, owner: int) -> Ids:
             "tag_id": first("note_group", owner_id=owner, kind="tag"),
             "collection_id": first("note_group", owner_id=owner, kind="collection"),
             "space_id": space,
+            "file_id": first("attached_file", owner_id=owner),
+            "file_note_id": first("attached_file", "note_id", owner_id=owner),
         }
         for name, table in (
             ("image_id", "image"),
@@ -128,6 +130,8 @@ def send(client: TestClient, ids: Ids, route: tuple[str, str]) -> tuple[Response
     method, path = route
     if path.startswith("/inbox/"):
         ids = dict(ids, note_id=ids["inbox_note_id"])
+    if path.endswith("/files"):
+        ids = dict(ids, note_id=ids["file_note_id"])
     call = calls(ids)[route]
     group = ids["tag_id" if "/tags" in path else "collection_id"]
     names = dict(ids, group_id=group, day="2026-12-01", company="anthropic")
@@ -190,6 +194,7 @@ def one_of_theirs(mine: Ids, theirs: Ids, route: tuple[str, str]) -> Iterator[Id
         in_path = f"{{{name}}}" in route[1] or (
             "{group_id}" in route[1] and name in ("tag_id", "collection_id")
         )
+        in_path |= name == "file_note_id" and route[1].endswith("/files")
         if in_path or value in sent:
             yield mixed
 
