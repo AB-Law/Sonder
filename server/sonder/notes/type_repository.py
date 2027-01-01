@@ -59,6 +59,49 @@ async def lock_type(session: AsyncSession, owner: AccountId, type_id: UUID) -> b
     return found is not None
 
 
+async def lock_types(session: AsyncSession, owner: AccountId) -> set[UUID]:
+    """The owner's types. None of them can be deleted until the caller is done."""
+    rows = await session.scalars(
+        select(NoteTypeRow.id)
+        .where(NoteTypeRow.owner_id == owner)
+        .with_for_update(read=True)
+    )
+    return set(rows)
+
+
+async def rename_type(
+    session: AsyncSession, owner: AccountId, type_id: UUID, name: str
+) -> None:
+    """The caller must have locked the type and know the name is free."""
+    await session.execute(
+        update(NoteTypeRow)
+        .where(NoteTypeRow.id == type_id, NoteTypeRow.owner_id == owner)
+        .values(name=name)
+    )
+
+
+async def remove_type(session: AsyncSession, owner: AccountId, type_id: UUID) -> None:
+    """The type, its fields and what notes held in them. The notes stay.
+
+    The caller must have locked the type.
+    """
+    await session.execute(
+        update(ObjectRow)
+        .where(ObjectRow.owner_id == owner, ObjectRow.type_id == type_id)
+        .values(type_id=None)
+    )
+    fields = select(FieldRow.id).where(FieldRow.type_id == type_id)
+    await session.execute(
+        delete(FieldValueRow).where(FieldValueRow.field_id.in_(fields))
+    )
+    await session.execute(delete(FieldRow).where(FieldRow.type_id == type_id))
+    await session.execute(
+        delete(NoteTypeRow).where(
+            NoteTypeRow.id == type_id, NoteTypeRow.owner_id == owner
+        )
+    )
+
+
 async def all_types(session: AsyncSession, owner: AccountId) -> list[NoteType]:
     rows = await session.scalars(
         select(NoteTypeRow)

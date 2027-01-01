@@ -6,12 +6,12 @@ import { signIn } from "./signIn";
 async function makeBookType(page: Page) {
   await page.getByRole("link", { name: "Types" }).press("Enter");
   await page.getByRole("button", { name: "New type" }).press("Enter");
-  await page.getByLabel("Name").fill("Book");
+  await page.getByLabel("Name", { exact: true }).fill("Book");
   await page.keyboard.press("Enter");
   await page
     .getByRole("button", { name: "Add a field to Book" })
     .press("Enter");
-  await page.getByLabel("Name").fill("Author");
+  await page.getByLabel("Name", { exact: true }).fill("Author");
   await page.keyboard.press("Enter");
   await expect(
     page.getByRole("list", { name: "Fields of Book" }),
@@ -67,4 +67,25 @@ test("a book with fields is tagged and found by its topic", async ({
   await expect(notes.getByRole("listitem")).toHaveCount(1);
   await page.getByRole("link", { name: "The Hidden Thames" }).press("Enter");
   await expect(text).toContainText("The Hidden Thames");
+});
+
+test("a type is renamed and deleted by keyboard", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/#library/types");
+  const name = `Film ${String(Date.now())}`;
+  await page.getByRole("button", { name: "New type" }).press("Enter");
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.keyboard.press("Enter");
+
+  await page.getByRole("button", { name: `Rename ${name}` }).press("Enter");
+  await page.getByLabel("Name", { exact: true }).fill(`${name} seen`);
+  await page.keyboard.press("Enter");
+  await page
+    .getByRole("button", { name: `Delete ${name} seen` })
+    .press("Enter");
+  await page.getByRole("button", { name: "Delete type" }).press("Enter");
+
+  await expect(page.getByRole("heading", { name: `${name} seen` })).toHaveCount(
+    0,
+  );
 });

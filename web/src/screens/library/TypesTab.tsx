@@ -4,73 +4,54 @@ import type { FieldDefinition, NoteType } from "../../api/client";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { allTypes } from "../../shared/typeApi";
 import { useLoad } from "../../shared/useLoad";
-import { FieldDialog } from "./FieldDialog";
-import { NameDialog } from "./NameDialog";
+import { OpenForm, type Changes, type Form } from "./TypeForms";
 import { TypeSection } from "./TypeSection";
-import { addField, createType, type Made } from "./typesApi";
+import {
+  addField,
+  createType,
+  deleteType,
+  renameType,
+  type Made,
+} from "./typesApi";
 import { Waiting } from "./Waiting";
 
-/** Which form is open: a new type, or a new field of one type. */
-type Form = { kind: "type" } | { kind: "field"; typeId: string } | null;
-
-/** The types, and storing a new type or field among them. */
+/** The types, and storing what is changed among them. */
 function useTypes() {
   const { state, retry, replace } = useLoad(allTypes);
+  const types = state.kind === "ready" ? state.value : [];
 
   function keep(made: Made) {
     if ("problem" in made) {
       return made.problem;
     }
-    if (state.kind === "ready") {
-      const known = state.value.some(({ id }) => id === made.type.id);
-      const swapped: NoteType[] = state.value.map((type) =>
-        type.id === made.type.id ? made.type : type,
-      );
-      replace(known ? swapped : [...state.value, made.type]);
-    }
+    const known = types.some(({ id }) => id === made.type.id);
+    const swapped: NoteType[] = types.map((type) =>
+      type.id === made.type.id ? made.type : type,
+    );
+    replace(known ? swapped : [...types, made.type]);
     return "";
   }
 
-  return {
-    state,
-    retry,
+  const changes: Changes = {
     create: async (name: string) => keep(await createType(name)),
+    rename: async (typeId: string, name: string) =>
+      keep(await renameType(typeId, name)),
+    remove: async (typeId: string) => {
+      const problem = await deleteType(typeId);
+      if (!problem) {
+        replace(types.filter(({ id }) => id !== typeId));
+      }
+      return problem;
+    },
     add: async (typeId: string, field: FieldDefinition) =>
       keep(await addField(typeId, field)),
   };
-}
 
-interface FormProps {
-  form: Form;
-  create: (name: string) => Promise<string>;
-  add: (typeId: string, field: FieldDefinition) => Promise<string>;
-  onClose: () => void;
-}
-
-function OpenForm({ form, create, add, onClose }: FormProps) {
-  if (form === null) {
-    return null;
-  }
-  if (form.kind === "field") {
-    return (
-      <FieldDialog
-        onSave={(field) => add(form.typeId, field)}
-        onClose={onClose}
-      />
-    );
-  }
-  return (
-    <NameDialog
-      title="New type"
-      note="A type cannot be renamed or deleted yet."
-      onSave={create}
-      onClose={onClose}
-    />
-  );
+  return { state, retry, changes };
 }
 
 export function TypesTab() {
-  const { state, retry, create, add } = useTypes();
+  const { state, retry, changes } = useTypes();
   const [form, setForm] = useState<Form>(null);
   const close = () => {
     setForm(null);
@@ -106,14 +87,14 @@ export function TypesTab() {
             <TypeSection
               key={type.id}
               type={type}
-              onAddField={() => {
-                setForm({ kind: "field", typeId: type.id });
+              onChange={(kind) => {
+                setForm({ kind, type });
               }}
             />
           ))}
         </>
       )}
-      <OpenForm form={form} create={create} add={add} onClose={close} />
+      <OpenForm form={form} onClose={close} {...changes} />
     </>
   );
 }

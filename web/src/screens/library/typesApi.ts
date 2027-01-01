@@ -2,6 +2,8 @@
 import {
   noteTypesAddField,
   noteTypesCreate,
+  noteTypesDelete,
+  noteTypesRename,
   type FieldDefinition,
   type NoteType,
 } from "../../api/client";
@@ -27,6 +29,22 @@ export async function createType(name: string): Promise<Made> {
     body: { type_id: crypto.randomUUID(), name },
   });
   return outcome(data, response, "You already have a type with this name.");
+}
+
+export async function renameType(typeId: string, name: string): Promise<Made> {
+  const { data, response } = await noteTypesRename({
+    path: { type_id: typeId },
+    body: { name },
+  });
+  return outcome(data, response, "You already have a type with this name.");
+}
+
+/** "" when the type is gone, which it may have been already. */
+export async function deleteType(typeId: string): Promise<string> {
+  const { response } = await noteTypesDelete({ path: { type_id: typeId } });
+  return response?.ok || response?.status === 404
+    ? ""
+    : "That was not deleted. Try again.";
 }
 
 export async function addField(

@@ -34,7 +34,9 @@ and [types design](../../../../docs/design/screens/library/types.html).
   thing as a note’s topic, and is shown only after that topic is opened.
 - What is chosen is in the address, so Back from a note returns to the same
   filters and order. It returns to the first page only.
-- Types, fields, tags and topics cannot be renamed here, as in the design.
+- A type can be renamed or deleted. Deleting one keeps its notes as plain
+  notes, and the screen says that what its fields held goes.
+- Fields, tags and topics cannot be renamed here, as in the design.
 
 ## Tests
 

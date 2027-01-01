@@ -67,6 +67,10 @@ class FieldDefinition(Frozen):
         return self
 
 
+class TypeRenaming(Frozen):
+    name: Label
+
+
 class NewNoteType(Frozen):
     type_id: UUID
     name: Label

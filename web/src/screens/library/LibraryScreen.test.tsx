@@ -128,6 +128,30 @@ function page(notes: unknown[], next: string | null = null) {
   return ok({ notes, next });
 }
 
+test("a type can be renamed, and deleted after a warning", async () => {
+  const calls = fakeApi({
+    "GET /note-types": ok([BOOK]),
+    "PATCH /note-types/b1": ok({ ...BOOK, name: "Novel" }),
+    "DELETE /note-types/b1": { status: 204 },
+  });
+  open("#library/types");
+
+  fireEvent.click(
+    await screen.findByRole("button", { name: `Rename ${BOOK.name}` }),
+  );
+  type("Name", "Novel");
+  fireEvent.click(screen.getByRole("button", { name: "Rename" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Delete Novel" }));
+
+  expect(screen.getByRole("alertdialog").textContent).toContain(
+    "Its notes are kept",
+  );
+  expect(calls.map((call) => call.method)).not.toContain("DELETE");
+  fireEvent.click(screen.getByRole("button", { name: "Delete type" }));
+
+  expect(await screen.findByText(/No types yet/)).toBeDefined();
+});
+
 /** The API with one topic, one label and one type, and no spaces. */
 function library(notes: ReturnType<typeof ok> | "down") {
   const answers: Parameters<typeof fakeApi>[0] = {

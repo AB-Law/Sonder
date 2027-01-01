@@ -115,10 +115,15 @@ from sonder.notes.type_schemas import (
     NoteTypeExistsError,
     NoteTypeNotFoundError,
     TypeChoice,
+    TypeRenaming,
     UnknownFieldError,
     ValueChanges,
 )
-from sonder.notes.type_service import NoteTypes, ensure_note_types
+from sonder.notes.type_service import (
+    NoteTypes,
+    ensure_note_types,
+    lock_note_types,
+)
 from sonder.notes.worlds import move_to_world, worlds_of
 
 __all__ = [
@@ -204,6 +209,7 @@ __all__ = [
     "TextQuery",
     "Title",
     "TypeChoice",
+    "TypeRenaming",
     "UnknownBaseError",
     "UnknownFieldError",
     "UnstorableTextError",
@@ -225,6 +231,7 @@ __all__ = [
     "journal_notes_in",
     "lock_for_deletion",
     "lock_note",
+    "lock_note_types",
     "move_to_world",
     "note_kinds",
     "other_notes_holding",

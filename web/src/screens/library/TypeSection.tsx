@@ -4,11 +4,11 @@ import { BUTTON } from "../../shared/controlStyles";
 
 interface Props {
   type: NoteType;
-  onAddField: () => void;
+  onChange: (kind: "field" | "rename" | "delete") => void;
 }
 
 /** One type and its fields. */
-export function TypeSection({ type, onAddField }: Props) {
+export function TypeSection({ type, onChange }: Props) {
   return (
     <section className="grid justify-items-start gap-2 border-b border-line pb-5">
       <h2 className="font-writing text-2xl font-medium">{type.name}</h2>
@@ -27,14 +27,38 @@ export function TypeSection({ type, onAddField }: Props) {
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        className={BUTTON}
-        aria-label={`Add a field to ${type.name}`}
-        onClick={onAddField}
-      >
-        + Add a field
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={BUTTON}
+          aria-label={`Add a field to ${type.name}`}
+          onClick={() => {
+            onChange("field");
+          }}
+        >
+          + Add a field
+        </button>
+        <button
+          type="button"
+          className={BUTTON}
+          aria-label={`Rename ${type.name}`}
+          onClick={() => {
+            onChange("rename");
+          }}
+        >
+          Rename
+        </button>
+        <button
+          type="button"
+          className={BUTTON}
+          aria-label={`Delete ${type.name}`}
+          onClick={() => {
+            onChange("delete");
+          }}
+        >
+          Delete
+        </button>
+      </div>
     </section>
   );
 }

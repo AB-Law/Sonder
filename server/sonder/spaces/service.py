@@ -13,6 +13,7 @@ from sonder.notes.service import (
     NoteReferences,
     NoteTypes,
     lock_note,
+    lock_note_types,
 )
 from sonder.spaces import repository
 from sonder.spaces.archive import (
@@ -62,6 +63,7 @@ from sonder.spaces.timeline_schemas import (
     TimelineEvent,
 )
 from sonder.spaces.timeline_service import Timeline
+from sonder.spaces.type_removal import forget_type_blocks
 
 __all__ = [
     "ArchivedSpace",
@@ -104,6 +106,7 @@ __all__ = [
     "TimelineEvent",
     "UnknownBlockTypeError",
     "forget_note",
+    "forget_type_blocks",
     "holds_spaces",
     "read_spaces_archive",
     "restore_spaces_archive",
@@ -171,9 +174,9 @@ class Spaces:
         self, owner: AccountId, space_id: UUID, arrangement: Arrangement
     ) -> Space:
         """Replace the overview blocks: how one is added, removed or moved."""
-        # Types are never deleted, so this answer stays true.
-        own = {note_type.id for note_type in await self._note_types.all(owner)}
         async with self._database.transaction() as session:
+            # Types first, as deleting one does, so that the two cannot deadlock.
+            own = await lock_note_types(session, owner)
             await _locked_space(session, owner, space_id)
             if not {block.note_type_id for block in arrangement.blocks} <= own:
                 raise UnknownBlockTypeError
