@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from pydantic import JsonValue
 
+from tests.library.pdfs import pdf
 from tests.library.writing import document, paragraph
 
 # The first account's IDs, by the name a route gives them.
@@ -168,6 +169,9 @@ def calls(ids: Ids) -> dict[tuple[str, str], Call]:
         ("get", "/export/markdown"): Call(),
         ("get", "/import/folder"): Call(),
         ("post", "/import/folder"): Call(file=b"not a zip", query="file_name=a.zip"),
+        ("post", "/import/pdf"): Call(file=pdf("other"), query="file_name=a.pdf"),
+        ("get", "/notes/{note_id}/files"): Call(),
+        ("get", "/files/{file_id}"): Call(),
         ("get", "/ai/settings"): Call(),
         ("put", "/ai/settings"): Call({"company": "anthropic"}),
         ("get", "/ai/spending"): Call(),

@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { notesListing, type NotePage, type NoteType } from "../../api/client";
 import { allGroups, type Group } from "../../shared/groupApi";
 import type { Chosen } from "../../shared/libraryAddress";
+import { savesDone } from "../../shared/pendingSaves";
 import { allTypes } from "../../shared/typeApi";
 import { useLoad } from "../../shared/useLoad";
 
@@ -30,6 +31,7 @@ async function readPage(
   { collection, label, type, order }: Chosen,
   after: string | null,
 ): Promise<NotePage | null> {
+  await savesDone();
   const query = { collection, label, type, order, after };
   return (await notesListing({ query })).data ?? null;
 }
