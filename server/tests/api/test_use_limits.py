@@ -31,8 +31,9 @@ def test_calls_past_the_limit_are_refused_until_time_passes() -> None:
     for _ in range(EVERYTHING.most):
         limit(asked("/notes"), OWNER)
 
+    one_more = asked("/notes")
     with pytest.raises(HTTPException) as refused:
-        limit(asked("/notes"), OWNER)
+        limit(one_more, OWNER)
 
     assert refused.value.status_code == 429
     assert refused.value.headers == {"Retry-After": "60"}
@@ -46,8 +47,9 @@ def test_exports_have_a_lower_limit_of_their_own() -> None:
     for _ in range(HEAVY["/export/"].most):
         limit(asked("/export/json"), OWNER)
 
+    one_more = asked("/export/markdown")
     with pytest.raises(HTTPException):
-        limit(asked("/export/markdown"), OWNER)
+        limit(one_more, OWNER)
 
     limit(asked("/notes"), OWNER)
 
