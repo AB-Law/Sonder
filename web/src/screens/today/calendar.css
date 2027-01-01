@@ -6,6 +6,7 @@
 
 .view-switch {
   display: flex;
+  min-width: 0;
   gap: 4px;
   margin-left: auto;
 }
@@ -187,11 +188,12 @@
 .slot-column {
   position: relative;
   border-right: 1px solid var(--color-line);
-  /* A line at each hour. */
-  background: repeating-linear-gradient(
-    transparent 0 47px,
-    var(--color-line) 47px 48px
-  );
+}
+
+.slot-empty {
+  display: block;
+  width: 100%;
+  border-bottom: 1px solid var(--color-line);
   cursor: pointer;
 }
 

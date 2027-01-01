@@ -11,7 +11,7 @@ function Times({ draft, control, onChange }: Props) {
   return (
     <div className="grid grid-cols-2 gap-3">
       <label className="grid gap-1 text-sm font-medium">
-        From
+        <span>From</span>
         <input
           type="time"
           className={control}
@@ -22,7 +22,7 @@ function Times({ draft, control, onChange }: Props) {
         />
       </label>
       <label className="grid gap-1 text-sm font-medium">
-        To
+        <span>To</span>
         <input
           type="time"
           className={control}
@@ -41,19 +41,18 @@ export function EntryFields(props: Props) {
   return (
     <>
       <label className="grid gap-1 text-sm font-medium">
-        Title
+        <span>Title</span>
         <input
           className={control}
           value={draft.title}
           maxLength={200}
-          autoFocus
           onChange={(event) => {
             onChange({ ...draft, title: event.target.value });
           }}
         />
       </label>
       <label className="grid gap-1 text-sm font-medium">
-        Day
+        <span>Day</span>
         <input
           type="date"
           className={control}
@@ -71,7 +70,7 @@ export function EntryFields(props: Props) {
             onChange({ ...draft, allDay: event.target.checked });
           }}
         />
-        All day
+        <span>All day</span>
       </label>
       {!draft.allDay && <Times {...props} />}
     </>

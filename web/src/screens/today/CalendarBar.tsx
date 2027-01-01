@@ -92,7 +92,7 @@ export function CalendarBar({ view, day, calendar, children }: Props) {
       >
         Today
       </button>
-      <div className="view-switch" role="group" aria-label="View">
+      <fieldset className="view-switch" aria-label="View">
         {VIEWS.map(([each, name]) => (
           <button
             key={each}
@@ -106,7 +106,7 @@ export function CalendarBar({ view, day, calendar, children }: Props) {
             {name}
           </button>
         ))}
-      </div>
+      </fieldset>
       <ScheduleSwitch calendar={calendar} />
       {children}
     </header>

@@ -1,6 +1,4 @@
 /** Hours down the side and one column for each day. */
-import type { MouseEvent } from "react";
-
 import { clock, hoursShown, place, when, type Placed } from "./entryTimes";
 import type { Entry } from "./scheduleApi";
 
@@ -49,23 +47,22 @@ function Block({
 function Column(props: Props & { day: string; hours: number[] }) {
   const { day, hours, now } = props;
   const first = hours[0] ?? 0;
-  // A press on an empty hour adds there. The keyboard uses the Add buttons.
-  const press = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) {
-      const top = event.currentTarget.getBoundingClientRect().top;
-      const hour = Math.floor((event.clientY - top) / HOUR_PIXELS);
-      onHour(first + Math.max(hour, 0));
-    }
-  };
-  const onHour = (hour: number) => {
-    props.onAdd(day, Math.min(hour, 22));
-  };
   return (
-    <div
-      className="slot-column"
-      style={{ height: hours.length * HOUR_PIXELS }}
-      onClick={press}
-    >
+    <div className="slot-column">
+      {/* A press on an empty hour adds there. The keyboard has Add buttons. */}
+      {hours.map((hour) => (
+        <button
+          key={hour}
+          type="button"
+          className="slot-empty"
+          style={{ height: HOUR_PIXELS }}
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={() => {
+            props.onAdd(day, Math.min(hour, 22));
+          }}
+        />
+      ))}
       {place(props.entries.filter((entry) => entry.day === day)).map((item) => (
         <Block
           key={item.entry.id}
