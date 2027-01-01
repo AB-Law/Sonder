@@ -20,8 +20,6 @@ from sonder.search.query_numbers import query_numbers
 from sonder.search.schemas import SearchQuery
 from sonder.search.service import Search
 
-# How close a paragraph must be, measured on the sample notes with bge-m3.
-LEAST_SIMILARITY = 0.45
 # The most notes that meaning adds after those with the words.
 MOST_BY_MEANING = 10
 
@@ -66,7 +64,7 @@ class MeaningSearch:
         if asks_for_exact_words(query.words):
             return SearchResult(matches=first, meaning=MeaningState.NOT_USED)
         wanted = await query_numbers(self._models, owner, query.words)
-        if wanted is None:
+        if not wanted:
             return SearchResult(matches=first, meaning=MeaningState.UNAVAILABLE)
         room = min(MOST_BY_MEANING, query.limit - len(first))
         close = await self._close(owner, query, wanted) if room > 0 else ()
@@ -82,10 +80,10 @@ class MeaningSearch:
         )
 
     async def _close(
-        self, owner: AccountId, query: SearchQuery, wanted: QueryEmbedding
+        self, owner: AccountId, query: SearchQuery, wanted: tuple[QueryEmbedding, ...]
     ) -> tuple[TextMatch, ...]:
         """One per paragraph that is close enough, closest first."""
-        keys = await nearest(self._database, owner, wanted, LEAST_SIMILARITY)
+        keys = await nearest(self._database, owner, wanted)
         # Privacy is asked now: it can change after the numbers were kept.
         levels = await self._references.paragraph_privacy(owner, list(keys))
         allowed = [

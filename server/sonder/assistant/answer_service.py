@@ -68,7 +68,11 @@ class Assistant:
         before = await self._before(owner, asked)
         if needs_every_note(asked.question):
             return Reply(outcome=AnswerOutcome.CANNOT_ANSWER_FULLY, place=asked.place)
-        found = await self._passages.find(owner, _search(asked, before))
+        found = await self._passages.find(
+            owner,
+            _search(asked, before),
+            stays_home=asked.place is AnsweringPlace.LOCAL,
+        )
         sent = tuple(p for p in found.passages if _may_go(p, asked.place))
         reply = Reply(
             outcome=AnswerOutcome.FOUND_NOTHING,

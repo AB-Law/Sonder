@@ -22,7 +22,7 @@ TASK = "embed_note"
 
 
 class EmbedNote:
-    """A `CopyTask`. Only the model on your own computer is ever asked."""
+    """A `CopyTask`. The gateway decides which model each paragraph goes to."""
 
     def __init__(self, database: Database, models: AccountModels) -> None:
         self._references = NoteReferences(database)
@@ -48,14 +48,16 @@ class EmbedNote:
         await self._meanings.forget_in(session, owner, note_id)
 
     async def outdated(self, owner: AccountId) -> Collection[UUID]:
-        return await self._meanings.made_by_another_model(owner, EMBEDDING_MODEL)
+        searcher = await self._models.cloud.searcher(owner)
+        cloud = "" if searcher is None else searcher.model
+        return await self._meanings.made_by_another_model(owner, EMBEDDING_MODEL, cloud)
 
-    async def _embed(self, owner: AccountId, note: Note) -> Embeddings | None:
-        """None if the note has no words an AI may be given."""
+    async def _embed(self, owner: AccountId, note: Note) -> tuple[Embeddings, ...]:
+        """Empty if the note has no words an AI may be given."""
         note_id = note.version.note_id
         paragraphs = await sendable(self._references, owner, note_id, note.paragraphs)
         if not paragraphs:
-            return None
+            return ()
         passages = tuple((note_id, p.id) for p in paragraphs)
         gateway = await self._models.gateway(owner)
         return await gateway.embed(owner, AiRequest(task=TASK, passages=passages))

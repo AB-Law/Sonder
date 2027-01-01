@@ -54,10 +54,12 @@ class SpaceSuggestions:
         if await self._references.journal_notes(owner, [note_id]):
             return SpaceSuggestion()
         kept = await self._readable(owner, [note_id])
-        note = note_numbers([meaning.numbers for meaning in kept])
+        # Numbers from two models cannot be averaged or compared.
+        model = kept[0].model if kept else ""
+        note = note_numbers([m.numbers for m in kept if m.model == model])
         if note is None:
             return SpaceSuggestion()
-        found = await self._closest(owner, note, kept[0].model)
+        found = await self._closest(owner, note, model)
         # The next best is not offered instead: that would be a weaker guess.
         if found.space and found.space.id in await self._dismissed(owner, note_id):
             return SpaceSuggestion()

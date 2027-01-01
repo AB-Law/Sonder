@@ -72,7 +72,7 @@ def run(two_accounts: Settings) -> Run:
     return with_database
 
 
-async def embed(gateway: AiGateway, *passages: Passage) -> Embeddings:
+async def embed(gateway: AiGateway, *passages: Passage) -> tuple[Embeddings, ...]:
     request = AiRequest(task="embed_paragraphs", passages=passages)
     return await gateway.embed(OWNER, request)
 
@@ -88,7 +88,7 @@ def test_each_paragraph_gets_its_own_numbers(run: Run) -> None:
         private = await journal_entry(database, "A secret day")
         gateway = with_embedder(database, StandInEmbedder())
 
-        found = await embed(gateway, story, private, story)
+        (found,) = await embed(gateway, story, private, story)
 
         assert found.model == "stand-in-embedder"
         assert found.vectors == {story: (7.0, 2.0), private: (12.0, 3.0)}

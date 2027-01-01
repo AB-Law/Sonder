@@ -12,6 +12,8 @@ waiting or failed work sit below in both.
   choice, and what it means for your notes.
 - [CloudSection.tsx](CloudSection.tsx): the service, its key, model and
   [limit](LimitSection.tsx), or a server of your own that is online.
+- [SearchModelSection.tsx](SearchModelSection.tsx): bge-m3 or an OpenAI model for
+  search by meaning, in the cloud only.
 - [PrivateSection.tsx](PrivateSection.tsx): what happens to the notes and the
   search that a company never gets.
 - [LocalSection.tsx](LocalSection.tsx), [OwnModelFields.tsx](OwnModelFields.tsx),

@@ -5,6 +5,7 @@ import { cloudModelName, COMPANIES, COMPANY_NAMES } from "./aiWords";
 import { KeyRow } from "./KeyRow";
 import { LimitSection } from "./LimitSection";
 import { LocalSection } from "./LocalSection";
+import { SearchModelSection } from "./SearchModelSection";
 import { Section } from "./Section";
 import { CHOICE, LABEL, NOTE, ROWS } from "./styles";
 import type { Change } from "./useAiSettings";
@@ -140,7 +141,15 @@ export function CloudSection({ value, change, refresh }: SectionProps) {
           <CompanyParts value={value} change={change} refresh={refresh} />
         )}
       </Section>
-      {settings.runs_on === OWN && ownServer(local, change)}
+      {settings.runs_on === OWN ? (
+        ownServer(local, change)
+      ) : (
+        <SearchModelSection
+          settings={settings}
+          change={change}
+          refresh={refresh}
+        />
+      )}
     </>
   );
 }

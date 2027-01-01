@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from sonder.accounts.service import AccountId
-from sonder.ai_gateway.service import AccountModels
+from sonder.ai_gateway.service import AccountModels, Place
 from sonder.database.service import Database
 from sonder.notes.question_reading_service import QuestionReading
 from sonder.notes.service import (
@@ -17,7 +17,7 @@ from sonder.notes.service import (
 )
 from sonder.search.context_limit import fitting
 from sonder.search.main_words import main_words
-from sonder.search.meaning_service import LEAST_SIMILARITY, MeaningState
+from sonder.search.meaning_service import MeaningState
 from sonder.search.nearest import nearest
 from sonder.search.query_numbers import query_numbers
 
@@ -69,12 +69,16 @@ class QuestionPassages:
         self._reading = QuestionReading(database)
         self._references = NoteReferences(database)
 
-    async def find(self, owner: AccountId, question: Question) -> FoundPassages:
+    async def find(
+        self, owner: AccountId, question: Question, *, stays_home: bool = False
+    ) -> FoundPassages:
+        """With `stays_home`, the question is sent to no company."""
         words = main_words(await self._reading.words_of(question.words))
         by_words = await self._reading.paragraphs_with(
             owner, question.world_id, words, _LOOKED_AT
         )
-        by_meaning, meaning = await self._close(owner, question)
+        models = self._models.choosing(Place.LOCAL) if stays_home else self._models
+        by_meaning, meaning = await self._close(models, owner, question)
         keys = _merged(by_words, by_meaning)
         read = await self._reading.read(owner, keys)
         passages = (
@@ -85,13 +89,13 @@ class QuestionPassages:
         return FoundPassages(passages=tuple(fitting(passages)), meaning=meaning)
 
     async def _close(
-        self, owner: AccountId, question: Question
+        self, models: AccountModels, owner: AccountId, question: Question
     ) -> tuple[tuple[ParagraphKey, ...], MeaningState]:
         """The paragraphs of this world close in meaning, closest first."""
-        wanted = await query_numbers(self._models, owner, question.words)
-        if wanted is None:
+        wanted = await query_numbers(models, owner, question.words)
+        if not wanted:
             return (), MeaningState.UNAVAILABLE
-        keys = await nearest(self._database, owner, wanted, LEAST_SIMILARITY)
+        keys = await nearest(self._database, owner, wanted)
         worlds = await self._references.worlds(owner, {note for note, _ in keys})
         here = [key for key in keys if worlds.get(key[0]) == question.world_id]
         return tuple(here[:_LOOKED_AT]), MeaningState.USED

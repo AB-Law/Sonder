@@ -31,6 +31,16 @@ async def set_runs_on(session: AsyncSession, owner: AccountId, where: RunsOn) ->
     row.runs_on = where.value
 
 
+async def search_model(session: AsyncSession, owner: AccountId) -> str:
+    row = await session.get(AiSettingRow, owner)
+    return "" if row is None else row.search_model
+
+
+async def set_search_model(session: AsyncSession, owner: AccountId, model: str) -> None:
+    row = await _row(session, owner)
+    row.search_model = model
+
+
 async def monthly_cap(session: AsyncSession, owner: AccountId) -> int:
     row = await session.get(AiSettingRow, owner)
     return DEFAULT_CAP_MICRODOLLARS if row is None else row.monthly_cap_microdollars

@@ -76,6 +76,15 @@ def privacy_changed(queue: AiQueue) -> Callable[[str, str], Awaitable[None]]:
     return changed_privacy
 
 
+def search_changed(queue: AiQueue) -> Callable[[str], Awaitable[None]]:
+    """The job that reads meanings again after the search model changed."""
+
+    async def changed_search(owner_id: str) -> None:
+        await queue.catch_up(AccountId(int(owner_id)))
+
+    return changed_search
+
+
 def ai_job(queue: AiQueue) -> Callable[[str, str, str, str], Awaitable[None]]:
     """The job that runs one AI task on one note."""
 

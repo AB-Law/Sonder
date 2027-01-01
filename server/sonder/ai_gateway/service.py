@@ -3,6 +3,7 @@
 from sonder.ai_gateway.account_models import AccountModels
 from sonder.ai_gateway.cloud import CloudProvider
 from sonder.ai_gateway.cloud_models import DEFAULT_CLOUD_MODELS
+from sonder.ai_gateway.cloud_search import SearchModelChoice, least_similarity
 from sonder.ai_gateway.cloud_settings import CloudSettings
 from sonder.ai_gateway.fixed_server import FixedServerError
 from sonder.ai_gateway.gateway import AiGateway
@@ -56,6 +57,7 @@ from sonder.ai_gateway.schemas import (
     UnreadablePassageError,
     Usage,
 )
+from sonder.ai_gateway.setting_events import SEARCH_CHANGED_JOB
 from sonder.ai_gateway.stand_in import StandInEmbedder, StandInProvider
 from sonder.settings import Settings
 
@@ -70,6 +72,7 @@ __all__ = [
     "DEFAULT_CLOUD_MODELS",
     "DEFAULT_LOCAL_MODEL",
     "EMBEDDING_MODEL",
+    "SEARCH_CHANGED_JOB",
     "AccountModels",
     "AiCall",
     "AiGateway",
@@ -115,6 +118,7 @@ __all__ = [
     "RunsOn",
     "RunsOnChoice",
     "SavedKey",
+    "SearchModelChoice",
     "ServerAddress",
     "ServerChoice",
     "ServerModels",
@@ -127,6 +131,7 @@ __all__ = [
     "UnreadablePassageError",
     "Usage",
     "Vectors",
+    "least_similarity",
     "local_model",
     "prices_of",
 ]

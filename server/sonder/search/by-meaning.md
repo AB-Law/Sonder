@@ -19,7 +19,8 @@ The words typed are turned into numbers by the
 ## Rules that must stay true
 
 1. A search returns only the owner's notes.
-2. The words searched for never go to a cloud company.
+2. The words searched for go to a company only if its
+   [search model](../ai_gateway/cloud-search.md) was picked.
 3. A paragraph now marked "no AI" is not found by meaning, even if numbers were
    kept for it. Privacy is asked at each search.
 4. Notes with the words come first, in the same order as without this.

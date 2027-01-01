@@ -7,6 +7,8 @@ from pydantic import BaseModel, ValidationError
 
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway import prices, repository, spending
+from sonder.ai_gateway.cloud_search import CloudEmbedder
+from sonder.ai_gateway.embedding_calls import EmbeddingCalls
 from sonder.ai_gateway.providers import (
     Background,
     Embedder,
@@ -14,7 +16,6 @@ from sonder.ai_gateway.providers import (
     Prompt,
     Provider,
     Reply,
-    Vectors,
 )
 from sonder.ai_gateway.question_schemas import Answered, QuestionRequest
 from sonder.ai_gateway.routing import place_asked, place_for
@@ -54,11 +55,12 @@ class AiGateway:
         stays_in_cloud: bool = False,
         uncounted_cloud: bool = False,
         background: Background | None = None,
+        cloud_embedder: CloudEmbedder | None = None,
     ) -> None:
         self._database = database
         self._providers = dict(providers)
-        # Apart from the providers, so that no rule can send its text to a cloud.
-        self._embedder = embedder
+        # Apart from the providers, so that their rules cannot reach them.
+        self._embeddings = EmbeddingCalls(database, embedder, cloud_embedder)
         # Refuse, rather than read locally, what the cap leaves no room for.
         self._stays_in_cloud = stays_in_cloud
         # A server you chose has no known price, so the cap does not cover it.
@@ -105,63 +107,18 @@ class AiGateway:
         model = self._providers[place].model
         return Answered(answer=answer, place=place, model=model, built_from=built_from)
 
-    async def embed(self, owner: AccountId, request: AiRequest) -> Embeddings:
-        """Always on your own computer. Raises a GatewayError."""
+    async def embed(
+        self, owner: AccountId, request: AiRequest
+    ) -> tuple[Embeddings, ...]:
+        """One set for each model used. Raises a GatewayError."""
         paragraphs = await self._read(owner, request.passages)
-        embedder = self._embedder
-        # Only "local" is ever offered, so this refuses "no AI" or a missing model.
-        place_for(
-            [p.level for p in paragraphs], () if embedder is None else (Place.LOCAL,)
-        )
-        if embedder is None:
-            raise ModelUnavailableError
-        texts = tuple(p.text for p in paragraphs)
-        reply = await self._vectors(owner, request.task, embedder, texts)
-        keys = dict.fromkeys(request.passages)
-        return Embeddings(
-            model=embedder.model,
-            vectors=dict(zip(keys, reply.vectors, strict=True)),
-        )
+        return await self._embeddings.of(owner, request, paragraphs)
 
-    async def embed_query(self, owner: AccountId, words: str) -> QueryEmbedding:
-        """For words typed into search. They stay on your own computer too."""
-        embedder = self._embedder
-        if embedder is None:
-            raise ModelUnavailableError
-        reply = await self._vectors(owner, "search_notes", embedder, (words,))
-        return QueryEmbedding(model=embedder.model, vector=reply.vectors[0])
-
-    async def _vectors(
-        self,
-        owner: AccountId,
-        task: str,
-        embedder: Embedder,
-        texts: tuple[str, ...],
-    ) -> Vectors:
-        """Calls the model and records it. One vector per text, all one size."""
-        row = AiCallRow(
-            task=task,
-            model=embedder.model,
-            place=Place.LOCAL.value,
-            result=CallResult.FAILED.value,
-            **Usage().model_dump(),
-        )
-        try:
-            reply = await embedder.embed(texts)
-        except ModelUnavailableError:
-            raise
-        except Exception:
-            await self._add(owner, row)
-            raise ModelFailedError from None
-        sizes = {len(vector) for vector in reply.vectors}
-        usable = len(reply.vectors) == len(texts) and len(sizes) == 1 and 0 not in sizes
-        result = CallResult.ANSWERED if usable else CallResult.INVALID_ANSWER
-        row.result = result.value
-        row.input_tokens = reply.usage.input_tokens
-        await self._add(owner, row)
-        if not usable:
-            raise InvalidAnswerError
-        return reply
+    async def embed_query(
+        self, owner: AccountId, words: str
+    ) -> tuple[QueryEmbedding, ...]:
+        """For words typed into search, once for each model that can be used."""
+        return await self._embeddings.of_words(owner, words)
 
     async def calls(self, owner: AccountId) -> tuple[AiCall, ...]:
         """The record of the owner's calls, oldest first."""

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from sonder.accounts.service import AccountId
-from sonder.ai_gateway.service import Embeddings
+from sonder.ai_gateway.service import Embeddings, least_similarity
 from sonder.database.service import Database
 from sonder.notes.service import (
     NoteReferences,
@@ -20,8 +20,6 @@ from sonder.search.service import Near, nearby_paragraphs
 
 # The most notes one note is compared with each time it is read.
 MOST_COMPARED = 5
-# Below this, two paragraphs are not about the same thing. See relating.md.
-LEAST_SIMILARITY = 0.45
 # Shorter paragraphs, such as headings and dates, give a model nothing to quote.
 FEWEST_WORDS = 5
 _LOOKED_AT = 40
@@ -49,7 +47,7 @@ class Candidates:
         self,
         owner: AccountId,
         note_id: UUID,
-        made: Embeddings,
+        made: Sequence[Embeddings],
         known: Collection[UUID],
     ) -> tuple[Candidate, ...]:
         """The closest paragraph of each of the closest notes.
@@ -71,16 +69,20 @@ class Candidates:
         return tuple(ordered[:MOST_COMPARED])
 
     async def _near(
-        self, owner: AccountId, note_id: UUID, made: Embeddings
+        self, owner: AccountId, note_id: UUID, made: Sequence[Embeddings]
     ) -> list[Candidate]:
         found: list[Candidate] = []
-        for here, numbers in made.vectors.items():
-            near = Near(made.model, numbers, note_id, _LOOKED_AT)
+        for model, here, numbers in [
+            (one.model, key, values)
+            for one in made
+            for key, values in one.vectors.items()
+        ]:
+            near = Near(model, numbers, note_id, _LOOKED_AT)
             close = await nearby_paragraphs(self._database, owner, near)
             found += [
                 Candidate(here, there, similarity)
                 for there, similarity in close
-                if similarity >= LEAST_SIMILARITY
+                if similarity >= least_similarity(model)
             ]
         return found
 
