@@ -1,0 +1,32 @@
+# Security check
+
+What was checked before the first invitation
+([issue 315](https://github.com/AB-Law/Sonder/issues/315)), and what was not.
+
+## Checked
+
+By reading the code and with tests, on a computer with made-up data.
+
+| What | Held by |
+| --- | --- |
+| Every route refuses a stranger | `ACCT-12` |
+| No route gives a second account the first one's data, or changes it (`HOST-16`) | [test_other_account.py](../server/tests/api/test_other_account.py) |
+| Passwords, sign-in cookie, invitations, limits on wrong tries | `ACCT`, `HOST-5`, `HOST-6` |
+| A hosted server has no API page, and calls no typed address | [test_hardening.py](../server/tests/api/test_hardening.py), hosted tests |
+| Changes from another site's page are refused | the same file |
+| Pages carry a content security policy and refuse to be framed | [test_web_headers.py](../server/tests/hosting/test_web_headers.py) |
+| Uploads: images by their first bytes, zips never unpacked and limited in size | library tests |
+| Errors that are logged hold nothing that was written | [test_service.py](../server/tests/database/test_service.py) |
+| No known vulnerability in the libraries used when running (`npm audit`, `pip-audit`) | run by hand, 1 January 2027 |
+
+The browser tests were run once against the built app behind nginx with these
+headers, and the policy blocked nothing.
+
+## Not checked
+
+- No scanner, such as ZAP, has been run against the running app.
+- Nothing on a real server: HTTPS, the certificate, which ports are open, and
+  whether the visitor's address arrives through Caddy.
+- The Docker images were not built or scanned here.
+- The restore of a backup on a server.
+- What happens under heavy traffic.

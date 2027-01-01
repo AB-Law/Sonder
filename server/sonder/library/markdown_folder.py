@@ -22,6 +22,7 @@ LINK_WORDS: Mapping[LinkKind, str] = {
     LinkKind.CAUSES: "Causes",
     LinkKind.PART_OF: "Part of",
     LinkKind.CONTRADICTS: "Contradicts",
+    LinkKind.BASED_ON: "Based on",
 }
 
 

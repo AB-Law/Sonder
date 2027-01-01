@@ -20,6 +20,8 @@ the zip as the body, and `GET /import/folder`.
 ## The files
 
 - [folder_zip.py](folder_zip.py): reading the zip.
+- [zip_gate.py](zip_gate.py): refuses a zip whose list of files is too big to
+  hold in memory, before it is read.
 - [folder_note.py](folder_note.py): the dates, day, name and privacy of a file.
 - [folder_tally.py](folder_tally.py): one file taken in and counted, with its
   pictures.

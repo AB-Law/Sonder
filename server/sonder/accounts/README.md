@@ -54,7 +54,9 @@ The data and errors are in [schemas.py](schemas.py). `Account.id`, an
   signing out really ends it. It lasts 30 days. See [tokens.py](tokens.py).
 - Wrong passwords are counted for one address and email (5) and for the email
   alone (50). A stranger elsewhere cannot lock you out with a few, and many
-  places cannot keep guessing. Wrong invitations are counted for an address (10).
+  places cannot keep guessing. Wrong invitations are counted for an address (10),
+  and wrong passwords for an address whatever the email (30), so it cannot go
+  through email after email.
 - An invitation lasts 7 days, or what the command is told.
 - The email is only a name to sign in with. Sonder never sends email.
 - A forgotten password is reset by a command on the computer that runs Sonder,

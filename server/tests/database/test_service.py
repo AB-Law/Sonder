@@ -3,6 +3,7 @@ import asyncio
 import pytest
 from pydantic import PostgresDsn
 from sqlalchemy import create_engine, text
+from sqlalchemy.exc import SQLAlchemyError
 
 from sonder.database.service import Database, sqlalchemy_url
 from sonder.settings import Settings
@@ -45,3 +46,28 @@ def test_the_first_migration_turns_on_pgvector(migrated_database: Settings) -> N
     engine.dispose()
 
     assert found == 1
+
+
+async def failure_of_a_query(url: PostgresDsn) -> str:
+    database = Database(url)
+    try:
+        async with database.transaction() as session:
+            await session.execute(
+                text("SELECT CAST(:written AS integer)"),
+                {"written": "my private words"},
+            )
+    except SQLAlchemyError as error:
+        return str(error).split("[SQL:")[1]
+    finally:
+        await database.close()
+    return "it did not fail"
+
+
+@pytest.mark.integration
+def test_a_failed_query_does_not_show_what_was_written(
+    migrated_database: Settings,
+) -> None:
+    shown = asyncio.run(failure_of_a_query(migrated_database.database_url))
+
+    assert "SQL parameters hidden" in shown
+    assert "my private words" not in shown

@@ -36,6 +36,10 @@ ACCOUNT_HEADER = "Sonder-Account"
 # Set on the refusal, so the app knows to open itself again.
 CHANGED_HEADER = "Sonder-Account-Changed"
 
+_READS = frozenset({"GET", "HEAD", "OPTIONS"})
+# What a browser calls a page that is not this app's.
+_OTHER_PAGES = frozenset({"cross-site", "same-site"})
+
 Token = Annotated[str | None, Cookie(alias=COOKIE_NAME)]
 
 
@@ -79,6 +83,17 @@ def _check_same_account(request: Request, account: Account) -> None:
         )
 
 
+def _check_same_origin(request: Request) -> None:
+    """Refuses a change that a browser sends from another site's page.
+
+    The cookie's own rule lets through another address under the same domain.
+    A program that is not a browser sends no such header, and has no cookie.
+    """
+    changes = request.method not in _READS
+    if changes and request.headers.get("sec-fetch-site") in _OTHER_PAGES:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not from another site.")
+
+
 def require_sign_in(accounts: Accounts) -> Callable[..., Awaitable[None]]:
     """A check that the app runs before every route.
 
@@ -86,6 +101,7 @@ def require_sign_in(accounts: Accounts) -> Callable[..., Awaitable[None]]:
     """
 
     async def check(request: Request, token: Token = None) -> None:
+        _check_same_origin(request)
         if request.url.path not in PUBLIC_PATHS:
             account = await signed_in_account(accounts, token)
             _check_same_account(request, account)

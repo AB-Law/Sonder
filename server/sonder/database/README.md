@@ -24,6 +24,8 @@ Owns the connection to PostgreSQL. It knows nothing about notes or any other fea
 
 ## Decisions
 
+- An error from a query hides the values sent with it, so that a log never holds
+  what was written.
 - psycopg is the only database driver, shared with the job queue.
 - `queue_job()` hands the transaction's own connection to Procrastinate. That is
   what makes the change and its job one commit.

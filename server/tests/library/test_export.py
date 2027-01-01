@@ -188,3 +188,19 @@ def test_a_new_table_is_not_left_out_by_mistake() -> None:
         table for held in holdings() for table in (*held.exported, *held.left_out)
     ]
     assert sorted(listed) == sorted(Base.metadata.tables)
+
+
+def test_a_based_on_link_is_in_the_markdown_export(me: TestClient) -> None:
+    character = new_note(me, paragraph("Maya"))
+    real = new_note(me, paragraph("A real person"))
+    link = {
+        "link_id": str(uuid4()),
+        "from_note_id": character,
+        "to_note_id": real,
+        "kind": "based_on",
+    }
+    assert me.post("/links", json=link).status_code == 201
+
+    page = download(me, "markdown")["notes/Maya.md"].decode()
+
+    assert "- Based on: [A real person](A%20real%20person.md)" in page

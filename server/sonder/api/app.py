@@ -52,6 +52,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
         generate_unique_id_function=operation_id,
         dependencies=[Depends(require_sign_in(accounts))],
+        # The API's own page runs scripts from another company's server, on the
+        # app's own address. A server on the internet does without it.
+        docs_url=None if settings.hosted else "/docs",
+        redoc_url=None if settings.hosted else "/redoc",
+        openapi_url=None if settings.hosted else "/openapi.json",
     )
     app.add_exception_handler(RequestValidationError, invalid_request)
     app.add_exception_handler(StorageFullError, storage_full)

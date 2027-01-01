@@ -134,3 +134,14 @@ def test_a_screen_of_one_account_cannot_write_into_another(
         own_tab = {ACCOUNT_HEADER: "bala%40example.com"}
         saved = client.put("/preferences", json=preferences, headers=own_tab)
         assert saved.status_code == 200
+
+
+def test_host_16_one_place_cannot_go_through_email_after_email(
+    hosted: Settings,
+) -> None:
+    with TestClient(create_app(hosted)) as client:
+        for number in range(30):
+            wrong = {**WRONG, "email": f"{number}@example.com"}
+            assert client.post("/auth/sign-in", json=wrong).status_code == 401
+
+        assert client.post("/auth/sign-in", json=WRONG).status_code == 429

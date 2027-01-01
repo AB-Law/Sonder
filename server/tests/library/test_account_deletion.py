@@ -124,7 +124,7 @@ def test_a_wrong_password_deletes_nothing(me: TestClient, settings: Settings) ->
 
     after = _rows(settings)
     assert not before - after
-    assert after - before == Counter({"sign_in_attempt": 2})
+    assert after - before == Counter({"sign_in_attempt": 3})
 
 
 def test_wrong_passwords_are_limited(me: TestClient) -> None:
