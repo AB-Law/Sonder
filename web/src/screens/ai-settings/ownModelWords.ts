@@ -1,13 +1,24 @@
 /** What the screen says about the model you run yourself. */
-import type { KeyCheckResult, LocalState, LocalStatus } from "../../api/client";
+import type {
+  KeyCheckResult,
+  LocalState,
+  LocalStatus,
+  RunsOn,
+} from "../../api/client";
 
-export const STATES: Record<
+interface StateWords {
+  title: string;
+  told: string;
+  trouble: boolean;
+}
+
+const STATES: Record<
   LocalState,
   { title: string; told: (model: string) => string }
 > = {
   running: {
     title: "Running",
-    told: () => "Reads every note you have not marked “No AI”.",
+    told: (model) => `${model} answers at this address.`,
   },
   off: {
     title: "Not running",
@@ -27,11 +38,35 @@ export const STATES: Record<
     told: () => "Tick that the model runs on your computer, then save.",
   },
   outside: {
-    title: "Not on this computer",
+    title: "Online address, not used",
     told: () =>
-      "This address is outside your computer and network, so it counts as cloud AI and is used instead of a company below. Journal and Inbox text is not sent to it unless you allow a page. Sonder cannot count what it costs, so your monthly limit does not cover it.",
+      "Choose “In the cloud”, then “Your own online server”, to use it.",
   },
 };
+
+/** For an online server, being outside is what is wanted. */
+function onlineWords(state: LocalState): StateWords {
+  if (state === "outside") {
+    return {
+      title: "Counts as cloud AI",
+      told: "Sonder cannot count what it costs, so your monthly limit does not cover it.",
+      trouble: false,
+    };
+  }
+  return {
+    title: "Not used",
+    told: "This is not an online address. Type your server’s https address.",
+    trouble: true,
+  };
+}
+
+export function stateWords(local: LocalStatus, runsOn: RunsOn): StateWords {
+  if (runsOn === "own_server") {
+    return onlineWords(local.state);
+  }
+  const { title, told } = STATES[local.state];
+  return { title, told: told(local.model), trouble: local.state !== "running" };
+}
 
 export function searchWords(local: LocalStatus): string {
   if (local.state === "outside") {

@@ -50,19 +50,6 @@ export function ServerFields({ form, set, found, onFind }: AddressProps) {
           Find models
         </button>
       </div>
-      <label className={FIELD}>
-        <span className={NAME}>Message type</span>
-        <select
-          className={CHOICE}
-          value={form.messageType}
-          onChange={text((messageType) => {
-            set({ messageType: asType(messageType) });
-          })}
-        >
-          <option value="openai">OpenAI style</option>
-          <option value="anthropic">Anthropic style</option>
-        </select>
-      </label>
       <div className={FIELD}>
         <label className={NAME} htmlFor="own-model">
           Model name
@@ -85,6 +72,24 @@ export function ServerFields({ form, set, found, onFind }: AddressProps) {
         <p className={HINT}>Pick from the list, or type a name</p>
       </div>
     </>
+  );
+}
+
+export function MessageTypeField({ form, set }: Props) {
+  return (
+    <label className={FIELD}>
+      <span className={NAME}>Message type</span>
+      <select
+        className={CHOICE}
+        value={form.messageType}
+        onChange={text((messageType) => {
+          set({ messageType: asType(messageType) });
+        })}
+      >
+        <option value="openai">OpenAI style</option>
+        <option value="anthropic">Anthropic style</option>
+      </select>
+    </label>
   );
 }
 

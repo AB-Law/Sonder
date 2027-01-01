@@ -16,21 +16,30 @@ test("AI settings open from Settings and take a key by keyboard", async ({
   await expect(
     page.getByRole("heading", { name: "AI", level: 1 }),
   ).toBeVisible();
-  await expect(page.getByText(/No cloud AI is set up/)).toBeVisible();
+  const where = page.getByRole("group", { name: "Where should AI run?" });
+  await expect(
+    where.getByRole("radio", { name: "On my computer" }),
+  ).toBeChecked();
+  await where.getByRole("radio", { name: "In the cloud" }).press("Space");
+  await expect(page.getByText(/No key yet/)).toBeVisible();
   const add = page.getByRole("button", { name: "Add Anthropic key" });
   await add.press("Enter");
   await expect(page.getByLabel("Paste the key")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(add).toBeFocused();
+  // The other tests in this file expect the default.
+  await where.getByText("On my computer").click();
+  await expect(page.getByLabel("Server address")).toBeVisible();
 });
 
 // Nothing listens on port 1, so no model is ever called.
 test("your own model is chosen and kept", async ({ page }) => {
   await signIn(page);
   await page.goto("/#preferences/ai");
-  const own = page.getByRole("region", { name: "Your own model" });
+  const own = page.getByRole("region", { name: "Model on this computer" });
   await own.getByLabel("Server address").fill("http://127.0.0.1:1");
   await own.getByLabel("Model name").fill("qwen/qwen3.5-9b");
+  await own.getByText("Advanced").click();
   await own.getByLabel("Thinking").selectOption("low");
   await own.getByRole("checkbox").check();
   await own.getByRole("button", { name: "Save" }).press("Enter");
