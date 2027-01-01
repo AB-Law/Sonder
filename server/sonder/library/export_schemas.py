@@ -10,6 +10,7 @@ from sonder.graph.service import Decision, GraphArchive
 from sonder.library.pdf_schemas import AttachedFile
 from sonder.library.schemas import ImageKind
 from sonder.notes.service import NotesArchive
+from sonder.schedule.service import ArchivedEntry
 from sonder.spaces.service import ArchivedTimelineSpace
 
 # Raise it when a change would stop an older reader from loading an export.
@@ -53,3 +54,5 @@ class Export(Frozen):
     files: tuple[ArchivedFile, ...] = ()
     # Older exports have none.
     spaces: tuple[ArchivedTimelineSpace, ...] = ()
+    # Older exports have none.
+    schedule: tuple[ArchivedEntry, ...] = ()

@@ -72,6 +72,8 @@ def write_secrets(client: TestClient, ids: Ids) -> None:
     tag = {"id": str(uuid4()), "name": SECRET}
     assert client.post("/tags", json=tag).is_success
     assert client.put(f"/tags/{tag['id']}/notes/{ids['note_id']}").is_success
+    planned = {"day": "2026-12-02", "title": SECRET}
+    assert client.put(f"/schedule/{uuid4()}", json=planned).is_success
 
 
 def ids_of(settings: Settings, owner: int) -> Ids:
@@ -118,6 +120,7 @@ def ids_of(settings: Settings, owner: int) -> Ids:
             ("connection_id", "connection"),
             ("contradiction_id", "contradiction"),
             ("view_id", "stated_view"),
+            ("entry_id", "schedule_entry"),
         ):
             ids[name] = first(table, owner_id=owner)
         ids["other_entity_id"] = str(uuid4())

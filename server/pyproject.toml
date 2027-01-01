@@ -86,7 +86,7 @@ layers = [
     "extraction | assistant | library",
     "graph | spaces | search",
     "ai_gateway",
-    "notes",
+    "notes | schedule",
     "accounts",
     "database",
     "settings",
