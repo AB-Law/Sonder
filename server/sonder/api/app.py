@@ -16,10 +16,11 @@ from sonder.api.accounts import accounts_router
 from sonder.api.errors import invalid_request
 from sonder.api.features import add_feature_routes
 from sonder.api.health import health_router
-from sonder.api.limits import BodyLimit, storage_full
+from sonder.api.limits import BodyLimit, limit_use, storage_full
 from sonder.api.nosniff import NoSniff
 from sonder.api.preferences import preferences_router
 from sonder.api.privacy_contact import privacy_contact_router
+from sonder.api.rate_limit import RateLimit
 from sonder.api.routes_ai import add_ai_routes
 from sonder.api.routes_knowledge import add_knowledge_routes
 from sonder.api.routes_library import add_library_routes
@@ -48,11 +49,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             await database.close()
 
+    storage = Storage(database, settings)
+    checks = [Depends(require_sign_in(accounts))]
+    if settings.hosted:
+        checks.append(Depends(limit_use(storage, RateLimit())))
     app = FastAPI(
         title="Sonder",
         lifespan=lifespan,
         generate_unique_id_function=operation_id,
-        dependencies=[Depends(require_sign_in(accounts))],
+        dependencies=checks,
         # The API's own page runs scripts from another company's server, on the
         # app's own address. A server on the internet does without it.
         docs_url=None if settings.hosted else "/docs",
@@ -64,13 +69,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if settings.hosted:
         app.add_middleware(BodyLimit)
     app.add_middleware(NoSniff)
-    storage = Storage(database, settings)
     app.include_router(health_router(database))
     cookie = SessionCookie(secure=settings.secure_cookie)
     app.include_router(accounts_router(accounts, cookie))
     app.include_router(privacy_contact_router(settings.contact))
     app.include_router(preferences_router(accounts))
-    add_writing_routes(app, database, storage)
+    add_writing_routes(app, database)
     add_knowledge_routes(app, database, settings)
     add_space_routes(app, database)
     add_library_routes(app, database, settings, storage)

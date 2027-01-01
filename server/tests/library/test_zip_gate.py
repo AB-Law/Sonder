@@ -30,3 +30,18 @@ def test_a_list_too_big_to_hold_is_refused(
 
     with pytest.raises(ZipTooLargeError):
         count_markdown(made)
+
+
+def test_too_many_files_are_refused_before_the_list_is_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(zip_gate, "MAX_ENTRIES", 10)
+    made = zip_of(tmp_path, 11)
+
+    def read_the_list(_: ZipFile) -> None:
+        raise AssertionError("the list was read")
+
+    monkeypatch.setattr(ZipFile, "infolist", read_the_list)
+
+    with pytest.raises(ZipTooLargeError):
+        count_markdown(made)

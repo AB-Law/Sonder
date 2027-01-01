@@ -1,11 +1,21 @@
-"""Removes every row one account owns, from whichever module's tables.
+"""Measures and removes every row one account owns, from any module's tables.
 
 It reads the tables from their description, so a new table is covered without
 being listed here. A table is owned if it has `owner_id` or `account_id`, or a
 link to a table that is owned.
 """
 
-from sqlalchemy import ColumnElement, Table, delete, or_, select, text, tuple_
+from sqlalchemy import (
+    ColumnElement,
+    ScalarSelect,
+    Table,
+    delete,
+    func,
+    or_,
+    select,
+    text,
+    tuple_,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.database.service import Base
@@ -28,6 +38,21 @@ def owned_by(table: Table, owner: int) -> ColumnElement[bool] | None:
         own = tuple_(*(element.parent for element in link.elements))
         paths.append(own.in_(theirs))
     return or_(*paths) if paths else None
+
+
+async def owned_bytes(session: AsyncSession, owner: int, *, skip: set[str]) -> int:
+    """What the owner's rows take up, but for the tables named."""
+    sizes: list[ScalarSelect[int]] = []
+    for table in Base.metadata.sorted_tables:
+        owned = owned_by(table, owner)
+        if owned is None or table.name in skip:
+            continue
+        size = func.sum(func.pg_column_size(table.table_valued()))
+        query = select(func.coalesce(size, 0)).select_from(table).where(owned)
+        sizes.append(query.scalar_subquery())
+    # One trip for all of them.
+    row = (await session.execute(select(*sizes))).one()
+    return sum(int(size) for size in row)
 
 
 async def remove_owned_rows(session: AsyncSession, owner: int) -> None:

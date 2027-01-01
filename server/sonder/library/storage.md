@@ -5,14 +5,22 @@ unless set. Your own copy has no limit.
 
 ## What is counted
 
-Every saved version of every note, pictures, imported PDFs, and a zip that waits to be
-imported. Tags, links, settings and what AI found are small and are not.
+Every saved version of every note, pictures, imported PDFs, a zip that waits to
+be imported, and every other row the account owns: tags, spaces, links, types,
+what AI found. The paragraphs kept for search are made from the notes and are not.
 
 ## What is refused when there is no room
 
-A new note or version, a restored one, a thought for the Inbox, a picture and a
-folder import. The reply is 507 and nothing is stored. Reading, export and
-deleting always work, so there is a way to make room.
+Everything that keeps something new: a note or a version, a thought, a tag, a
+space, a link, a picture, an import. The reply is 507 and nothing is stored.
+Reading, searching, export, privacy settings and deleting always work, so there
+is a way to make room. A new route is covered unless
+[limits.py](../api/limits.py) lists it.
+
+## How often an account may call
+
+On a hosted server: 600 calls a minute, and of those 6 exports and 20 imports in
+ten minutes ([rate_limit.py](../api/rate_limit.py)). The reply is 429.
 
 A folder import is checked before it starts: what its Markdown files add up to
 unpacked must fit.

@@ -150,6 +150,14 @@ def readable(response: Response) -> str:
         )
 
 
+def badly_formed(response: Response) -> bool:
+    """Refused for its shape, before any route could look at whose it is.
+
+    A route's own 422 says why in words; the shape check lists the fields.
+    """
+    return response.status_code == 422 and isinstance(response.json()["detail"], list)
+
+
 class Caller:
     """The second account, noting every reply that it should not have had."""
 
@@ -164,6 +172,8 @@ class Caller:
         response, sent = send(self._client, ids, route)
         if response.status_code >= 500:
             self.wrong.append(f"{route}: {response.status_code}")
+        if badly_formed(response):
+            self.wrong.append(f"{route}: badly formed, so nothing was checked")
         body = readable(response)
         if route[0] != "get":
             self._stored.append(sent)
@@ -236,6 +246,6 @@ def test_host_16_no_route_gives_one_account_anothers_data(
         for route in reads:
             caller.call(own, route)
 
-        assert caller.wrong == []
+        assert caller.wrong == [], "\n".join(caller.wrong)
         after = owner_rows(settings)
         assert {name for name in before if before[name] != after[name]} == set()

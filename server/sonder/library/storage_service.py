@@ -4,11 +4,15 @@ import asyncio
 from pathlib import Path
 
 from sonder.accounts.service import AccountId
+from sonder.database.owned_rows_service import owned_bytes
 from sonder.database.service import Database
 from sonder.notes.size_service import stored_bytes
 from sonder.settings import Settings
 
 _MEGABYTE = 1024 * 1024
+# Saved versions are counted by their text. Paragraphs and their numbers for
+# search are made from that text, and grow with it.
+_COUNTED_BY_THEIR_TEXT = {"object_version", "passage", "passage_embedding"}
 
 
 class StorageFullError(Exception):
@@ -19,7 +23,7 @@ class StorageFullError(Exception):
 
 
 class Storage:
-    """Counts an account's notes, images and imports that wait to be read."""
+    """Counts an account's notes, files, waiting imports and other rows."""
 
     def __init__(self, database: Database, settings: Settings) -> None:
         self._database = database
@@ -34,6 +38,7 @@ class Storage:
             return None
         async with self._database.transaction() as session:
             used = await stored_bytes(session, owner)
+            used += await owned_bytes(session, owner, skip=_COUNTED_BY_THEIR_TEXT)
         used += await asyncio.to_thread(_file_bytes, self._folders(owner))
         return max(self._limit - used, 0)
 
