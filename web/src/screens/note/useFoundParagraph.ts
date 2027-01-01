@@ -4,7 +4,7 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { useEffect } from "react";
 
-import { askedParagraph } from "../../shared/noteAddress";
+import { askedParagraph, onAddressChange } from "../../shared/noteAddress";
 import { SHOW_PARAGRAPH } from "./showParagraph";
 
 interface Found {
@@ -68,14 +68,25 @@ function goToParagraph(editor: Editor, paragraph: string | null) {
 export function useFoundParagraph(editor: Editor): void {
   useEffect(() => {
     let clear = goToParagraph(editor, askedParagraph());
+    function show(paragraph: string) {
+      clear?.();
+      clear = goToParagraph(editor, paragraph);
+    }
     function asked(event: Event) {
       if (event instanceof CustomEvent && typeof event.detail === "string") {
-        clear?.();
-        clear = goToParagraph(editor, event.detail);
+        show(event.detail);
       }
     }
     window.addEventListener(SHOW_PARAGRAPH, asked);
+    // The note on screen can be opened again at another paragraph.
+    const stop = onAddressChange(() => {
+      const paragraph = askedParagraph();
+      if (paragraph !== null) {
+        show(paragraph);
+      }
+    });
     return () => {
+      stop();
       window.removeEventListener(SHOW_PARAGRAPH, asked);
       clear?.();
     };

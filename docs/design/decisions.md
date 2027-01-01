@@ -23,7 +23,8 @@ Part of [Screen designs](README.md).
 - **Inbox:** local AI only until sorted. Sorting keeps the words and their
   history. Deleting can be undone at once.
 - **Search:** exact words, with type and date filters. It finds journal and Inbox
-  text too, inside your own copy.
+  text too, inside your own copy. It opens as a box over the screen (Ctrl K);
+  the search screen is for all results and filters.
 - **Import (proposed, #317):** see [its page](screens/library/import.md).
 - **Types:** none are built in. Nothing offers to rename or delete a type or a
   field yet. Changing a note's type keeps its text.

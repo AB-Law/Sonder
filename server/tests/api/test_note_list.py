@@ -59,3 +59,29 @@ def test_notes_are_found_by_name(client: TestClient) -> None:
 
 def test_finding_by_name_needs_a_sign_in(client: TestClient) -> None:
     assert client.post("/notes/find-by-name", json={}).status_code == 401
+
+
+def test_the_list_is_narrowed_by_space_and_names_each_notes_spaces(
+    client: TestClient,
+) -> None:
+    client.post("/auth/register", json=ACCOUNT)
+    inside, outside = uuid4(), uuid4()
+    for note_id, words in ((inside, "The lock"), (outside, "Loose")):
+        note = new_note((note_id, words))
+        client.post("/notes", json=note.model_dump(mode="json"))
+    space = str(uuid4())
+    story = {"id": space, "name": "River", "template": "blank"}
+    assert client.post("/spaces", json=story).is_success
+    listed = client.get("/notes").json()["notes"]
+    lock = next(note["id"] for note in listed if note["name"] == "The lock")
+    assert client.put(f"/spaces/{space}/notes/{lock}").is_success
+
+    within = client.get("/notes", params={"space": space}).json()["notes"]
+    loose = client.get("/notes", params={"space": "none"}).json()["notes"]
+    (summary,) = client.get("/space-summaries").json()
+
+    assert [(note["name"], note["spaces"]) for note in within] == [
+        ("The lock", ["River"])
+    ]
+    assert [(note["name"], note["spaces"]) for note in loose] == [("Loose", [])]
+    assert (summary["notes"], summary["latest"]) == (1, ["The lock"])

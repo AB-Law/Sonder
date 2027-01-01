@@ -7,7 +7,7 @@ what works today.
 ## The files
 
 - [NoteScreen.tsx](NoteScreen.tsx) with [useNote.ts](useNote.ts): reading it.
-  [useFoundParagraph.ts](useFoundParagraph.ts) goes to the paragraph asked for.
+  [useFoundParagraph.ts](useFoundParagraph.ts) goes to the paragraph asked for, also in the open note.
 - [NoteEditor.tsx](NoteEditor.tsx): the [TipTap](https://tiptap.dev/) editor.
 - [DayEditor.tsx](DayEditor.tsx): the [daily page](../today/README.md)'s editor.
 - [Labels and type](labels-and-type.md): the Details panel. [Who may read](who-may-read.md). [Found](found.md), [related](related.md), [your views](topic-views.md).

@@ -5,6 +5,7 @@ import { Capture } from "./screens/capture/Capture";
 import { FrontPageScreen } from "./screens/front-page/FrontPageScreen";
 import { OpeningScreen } from "./screens/opening/OpeningScreen";
 import { PrivacyScreen } from "./screens/privacy/PrivacyScreen";
+import { SearchBox } from "./screens/search/SearchBox";
 import { RegisterScreen } from "./screens/register/RegisterScreen";
 import { ForgottenPasswordScreen } from "./screens/sign-in/ForgottenPasswordScreen";
 import { SignInScreen } from "./screens/sign-in/SignInScreen";
@@ -81,6 +82,7 @@ export function App() {
           {(capture) => (
             <Shell capture={capture}>
               <Member account={session.account} onSignedOut={showSignIn} />
+              <SearchBox />
             </Shell>
           )}
         </Capture>

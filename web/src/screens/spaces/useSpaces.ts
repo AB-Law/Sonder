@@ -34,7 +34,8 @@ export function useSpaces() {
         return;
       }
       const others = state.value.filter((each) => each.space.id !== space.id);
-      replace([...others, { space, notes: 0 }]);
+      const empty = { contents: [], latest: [], edited_at: null };
+      replace([...others, { space, notes: 0, ...empty }]);
       reveal.current = space.id;
       setMade(space);
     },

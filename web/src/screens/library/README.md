@@ -1,6 +1,6 @@
 # Library
 
-Lists every note, narrowed by collection, type and label, and makes types and
+Lists every note, narrowed by space, type and label, and makes types and
 their fields. It
 follows the [Library design](../../../../docs/design/screens/library/library.html)
 and [types design](../../../../docs/design/screens/library/types.html).
@@ -29,14 +29,15 @@ and [types design](../../../../docs/design/screens/library/types.html).
   narrow column.
 - The list is read 50 notes at a time, with "Show more notes" for the next ones.
   The keyboard moves to the first of them.
-- The filters narrow each other, inside the chosen collection too. Journal pages
-  are not listed, even when tagged.
+- The filters narrow each other. Journal pages are not listed, even when tagged.
+- Each note names its spaces. Collections are not offered here: one is the same
+  thing as a note’s topic, and is shown only after that topic is opened.
 - What is chosen is in the address, so Back from a note returns to the same
   filters and order. It returns to the first page only.
-- Types, fields, tags and collections cannot be renamed here, as in the design.
+- Types, fields, tags and topics cannot be renamed here, as in the design.
 
 ## Tests
 
 [LibraryScreen.test.tsx](LibraryScreen.test.tsx) covers loading, empty and error
 states, and [library.spec.ts](../../../e2e/library.spec.ts) tags a book with
-fields and finds it among all notes and in a collection.
+fields and finds it by its topic and among all notes.
