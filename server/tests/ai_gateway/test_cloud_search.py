@@ -162,8 +162,10 @@ def test_the_monthly_limit_stops_it(settings: Settings) -> None:
         await setup.cloud().set_cap(OWNER, 0)
         gateway = await setup.models().gateway(OWNER)
 
+        request = await idea(setup)
+
         with pytest.raises(CapReachedError):
-            await gateway.embed(OWNER, await idea(setup))
+            await gateway.embed(OWNER, request)
 
         assert setup.network.sent == []
 

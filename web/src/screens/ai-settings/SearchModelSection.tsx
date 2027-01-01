@@ -43,7 +43,7 @@ export function SearchModelSection({ settings, change, refresh }: Props) {
   return (
     <Section id="search-name" title="Search by meaning">
       <label className={LABEL}>
-        Search model
+        Search model{" "}
         <select
           className={CHOICE}
           value={chosen}
