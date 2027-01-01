@@ -10,7 +10,7 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy import text
 
-from sonder.ai_gateway.service import CloudSettings, Company, KeyVault
+from sonder.ai_gateway.service import CloudSettings, Company, KeyVault, RunsOn
 from sonder.extraction.connection_state_service import ConnectionStates
 from sonder.extraction.rebuild_service import Choice
 from sonder.graph.connection_service import (
@@ -202,9 +202,10 @@ def test_self_2_a_journal_page_is_compared_on_this_computer_only(tell: Tell) -> 
         await copy.write(AGAIN)
         await copy.work()
         vault = KeyVault(copy.settings.secret_file)
-        await CloudSettings(copy.database, vault).save_key(
-            OWNER, Company.ANTHROPIC, SecretStr(KEYS[Company.ANTHROPIC])
-        )
+        cloud = CloudSettings(copy.database, vault)
+        key = SecretStr(KEYS[Company.ANTHROPIC])
+        await cloud.save_key(OWNER, Company.ANTHROPIC, key)
+        await cloud.set_runs_on(OWNER, RunsOn.CLOUD)
         page = await DailyPages(copy.database).page(OWNER, date(2026, 1, 1))
         version = page.note.version
         await Notes(copy.database).save(OWNER, change(version, (uuid4(), WORRY)))

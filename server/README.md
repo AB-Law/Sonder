@@ -12,7 +12,7 @@ may not use each other. `make layers` enforces this.
 | --- | --- |
 | Entry | [api](sonder/api/README.md), [worker](sonder/worker/README.md), [cli](sonder/cli/README.md) |
 | Features | [extraction](sonder/extraction/README.md), [assistant](sonder/assistant/README.md), [library](sonder/library/README.md) |
-| Knowledge | [graph](sonder/graph/README.md), [spaces](sonder/spaces/README.md), [search](sonder/search/README.md) |
+| Knowledge | [graph](sonder/graph/README.md), [spaces](sonder/spaces/README.md), [schedule](sonder/schedule/README.md), [search](sonder/search/README.md) |
 | AI | [ai_gateway](sonder/ai_gateway/README.md) |
 | Notes | [notes](sonder/notes/README.md) |
 | Accounts | [accounts](sonder/accounts/README.md) |

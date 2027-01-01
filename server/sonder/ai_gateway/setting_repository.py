@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway.cloud_models import DEFAULT_COMPANY
+from sonder.ai_gateway.runs_on import RunsOn
 from sonder.ai_gateway.schemas import Company, ModelChoice, SavedKey
 from sonder.ai_gateway.setting_tables import (
     DEFAULT_CAP_MICRODOLLARS,
@@ -18,6 +19,16 @@ async def choice(session: AsyncSession, owner: AccountId) -> ModelChoice:
     if row is None:
         return ModelChoice(company=DEFAULT_COMPANY)
     return ModelChoice(company=Company(row.company), model=row.model)
+
+
+async def runs_on(session: AsyncSession, owner: AccountId) -> RunsOn:
+    row = await session.get(AiSettingRow, owner)
+    return RunsOn.COMPUTER if row is None else RunsOn(row.runs_on)
+
+
+async def set_runs_on(session: AsyncSession, owner: AccountId, where: RunsOn) -> None:
+    row = await _row(session, owner)
+    row.runs_on = where.value
 
 
 async def monthly_cap(session: AsyncSession, owner: AccountId) -> int:

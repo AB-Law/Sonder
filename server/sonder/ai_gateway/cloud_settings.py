@@ -12,8 +12,10 @@ from sonder.ai_gateway.cloud_models import (
     DEFAULT_CLOUD_MODELS,
     check_cloud_model,
 )
+from sonder.ai_gateway.fixed_server import FixedServerError
 from sonder.ai_gateway.key_vault import KeyVault
 from sonder.ai_gateway.prices import PRICES
+from sonder.ai_gateway.runs_on import RunsOn
 from sonder.ai_gateway.schemas import (
     AiSettings,
     Company,
@@ -38,7 +40,10 @@ class CloudSettings:
         database: Database,
         vault: KeyVault,
         transport: httpx2.AsyncBaseTransport | None = None,
+        *,
+        hosted: bool = False,
     ) -> None:
+        self._hosted = hosted
         self._database = database
         self._vault = vault
         self._transport = transport
@@ -48,11 +53,28 @@ class CloudSettings:
             choice = await repository.choice(session, owner)
             keys = await repository.saved_keys(session, owner)
         return AiSettings(
+            runs_on=await self.runs_on(owner),
+            can_choose_where=not self._hosted,
             company=choice.company,
             model=choice.model or DEFAULT_CLOUD_MODELS[choice.company],
             keys=keys,
             models=CHOICES,
         )
+
+    async def runs_on(self, owner: AccountId) -> RunsOn:
+        """A hosted server has only the companies' models."""
+        if self._hosted:
+            return RunsOn.CLOUD
+        async with self._database.transaction() as session:
+            return await repository.runs_on(session, owner)
+
+    async def set_runs_on(self, owner: AccountId, where: RunsOn) -> AiSettings:
+        """Raises FixedServerError on a hosted server. Saved keys are kept."""
+        if self._hosted:
+            raise FixedServerError
+        async with self._database.transaction() as session:
+            await repository.set_runs_on(session, owner, where)
+        return await self.current(owner)
 
     async def set_cap(self, owner: AccountId, cap_microdollars: int) -> Spending:
         async with self._database.transaction() as session:

@@ -10,7 +10,7 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy import text
 
-from sonder.ai_gateway.service import CloudSettings, Company, KeyVault
+from sonder.ai_gateway.service import CloudSettings, Company, KeyVault, RunsOn
 from sonder.extraction.related_candidates import MOST_COMPARED
 from sonder.extraction.service import AiQueue, RelateNotes, note_tasks
 from sonder.graph.related_service import RelatedNote, RelatedNotes
@@ -151,6 +151,7 @@ async def _cloud_key(setup: Setup) -> None:
     vault = KeyVault(setup.settings.secret_file)
     cloud = CloudSettings(setup.database, vault)
     await cloud.save_key(OWNER, Company.ANTHROPIC, SecretStr(KEYS[Company.ANTHROPIC]))
+    await cloud.set_runs_on(OWNER, RunsOn.CLOUD)
 
 
 @pytest.fixture(autouse=True)

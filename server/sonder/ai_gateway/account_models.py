@@ -11,6 +11,7 @@ from sonder.ai_gateway.gateway import AiGateway
 from sonder.ai_gateway.key_vault import KeyVault
 from sonder.ai_gateway.local_settings import LocalSettings
 from sonder.ai_gateway.providers import Embedder, Provider
+from sonder.ai_gateway.runs_on import RunsOn
 from sonder.ai_gateway.schemas import (
     ModelUnavailableError,
     NoKeyError,
@@ -32,7 +33,7 @@ class AccountModels:
         self._database = database
         self._local = LocalSettings(database, settings, transport)
         vault = KeyVault(settings.secret_file)
-        self._cloud = CloudSettings(database, vault, transport)
+        self._cloud = CloudSettings(database, vault, transport, hosted=settings.hosted)
         self._only: Place | None = None
 
     @property
@@ -61,9 +62,14 @@ class AccountModels:
             providers[Place.LOCAL] = await self._local.local_model(owner)
         outside = None
         if self._only is not Place.LOCAL:
-            # A chosen server outside your network is used instead of a company.
-            outside = await self._local.outside_model(owner)
-            if cloud := outside or await self._cloud.cloud_model(owner):
+            # Only what was chosen. "On this computer" sends nothing anywhere.
+            where = await self._cloud.runs_on(owner)
+            cloud: Provider | None = None
+            if where is RunsOn.OWN_SERVER:
+                outside = cloud = await self._local.outside_model(owner)
+            elif where is RunsOn.CLOUD:
+                cloud = await self._cloud.cloud_model(owner)
+            if cloud:
                 providers[Place.CLOUD] = cloud
             elif self._only is Place.CLOUD:
                 raise NoKeyError

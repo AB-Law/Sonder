@@ -9,6 +9,7 @@ from sqlalchemy import (
     Identity,
     Index,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -32,6 +33,8 @@ class AccountRow(Base):
     password_hash: Mapped[str]
     theme: Mapped[str] = mapped_column(server_default="system")
     time_zone: Mapped[str | None]
+    # Whether the schedule shows beside the daily page.
+    schedule_shown: Mapped[bool] = mapped_column(server_default=false())
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

@@ -23,15 +23,27 @@ interface Situation {
   local?: string;
   paused?: boolean;
   jobs?: unknown[];
+  runsOn?: "computer" | "cloud" | "own_server";
+  hosted?: boolean;
 }
 
 function answers(situation: Situation = {}) {
-  const { keys = [], local = "running", paused = false, jobs = [] } = situation;
+  const { keys, local, paused, jobs, runsOn, hosted } = {
+    keys: [],
+    local: "running",
+    paused: false,
+    jobs: [],
+    runsOn: "computer",
+    hosted: false,
+    ...situation,
+  };
   const settings = {
     company: "anthropic",
     model: "claude-haiku-5-5",
     keys,
     models: MODELS,
+    runs_on: runsOn,
+    can_choose_where: !hosted,
   };
   const spending = {
     spent_microdollars: paused ? 5_000_000 : 1_840_000,
@@ -60,17 +72,52 @@ function answers(situation: Situation = {}) {
   };
 }
 
-test("without a key it says that is fine and offers no limit", async () => {
-  fakeApi(answers());
+test("on my computer shows no cloud settings", async () => {
+  fakeApi(answers({ keys: [SAVED] }));
   render(<AiSettingsScreen />);
 
-  expect(await screen.findByText(/No cloud AI is set up/)).toBeDefined();
-  expect(screen.getByRole("button", { name: "Add OpenAI key" })).toBeDefined();
+  expect(await screen.findByLabelText("Server address")).toBeDefined();
+  expect(screen.queryByLabelText("Service")).toBeNull();
+  expect(screen.queryByText("Monthly limit")).toBeNull();
+});
+
+test("choosing the cloud saves the choice", async () => {
+  const sent = fakeApi({
+    ...answers(),
+    "PUT /ai/settings/where": { status: 200, body: {} },
+  });
+  render(<AiSettingsScreen />);
+  fireEvent.click(await screen.findByRole("radio", { name: "In the cloud" }));
+
+  await vi.waitFor(() => {
+    const put = sent.find((call) => call.path === "/ai/settings/where");
+    expect(put?.body).toBe('{"runs_on":"cloud"}');
+  });
+});
+
+test("a hosted server offers no choice and no model of yours", async () => {
+  fakeApi(answers({ runsOn: "cloud", hosted: true }));
+  render(<AiSettingsScreen />);
+
+  expect(await screen.findByLabelText("Service")).toBeDefined();
+  expect(screen.queryByRole("radio")).toBeNull();
+  expect(screen.queryByLabelText("Server address")).toBeNull();
+  expect(screen.getByText(/Runs on the Sonder server/)).toBeDefined();
+});
+
+test("without a key it says that is fine and offers no limit", async () => {
+  fakeApi(answers({ runsOn: "cloud" }));
+  render(<AiSettingsScreen />);
+
+  expect(await screen.findByText(/No key yet/)).toBeDefined();
+  expect(
+    screen.getByRole("button", { name: "Add Anthropic key" }),
+  ).toBeDefined();
   expect(screen.queryByText("Monthly limit")).toBeNull();
 });
 
 test("says a saved key was refused, and never shows the key", async () => {
-  fakeApi(answers());
+  fakeApi(answers({ runsOn: "cloud" }));
   render(<AiSettingsScreen />);
   fireEvent.click(
     await screen.findByRole("button", { name: "Add Anthropic key" }),
@@ -80,7 +127,7 @@ test("says a saved key was refused, and never shows the key", async () => {
   fireEvent.change(box, { target: { value: KEY } });
 
   fakeApi({
-    ...answers({ keys: [SAVED] }),
+    ...answers({ keys: [SAVED], runsOn: "cloud" }),
     "PUT /ai/keys/anthropic": { status: 200, body: SAVED },
     "POST /ai/keys/anthropic/test": {
       status: 200,
@@ -97,10 +144,13 @@ test("says a saved key was refused, and never shows the key", async () => {
 });
 
 test("says what a text that is not a key is", async () => {
-  fakeApi({ ...answers(), "PUT /ai/keys/openai": { status: 422 } });
+  fakeApi({
+    ...answers({ runsOn: "cloud" }),
+    "PUT /ai/keys/anthropic": { status: 422 },
+  });
   render(<AiSettingsScreen />);
   fireEvent.click(
-    await screen.findByRole("button", { name: "Add OpenAI key" }),
+    await screen.findByRole("button", { name: "Add Anthropic key" }),
   );
   fireEvent.change(screen.getByLabelText("Paste the key"), {
     target: { value: "hello" },
@@ -125,7 +175,7 @@ test("says the local model is off and that private notes wait", async () => {
   render(<AiSettingsScreen />);
 
   expect(await screen.findByText("Not running")).toBeDefined();
-  expect(screen.getByText(/never sent to the cloud/)).toBeDefined();
+  expect(screen.getByText(/Nothing is sent to the cloud/)).toBeDefined();
   expect(screen.getByText("Waiting for AI on this computer")).toBeDefined();
 });
 
@@ -148,7 +198,7 @@ test("names a job that prepares search by meaning", async () => {
 
 test("says the limit is reached and saves a higher one", async () => {
   const sent = fakeApi({
-    ...answers({ keys: [SAVED], paused: true }),
+    ...answers({ keys: [SAVED], paused: true, runsOn: "cloud" }),
     "PUT /ai/spending/cap": { status: 200, body: {} },
   });
   render(<AiSettingsScreen />);
@@ -190,7 +240,7 @@ test("a new address needs a new tick, and saving sends the choice", async () => 
   fireEvent.change(screen.getByLabelText("Thinking word"), {
     target: { value: "minimal" },
   });
-  const own = screen.getByRole("region", { name: "Your own model" });
+  const own = screen.getByRole("region", { name: "Model on this computer" });
   fireEvent.click(within(own).getByRole("button", { name: "Save" }));
 
   await vi.waitFor(() => {

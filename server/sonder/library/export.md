@@ -14,6 +14,7 @@ For reading in other apps.
 | `journal/` | Daily pages, named by date |
 | `inbox/` | Captured thoughts not sorted yet |
 | `images/` | The pictures |
+| `schedule.md` | The schedule entries, if there are any |
 
 A file starts with the note's ID, dates, type, fields, tags, collections and
 spaces, and ends with its accepted links as links to the other files, saying

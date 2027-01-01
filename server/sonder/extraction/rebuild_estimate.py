@@ -7,7 +7,7 @@ whatever a rebuild turns out to cost.
 from dataclasses import dataclass
 
 from sonder.accounts.service import AccountId
-from sonder.ai_gateway.service import AccountModels, prices_of
+from sonder.ai_gateway.service import AccountModels, RunsOn, prices_of
 from sonder.database.service import Database
 from sonder.extraction.rebuild_schemas import CloudOption, LocalOption, RebuildOptions
 from sonder.extraction.sendable import sendable
@@ -55,7 +55,7 @@ class RebuildEstimates:
 
     async def _cloud(self, owner: AccountId, sizes: _Sizes) -> CloudOption | None:
         # A server you chose outside your network has no price to show.
-        if await self._models.local.outside_model(owner) is not None:
+        if await self._models.cloud.runs_on(owner) is not RunsOn.CLOUD:
             return None
         if await self._models.cloud.cloud_model(owner) is None:
             return None

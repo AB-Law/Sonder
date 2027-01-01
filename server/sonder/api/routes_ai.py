@@ -35,7 +35,9 @@ from sonder.settings import Settings
 
 def add_ai_routes(app: FastAPI, database: Database, settings: Settings) -> None:
     app.add_exception_handler(GatewayError, ai_refused)
-    cloud = CloudSettings(database, KeyVault(settings.secret_file))
+    cloud = CloudSettings(
+        database, KeyVault(settings.secret_file), hosted=settings.hosted
+    )
     app.include_router(ai_router(cloud))
     app.include_router(ai_local_router(LocalSettings(database, settings)))
     app.include_router(

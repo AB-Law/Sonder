@@ -112,6 +112,7 @@ Docker and `make`.
 | [library](server/sonder/library/README.md) | Imports, files and export |
 | [graph](server/sonder/graph/README.md) | Links, claims and your decisions |
 | [spaces](server/sonder/spaces/README.md) | Spaces, templates and timelines |
+| [schedule](server/sonder/schedule/README.md) | What is planned on which day |
 | [search](server/sonder/search/README.md) | Search by word and meaning |
 | [ai_gateway](server/sonder/ai_gateway/README.md) | The only way to an AI model |
 | [notes](server/sonder/notes/README.md) | Your writing and its versions |

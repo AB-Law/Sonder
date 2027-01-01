@@ -22,7 +22,12 @@ _KNOWN_COMPANY = "company IN ('anthropic', 'openai')"
 
 class AiSettingRow(Base):
     __tablename__ = "ai_setting"
-    __table_args__ = (CheckConstraint(_KNOWN_COMPANY, name="known_company"),)
+    __table_args__ = (
+        CheckConstraint(_KNOWN_COMPANY, name="known_company"),
+        CheckConstraint(
+            "runs_on IN ('computer', 'cloud', 'own_server')", name="known_place"
+        ),
+    )
 
     owner_id: Mapped[AccountId] = mapped_column(
         Integer, ForeignKey("account.id"), primary_key=True
@@ -30,6 +35,8 @@ class AiSettingRow(Base):
     company: Mapped[str]
     # Empty means the company's default model.
     model: Mapped[str] = mapped_column(default="")
+    # Until someone chooses otherwise, nothing is sent anywhere.
+    runs_on: Mapped[str] = mapped_column(default="computer", server_default="computer")
     # Empty means the one the computer's settings name.
     local_model: Mapped[str] = mapped_column(default="", server_default="")
     # One limit across both companies, in millionths of a US dollar.

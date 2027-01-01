@@ -21,7 +21,13 @@ from sonder.notes.current_state import (
     every_note_id,
 )
 from sonder.notes.daily_repository import journal_notes as journal_notes_in
-from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError, WrittenDays
+from sonder.notes.daily_schemas import (
+    DailyPage,
+    DayPreview,
+    DayPreviews,
+    NoTimeZoneError,
+    WrittenDays,
+)
 from sonder.notes.daily_service import DailyPages
 from sonder.notes.deletion import delete_note, lock_for_deletion
 from sonder.notes.deletion_repository import other_notes_holding
@@ -136,6 +142,8 @@ __all__ = [
     "CurrentNote",
     "DailyPage",
     "DailyPages",
+    "DayPreview",
+    "DayPreviews",
     "FieldDefinition",
     "FieldExistsError",
     "FieldKind",

@@ -12,7 +12,7 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy import text
 
-from sonder.ai_gateway.service import CloudSettings, Company, KeyVault
+from sonder.ai_gateway.service import CloudSettings, Company, KeyVault, RunsOn
 from sonder.cli import queue_ai
 from sonder.extraction.service import AiQueue, NoteTask, note_tasks
 from sonder.graph.service import Findings, FoundInNote, Links
@@ -223,6 +223,7 @@ def test_a_journal_page_never_reaches_the_cloud(tell: Tell) -> None:
         cloud = CloudSettings(copy.database, KeyVault(copy.settings.secret_file))
         key = SecretStr(KEYS[Company.ANTHROPIC])
         await cloud.save_key(OWNER, Company.ANTHROPIC, key)
+        await cloud.set_runs_on(OWNER, RunsOn.CLOUD)
         pages = DailyPages(copy.database)
         page = await pages.page(OWNER, date(2026, 1, 2))
         await copy.rewrite(page.note.version.note_id, "A private worry")

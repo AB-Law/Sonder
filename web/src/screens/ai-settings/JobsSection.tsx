@@ -1,11 +1,10 @@
 import { useRef, type MouseEvent } from "react";
 
-import type { AiJob, LocalStatus, Spending } from "../../api/client";
+import type { AiJob } from "../../api/client";
 import { BUTTON } from "../../shared/controlStyles";
 import { notePath, openNote } from "../../shared/noteAddress";
-import { retryJob } from "./aiSettingsApi";
+import { retryJob, type Everything } from "./aiSettingsApi";
 import { failureWords } from "./aiWords";
-import { Section } from "./Section";
 import { NOTE, ROW, ROWS, TROUBLE } from "./styles";
 import type { Change } from "./useAiSettings";
 
@@ -21,11 +20,18 @@ const LABELS = new Map([
 // A first run over a whole library can queue thousands.
 const SHOWN = 20;
 
-export function waitingFor(local: LocalStatus, spending: Spending): string {
-  if (local.state !== "running") {
-    return "Waiting for AI on this computer";
+export function waitingFor({ settings, local, spending }: Everything): string {
+  const noModel = local.state !== "running";
+  if (settings.runs_on === "computer") {
+    return noModel ? "Waiting for AI on this computer" : "Waiting its turn";
   }
-  return spending.paused ? "Waiting for the monthly limit" : "Waiting its turn";
+  if (spending.paused) {
+    return "Waiting for the monthly limit";
+  }
+  // A job does not say whether its note is private.
+  return noModel && settings.can_choose_where !== false
+    ? "Waiting its turn, or for AI on this computer"
+    : "Waiting its turn";
 }
 
 function open(event: MouseEvent, noteId: string) {
@@ -33,6 +39,45 @@ function open(event: MouseEvent, noteId: string) {
     event.preventDefault();
     openNote(noteId);
   }
+}
+
+interface RowProps {
+  job: AiJob;
+  waiting: string;
+  onRetry: () => void;
+}
+
+function JobRow({ job, waiting, onRetry }: RowProps) {
+  return (
+    <li className={ROW}>
+      <div className="min-w-0 flex-1 basis-60 wrap-anywhere">
+        <a
+          href={notePath(job.note_id)}
+          className="font-writing text-[19px] underline-offset-4 hover:underline"
+          onClick={(event) => {
+            open(event, job.note_id);
+          }}
+        >
+          {job.note_name || "Untitled note"}
+        </a>
+        <p className={job.status === "failed" ? TROUBLE : NOTE}>
+          {LABELS.get(job.task)}
+          {job.status === "failed"
+            ? failureWords(job.attempts, job.failure)
+            : waiting}
+        </p>
+      </div>
+      {job.status === "failed" && (
+        <button type="button" className={BUTTON} onClick={onRetry}>
+          Try again
+        </button>
+      )}
+    </li>
+  );
+}
+
+function counted(jobs: number): string {
+  return jobs === 0 ? "Nothing is waiting." : `${String(jobs)} to do`;
 }
 
 interface Props {
@@ -53,43 +98,36 @@ export function JobsSection({ jobs, waiting, change }: Props) {
   }
 
   return (
-    <Section id="jobs-name" title="Waiting and failed" headingRef={heading}>
-      {jobs.length === 0 && <p className={NOTE}>Nothing is waiting.</p>}
-      {jobs.length > 0 && (
-        <ul className={ROWS}>
-          {jobs.slice(0, SHOWN).map((job) => (
-            <li key={`${job.note_id} ${job.task}`} className={ROW}>
-              <div className="min-w-0 flex-1 basis-60 wrap-anywhere">
-                <a
-                  href={notePath(job.note_id)}
-                  className="font-writing text-[19px] underline-offset-4 hover:underline"
-                  onClick={(event) => {
-                    open(event, job.note_id);
-                  }}
-                >
-                  {job.note_name || "Untitled note"}
-                </a>
-                <p className={job.status === "failed" ? TROUBLE : NOTE}>
-                  {LABELS.get(job.task)}
-                  {job.status === "failed"
-                    ? failureWords(job.attempts, job.failure)
-                    : waiting}
-                </p>
-              </div>
-              {job.status === "failed" && (
-                <button
-                  type="button"
-                  className={BUTTON}
-                  onClick={() => void retry(job)}
-                >
-                  Try again
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {hidden > 0 && <p className={NOTE}>And {hidden} more.</p>}
-    </Section>
+    <section aria-labelledby="jobs-name" className="border-b border-line">
+      {/* Closed unless something needs you. */}
+      <details open={jobs.some((job) => job.status === "failed") || undefined}>
+        <summary className="cursor-pointer py-3">
+          <h2
+            id="jobs-name"
+            ref={heading}
+            tabIndex={-1}
+            className="inline font-semibold"
+          >
+            Waiting and failed
+          </h2>
+          <span className={`ml-2 ${NOTE}`}>{counted(jobs.length)}</span>
+        </summary>
+        <div className="grid gap-2 pb-3">
+          {jobs.length > 0 && (
+            <ul className={ROWS}>
+              {jobs.slice(0, SHOWN).map((job) => (
+                <JobRow
+                  key={`${job.note_id} ${job.task}`}
+                  job={job}
+                  waiting={waiting}
+                  onRetry={() => void retry(job)}
+                />
+              ))}
+            </ul>
+          )}
+          {hidden > 0 && <p className={NOTE}>And {hidden} more.</p>}
+        </div>
+      </details>
+    </section>
   );
 }
