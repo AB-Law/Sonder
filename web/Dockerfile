@@ -21,5 +21,8 @@ RUN npx openapi-ts && npx vite build
 
 # nginx's own registry, which gets each release first. Dependabot watches it.
 FROM ghcr.io/nginx/nginx-unprivileged:1.30.9-alpine
+# The image already runs as this unprivileged user. Said here so a change
+# upstream cannot make it run as root.
+USER 101
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /web/dist /usr/share/nginx/html

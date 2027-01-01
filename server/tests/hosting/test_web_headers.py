@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-CONFIG = Path(__file__).resolve().parents[3] / "web" / "nginx.conf"
+WEB = Path(__file__).resolve().parents[3] / "web"
+CONFIG = WEB / "nginx.conf"
 
 
 @pytest.mark.parametrize(
@@ -28,3 +29,11 @@ def test_no_location_drops_the_headers() -> None:
     inside = settings.split("location", 1)[1]
 
     assert "add_header" not in inside
+
+
+def test_the_web_server_does_not_run_as_root() -> None:
+    lines = (WEB / "Dockerfile").read_text().splitlines()
+    last_stage = max(i for i, line in enumerate(lines) if line.startswith("FROM "))
+    users = [line.split()[1] for line in lines[last_stage:] if line.startswith("USER ")]
+
+    assert users == ["101"]
