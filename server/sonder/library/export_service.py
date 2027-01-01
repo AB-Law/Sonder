@@ -11,10 +11,11 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph.service import read_decisions, read_graph_archive
-from sonder.library import repository
-from sonder.library.export_schemas import ArchivedImage, Export, World
+from sonder.library import pdf_repository, repository
+from sonder.library.export_schemas import ArchivedFile, ArchivedImage, Export, World
 from sonder.library.files import ImageFiles
 from sonder.library.markdown_folder import markdown_files
+from sonder.library.pdf_tables import AttachedFileRow
 from sonder.library.schemas import ImageKind
 from sonder.library.tables import ImageRow
 from sonder.notes.service import read_notes_archive
@@ -59,8 +60,10 @@ class Exports:
                 graph = await read_graph_archive(session, owner)
                 decisions = await read_decisions(session, owner)
                 rows = await repository.all_of(session, owner)
+                attached = await pdf_repository.all_of(session, owner)
                 spaces = await read_spaces_archive(session, owner)
             images = [await self._add_image(archive, owner, row) for row in rows]
+            files = [await self._add_file(archive, owner, row) for row in attached]
             export = Export(
                 exported_at=datetime.now(UTC),
                 worlds=_worlds(note.world_id for note in notes.notes),
@@ -68,10 +71,27 @@ class Exports:
                 graph=graph,
                 decisions=decisions,
                 images=tuple(images),
+                files=tuple(files),
                 spaces=spaces,
             )
             for name, text in _TEXT_FILES[kind](export).items():
                 await asyncio.to_thread(archive.writestr, name, text)
+
+    async def _add_file(
+        self, archive: ZipFile, owner: AccountId, row: AttachedFileRow
+    ) -> ArchivedFile:
+        data = await self._files.read(owner, row.id)
+        path = f"files/{row.id}.pdf"
+        if data is not None:
+            await asyncio.to_thread(archive.writestr, path, data)
+        return ArchivedFile(
+            id=row.id,
+            note_id=row.note_id,
+            name=row.name,
+            sha256=row.sha256,
+            created_at=row.created_at,
+            file=None if data is None else path,
+        )
 
     async def _add_image(
         self, archive: ZipFile, owner: AccountId, row: ImageRow

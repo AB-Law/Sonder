@@ -13,10 +13,16 @@ from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph.service import restore_graph_archive
 from sonder.library import repository
-from sonder.library.export_schemas import ArchivedImage, Export
+from sonder.library.export_schemas import ArchivedFile, ArchivedImage, Export
 from sonder.library.files import ImageFiles
-from sonder.library.import_file import opened, read_export, read_image
+from sonder.library.import_file import (
+    opened,
+    read_attached,
+    read_export,
+    read_image,
+)
 from sonder.library.import_schemas import DamagedExportError, Imported, NotEmptyError
+from sonder.library.pdf_tables import AttachedFileRow
 from sonder.library.tables import ImageRow
 from sonder.notes.service import NoteError, holds_writing, restore_notes_archive
 from sonder.spaces.service import SpaceError, holds_spaces, restore_spaces_archive
@@ -51,9 +57,11 @@ class Imports:
                     session, owner, export.graph, export.decisions
                 )
                 await _add_image_rows(session, owner, export.images)
+                await _add_file_rows(session, owner, export.files)
                 types = [kind.id for kind in export.notes.types]
                 await restore_spaces_archive(session, owner, export.spaces, types)
                 await self._write_images(owner, archive, export.images, written)
+                await self._write_files(owner, archive, export.files, written)
         except BaseException as error:
             # The database has undone its part. The new files are undone here.
             for image_id in written:
@@ -77,6 +85,38 @@ class Imports:
             if await self._files.read(owner, image.id) is None:
                 written.append(image.id)
             await self._files.write(owner, image.id, data)
+
+    async def _write_files(
+        self,
+        owner: AccountId,
+        archive: ZipFile,
+        files: Sequence[ArchivedFile],
+        written: list[UUID],
+    ) -> None:
+        for kept in files:
+            if kept.file is None:
+                continue
+            data = await asyncio.to_thread(read_attached, archive, kept, kept.file)
+            if await self._files.read(owner, kept.id) is None:
+                written.append(kept.id)
+            await self._files.write(owner, kept.id, data)
+
+
+async def _add_file_rows(
+    session: AsyncSession, owner: AccountId, files: Sequence[ArchivedFile]
+) -> None:
+    session.add_all(
+        AttachedFileRow(
+            id=kept.id,
+            owner_id=owner,
+            note_id=kept.note_id,
+            name=kept.name,
+            sha256=kept.sha256,
+            created_at=kept.created_at,
+        )
+        for kept in files
+    )
+    await session.flush()
 
 
 async def _require_empty(session: AsyncSession, owner: AccountId) -> None:

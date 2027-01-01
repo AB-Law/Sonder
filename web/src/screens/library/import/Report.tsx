@@ -6,6 +6,7 @@ import { PRIMARY } from "../../../shared/primaryStyle";
 import { Heading } from "./Heading";
 import type { ImportReport } from "./importApi";
 import { Missing } from "./Missing";
+import { PdfResult } from "./PdfResult";
 import { Problems } from "./Problems";
 
 const NOTHING_NEW = "Nothing new to import";
@@ -84,13 +85,17 @@ export function Report({
 }) {
   const problems = report.not_imported ?? [];
   const cloud = report.cloud_allowed ? "allowed" : "not allowed";
+  const { pdf } = report;
+  const old = tally(report).old > 0;
   return (
     <div className="grid gap-5">
       <Heading>{titleOf(report)}</Heading>
       <p className="wrap-anywhere text-quiet">
-        {report.file_name} · cloud AI {cloud}
+        {report.file_name}
+        {/* A file that was in already keeps the choice it came with. */}
+        {!(pdf && old) && ` · cloud AI ${cloud}`}
       </p>
-      <Counts report={report} />
+      {pdf ? <PdfResult made={pdf} old={old} /> : <Counts report={report} />}
       {titleOf(report) === NOTHING_NEW && (
         <p>
           Everything in this file is already in Sonder. No copies were made.

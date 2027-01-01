@@ -21,7 +21,8 @@ and `Imports` classes, and their data and errors, defined in [schemas.py](schema
 Its rows go at once, and a job then removes its pictures and waiting zips.
 
 A zipped folder of Markdown is imported by
-[`FolderImports`](folder_import.md).
+[`FolderImports`](folder_import.md). One PDF is imported by
+[`PdfImports`](pdf_import.md).
 
 ## The files
 

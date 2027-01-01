@@ -72,6 +72,17 @@ class Missing(Frozen):
 MAX_MISSING_LISTED = 200
 
 
+class PdfAdded(Frozen):
+    """The note an imported PDF became, or the one it became before."""
+
+    note_id: UUID
+    file_id: UUID
+    pages: int
+    pages_with_text: int
+    # Read when the report is asked for, so it is never stored here.
+    name: str = ""
+
+
 class ImportReport(Frozen):
     """The last import: how far it is, and then what came of it."""
 
@@ -87,6 +98,8 @@ class ImportReport(Frozen):
     not_imported: tuple[Problem, ...] = ()
     missing: tuple[Missing, ...] = ()
     missing_total: int = 0
+    # Set when the last import was a PDF.
+    pdf: PdfAdded | None = None
     started_at: datetime
 
 

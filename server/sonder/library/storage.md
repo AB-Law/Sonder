@@ -5,7 +5,7 @@ unless set. Your own copy has no limit.
 
 ## What is counted
 
-Every saved version of every note, pictures, and a zip that waits to be
+Every saved version of every note, pictures, imported PDFs, and a zip that waits to be
 imported. Tags, links, settings and what AI found are small and are not.
 
 ## What is refused when there is no room

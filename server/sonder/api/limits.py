@@ -12,7 +12,7 @@ from sonder.library.storage_service import Storage, StorageFullError
 # Room for a picture and for a very long note.
 MAX_BODY_BYTES = 20 * 1024 * 1024
 # Reads its own body to disk, a piece at a time, up to its own limit.
-_OWN_LIMIT = frozenset({"/import/folder"})
+_OWN_LIMIT = frozenset({"/import/folder", "/import/pdf"})
 _TOO_LARGE = "This is too large to send."
 
 

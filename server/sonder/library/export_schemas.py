@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict
 
 from sonder.graph.service import Decision, GraphArchive
+from sonder.library.pdf_schemas import AttachedFile
 from sonder.library.schemas import ImageKind
 from sonder.notes.service import NotesArchive
 from sonder.spaces.service import ArchivedTimelineSpace
@@ -29,6 +30,11 @@ class ArchivedImage(Frozen):
     file: str | None
 
 
+class ArchivedFile(AttachedFile):
+    # Where it is in the zip. Empty if the file is missing from this computer.
+    file: str | None
+
+
 class World(Frozen):
     id: UUID
 
@@ -43,5 +49,7 @@ class Export(Frozen):
     # What you rejected, so that a rebuild does not bring it back.
     decisions: tuple[Decision, ...] = ()
     images: tuple[ArchivedImage, ...]
+    # PDFs kept with notes. Older exports have none.
+    files: tuple[ArchivedFile, ...] = ()
     # Older exports have none.
     spaces: tuple[ArchivedTimelineSpace, ...] = ()

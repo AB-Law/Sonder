@@ -63,3 +63,50 @@ test("IMP-6: a zip with one bad file, by keyboard, names it", async ({
   await page.getByRole("link", { name: "Import", exact: true }).press("Enter");
   await expect(page.getByText("notes/broken.md")).toBeVisible();
 });
+
+/** One page with these words, made by the server's test helper. */
+function pdfOf(words: string): Buffer {
+  const script =
+    "import sys; from tests.library.pdfs import pdf; sys.stdout.buffer.write(pdf(sys.argv[1]))";
+  return execFileSync(
+    "uv",
+    ["run", "--frozen", "python", "-c", script, words],
+    {
+      cwd: "../server",
+    },
+  );
+}
+
+test("a PDF becomes a note, and the file opens from it", async ({ page }) => {
+  await signIn(page);
+  const title = `Study ${String(Date.now())}`;
+  await page.goto("/#library/import");
+  const another = page.getByRole("button", { name: "Import another file" });
+  const first = page.getByRole("button", { name: "Choose a file" });
+  await expect(another.or(first)).toBeVisible();
+  if (await another.isVisible()) {
+    await another.click();
+  }
+
+  const chooser = page.waitForEvent("filechooser");
+  await first.click();
+  await (
+    await chooser
+  ).setFiles({
+    name: `${title}.pdf`,
+    mimeType: "application/pdf",
+    buffer: pdfOf(title),
+  });
+  await page.getByRole("button", { name: "Import" }).click();
+
+  await expect(page.getByRole("heading", { name: "Imported" })).toBeVisible();
+  await page.getByRole("link", { name: title, exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Note text" })).toContainText(
+    title,
+  );
+  const details = page.getByRole("complementary", { name: "Details" });
+  const link = details.getByRole("link", { name: `${title}.pdf` });
+  await expect(link).toBeVisible();
+  const file = await page.request.get((await link.getAttribute("href")) ?? "");
+  expect(file.headers()["content-type"]).toBe("application/pdf");
+});

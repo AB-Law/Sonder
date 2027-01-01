@@ -49,7 +49,7 @@ test("a file of another kind is refused, and not sent", async () => {
   choose("holiday.rar");
 
   expect(screen.getByRole("alert").textContent).toBe(
-    "holiday.rar was not imported. Choose a .zip file.",
+    "holiday.rar was not imported. Choose a .zip or a .pdf file.",
   );
   expect(screen.queryByRole("button", { name: "Import" })).toBeNull();
   expect(sent).toHaveLength(1);
@@ -171,4 +171,57 @@ test("what came in without a link or picture is listed", async () => {
   expect(note.getAttribute("href")).toContain("11111111");
   const why = "The link to “old-map.md” found no file. It stays as words.";
   expect(screen.getByText(why)).toBeDefined();
+});
+
+const PDF_REPORT = {
+  ...REPORT,
+  file_name: "river-study.pdf",
+  total: 1,
+  done: 1,
+  pdf: {
+    note_id: "11111111-1111-4111-8111-111111111111",
+    file_id: "22222222-2222-4222-8222-222222222222",
+    pages: 12,
+    pages_with_text: 12,
+    name: "river-study",
+  },
+};
+
+test("a PDF is sent, and shows its note and a way to the file", async () => {
+  const sent = fakeApi({
+    ...last(null),
+    "POST /import/pdf": { status: 201, body: PDF_REPORT },
+  });
+  render(<ImportTab />);
+  await screen.findByRole("button", { name: "Choose a file" });
+  choose("river-study.pdf");
+
+  fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+  await screen.findByRole("heading", { name: "Imported" });
+  expect(screen.getByText("The text of 12 pages")).toBeDefined();
+  expect(screen.getByRole("link", { name: "river-study" })).toBeDefined();
+  expect(
+    screen.getByRole("link", { name: "Open the PDF" }).getAttribute("href"),
+  ).toBe("/api/files/22222222-2222-4222-8222-222222222222");
+  expect(sent.filter(({ method }) => method === "POST")).toHaveLength(1);
+});
+
+test("a scanned PDF says why nothing was imported", async () => {
+  const why = "This PDF has no text in it.";
+  fakeApi({
+    ...last(null),
+    "POST /import/pdf": { status: 422, body: { detail: why } },
+  });
+  render(<ImportTab />);
+  await screen.findByRole("button", { name: "Choose a file" });
+  choose("old-letter.pdf");
+
+  fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+  await screen.findByRole("heading", { name: "Nothing was imported" });
+  expect(screen.getByText("old-letter.pdf")).toBeDefined();
+  expect(screen.getByText(why)).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Choose another file" }));
+  expect(screen.getByRole("button", { name: "Choose a file" })).toBeDefined();
 });

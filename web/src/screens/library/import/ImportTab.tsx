@@ -5,6 +5,7 @@
 import { useOnline } from "../../../shared/useOnline";
 import { Waiting } from "../Waiting";
 import { ChooseFile } from "./ChooseFile";
+import { NothingImported } from "./NothingImported";
 import { Progress } from "./Progress";
 import { Report, Stopped } from "./Report";
 import { useImport } from "./useImport";
@@ -55,6 +56,11 @@ export function ImportTab() {
 
   if (page.sending) {
     return <Progress fileName={page.sending.name} count={null} />;
+  }
+  if (page.unread) {
+    return (
+      <NothingImported unread={page.unread} onAnother={page.chooseAnother} />
+    );
   }
   // Offline, the choosing step says so itself.
   if (page.state.kind !== "ready" && online) {

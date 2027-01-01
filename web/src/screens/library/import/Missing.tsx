@@ -1,6 +1,6 @@
 /** What came in without something its file has, each with what. */
 import type { ImportReport } from "../../../api/client";
-import { notePath, openNote } from "../../../shared/noteAddress";
+import { NoteName } from "./NoteName";
 
 type Lost = NonNullable<ImportReport["missing"]>[number];
 
@@ -17,20 +17,10 @@ const WHAT: Record<Lost["kind"], (what: string) => string> = {
 function Row({ lost }: { lost: Lost }) {
   return (
     <li className="border-b border-line py-3 wrap-anywhere">
-      <a
-        href={notePath(lost.note_id)}
-        className="font-semibold underline"
-        onClick={(event) => {
-          // A new tab or window is left to the browser.
-          if (event.ctrlKey || event.metaKey || event.shiftKey) {
-            return;
-          }
-          event.preventDefault();
-          openNote(lost.note_id);
-        }}
-      >
-        {lost.name === "" ? lost.path : (lost.name ?? lost.path)}
-      </a>
+      <NoteName
+        noteId={lost.note_id}
+        name={lost.name === "" ? lost.path : (lost.name ?? lost.path)}
+      />
       <p className="text-sm text-quiet">{WHAT[lost.kind](lost.what)}</p>
     </li>
   );
