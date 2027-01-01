@@ -92,7 +92,7 @@ class Bin:
                 session, owner, note_id, snapshot.places, self._linked_outside
             )
             await _add_files(session, owner, note_id, snapshot)
-            await put_links_back(session, owner, note_id, snapshot.links)
+            await put_links_back(session, owner, snapshot.links)
             await bin_repository.forget(session, row)
         return Restored(day_taken=day_taken)
 

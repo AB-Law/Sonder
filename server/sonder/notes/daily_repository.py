@@ -89,7 +89,7 @@ async def days_of(
             DailyPageRow.owner_id == owner, DailyPageRow.note_id.in_(note_ids)
         )
     )
-    return {note_id: day for note_id, day in found}
+    return dict(found.all())
 
 
 async def journal_notes(

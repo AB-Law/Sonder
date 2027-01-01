@@ -54,7 +54,6 @@ async def read_links_for_bin(
 async def put_links_back(
     session: AsyncSession,
     owner: AccountId,
-    note_id: UUID,
     links: tuple[BinnedLink, ...],
 ) -> None:
     """Call it after the note is back. A link from a note that is gone is left

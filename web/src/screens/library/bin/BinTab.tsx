@@ -57,14 +57,14 @@ function Row({ note, onRestore, onDestroy }: RowProps) {
 
 function Said({ done }: { done: Done | null }) {
   return (
-    <p role="status" className="text-sm font-medium">
+    <output className="block text-sm font-medium">
       {done?.words}{" "}
       {done?.noteId && (
         <a className="underline" href={notePath(done.noteId)}>
           Open it
         </a>
       )}
-    </p>
+    </output>
   );
 }
 
