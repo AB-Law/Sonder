@@ -8,6 +8,7 @@ from pydantic import BaseModel, ValidationError
 from sonder.accounts.service import AccountId
 from sonder.ai_gateway import prices, repository, spending
 from sonder.ai_gateway.providers import (
+    Background,
     Embedder,
     Exchange,
     Prompt,
@@ -43,7 +44,8 @@ from sonder.notes.service import ReadableParagraph, readable_paragraphs
 class AiGateway:
     """The one way to a model. A place with no provider is never used."""
 
-    def __init__(
+    # All that a gateway can be given, and most of it is optional.
+    def __init__(  # noqa: PLR0913
         self,
         database: Database,
         providers: Mapping[Place, Provider],
@@ -51,6 +53,7 @@ class AiGateway:
         *,
         stays_in_cloud: bool = False,
         uncounted_cloud: bool = False,
+        background: Background | None = None,
     ) -> None:
         self._database = database
         self._providers = dict(providers)
@@ -60,6 +63,7 @@ class AiGateway:
         self._stays_in_cloud = stays_in_cloud
         # A server you chose has no known price, so the cap does not cover it.
         self._uncounted_cloud = uncounted_cloud
+        self._background = background
 
     async def ask[Answer: BaseModel](
         self, owner: AccountId, request: AiRequest, shape: type[Answer]
@@ -71,6 +75,7 @@ class AiGateway:
             task=request.task,
             texts=tuple(p.text for p in paragraphs),
             shape=shape,
+            about=await self._about(owner, request.passages),
         )
         return await self._call(owner, place, prompt, shape)
 
@@ -90,6 +95,7 @@ class AiGateway:
             texts=tuple(p.text for p in paragraphs[: len(set(request.passages))]),
             shape=shape,
             question=request.question,
+            about=await self._about(owner, request.passages),
             earlier=tuple(
                 Exchange(question=turn.question, answer=turn.answer)
                 for turn in request.earlier
@@ -161,6 +167,16 @@ class AiGateway:
         """The record of the owner's calls, oldest first."""
         async with self._database.transaction() as session:
             return await repository.all_of(session, owner)
+
+    async def _about(
+        self, owner: AccountId, passages: tuple[tuple[UUID, UUID], ...]
+    ) -> tuple[str, ...]:
+        """It goes where the passages go, so a cloud gets it only with text
+        that a cloud may read.
+        """
+        if self._background is None:
+            return ()
+        return await self._background(owner, {note for note, _ in passages})
 
     async def _read(
         self, owner: AccountId, passages: tuple[tuple[UUID, UUID], ...]

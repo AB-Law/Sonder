@@ -40,6 +40,7 @@ class SpaceRow(Base):
     owner_id: Mapped[AccountId] = mapped_column(Integer, ForeignKey("account.id"))
     name: Mapped[str]
     template: Mapped[str]
+    description: Mapped[str] = mapped_column(server_default="")
     has_status: Mapped[bool]
     has_timeline: Mapped[bool]
     # Whether it has a world of its own, whose ID is the space's.

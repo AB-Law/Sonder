@@ -6,7 +6,7 @@ import { BUTTON } from "../../../shared/controlStyles";
 import { Notice } from "../../../shared/Notice";
 import { SPACES_ADDRESS } from "../../../shared/spacesAddress";
 import { SpaceTabs } from "../SpaceTabs";
-import { TEMPLATES } from "../templates";
+import { TEMPLATE_NAMES } from "../templates";
 import { AddBlockDialog } from "./AddBlockDialog";
 import { BlockList } from "./BlockList";
 import { blockName } from "./blockNames";
@@ -101,10 +101,17 @@ function Heading({ space, online }: { space: Space; online: boolean }) {
       <h1 className="font-display text-[44px] leading-none wrap-anywhere">
         {space.name}
       </h1>
-      <p className="text-quiet">
-        {TEMPLATES[space.template].name}
-        {space.kept_separate &&
-          " · Kept separate: its names never mix with your other notes."}
+      {space.description && (
+        <p className="whitespace-pre-line wrap-anywhere">{space.description}</p>
+      )}
+      <p className="text-quiet empty:hidden">
+        {[
+          TEMPLATE_NAMES[space.template],
+          space.kept_separate &&
+            "Kept separate: its names never mix with your other notes.",
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
       <SpaceTabs space={space} on="overview" />
     </>
@@ -176,6 +183,7 @@ export function Blocks({ shown, onStored }: Props) {
         settings={
           <SpaceSettings
             space={space}
+            blocks={blocks}
             online={arranging.online}
             onStored={onStored}
           />

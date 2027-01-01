@@ -5,7 +5,7 @@ from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from sonder.notes.service import Label
 from sonder.spaces.status_schemas import NoteStatus
@@ -48,6 +48,21 @@ class Arrangement(Frozen):
     blocks: Annotated[tuple[Block, ...], AfterValidator(_each_type_once)]
 
 
+def _storable(text: str) -> str:
+    if "\x00" in text:
+        raise ValueError("A description cannot hold this character.")
+    return text
+
+
+# What the writer says they are building. AI reads it along with the notes.
+Description = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, max_length=2000),
+    AfterValidator(_storable),
+]
+MAX_KINDS = 20
+
+
 class Renaming(Frozen):
     name: Label
 
@@ -58,6 +73,10 @@ class NewSpace(Frozen):
     template: TemplateName
     # Left out, the template decides.
     keep_separate: bool | None = None
+    switches: Switches | None = None
+    description: Description = ""
+    # Note types of the writer's own, each with a block, after the template's.
+    kinds: Annotated[tuple[Label, ...], Field(max_length=MAX_KINDS)] = ()
 
 
 class Space(Frozen):
@@ -68,6 +87,7 @@ class Space(Frozen):
     blocks: tuple[Block, ...]
     # It has a world of its own. Older exports have no such spaces.
     kept_separate: bool = False
+    description: Description = ""
 
 
 class SpaceNote(Frozen):

@@ -45,13 +45,19 @@ async def from_template(
 ) -> Space:
     """The space to store, with the note types its template names made."""
     template = load_template(new.template)
-    types = await ensure_note_types(session, owner, template.note_types)
+    # One of each name, as a block lists a type once.
+    names = tuple(dict.fromkeys((*template.note_types, *new.kinds)))
+    types = await ensure_note_types(session, owner, names)
     separate = new.keep_separate
     return Space(
         kept_separate=template.keep_separate if separate is None else separate,
         id=new.id,
         name=new.name,
         template=new.template,
-        switches=template.switches,
-        blocks=tuple(Block(note_type_id=types[name]) for name in template.blocks),
+        switches=template.switches if new.switches is None else new.switches,
+        blocks=tuple(
+            Block(note_type_id=types[name])
+            for name in dict.fromkeys((*template.blocks, *new.kinds))
+        ),
+        description=new.description,
     )

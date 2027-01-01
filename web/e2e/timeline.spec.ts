@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { newStory } from "./newSpace";
 import { signIn } from "./signIn";
 
 async function addEvent(page: Page, name: string) {
@@ -16,9 +17,7 @@ async function openEmptyTimeline(page: Page) {
   const title = `Timeline story ${crypto.randomUUID()}`;
   await signIn(page);
   await page.getByRole("link", { name: "Spaces" }).press("Enter");
-  await page.getByRole("button", { name: "New space" }).press("Enter");
-  await page.getByRole("dialog").getByLabel("Name").fill(title);
-  await page.keyboard.press("Enter");
+  await newStory(page, title);
   await page.getByRole("link", { name: title }).press("Enter");
   await page.getByRole("button", { name: "Space settings" }).press("Enter");
   const settings = page.getByRole("dialog", { name: "Space settings" });

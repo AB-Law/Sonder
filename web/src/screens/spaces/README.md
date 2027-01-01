@@ -1,6 +1,6 @@
 # Spaces screens
 
-Every space, at `/#spaces`, making one from a template, and one space's
+Every space, at `/#spaces`, setting up a new one, and one space's
 overview at `/#spaces/<id>`, in [overview](overview), with its timeline at
 `/#spaces/<id>/timeline`, in [timeline](timeline), and its graph at
 `/#spaces/<id>/graph`, in [graph](graph). They follow the
@@ -8,18 +8,19 @@ overview at `/#spaces/<id>`, in [overview](overview), with its timeline at
 
 ## What it does
 
-- Lists each space as a project, oldest first: its template, whether it is kept
-  separate, how many notes it has, when one was last edited, what its overview
-  blocks hold and its latest notes.
-- "New space" asks for a template, a name and "Keep separate", which starts on
-  for Story only. The keyboard then goes to the new row.
+- Lists each space as a project, oldest first: its template if it has one,
+  whether it is kept separate, how many notes it has, when one was last edited,
+  what its overview blocks hold and its latest notes.
+- "New space" asks for a name, what you are building, its kinds of notes and
+  switches, all off. Nothing is picked for you. Focus then goes to the new row.
 - The overview lists each block's notes, in the space's order. "Arrange" shows
   Move up, Move down and Remove on each block; a removal can be undone.
 - "+ Add block" offers the note types that have no block yet.
 - While status labels are on, each note shows its status and a list filters
   by it.
 - "+ New" under a block makes a note of that type in the space and opens it.
-- "Space settings" renames, keeps separate, switches status labels and the
+- "Space settings" renames, changes the description and the kinds, keeps
+  separate, switches status labels and the
   timeline, and removes the space. Shared notes are listed, each to be copied
   into the space or taken out of it, and then it is kept separate.
 - The timeline, shown as a tab while switched on, lists events earliest first.

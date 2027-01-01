@@ -1,7 +1,7 @@
 import { editedWhen } from "../../shared/editedWhen";
 import { spaceAddress } from "../../shared/spacesAddress";
 import type { ListedSpace } from "./spacesApi";
-import { TEMPLATES } from "./templates";
+import { TEMPLATE_NAMES } from "./templates";
 
 function counted(notes: number): string {
   return notes === 1 ? "1 note" : `${String(notes)} notes`;
@@ -10,7 +10,7 @@ function counted(notes: number): string {
 /** Such as "Story · Kept separate · 4 notes · edited today". */
 function aboutLine({ space, notes, edited_at }: ListedSpace): string {
   return [
-    TEMPLATES[space.template].name,
+    TEMPLATE_NAMES[space.template],
     space.kept_separate && "Kept separate",
     counted(notes),
     edited_at && `edited ${editedWhen(edited_at)}`,

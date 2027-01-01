@@ -58,6 +58,9 @@ one on [your computer](local-model.md), `cloud_model` one of a
 
 ## Decisions
 
+- What a note's [space is about](../spaces/README.md) goes along with it, to
+  the same model. So a cloud gets it only with text a cloud may read. The
+  gateway is handed the way to read it, as it may not use spaces.
 - Text and privacy are read together, at the moment of the call.
   [Notes](../notes/privacy.md) alone says who may read what.
 - If one paragraph cannot be read, the whole request is refused.

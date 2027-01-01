@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { newStory } from "./newSpace";
 import { signIn } from "./signIn";
 
 function headings(page: Page) {
@@ -11,9 +12,7 @@ test("a space's blocks are arranged, removed and added by keyboard", async ({
 }) => {
   await signIn(page);
   await page.getByRole("link", { name: "Spaces" }).press("Enter");
-  await page.getByRole("button", { name: "New space" }).press("Enter");
-  await page.getByRole("dialog").getByLabel("Name").fill("Overview story");
-  await page.keyboard.press("Enter");
+  await newStory(page, "Overview story");
 
   await page.getByRole("link", { name: "Overview story" }).press("Enter");
   await expect(

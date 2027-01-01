@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { newStory } from "./newSpace";
 import { signIn } from "./signIn";
 
 test("a note is marked canon, and switching labels off keeps the mark", async ({
@@ -8,9 +9,7 @@ test("a note is marked canon, and switching labels off keeps the mark", async ({
   const title = `Status story ${crypto.randomUUID()}`;
   await signIn(page);
   await page.getByRole("link", { name: "Spaces" }).press("Enter");
-  await page.getByRole("button", { name: "New space" }).press("Enter");
-  await page.getByRole("dialog").getByLabel("Name").fill(title);
-  await page.keyboard.press("Enter");
+  await newStory(page, title);
   await page.getByRole("link", { name: title }).press("Enter");
 
   const settings = page.getByRole("button", { name: "Space settings" });

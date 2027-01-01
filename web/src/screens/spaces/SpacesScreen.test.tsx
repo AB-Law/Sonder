@@ -80,7 +80,7 @@ test("offers to try again when the list does not open", async () => {
   expect(await screen.findByText("No spaces yet")).toBeTruthy();
 });
 
-test("makes a space from a template and goes to its row", async () => {
+test("sets up a space the writer's own way and goes to its row", async () => {
   const made = { ...SALT, name: "Trip", template: "blank" };
   const sent = fakeApi({
     ...answers([]),
@@ -88,16 +88,26 @@ test("makes a space from a template and goes to its row", async () => {
   });
   render(<SpacesScreen />);
   fireEvent.click(await newSpace());
-  const separate = screen.getByRole<HTMLInputElement>("switch");
-  expect(separate.checked).toBe(true);
-  fireEvent.click(screen.getByRole("radio", { name: "Blank" }));
-  expect(separate.checked).toBe(false);
   fireEvent.change(screen.getByLabelText("Name"), {
     target: { value: " Trip " },
   });
+  fireEvent.change(screen.getByLabelText("What are you building?"), {
+    target: { value: "A week by the sea." },
+  });
+  const kind = screen.getByLabelText("What goes in it?");
+  for (const typed of ["Day", "day", "Hotel"]) {
+    fireEvent.change(kind, { target: { value: typed } });
+    fireEvent.keyDown(kind, { key: "Enter" });
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Remove Hotel" }));
+  // Still in its box when the form is sent, and meant all the same.
+  fireEvent.change(kind, { target: { value: "Idea" } });
+  fireEvent.click(screen.getByRole("switch", { name: "Timeline" }));
   fireEvent.click(createButton());
 
-  const row = await screen.findByRole("listitem");
+  // The form lists its kinds too, so the row is found by its link.
+  const link = await screen.findByRole("link", { name: "Trip" });
+  const row = link.closest("li");
   await waitFor(() => {
     expect(document.activeElement).toBe(row);
   });
@@ -105,7 +115,10 @@ test("makes a space from a template and goes to its row", async () => {
   expect(JSON.parse(post?.body ?? "")).toMatchObject({
     name: "Trip",
     template: "blank",
+    description: "A week by the sea.",
+    kinds: ["Day", "Idea"],
     keep_separate: false,
+    switches: { status: false, timeline: true },
   });
 });
 

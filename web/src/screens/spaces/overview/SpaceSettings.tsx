@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { SharedNote, Space } from "../../../api/client";
+import type { OverviewBlock, SharedNote, Space } from "../../../api/client";
 import { BUTTON } from "../../../shared/controlStyles";
 import { FormDialog } from "../../../shared/FormDialog";
 import { SPACES_ADDRESS } from "../../../shared/spacesAddress";
@@ -16,6 +16,7 @@ type View =
 
 interface DialogProps {
   space: Space;
+  blocks: OverviewBlock[];
   settings: Settings;
   view: View;
   show: (view: View) => void;
@@ -86,6 +87,7 @@ function Dialogs(props: DialogProps) {
     return (
       <SettingsDialog
         space={space}
+        blocks={props.blocks}
         settings={settings}
         onSeparate={() => {
           show({ kind: "separate" });
@@ -116,12 +118,14 @@ function Dialogs(props: DialogProps) {
 
 interface Props {
   space: Space;
+  blocks: OverviewBlock[];
   online: boolean;
   onStored: (fresh: Overview) => void;
 }
 
 /** The "Space settings" button and what it opens, one dialog at a time. */
-export function SpaceSettings({ space, online, onStored }: Props) {
+export function SpaceSettings(props: Props) {
+  const { space, blocks, online, onStored } = props;
   const [view, setView] = useState<View>({ kind: "shut" });
   const settings = useSettings(space, onStored);
 
@@ -148,6 +152,7 @@ export function SpaceSettings({ space, online, onStored }: Props) {
       </button>
       <Dialogs
         space={space}
+        blocks={blocks}
         settings={settings}
         view={view}
         show={setView}
