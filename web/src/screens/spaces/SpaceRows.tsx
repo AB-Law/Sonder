@@ -1,6 +1,6 @@
 import { spaceAddress } from "../../shared/spacesAddress";
 import type { ListedSpace } from "./spacesApi";
-import { TEMPLATES } from "./templates";
+import { TEMPLATE_NAMES } from "./templates";
 
 function counted(notes: number): string {
   return notes === 1 ? "1 note" : `${String(notes)} notes`;
@@ -27,8 +27,12 @@ export function SpaceRows({ spaces }: { spaces: ListedSpace[] }) {
               </a>
             </h2>
             <p className="text-sm">
-              {TEMPLATES[space.template].name}
-              {space.kept_separate && " · Kept separate"}
+              {[
+                TEMPLATE_NAMES[space.template],
+                space.kept_separate && "Kept separate",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           </div>
           <p className="text-[13px] text-quiet">{counted(notes)}</p>

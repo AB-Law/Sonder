@@ -1,5 +1,7 @@
 /** The calls Space settings makes. */
 import {
+  noteTypesCreate,
+  spacesDescribe,
   spacesKeepSeparate,
   spacesRemove,
   spacesRename,
@@ -9,10 +11,33 @@ import {
   type SplitChoice,
   type Switches,
 } from "../../../api/client";
+import { allTypes } from "../../../shared/typeApi";
 
 export async function renameSpace(id: string, name: string): Promise<boolean> {
   const sent = await spacesRename({ path: { space_id: id }, body: { name } });
   return sent.data !== undefined;
+}
+
+export async function describeSpace(
+  id: string,
+  description: string,
+): Promise<boolean> {
+  const path = { space_id: id };
+  const sent = await spacesDescribe({ path, body: { description } });
+  return sent.data !== undefined;
+}
+
+/** The ID of the note type of this name, made if there is none. */
+export async function kindId(name: string): Promise<string | null> {
+  const wanted = name.toLowerCase();
+  const found = (await allTypes())?.find(
+    (type) => type.name.toLowerCase() === wanted,
+  );
+  if (found) {
+    return found.id;
+  }
+  const body = { type_id: crypto.randomUUID(), name };
+  return (await noteTypesCreate({ body })).data?.id ?? null;
 }
 
 export async function setSwitches(

@@ -5,6 +5,7 @@ import type { Space, Switches } from "../../../api/client";
 import { storableText } from "../../../shared/storable";
 import { readOverview, type Overview } from "./overviewApi";
 import { renameSpace, setSwitches } from "./settingsApi";
+import { useContents } from "./useContents";
 
 export function useSettings(space: Space, onStored: (fresh: Overview) => void) {
   const [problem, setProblem] = useState("");
@@ -53,6 +54,7 @@ export function useSettings(space: Space, onStored: (fresh: Overview) => void) {
   }
 
   return {
+    ...useContents(space, store),
     problem,
     reread,
     rename,

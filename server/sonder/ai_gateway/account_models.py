@@ -10,7 +10,7 @@ from sonder.ai_gateway.cloud_settings import CloudSettings
 from sonder.ai_gateway.gateway import AiGateway
 from sonder.ai_gateway.key_vault import KeyVault
 from sonder.ai_gateway.local_settings import LocalSettings
-from sonder.ai_gateway.providers import Embedder, Provider
+from sonder.ai_gateway.providers import Background, Embedder, Provider
 from sonder.ai_gateway.schemas import (
     ModelUnavailableError,
     NoKeyError,
@@ -28,8 +28,10 @@ class AccountModels:
         database: Database,
         settings: Settings,
         transport: httpx2.AsyncBaseTransport | None = None,
+        background: Background | None = None,
     ) -> None:
         self._database = database
+        self._background = background
         self._local = LocalSettings(database, settings, transport)
         vault = KeyVault(settings.secret_file)
         self._cloud = CloudSettings(database, vault, transport)
@@ -76,4 +78,5 @@ class AccountModels:
             embedder,
             stays_in_cloud=self._only is Place.CLOUD,
             uncounted_cloud=outside is not None,
+            background=self._background,
         )

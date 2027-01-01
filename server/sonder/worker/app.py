@@ -8,7 +8,6 @@ from procrastinate import App, PsycopgConnector, RetryStrategy
 from procrastinate.jobs import Status
 
 from sonder.accounts.service import Accounts
-from sonder.ai_gateway.service import AccountModels
 from sonder.database.service import Database
 from sonder.extraction.rebuild_service import REBUILD_JOB, Rebuilds, RebuildSteps
 from sonder.extraction.service import (
@@ -27,6 +26,7 @@ from sonder.notes.service import (
     PRIVACY_CHANGED_JOB,
 )
 from sonder.settings import Settings
+from sonder.spaces.about_service import models_knowing_spaces
 from sonder.worker.jobs import (
     account_remover,
     ai_job,
@@ -79,7 +79,7 @@ async def run_worker(
     if tasks is None:
         tasks = note_tasks(database, settings, transport)
     queue = AiQueue(database, tasks, timing)
-    models = AccountModels(database, settings, transport)
+    models = models_knowing_spaces(database, settings, transport)
     imports = FolderImports(database, settings.files_dir)
     steps = RebuildSteps(database, models)
     app = create_worker_app(settings, queue, steps, imports)

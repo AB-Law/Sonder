@@ -1,14 +1,17 @@
 import { useState, type SyntheticEvent } from "react";
 
-import type { Space } from "../../../api/client";
+import type { OverviewBlock, Space } from "../../../api/client";
 import { BUTTON, CONTROL } from "../../../shared/controlStyles";
 import { PrimaryButton } from "../../../shared/PrimaryButton";
 import { useModalDialog } from "../../../shared/useModalDialog";
-import { SettingSwitch } from "./SettingSwitch";
+import { About } from "../About";
+import { SettingSwitch } from "../SettingSwitch";
+import { SpaceKinds } from "./SpaceKinds";
 import type { Settings } from "./useSettings";
 
 interface Props {
   space: Space;
+  blocks: OverviewBlock[];
   settings: Settings;
   onSeparate: () => void;
   onRemove: () => void;
@@ -48,15 +51,52 @@ function Switches({ space, settings, onSeparate }: Props) {
   );
 }
 
-/** The space's name and switches. Each change is stored as it is made. */
+function useWords(space: Space) {
+  const [name, setName] = useState(space.name);
+  const [about, setAbout] = useState(space.description ?? "");
+  return { name, setName, about, setAbout };
+}
+
+interface WordsProps {
+  settings: Settings;
+  words: ReturnType<typeof useWords>;
+}
+
+/** The space's name and description, each stored once it is left. */
+function Words({ settings, words }: WordsProps) {
+  return (
+    <>
+      <label className="grid gap-1.5 text-sm font-semibold">
+        Name
+        <input
+          className={CONTROL}
+          maxLength={100}
+          value={words.name}
+          onChange={(event) => {
+            words.setName(event.target.value);
+          }}
+          onBlur={() => void settings.rename(words.name)}
+        />
+      </label>
+      <About
+        value={words.about}
+        onChange={words.setAbout}
+        onBlur={() => void settings.describe(words.about)}
+      />
+    </>
+  );
+}
+
+/** What the space is and holds. Each change is stored as it is made. */
 export function SettingsDialog(props: Props) {
   const { space, settings, onRemove, onClose } = props;
   const { close, dialogProps } = useModalDialog(onClose);
-  const [name, setName] = useState(space.name);
+  const words = useWords(space);
 
   async function done(event: SyntheticEvent) {
     event.preventDefault();
-    if (await settings.rename(name)) {
+    const named = await settings.rename(words.name);
+    if (named && (await settings.describe(words.about))) {
       close();
     }
   }
@@ -65,24 +105,14 @@ export function SettingsDialog(props: Props) {
     <dialog
       {...dialogProps}
       aria-labelledby="settings-name"
-      className="m-auto w-[min(26rem,calc(100%-2rem))] rounded-xl border border-line bg-page p-5 text-ink backdrop:bg-black/50"
+      className="m-auto w-[min(34rem,calc(100%-2rem))] rounded-xl border border-line bg-page p-5 text-ink backdrop:bg-black/50"
     >
       <form className="grid gap-4" onSubmit={(event) => void done(event)}>
         <h2 id="settings-name" className="font-writing text-2xl">
           Space settings
         </h2>
-        <label className="grid gap-1.5 text-sm font-semibold">
-          Name
-          <input
-            className={CONTROL}
-            maxLength={100}
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-            onBlur={() => void settings.rename(name)}
-          />
-        </label>
+        <Words settings={settings} words={words} />
+        <SpaceKinds blocks={props.blocks} settings={settings} />
         <Switches {...props} />
         {settings.problem && (
           <p role="alert" className="text-sm font-medium text-danger">

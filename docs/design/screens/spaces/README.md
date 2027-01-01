@@ -20,8 +20,10 @@ screen is built until then.
 
 ## Proposed
 
-- **List:** one row per space. A new space takes a template and a name. Keep
-  separate starts on for Story only.
+- **List:** one row per space.
+- **New space (changed):** a name, what you are building, your own kinds of
+  notes and the switches, all off. No templates to pick. Space settings has the
+  same fields. The pictures of this dialog are from before.
 - **Overview:** blocks are lists of one kind of note. Move up, Move down and
   Remove show only while arranging, so reading stays calm. No dragging needed.
 - **Removing** a block or a space never removes a note.

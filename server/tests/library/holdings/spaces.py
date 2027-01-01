@@ -11,7 +11,12 @@ from tests.library.writing import new_note, paragraph
 
 def write(client: TestClient, settings: Settings) -> None:
     note = new_note(client, paragraph("Filed note"))
-    space = {"id": str(uuid4()), "name": "Reading", "template": "research"}
+    space = {
+        "id": str(uuid4()),
+        "name": "Reading",
+        "template": "research",
+        "description": "Books I mean to finish.",
+    }
     assert client.post("/spaces", json=space).is_success
     assert client.put(f"/spaces/{space['id']}/notes/{note}").is_success
     switches = {"status": True, "timeline": False}

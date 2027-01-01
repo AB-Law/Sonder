@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { newStory } from "./newSpace";
 import { signIn } from "./signIn";
 
 /** There is no model here, so what one would find is stored directly. */
@@ -39,9 +40,7 @@ test("a warning is answered on the note, by keyboard alone", async ({
   const stamp = String(Date.now());
   await signIn(page);
   await page.getByRole("link", { name: "Spaces" }).press("Enter");
-  await page.getByRole("button", { name: "New space" }).press("Enter");
-  await page.getByRole("dialog").getByLabel("Name").fill(`Salt ${stamp}`);
-  await page.keyboard.press("Enter");
+  await newStory(page, `Salt ${stamp}`);
   await page.getByRole("link", { name: `Salt ${stamp}` }).press("Enter");
   await page.getByRole("button", { name: "Space settings" }).press("Enter");
   await page.getByRole("switch", { name: /Status labels/ }).press("Space");

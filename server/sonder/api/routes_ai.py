@@ -3,7 +3,6 @@
 from fastapi import FastAPI
 
 from sonder.ai_gateway.service import (
-    AccountModels,
     CloudSettings,
     GatewayError,
     KeyVault,
@@ -31,6 +30,7 @@ from sonder.graph.service import (
 )
 from sonder.notes.service import NotePrivacy, NoteReferences
 from sonder.settings import Settings
+from sonder.spaces.about_service import models_knowing_spaces
 
 
 def add_ai_routes(app: FastAPI, database: Database, settings: Settings) -> None:
@@ -55,7 +55,7 @@ def add_ai_routes(app: FastAPI, database: Database, settings: Settings) -> None:
 
 
 def _add_rebuild(app: FastAPI, database: Database, settings: Settings) -> None:
-    models = AccountModels(database, settings)
+    models = models_knowing_spaces(database, settings)
     app.add_exception_handler(RebuildError, rebuild_refused)
     rebuilds = Rebuilds(database, models)
     app.include_router(rebuild_router(rebuilds, RebuildEstimates(database, models)))

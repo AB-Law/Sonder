@@ -2,7 +2,6 @@
 
 import httpx2
 
-from sonder.ai_gateway.service import AccountModels
 from sonder.database.service import Database
 from sonder.extraction.connecting import FindConnections
 from sonder.extraction.contradicting import FindContradictions
@@ -12,6 +11,7 @@ from sonder.extraction.relating import RelateNotes
 from sonder.extraction.schemas import NoteTask
 from sonder.extraction.viewing import FindViews
 from sonder.settings import Settings
+from sonder.spaces.about_service import models_knowing_spaces
 
 
 def note_tasks(
@@ -20,7 +20,7 @@ def note_tasks(
     transport: httpx2.AsyncBaseTransport | None = None,
 ) -> tuple[NoteTask, ...]:
     """A feature adds its task here. The transport is for tests."""
-    models = AccountModels(database, settings, transport)
+    models = models_knowing_spaces(database, settings, transport)
     return (
         ReadAndLink(database, models),
         EmbedNote(database, models),

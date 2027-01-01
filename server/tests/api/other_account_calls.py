@@ -138,6 +138,7 @@ def calls(ids: Ids) -> dict[tuple[str, str], Call]:
         ("get", "/spaces/{space_id}"): Call(),
         ("delete", "/spaces/{space_id}"): Call(),
         ("put", "/spaces/{space_id}/name"): Call({"name": "Taken"}),
+        ("put", "/spaces/{space_id}/description"): Call({"description": "Taken"}),
         ("put", "/spaces/{space_id}/switches"): Call({"status": False}),
         ("put", "/spaces/{space_id}/separate"): Call(),
         ("get", "/spaces/{space_id}/overview"): Call(),
