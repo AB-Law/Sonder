@@ -25,6 +25,7 @@ from sonder.library.import_schemas import DamagedExportError, Imported, NotEmpty
 from sonder.library.pdf_tables import AttachedFileRow
 from sonder.library.tables import ImageRow
 from sonder.notes.service import NoteError, holds_writing, restore_notes_archive
+from sonder.schedule.service import holds_schedule, restore_schedule_archive
 from sonder.spaces.service import SpaceError, holds_spaces, restore_spaces_archive
 
 
@@ -58,6 +59,7 @@ class Imports:
                 )
                 await _add_image_rows(session, owner, export.images)
                 await _add_file_rows(session, owner, export.files)
+                await restore_schedule_archive(session, owner, export.schedule)
                 types = [kind.id for kind in export.notes.types]
                 await restore_spaces_archive(session, owner, export.spaces, types)
                 await self._write_images(owner, archive, export.images, written)
@@ -120,8 +122,10 @@ async def _add_file_rows(
 
 
 async def _require_empty(session: AsyncSession, owner: AccountId) -> None:
-    if await holds_writing(session, owner) or await holds_spaces(session, owner):
-        raise NotEmptyError
+    held = (holds_writing, holds_spaces, holds_schedule)
+    for holds in held:
+        if await holds(session, owner):
+            raise NotEmptyError
 
 
 async def _add_image_rows(

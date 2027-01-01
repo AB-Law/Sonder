@@ -194,6 +194,15 @@ class Accounts:
             raise LookupError("The signed-in account does not exist.")
         return Preferences(theme=Theme(row.theme), time_zone=row.time_zone)
 
+    async def schedule_shown(self, owner: AccountId) -> bool:
+        async with self._database.transaction() as session:
+            row = await repository.account_of(session, owner)
+        return row is not None and row.schedule_shown
+
+    async def show_schedule(self, owner: AccountId, shown: bool) -> None:
+        async with self._database.transaction() as session:
+            await repository.show_schedule(session, owner, shown)
+
     async def set_preferences(self, owner: AccountId, chosen: Preferences) -> None:
         async with self._database.transaction() as session:
             await repository.set_preferences(

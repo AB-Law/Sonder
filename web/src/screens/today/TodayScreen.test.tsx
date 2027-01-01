@@ -50,15 +50,14 @@ test("it says it is loading until the page arrives", () => {
   expect(heading()).toBe("Sunday, 27 December");
 });
 
-test("an empty page is ready to write on, with no day ahead", async () => {
+test("an empty page is ready to write on, with no schedule", async () => {
   fakeApi({ "/daily-pages/today": page("2026-12-23") });
   vi.setSystemTime(new Date("2026-12-23T12:00:00Z"));
   open();
 
   const text = await screen.findByRole("textbox", { name: "Page text" });
   expect(text.textContent).toBe("");
-  expect(button("Next day").disabled).toBe(true);
-  expect(button("Thu 24 December").disabled).toBe(true);
+  expect(screen.queryByRole("complementary", { name: "Schedule" })).toBeNull();
 });
 
 test("when nothing answers it says so, and can try again", async () => {
@@ -110,29 +109,6 @@ test("the arrows and the [ key move between days", async () => {
   window.history.replaceState(null, "", "/");
   fireEvent.keyDown(text, { key: "[" });
   expect(window.location.pathname).toBe("/");
-});
-
-test("days with writing are marked, in the week and the calendar", async () => {
-  fakeApi({
-    "/daily-pages/today": page("2026-12-27"),
-    "/daily-pages": { status: 200, body: { days: ["2026-12-23"] } },
-  });
-  open();
-
-  expect(
-    await screen.findByRole("button", {
-      name: "Wed 23 December, has writing",
-    }),
-  ).toBeDefined();
-  fireEvent.click(button("Pick a day, December"));
-  await screen.findByRole("button", {
-    name: "Wednesday, 23 December, has writing",
-  });
-  expect(document.activeElement).toBe(button("Sunday, 27 December"));
-
-  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
-  expect(screen.queryByRole("dialog")).toBeNull();
-  expect(document.activeElement).toBe(button("Pick a day, December"));
 });
 
 test("Escape in the text opens the toolbar and goes there", async () => {

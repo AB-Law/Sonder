@@ -18,5 +18,16 @@ class WrittenDays(Frozen):
     days: tuple[date, ...]
 
 
+class DayPreview(Frozen):
+    """A written day and the start of its words."""
+
+    day: date
+    line: str
+
+
+class DayPreviews(Frozen):
+    days: tuple[DayPreview, ...]
+
+
 class NoTimeZoneError(NoteError):
     """No time zone is saved, so there is no telling which day it is."""

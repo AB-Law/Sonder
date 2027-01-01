@@ -122,3 +122,11 @@ async def remove_all_sign_ins(session: AsyncSession, account_id: int) -> None:
 
 async def remove_expired_sign_ins(session: AsyncSession) -> None:
     await session.execute(delete(SignInRow).where(SignInRow.expires_at <= func.now()))
+
+
+async def show_schedule(session: AsyncSession, account_id: int, shown: bool) -> None:
+    await session.execute(
+        update(AccountRow)
+        .where(AccountRow.id == account_id)
+        .values(schedule_shown=shown)
+    )

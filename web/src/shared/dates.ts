@@ -90,3 +90,43 @@ export function fullTitle(day: string): string {
     year: "numeric",
   });
 }
+
+/** The whole weeks that hold the month, Monday first. */
+export function monthGrid(month: string): string[] {
+  const days = daysOfMonth(month);
+  const first = weekOf(month)[0] ?? month;
+  const last = weekOf(days.at(-1) ?? month)[6] ?? month;
+  const grid: string[] = [];
+  for (let day = first; day <= last; day = addDays(day, 1)) {
+    grid.push(day);
+  }
+  return grid;
+}
+
+/** "18 to 24 January", or "28 December to 3 January" across two months. */
+export function weekTitle(day: string): string {
+  const week = weekOf(day);
+  const first = week[0] ?? day;
+  const last = week[6] ?? day;
+  const end = format(last, { day: "numeric", month: "long" });
+  const sameMonth = monthOf(first) === monthOf(last);
+  const start = format(first, {
+    day: "numeric",
+    ...(!sameMonth && { month: "long" }),
+  });
+  return `${start} to ${end}`;
+}
+
+/** The hours gone by today in that time zone, such as 13.5. */
+export function hoursIn(timeZone: string): number {
+  const [hours, minutes] = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  })
+    .format(new Date())
+    .split(":")
+    .map(Number);
+  return (hours ?? 0) + (minutes ?? 0) / 60;
+}

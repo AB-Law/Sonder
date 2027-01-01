@@ -46,6 +46,7 @@ _NEEDS_NO_ROOM = frozenset(
     {
         "/account/delete",
         "/preferences",
+        "/schedule/shown",
         "/search",
         "/assistant/ask",
         "/notes/find-by-name",

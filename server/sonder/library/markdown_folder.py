@@ -6,6 +6,7 @@ A file starts with its note's fields, and ends with its links to other notes.
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import time
 from posixpath import relpath
 from urllib.parse import quote
 from uuid import UUID
@@ -15,6 +16,7 @@ from sonder.library.export_schemas import Export
 from sonder.library.file_names import Names
 from sonder.library.markdown import escape, to_markdown
 from sonder.notes.service import ArchivedGroup, ArchivedNote
+from sonder.schedule.service import ArchivedEntry
 from sonder.spaces.service import ArchivedTimelineSpace
 
 LINK_WORDS: Mapping[LinkKind, str] = {
@@ -37,7 +39,24 @@ def markdown_files(export: Export) -> dict[str, str]:
     """The text of each file, by its path in the folder."""
     pages = _pages(export)
     images = {str(image.id): image.file for image in export.images if image.file}
-    return {page.path: _file(export, page, pages, images) for page in pages.values()}
+    files = {page.path: _file(export, page, pages, images) for page in pages.values()}
+    if export.schedule:
+        files["schedule.md"] = _schedule(export)
+    return files
+
+
+def _schedule(export: Export) -> str:
+    """One line for each entry, by day."""
+
+    def line(entry: ArchivedEntry) -> str:
+        if entry.starts is None or entry.ends is None:
+            when = "all day"
+        else:
+            when = f"{entry.starts:%H:%M} to {entry.ends:%H:%M}"
+        return f"- {entry.day.isoformat()}, {when}: {escape(entry.title)}"
+
+    ordered = sorted(export.schedule, key=lambda e: (e.day, e.starts or time.min))
+    return "# Schedule\n\n" + "\n".join(line(entry) for entry in ordered) + "\n"
 
 
 def _pages(export: Export) -> dict[UUID, _Page]:
