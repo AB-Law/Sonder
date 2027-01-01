@@ -5,6 +5,7 @@ one. Each note is listed once, with its most relevant paragraph: the one with th
 most of the words.
 """
 
+import unicodedata
 from collections.abc import Iterable
 from datetime import datetime
 from functools import reduce
@@ -39,6 +40,8 @@ from sonder.notes.tables import SEARCHED_CHARACTERS, ObjectRow, PassageRow
 from sonder.notes.type_tables import NoteTypeRow
 
 _SIMPLE = literal_column("'simple'::regconfig", type_=String())
+# A shorter word would match too much as a beginning.
+_LEAST_BEGINNING = 3
 # The snippet is plain text, with no marks around the words found.
 _SNIPPET_OPTIONS = 'StartSel="", StopSel=""'
 
@@ -106,8 +109,20 @@ def _as_query(term: str) -> ColumnElement[str]:
     return func.websearch_to_tsquery(_SIMPLE, term, type_=String())
 
 
-def _has(term: str) -> ColumnElement[bool]:
-    return PassageRow.search_words.bool_op("@@")(_as_query(term))
+def _is_one_word(term: str) -> bool:
+    """Letters, their marks and digits only, in any language."""
+    return all(unicodedata.category(letter)[0] in "LMN" for letter in term)
+
+
+def _as_wanted(term: str) -> ColumnElement[str]:
+    """A word you want also finds the words that begin with it."""
+    if len(term) >= _LEAST_BEGINNING and _is_one_word(term):
+        return func.to_tsquery(_SIMPLE, f"{term}:*", type_=String())
+    return _as_query(term)
+
+
+def _matching(query: ColumnElement[str]) -> ColumnElement[bool]:
+    return PassageRow.search_words.bool_op("@@")(query)
 
 
 def _satisfies(
@@ -116,7 +131,7 @@ def _satisfies(
     """Whether a note, as the group of its paragraphs, has what was asked for."""
     # A term with no words in it, such as an emoji, is not asked for.
     wanted = (
-        or_(func.numnode(_as_query(term)) == 0, func.bool_or(has[term]))
+        or_(func.numnode(_as_wanted(term)) == 0, func.bool_or(has[term]))
         for term in terms.wanted
     )
     return and_(
@@ -126,8 +141,7 @@ def _satisfies(
     )
 
 
-def _any_of(terms: Iterable[str]) -> ColumnElement[str]:
-    queries = (_as_query(term) for term in terms)
+def _any_of(queries: Iterable[ColumnElement[str]]) -> ColumnElement[str]:
     return reduce(lambda left, right: left.op("||")(right), queries)
 
 
@@ -143,36 +157,41 @@ def _statement(
 ) -> Select[UUID, UUID, str, datetime, str]:
     wanted = tuple(dict.fromkeys(t for choice in choices for t in choice.wanted))
     unwanted = tuple(t for choice in choices for t in choice.unwanted)
-    top = _top_notes(owner, query, choices, tuple(dict.fromkeys(wanted + unwanted)))
-    return _with_snippets(owner, top, wanted)
+    # What is left out is left out as typed: "-art" must not lose "artist".
+    asked = {term: _as_query(term) for term in unwanted}
+    asked |= {term: _as_wanted(term) for term in wanted}
+    top = _top_notes(owner, query, choices, asked)
+    return _with_snippets(owner, top, [asked[term] for term in wanted])
 
 
 def _top_notes(
     owner: AccountId,
     query: TextQuery,
     choices: tuple[Terms, ...],
-    terms: tuple[str, ...],
+    asked: dict[str, ColumnElement[str]],
 ) -> CTE:
     """The notes to return, with what they are ordered by."""
     wanted = dict.fromkeys(t for choice in choices for t in choice.wanted)
-    names = {term: f"has_{number}" for number, term in enumerate(terms)}
+    names = {term: f"has_{number}" for number, term in enumerate(asked)}
     # The paragraphs that have any of the terms. Kept small and worked out once,
     # so that grouping them does not have to sort the search words themselves.
     hits = (
         select(
             PassageRow.object_id,
-            func.ts_rank(PassageRow.search_words, _any_of(wanted)).label("rank"),
-            *(_has(term).label(names[term]) for term in terms),
+            func.ts_rank(
+                PassageRow.search_words, _any_of(asked[term] for term in wanted)
+            ).label("rank"),
+            *(_matching(asked[term]).label(names[term]) for term in asked),
         )
         .join(ObjectRow, ObjectRow.id == PassageRow.object_id)
         .where(
-            PassageRow.search_words.bool_op("@@")(_any_of(terms)),
+            _matching(_any_of(asked.values())),
             *_filters(owner, query),
         )
         .cte("hits")
         .prefix_with("MATERIALIZED")
     )
-    has: dict[str, ColumnElement[bool]] = {t: hits.c[names[t]] for t in terms}
+    has: dict[str, ColumnElement[bool]] = {t: hits.c[names[t]] for t in asked}
     found = (
         select(
             hits.c.object_id,
@@ -216,12 +235,12 @@ def _note_order(notes: Subquery | CTE) -> tuple[UnaryExpression[object], ...]:
 
 
 def _with_snippets(
-    owner: AccountId, top: CTE, terms: tuple[str, ...]
+    owner: AccountId, top: CTE, queries: list[ColumnElement[str]]
 ) -> Select[UUID, UUID, str, datetime, str]:
     """Picks each note's paragraph. Only the returned notes are read for this."""
-    wanted = _any_of(terms)
+    wanted = _any_of(queries)
     best_first = (
-        _count(_has(term) for term in terms).desc(),
+        _count(_matching(query) for query in queries).desc(),
         func.ts_rank(PassageRow.search_words, wanted).desc(),
         PassageRow.position,
     )

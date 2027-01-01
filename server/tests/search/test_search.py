@@ -294,3 +294,30 @@ def test_a_very_long_paragraph_is_still_saved(client: TestClient) -> None:
 )
 def test_a_bad_search_is_refused(client: TestClient, body: dict[str, object]) -> None:
     assert client.post("/search", json=body).status_code == 422
+
+
+def test_the_start_of_a_word_finds_it(client: TestClient) -> None:
+    walking = write(client, "Walking by the பெருங்கடல் today")
+    art = write(client, "An artist")
+
+    assert found(client, "walk") == [walking]
+    assert found(client, "பெருங்") == [walking]
+    # Too short to stand for a longer word, and quotes mean the whole word.
+    assert found(client, "wa") == []
+    assert found(client, '"walk"') == []
+    # Leaving "art" out does not lose "artist".
+    assert found(client, "artist -art") == [art]
+
+
+def test_a_journal_page_is_named_by_its_day(client: TestClient) -> None:
+    page = client.put("/daily-pages/2027-01-05").json()["note"]["version"]
+    body = {
+        "version_id": str(uuid4()),
+        "based_on_id": page["id"],
+        "content": document((uuid4(), "A heron on the wall")),
+    }
+    url = f"/notes/{page['note_id']}/versions"
+    assert client.post(url, json=body).is_success
+
+    (hit,) = search(client, "heron")
+    assert hit.name == "Journal, 5 January 2027"

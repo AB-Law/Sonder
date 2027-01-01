@@ -80,6 +80,18 @@ async def blank_pages(session: AsyncSession, owner: AccountId) -> frozenset[UUID
     return frozenset(found)
 
 
+async def days_of(
+    session: AsyncSession, owner: AccountId, note_ids: frozenset[UUID]
+) -> dict[UUID, date]:
+    """The day of each of these notes that is a journal page."""
+    found = await session.execute(
+        select(DailyPageRow.note_id, DailyPageRow.day).where(
+            DailyPageRow.owner_id == owner, DailyPageRow.note_id.in_(note_ids)
+        )
+    )
+    return {note_id: day for note_id, day in found}
+
+
 async def journal_notes(
     session: AsyncSession, owner: AccountId, note_ids: frozenset[UUID]
 ) -> frozenset[UUID]:

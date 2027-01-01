@@ -11,7 +11,7 @@ from sonder.database.service import Database
 from sonder.notes import list_repository
 from sonder.notes.daily_repository import blank_pages
 from sonder.notes.kind_service import INBOX, JOURNAL, note_kinds
-from sonder.notes.references import first_words
+from sonder.notes.references import NoteReferences, first_words
 from sonder.notes.schemas import Frozen
 from sonder.notes.tables import ObjectRow
 from sonder.notes.type_service import NoteTypes
@@ -47,8 +47,9 @@ async def note_cards(
     kinds = await note_kinds(database, owner, note_ids)
     types = {str(kind.id): kind.name for kind in await NoteTypes(database).all(owner)}
     types |= {JOURNAL: "Journal", INBOX: "Inbox"}
+    titles = await NoteReferences(database).journal_titles(owner, note_ids)
     async with database.transaction() as session:
-        names = await first_words(session, owner, note_ids)
+        names = await first_words(session, owner, note_ids) | titles
         tags = await list_repository.labels_of(session, owner, list(note_ids))
     return {
         note_id: NoteCard(

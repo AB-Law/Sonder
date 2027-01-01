@@ -73,6 +73,16 @@ class NoteReferences:
                 session, owner, frozenset(note_ids)
             )
 
+    async def journal_titles(
+        self, owner: AccountId, note_ids: Collection[UUID]
+    ) -> dict[UUID, str]:
+        """What to call the journal pages among these, in lists: their date."""
+        async with self._database.transaction() as session:
+            days = await daily_repository.days_of(session, owner, frozenset(note_ids))
+        return {
+            note_id: f"Journal, {day.day} {day:%B %Y}" for note_id, day in days.items()
+        }
+
     async def inbox_notes(
         self, owner: AccountId, note_ids: Collection[UUID]
     ) -> frozenset[UUID]:
