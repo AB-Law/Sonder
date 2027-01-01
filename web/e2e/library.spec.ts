@@ -1,14 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { signIn } from "./signIn";
 
-test("a book with fields is tagged and found in a collection", async ({
-  page,
-}) => {
-  await signIn(page);
-  await page.getByRole("link", { name: "Library" }).press("Enter");
+/** Makes the type "Book", with its one field, by keyboard. */
+async function makeBookType(page: Page) {
   await page.getByRole("link", { name: "Types" }).press("Enter");
-
   await page.getByRole("button", { name: "New type" }).press("Enter");
   await page.getByLabel("Name").fill("Book");
   await page.keyboard.press("Enter");
@@ -20,6 +16,14 @@ test("a book with fields is tagged and found in a collection", async ({
   await expect(
     page.getByRole("list", { name: "Fields of Book" }),
   ).toContainText("Author");
+}
+
+test("a book with fields is tagged and found by its topic", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.getByRole("link", { name: "Library" }).press("Enter");
+  await makeBookType(page);
 
   await page.getByRole("link", { name: "Home" }).press("Enter");
   await page.getByRole("button", { name: "New note" }).press("Enter");
@@ -51,7 +55,9 @@ test("a book with fields is tagged and found in a collection", async ({
   await page.getByRole("link", { name: "City research" }).press("Enter");
   const notes = page.getByRole("list", { name: "Notes" });
   await expect(notes).toContainText("Book · #water");
-  await page.getByRole("button", { name: "All notes" }).press("Enter");
+  await page
+    .getByRole("button", { name: /^Topic: City research/ })
+    .press("Enter");
   await page.getByRole("button", { name: "Title A to Z" }).press("Enter");
   await page.getByLabel("Label").selectOption("#water");
   await page

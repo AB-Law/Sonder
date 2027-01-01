@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from sonder.accounts.service import AccountId
 from sonder.api.session import Owner
 from sonder.notes.service import (
     LinkChoices,
@@ -15,6 +16,7 @@ from sonder.notes.service import (
     NoteList,
     NotePage,
 )
+from sonder.spaces.membership_service import Memberships
 
 
 class NameSearch(BaseModel):
@@ -35,6 +37,8 @@ class ListParameters(BaseModel):
     type: UUID | Literal["none"] | None = None
     label: UUID | None = None
     collection: UUID | None = None
+    # A space's ID, or "none" for the notes in no space.
+    space: UUID | Literal["none"] | None = None
     after: Annotated[str | None, Field(max_length=2000)] = None
     limit: Annotated[int, Field(ge=1, le=100)] = 50
 
@@ -50,14 +54,43 @@ class ListParameters(BaseModel):
         )
 
 
-def note_list_router(notes: NoteList, choices: NoteChoices) -> APIRouter:
+async def _listed(
+    notes: NoteList,
+    memberships: Memberships,
+    owner: AccountId,
+    parameters: ListParameters,
+) -> NotePage:
+    """A page of the list, narrowed by space, and each note with its spaces.
+
+    The notes know nothing of spaces, so the two meet here.
+    """
+    query = parameters.as_query()
+    space = parameters.space
+    if isinstance(space, UUID):
+        ids = await memberships.notes_in(owner, space)
+        query = query.model_copy(update={"only_ids": ids})
+    elif space == "none":
+        ids = await memberships.notes_in(owner)
+        query = query.model_copy(update={"without_ids": ids})
+    page = await notes.page(owner, query)
+    names = await memberships.all_names_of(owner, [note.id for note in page.notes])
+    shown = tuple(
+        note.model_copy(update={"spaces": tuple(names.get(note.id, []))})
+        for note in page.notes
+    )
+    return page.model_copy(update={"notes": shown})
+
+
+def note_list_router(
+    notes: NoteList, choices: NoteChoices, memberships: Memberships
+) -> APIRouter:
     router = APIRouter(prefix="/notes", tags=["notes"])
 
     @router.get("", responses={status.HTTP_422_UNPROCESSABLE_CONTENT: {}})
     async def listing(
         parameters: Annotated[ListParameters, Query()], owner: Owner
     ) -> NotePage:
-        return await notes.page(owner, parameters.as_query())
+        return await _listed(notes, memberships, owner, parameters)
 
     # POST, so that the words typed are not written into access logs.
     @router.post("/find-by-name")

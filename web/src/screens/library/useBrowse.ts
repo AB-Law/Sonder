@@ -1,7 +1,13 @@
 /** What the Library can be narrowed by, and the notes that match, in pages. */
 import { useCallback, useState } from "react";
 
-import { notesListing, type NotePage, type NoteType } from "../../api/client";
+import {
+  notesListing,
+  spacesSummaries,
+  type NotePage,
+  type NoteType,
+  type SpaceSummary,
+} from "../../api/client";
 import { allGroups, type Group } from "../../shared/groupApi";
 import type { Chosen } from "../../shared/libraryAddress";
 import { savesDone } from "../../shared/pendingSaves";
@@ -12,15 +18,19 @@ export interface Choices {
   collections: Group[];
   labels: Group[];
   types: NoteType[];
+  spaces: SpaceSummary[];
 }
 
 async function readChoices(): Promise<Choices | null> {
-  const [collections, labels, types] = await Promise.all([
+  const [collections, labels, types, spaces] = await Promise.all([
     allGroups("collections"),
     allGroups("tags"),
     allTypes(),
+    spacesSummaries(),
   ]);
-  return collections && labels && types ? { collections, labels, types } : null;
+  return collections && labels && types && spaces.data
+    ? { collections, labels, types, spaces: spaces.data }
+    : null;
 }
 
 export function useChoices() {
@@ -28,11 +38,11 @@ export function useChoices() {
 }
 
 async function readPage(
-  { collection, label, type, order }: Chosen,
+  { collection, label, type, space, order }: Chosen,
   after: string | null,
 ): Promise<NotePage | null> {
   await savesDone();
-  const query = { collection, label, type, order, after };
+  const query = { collection, label, type, space, order, after };
   return (await notesListing({ query })).data ?? null;
 }
 

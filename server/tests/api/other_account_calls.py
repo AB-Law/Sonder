@@ -134,6 +134,7 @@ def calls(ids: Ids) -> dict[tuple[str, str], Call]:
         ("post", "/notes/{note_id}/near/find"): Call(find),
         ("post", "/search"): Call({"words": "note", "type_id": ids["type_id"]}),
         ("get", "/spaces"): Call(),
+        ("get", "/space-summaries"): Call(),
         ("post", "/spaces"): Call({"id": space, "name": "Mine", "template": "blank"}),
         ("get", "/spaces/{space_id}"): Call(),
         ("delete", "/spaces/{space_id}"): Call(),

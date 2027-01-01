@@ -36,7 +36,18 @@ function Row({ note }: { note: ListedNote }) {
         </a>
         {note.preview && <p className="line-clamp-1">{note.preview}</p>}
       </div>
-      <p className="text-sm text-quiet">{aboutLine(note)}</p>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        {note.spaces?.map((space, place) => (
+          <span
+            // Two spaces may share a name.
+            key={`${space}-${String(place)}`}
+            className="rounded-full border border-control px-2.5 py-0.5"
+          >
+            {space}
+          </span>
+        ))}
+        <p className="text-quiet">{aboutLine(note)}</p>
+      </div>
     </li>
   );
 }
