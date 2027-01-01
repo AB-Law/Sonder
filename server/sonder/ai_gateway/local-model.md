@@ -15,6 +15,9 @@ Nobody chooses a server, or sees the address of the server's own model. The
 server would otherwise call whatever address a person typed, inside its own
 network. An address chosen before it was hosted is not used.
 
+No language model is used there either, whatever the settings name: its Ollama
+is for [search by meaning](embeddings.md) only, and private writing waits.
+
 ## Set up Ollama
 
 1. Install Ollama from <https://ollama.com/download>.
@@ -90,4 +93,6 @@ From Docker, an address typed as `localhost` is read as this computer
   and [ollama.py](ollama.py): the message types.
 - [server_address.py](server_address.py): reading a typed address.
 - [fixed_server.py](fixed_server.py): the refusal on a hosted server, tested by
-  [test_hosted_model_server.py](../../tests/api/test_hosted_model_server.py).
+  [test_hosted_model_server.py](../../tests/api/test_hosted_model_server.py)
+  and, for search by meaning (`HOST-12`),
+  [test_hosted_meaning.py](../../tests/api/test_hosted_meaning.py).

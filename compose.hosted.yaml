@@ -19,6 +19,14 @@ x-server-settings: &server-settings
   SONDER_STORAGE_LIMIT_MB: ${SONDER_STORAGE_LIMIT_MB:-2048}
   # Told to whoever deletes their account.
   SONDER_BACKUP_DAYS: ${SONDER_BACKUP_DAYS:-30}
+  # Search by meaning, run on this server. No model here reads notes.
+  SONDER_OLLAMA_URL: http://meaning:11434
+
+# Ollama, which runs bge-m3 for search by meaning.
+x-ollama: &ollama
+  image: ollama/ollama:0.40.26
+  volumes:
+    - models:/root/.ollama
 
 x-database-login: &database-login
   PGPASSWORD: ${SONDER_DB_PASSWORD:?Set SONDER_DB_PASSWORD in .env}
@@ -36,6 +44,7 @@ services:
   api:
     <<: *kept
     ports: !reset []
+    networks: [default, meaning]
     environment:
       <<: *server-settings
       # Shown on the privacy page.
@@ -47,6 +56,32 @@ services:
   worker:
     <<: *kept
     environment: *server-settings
+    networks: [default, meaning]
+
+  # Downloads the model once, then stops. The only part that holds it and can
+  # reach the internet, and it is never given any text.
+  meaning-model:
+    <<: *ollama
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - models:/root/.ollama
+      - ./hosting/get-model.sh:/get-model.sh:ro
+    entrypoint: ["bash", "/get-model.sh", "bge-m3"]
+
+  # Turns text into numbers. No ports, and no way out to the internet.
+  meaning:
+    <<: [*kept, *ollama]
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      # Kept in memory, so that a search never waits for it to load.
+      OLLAMA_KEEP_ALIVE: "-1"
+      # The longest paragraph bge-m3 reads. Ollama's own default may be less.
+      OLLAMA_CONTEXT_LENGTH: "8192"
+    networks: [meaning]
+    depends_on:
+      meaning-model:
+        condition: service_completed_successfully
 
   web:
     <<: *kept
@@ -92,6 +127,13 @@ services:
       - ./hosting/offsite.sh:/offsite.sh:ro
     entrypoint: ["sh", "/offsite.sh"]
 
+networks:
+  # Only the server and the worker join it, and it leads nowhere else.
+  meaning:
+    internal: true
+
 volumes:
   caddy-data:
   caddy-config:
+  # The downloaded model. It can be downloaded again, so it is not backed up.
+  models:
