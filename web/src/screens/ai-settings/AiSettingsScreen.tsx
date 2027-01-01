@@ -1,58 +1,56 @@
-/** Settings, AI: this computer, keys, the cloud model, the limit and jobs. */
+/** Settings, AI: where it runs, then only that choice's settings. */
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { SettingsTabs } from "../../shared/SettingsTabs";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { AgainSection } from "./AgainSection";
 import type { Everything } from "./aiSettingsApi";
 import { Banners } from "./Banners";
-import { CloudChoice } from "./CloudChoice";
+import { CloudSection } from "./CloudSection";
 import { JobsSection, waitingFor } from "./JobsSection";
-import { KeysSection } from "./KeysSection";
-import { LimitSection } from "./LimitSection";
 import { LocalSection } from "./LocalSection";
+import { PrivateSection } from "./PrivateSection";
 import { useAiSettings } from "./useAiSettings";
 import { ViewsSection } from "./ViewsSection";
+import { WhereSection } from "./WhereSection";
+import { WHERE_WORDS } from "./whereWords";
 
 const HEADING = "font-display text-[44px] leading-none";
 
 type Controls = ReturnType<typeof useAiSettings>;
 
 function Ready({ value, controls }: { value: Everything; controls: Controls }) {
-  const { settings, spending, local, jobs } = value;
+  const { settings, local, jobs } = value;
   const { change, refresh } = controls;
-  const hasKey = settings.keys.length > 0;
+  const runsOn = settings.runs_on;
+  const canChoose = settings.can_choose_where !== false;
 
   return (
     <>
       <h1 className={HEADING}>AI</h1>
-      <p className="text-quiet">
-        Journal and Inbox text stays on this computer unless you allow one page
-        at a time.
-      </p>
+      {/* A hosted server has only the companies, so there is no choice. */}
+      {canChoose && <WhereSection runsOn={runsOn} change={change} />}
+      <p>{WHERE_WORDS[runsOn]}</p>
       <Banners {...value} />
       {/* A saved change starts the form again from what was stored. */}
-      {/* A hosted server's own model is not yours to choose. */}
-      {local.can_choose !== false && (
+      {runsOn === "computer" ? (
         <LocalSection
           key={JSON.stringify(local)}
+          title="Model on this computer"
+          runsOn={runsOn}
           local={local}
           change={change}
         />
-      )}
-      <KeysSection keys={settings.keys} change={change} refresh={refresh} />
-      {hasKey && (
+      ) : (
         <>
-          <CloudChoice settings={settings} change={change} />
-          <LimitSection spending={spending} change={change} />
+          <CloudSection value={value} change={change} refresh={refresh} />
+          <PrivateSection settings={settings} local={local} change={change} />
         </>
       )}
-      <ViewsSection change={change} />
-      <AgainSection />
-      <JobsSection
-        jobs={jobs}
-        waiting={waitingFor(local, spending)}
-        change={change}
-      />
+      <div className="mt-2 grid gap-4">
+        <ViewsSection change={change} />
+        <AgainSection />
+        <JobsSection jobs={jobs} waiting={waitingFor(value)} change={change} />
+      </div>
       <p role="status" className="min-h-6 text-quiet">
         {controls.said}
       </p>

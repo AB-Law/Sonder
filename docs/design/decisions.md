@@ -38,9 +38,11 @@ Part of [Screen designs](README.md).
   by accident. It replaces the dropdown drawn on the writing and daily pages.
 - **Opening private text to the cloud:** any note a cloud AI cannot read now
   gets a warning first, one note at a time. "Keep it private" has the focus.
-- **AI settings:** under Settings, as a list of short sections: this computer,
-  keys, company and model, monthly limit, waiting and failed. A saved key shows
-  only its last four characters.
+- **AI settings:** under Settings. One choice first, "On my computer" (the
+  default) or "In the cloud", then only that choice's settings. Less used things
+  sit below or under "Advanced". A hosted Sonder shows no choice. The older
+  clickable page in [screens/ai](screens/ai/settings.html) shows the layout
+  before this. A saved key shows only its last four characters.
 - **AI mark:** anything AI made carries the word "AI", a diamond and a dashed
   edge or line, so colour is never the only sign. What you made has none.
 - **Found in this note:** in Details, each item with its sentence; pressing the

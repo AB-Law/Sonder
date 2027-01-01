@@ -1,20 +1,24 @@
 # AI settings
 
-Settings, then AI, at `#preferences/ai`, after the
-[design](../../../../docs/design/screens/ai/settings.html): your own model, the
-cloud keys, which cloud model to use, the monthly limit, the switch for finding
-your views with its cost, and the AI work that is
-waiting or has failed.
+Settings, then AI, at `#preferences/ai`. First, where AI runs: "On my computer"
+(the default) or "In the cloud". Only that choice's settings follow. A hosted
+server shows no choice. Finding your views, reading everything again and the
+waiting or failed work sit below in both.
 
 ## The files
 
 - [AiSettingsScreen.tsx](AiSettingsScreen.tsx): the screen and its states.
-- [LocalSection.tsx](LocalSection.tsx), [KeysSection.tsx](KeysSection.tsx),
-  [CloudChoice.tsx](CloudChoice.tsx), [LimitSection.tsx](LimitSection.tsx) and
-  [JobsSection.tsx](JobsSection.tsx): one section each.
-- [OwnModelFields.tsx](OwnModelFields.tsx), [ownModelForm.ts](ownModelForm.ts),
-  [useOwnModel.ts](useOwnModel.ts) and [ownModelWords.ts](ownModelWords.ts): the fields, values and words of
-  "Your own model".
+- [WhereSection.tsx](WhereSection.tsx) and [whereWords.ts](whereWords.ts): the
+  choice, and what it means for your notes.
+- [CloudSection.tsx](CloudSection.tsx): the service, its key, model and
+  [limit](LimitSection.tsx), or a server of your own that is online.
+- [PrivateSection.tsx](PrivateSection.tsx): what happens to the notes and the
+  search that a company never gets.
+- [LocalSection.tsx](LocalSection.tsx), [OwnModelFields.tsx](OwnModelFields.tsx),
+  [ownModelForm.ts](ownModelForm.ts), [useOwnModel.ts](useOwnModel.ts) and
+  [ownModelWords.ts](ownModelWords.ts): the form for a model you run.
+- [ViewsSection.tsx](ViewsSection.tsx), [AgainSection.tsx](AgainSection.tsx) and
+  [JobsSection.tsx](JobsSection.tsx): the parts below.
 - [KeyRow.tsx](KeyRow.tsx) and [KeyDialog.tsx](KeyDialog.tsx): one company's key.
 - [aiSettingsApi.ts](aiSettingsApi.ts) and
   [useAiSettings.ts](useAiSettings.ts): the calls and what is shown.
@@ -23,8 +27,9 @@ waiting or has failed.
 ## Rules that must stay true
 
 1. A key is typed in one password box and is never shown again.
-2. The cloud model and the limit are offered only once a key is saved.
+2. The model and the limit are offered only once the chosen company has a key.
 3. Changing the address or model name clears "runs on my own computer".
+4. "In the cloud" says that Journal and Inbox notes are not sent.
 
 ## Decisions
 

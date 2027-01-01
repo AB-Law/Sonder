@@ -1,7 +1,12 @@
 """Public: which model would answer in each place, to show before sending."""
 
 from sonder.accounts.service import AccountId
-from sonder.ai_gateway.service import AccountModels, LocalState, LocalStatus
+from sonder.ai_gateway.service import (
+    AccountModels,
+    LocalState,
+    LocalStatus,
+    RunsOn,
+)
 from sonder.assistant.answer_schemas import AnsweringPlace, Frozen
 
 
@@ -37,10 +42,13 @@ async def answering_models(models: AccountModels, owner: AccountId) -> Answering
 async def _cloud(
     models: AccountModels, owner: AccountId, status: LocalStatus
 ) -> Answerer | None:
-    # A chosen server outside your network is used instead of a company.
-    if status.state is LocalState.OUTSIDE:
-        return Answerer(model=status.model, company=status.address)
     settings = await models.cloud.current(owner)
+    if settings.runs_on is RunsOn.OWN_SERVER:
+        if status.state is not LocalState.OUTSIDE:
+            return None
+        return Answerer(model=status.model, company=status.address)
+    if settings.runs_on is RunsOn.COMPUTER:
+        return None
     if all(key.company is not settings.company for key in settings.keys):
         return None
     spending = await models.cloud.spending(owner)

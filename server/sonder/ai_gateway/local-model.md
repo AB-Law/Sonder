@@ -60,8 +60,9 @@ From Docker, an address typed as `localhost` is read as this computer
 ## How private text is kept here
 
 - An address outside your computer and network counts as cloud. It must use
-  https. Its model takes the place of a company's, only for text a cloud may
-  read, and the [monthly limit](spending.md) does not cover it.
+  https. It is used only once you choose your own online server under "In the
+  cloud". Its model then takes the place of a company's, only for text a cloud
+  may read, and the [monthly limit](spending.md) does not cover it.
 - Your own computer or network is `localhost`, a private number such as
   `192.168.1.20`, or a one-word name such as a Docker service.
 - Ollama says where a model runs, so it is asked before any text is sent. Cloud

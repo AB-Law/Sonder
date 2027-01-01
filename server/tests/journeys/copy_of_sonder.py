@@ -17,6 +17,7 @@ from sonder.ai_gateway.service import (
     Company,
     KeyVault,
     ModelChoice,
+    RunsOn,
 )
 from sonder.database.service import Database
 from sonder.graph.service import Findings, FoundInNote, Links, Question, Questions
@@ -58,6 +59,7 @@ class Sonder:
 
     async def add_key(self, company: Company = Company.ANTHROPIC) -> None:
         await self.cloud.save_key(OWNER, company, SecretStr(KEYS[company]))
+        await self.cloud.set_runs_on(OWNER, RunsOn.CLOUD)
         await self.cloud.choose(OWNER, ModelChoice(company=company))
 
     async def work(self) -> None:

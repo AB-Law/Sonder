@@ -51,3 +51,11 @@ def test_the_address_of_the_servers_own_model_is_not_told(client: TestClient) ->
 
     assert told["address"] == ""
     assert told["can_choose"] is False
+
+
+def test_there_is_no_choice_of_where_ai_runs(client: TestClient) -> None:
+    refused = client.put("/ai/settings/where", json={"runs_on": "computer"})
+    told = client.get("/ai/settings").json()
+
+    assert refused.status_code == 403
+    assert (told["runs_on"], told["can_choose_where"]) == ("cloud", False)

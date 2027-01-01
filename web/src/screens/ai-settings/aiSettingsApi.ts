@@ -2,6 +2,7 @@
 import {
   aiChooseLocalModel,
   aiChooseModel,
+  aiChooseWhere,
   aiCurrentSettings,
   aiLocalModels,
   aiLocalStatus,
@@ -18,6 +19,7 @@ import {
   type Company,
   type KeyCheckResult,
   type LocalStatus,
+  type RunsOn,
   type ServerChoice,
   type Spending,
 } from "../../api/client";
@@ -74,6 +76,12 @@ export async function testKey(
 
 export async function removeKey(company: Company): Promise<boolean> {
   return (await aiRemoveKey({ path: { company } })).response?.ok ?? false;
+}
+
+/** Saved keys are kept whatever is chosen. */
+export async function chooseWhere(runsOn: RunsOn): Promise<boolean> {
+  const { response } = await aiChooseWhere({ body: { runs_on: runsOn } });
+  return response?.ok ?? false;
 }
 
 /** An empty model means the company's default one. */

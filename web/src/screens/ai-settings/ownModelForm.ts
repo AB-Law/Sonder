@@ -40,6 +40,15 @@ export function choiceOf(form: OwnModel): ServerChoice {
   };
 }
 
+/** Whether anything under "Advanced" differs from a new form. */
+export function isUnusual(local: LocalStatus): boolean {
+  return (
+    local.thinking !== "off" ||
+    local.message_type !== "openai" ||
+    local.key_last_four !== ""
+  );
+}
+
 /** The tick was for one model at one address, so a new one needs a new tick. */
 export function changed(form: OwnModel, part: Partial<OwnModel>): OwnModel {
   const moved = "address" in part || "model" in part;
