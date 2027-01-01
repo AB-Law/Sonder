@@ -22,9 +22,16 @@ class Labels:
     values: dict[str, FieldValue] = field(default_factory=dict[str, FieldValue])
 
 
-def labels_of(fields: Fields) -> tuple[Labels, list[str]]:
-    """What can be given to the note, and the lines that have to stay as words."""
+def labels_of(
+    fields: Fields, written_tags: tuple[str, ...] = ()
+) -> tuple[Labels, list[str]]:
+    """What can be given to the note, and the lines that have to stay as words.
+
+    `written_tags` are words of the note already, so none of them is repeated.
+    """
     tags, bad_tags = _split(fields.tags)
+    written, _ = _split(written_tags)
+    tags = tuple(dict.fromkeys((*tags, *written)))
     collections, bad_collections = _split(fields.collections)
     type_name = _name(fields.type_name) if fields.type_name is not None else None
     values: dict[str, FieldValue] = {}

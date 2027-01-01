@@ -17,6 +17,7 @@ from sonder.library.editor_nodes import (
     node,
     text,
 )
+from sonder.library.obsidian_syntax import WikiLink, pieces
 
 # The ID of the image kept for a file's picture, or None to keep it as words.
 Picture = Callable[[str], str | None]
@@ -45,11 +46,21 @@ def no_note(_address: str) -> NoteTarget | None:
 
 
 @dataclass(frozen=True)
+class Wiki:
+    """What a name inside `[[ ]]` leads to."""
+
+    note: NoteLookup
+    picture: Picture
+
+
+@dataclass(frozen=True)
 class Lookups:
     """What an address written in a file leads to."""
 
     picture: Picture = no_picture
     note: NoteLookup = no_note
+    # None where `[[ ]]` is only words.
+    wiki: Wiki | None = None
 
 
 _MARKS = {"em": "italic", "strong": "bold", "s": "strike"}
@@ -99,7 +110,9 @@ class _Reader:
 
     def read(self, place: int, token: Token) -> None:
         kind, _, edge = token.type.rpartition("_")
-        if token.type in ("text", "code_inline"):
+        if token.type == "text":
+            self._text(token.content)
+        elif token.type == "code_inline":
             self._add(token.content)
         elif token.type in ("softbreak", "hardbreak"):
             self.found.append(node("hardBreak"))
@@ -119,6 +132,33 @@ class _Reader:
         if self._link and _linkable(self._link[0]):
             marks += (_link_mark(self._link[0]),)
         self.found.append(text(words, marks))
+
+    def _text(self, words: str) -> None:
+        wiki = self._lookups.wiki
+        if wiki is None or self._link:
+            self._add(words)
+            return
+        for piece in pieces(words):
+            if isinstance(piece, WikiLink):
+                self._wiki(piece, wiki)
+            else:
+                self._add(piece)
+
+    def _wiki(self, link: WikiLink, wiki: Wiki) -> None:
+        """A name that leads nowhere stays as written."""
+        image = wiki.picture(link.target) if link.embedded else None
+        if image is not None:
+            # The words after the bar are the picture's width, not a description.
+            self.found.append(node(PICTURE, imageId=image, alt=""))
+            return
+        target = wiki.note(link.target)
+        if target is None:
+            self._add(link.written)
+            return
+        start = len(self.found)
+        label = link.alias or link.target
+        self._add(label)
+        self._note_link(start, label, link.target, target)
 
     def _mark(self, name: str, step: int) -> None:
         if step > 0:

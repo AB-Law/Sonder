@@ -16,6 +16,7 @@ file becomes. Both may give None.
 - [markdown_blocks.py](markdown_blocks.py): headings, lists, tables and others.
 - [markdown_words.py](markdown_words.py): marks, links and pictures in a line.
 - [markdown_fields.py](markdown_fields.py): the YAML fields.
+- [obsidian_syntax.py](obsidian_syntax.py): `[[wiki links]]` and `#tags`.
 - [editor_nodes.py](editor_nodes.py): the parts of an editor note.
 
 ## Rules that must stay true
@@ -33,6 +34,7 @@ file becomes. Both may give None.
 | A line break inside a paragraph | A line break, as it looks in the file |
 | A web address link | A link |
 | A link to another file of the folder | A link to its note |
+| `[[name]]` of a file of the folder | A link to its note |
 | Any other link | Its words, then the address |
 | A picture with no kept image | Its description and path |
 | HTML, but `<u>`, `<mark>` and `<br>` | As typed |

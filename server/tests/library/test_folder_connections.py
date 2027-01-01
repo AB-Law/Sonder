@@ -200,3 +200,50 @@ def test_an_export_brings_its_listed_links_back(
     )
 
     assert links(me, first) == [("causes", second)]
+
+
+def test_obsidian_wiki_links_embeds_and_tags_come_too(
+    me: TestClient, settings: Settings
+) -> None:
+    done = brought_in(
+        me,
+        settings,
+        {
+            "Walk.md": "# Walk\nAlong [[the canal]] and [[Places/The Canal|water]] "
+            "with ![[lock.png|300]] #river, see [[Nowhere]].\n\n"
+            "`#code` [a #link](https://example.com/#top) #12",
+            "Places/The canal.md": "# The canal\n[[walk#Start]] #River",
+            "attachments/lock.png": PNG,
+        },
+    )
+
+    ids = notes(me)
+    walk, canal = ids["Walk"], ids["The canal"]
+    assert links(me, walk) == [("relates_to", canal)]
+    assert links(me, canal) == [("relates_to", walk)]
+    written = words(me, walk)
+    assert "noteImage" in written
+    assert "water (" in written
+    assert "[[Nowhere]]" in written
+    assert "#river" in written
+    assert [tag["name"].casefold() for tag in me.get(f"/notes/{walk}/tags").json()] == [
+        "river"
+    ]
+    assert len(me.get(f"/notes/{canal}/tags").json()) == 1
+    assert [(found.kind, found.what) for found in done.missing] == [
+        (MissingKind.LINK, "Nowhere")
+    ]
+
+
+def test_an_export_keeps_its_brackets_and_signs_as_words(
+    me: TestClient, settings: Settings
+) -> None:
+    one = "33333333-3333-4333-8333-333333333333"
+    brought_in(
+        me,
+        settings,
+        {"notes/A.md": f"---\nid: {one}\n---\n# A\n\n\\[\\[A\\]\\] #typed\n"},
+    )
+
+    assert "[[A]] #typed" in words(me, one)
+    assert me.get(f"/notes/{one}/tags").json() == []

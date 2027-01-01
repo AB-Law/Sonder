@@ -8,6 +8,7 @@ import posixpath
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from functools import cached_property
 from urllib.parse import unquote
 from uuid import UUID, uuid5
 from zipfile import ZipFile, ZipInfo
@@ -20,6 +21,7 @@ from sonder.library.schemas import ImageError, ImageKind
 
 # `https:`, `mailto:` and the like: an address that is not a file of the zip.
 _SCHEME = re.compile(r"[a-z][a-z0-9+.-]*:", re.IGNORECASE)
+_PICTURE_ENDINGS = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp"})
 
 
 @dataclass(frozen=True)
@@ -31,6 +33,14 @@ class Contents:
     entries: Mapping[str, ZipInfo]
     run_id: UUID
     targets: Mapping[str, NoteTarget] = field(default_factory=dict[str, NoteTarget])
+
+    @cached_property
+    def by_name(self) -> Mapping[str, list[str]]:
+        """Every path of each file name, whatever its letters' case."""
+        found: dict[str, list[str]] = {}
+        for path in sorted(self.entries, key=lambda p: (p.count("/"), p)):
+            found.setdefault(posixpath.basename(path).casefold(), []).append(path)
+        return found
 
 
 @dataclass(frozen=True)
@@ -88,6 +98,44 @@ class References:
         image_id = uuid5(self._contents.run_id, entry.filename)
         self.pictures[image_id] = Picture(image_id, kind, entry)
         return str(image_id)
+
+    def wiki_note(self, written: str) -> NoteTarget | None:
+        """The note a `[[name]]` means. The name may leave out folders and `.md`."""
+        name = written.split("#", maxsplit=1)[0].strip()
+        if not name:
+            return None
+        paths = self._named(name if name.lower().endswith(".md") else f"{name}.md")
+        targets = (self._contents.targets.get(path) for path in paths)
+        found = next((target for target in targets if target is not None), None)
+        if found is None:
+            self.missing[name] = (
+                MissingKind.LINK_NOT_IMPORTED if paths else MissingKind.LINK
+            )
+        return found
+
+    def wiki_picture(self, written: str) -> str | None:
+        """The picture a `![[name]]` means. A note's name gives None."""
+        suffix = posixpath.splitext(written)[1].lower()
+        if suffix not in _PICTURE_ENDINGS:
+            return None
+        paths = self._named(written)
+        # The leading slash reads it from the top of the zip.
+        return self.picture(f"/{paths[0]}" if paths else written)
+
+    def _named(self, written: str) -> list[str]:
+        """The paths `written` could mean: as a path, else the nearest of its name."""
+        exact = [
+            path for path in self._paths(written) if path in self._contents.entries
+        ]
+        if exact:
+            return exact
+        wanted = written.casefold().lstrip("/")
+        name = posixpath.basename(wanted)
+        return [
+            path
+            for path in self._contents.by_name.get(name, [])
+            if f"/{path.casefold()}".endswith(f"/{wanted}")
+        ]
 
     def _paths(self, written: str) -> tuple[str, ...]:
         """Where in the zip this could be. A path that leaves the zip is nowhere."""
