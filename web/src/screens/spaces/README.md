@@ -8,8 +8,9 @@ overview at `/#spaces/<id>`, in [overview](overview), with its timeline at
 
 ## What it does
 
-- Lists each space with its template, whether it is kept separate and how many
-  notes it has, oldest first.
+- Lists each space as a project, oldest first: its template, whether it is kept
+  separate, how many notes it has, when one was last edited, what its overview
+  blocks hold and its latest notes.
 - "New space" asks for a template, a name and "Keep separate", which starts on
   for Story only. The keyboard then goes to the new row.
 - The overview lists each block's notes, in the space's order. "Arrange" shows
@@ -39,9 +40,9 @@ overview at `/#spaces/<id>`, in [overview](overview), with its timeline at
   and nothing changes until every one is settled. A note in another space starts
   on "Take out", and the others on "Copy".
 - A date is typed as "14 October 1912", "October 1912" or "1912".
-- From the design, not shown yet: when a space was last edited (the server does
-  not say) and a copy of the list kept on the device.
-- The note count is one request per space. That is fine for one person's spaces.
+- From the design, not shown yet: a copy of the list kept on the device.
+- The list is one request; the server reads each space in turn, which is fine
+  for one person's spaces.
 
 ## Tests
 

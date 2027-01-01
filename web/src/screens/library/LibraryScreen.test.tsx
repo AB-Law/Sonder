@@ -44,6 +44,7 @@ test.each([
     "/tags": "never",
     "/note-types": "never",
     "/notes": "never",
+    "/space-summaries": "never",
   });
   open(hash);
 
@@ -119,6 +120,7 @@ const NOTE = {
   preview: "Most cities began by water.",
   type_name: "Book",
   labels: ["cities", "water"],
+  spaces: [],
   edited_at: new Date().toISOString(),
 };
 
@@ -126,9 +128,10 @@ function page(notes: unknown[], next: string | null = null) {
   return ok({ notes, next });
 }
 
-/** The API with one collection, one label and one type. */
+/** The API with one topic, one label and one type, and no spaces. */
 function library(notes: ReturnType<typeof ok> | "down") {
   const answers: Parameters<typeof fakeApi>[0] = {
+    "/space-summaries": ok([]),
     "/collections": ok([RESEARCH]),
     "/tags": ok([WATER]),
     "/note-types": ok([BOOK]),
@@ -199,7 +202,7 @@ test("a list that did not open can be tried again", async () => {
 
 test.each([
   ["#library", "No notes yet"],
-  ["#library?collection=c1", "No notes here yet"],
+  ["#library?collection=c1", "No notes have this topic"],
   ["#library?label=t1", "Nothing matches"],
 ])("with nothing to show at %s it says %s", async (hash, words) => {
   library(page([]));

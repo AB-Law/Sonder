@@ -19,6 +19,8 @@ export interface Chosen {
   label: string | null;
   /** A type's ID, or "none" for the notes without one. */
   type: string | null;
+  /** A space's ID, or "none" for the notes in no space. */
+  space: string | null;
   order: NoteOrder;
 }
 
@@ -30,7 +32,7 @@ export type LibraryPlace =
 
 export function notesAddress(chosen: Partial<Chosen>): string {
   const query = new URLSearchParams();
-  for (const key of ["collection", "label", "type"] as const) {
+  for (const key of ["collection", "label", "type", "space"] as const) {
     const value = chosen[key];
     if (value) {
       query.set(key, value);
@@ -64,6 +66,7 @@ export function placeAt(hash: string): LibraryPlace | null {
       collection: query.get("collection"),
       label: query.get("label"),
       type: query.get("type"),
+      space: query.get("space"),
       order: query.get("order") === "title" ? "title" : "recent",
     },
   };

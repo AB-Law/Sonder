@@ -36,13 +36,14 @@ afterEach(() => {
 });
 
 function answers(spaces: object[]) {
-  return {
-    "GET /spaces": { status: 200, body: spaces },
-    [`/spaces/${SALT.id}/notes`]: {
-      status: 200,
-      body: [{ id: SALT.id, name: "Maya" }],
-    },
-  };
+  const summaries = spaces.map((space) => ({
+    space,
+    notes: 1,
+    contents: [{ type_name: "Character", count: 1 }],
+    latest: ["Maya"],
+    edited_at: null,
+  }));
+  return { "GET /space-summaries": { status: 200, body: summaries } };
 }
 
 function newSpace() {
@@ -54,20 +55,22 @@ function createButton() {
 }
 
 test("says it is loading", () => {
-  fakeApi({ "GET /spaces": "never" });
+  fakeApi({ "GET /space-summaries": "never" });
   render(<SpacesScreen />);
   expect(screen.getByText("Loading the spaces…")).toBeTruthy();
 });
 
-test("lists a space with its template and notes", async () => {
+test("lists a space with what is in it", async () => {
   fakeApi(answers([SALT]));
   render(<SpacesScreen />);
   const row = await screen.findByRole("listitem");
-  expect(row.textContent).toBe("The Salt RoadStory · Kept separate1 note");
+  expect(row.textContent).toBe(
+    "The Salt RoadStory · Kept separate · 1 noteCharacter 1Latest: Maya",
+  );
 });
 
 test("offers to try again when the list does not open", async () => {
-  fakeApi({ "GET /spaces": "down" });
+  fakeApi({ "GET /space-summaries": "down" });
   render(<SpacesScreen />);
   expect((await screen.findByRole("alert")).textContent).toContain(
     "Spaces did not open",

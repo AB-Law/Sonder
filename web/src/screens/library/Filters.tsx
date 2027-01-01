@@ -19,36 +19,27 @@ function goTo(chosen: Chosen) {
 interface Props {
   choices: Choices;
   chosen: Chosen;
-  onNew: () => void;
 }
 
-function Collections({ choices, chosen, onNew }: Props) {
-  const wide = useMediaQuery(TWO_COLUMNS);
-  const look = wide ? ROW : BUTTON;
-  const tabs = [{ id: null, name: "All notes" }, ...choices.collections];
+/**
+ * A topic is reached from a note that has it. It is shown only while chosen,
+ * with the way back to everything.
+ */
+function Topic({ choices, chosen }: Props) {
+  const topic = choices.collections.find(({ id }) => id === chosen.collection);
+  if (!chosen.collection) {
+    return null;
+  }
   return (
-    <div
-      role="group"
-      aria-label="Collection"
-      className={wide ? "grid" : "flex flex-wrap gap-1"}
+    <button
+      type="button"
+      className={`${BUTTON} justify-self-start`}
+      onClick={() => {
+        goTo({ ...chosen, collection: null });
+      }}
     >
-      {tabs.map(({ id, name }) => (
-        <button
-          key={id ?? "all"}
-          type="button"
-          aria-pressed={chosen.collection === id}
-          className={`${look} ${CHOSEN}`}
-          onClick={() => {
-            goTo({ ...chosen, collection: id });
-          }}
-        >
-          {name}
-        </button>
-      ))}
-      <button type="button" className={`${look} text-accent`} onClick={onNew}>
-        + New collection
-      </button>
-    </div>
+      Topic: {topic?.name ?? "unknown"} ✕<span className="sr-only"> clear</span>
+    </button>
   );
 }
 
@@ -102,13 +93,35 @@ function Rows({ name, value, options, onPick }: PickProps) {
   );
 }
 
+function Spaces({ choices, chosen, wide }: Props & { wide: boolean }) {
+  const Short = wide ? Rows : Dropdown;
+  return (
+    <Short
+      name="Space"
+      value={chosen.space ?? ""}
+      options={[
+        { value: "", name: "Any" },
+        ...choices.spaces.map(({ space, notes }) => ({
+          value: space.id,
+          name: `${space.name} (${String(notes)})`,
+        })),
+        { value: "none", name: "Not in a space" },
+      ]}
+      onPick={(space) => {
+        goTo({ ...chosen, space: space || null });
+      }}
+    />
+  );
+}
+
 export function Filters(props: Props) {
   const { choices, chosen } = props;
   const wide = useMediaQuery(TWO_COLUMNS);
   const Short = wide ? Rows : Dropdown;
   return (
     <div className={wide ? "grid content-start gap-6" : "flex flex-wrap gap-3"}>
-      <Collections {...props} />
+      <Topic {...props} />
+      <Spaces {...props} wide={wide} />
       <Short
         name="Type"
         value={chosen.type ?? ""}

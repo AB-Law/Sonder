@@ -28,6 +28,9 @@ class ListQuery(Frozen):
     name: str | None = None
     # Only notes in this world. See worlds.py.
     world_id: UUID | None = None
+    # Only these notes, and none of the others. Another module says which.
+    only_ids: tuple[UUID, ...] | None = None
+    without_ids: tuple[UUID, ...] = ()
     # `next` of the page before this one.
     after: str | None = None
     limit: int = Field(default=50, ge=1, le=100)
@@ -41,6 +44,8 @@ class ListedNote(Frozen):
     type_name: str | None
     labels: tuple[str, ...]
     edited_at: datetime
+    # The names of its spaces, filled in where the list meets the spaces.
+    spaces: tuple[str, ...] = ()
 
 
 class NoteSummary(Frozen):

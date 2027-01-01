@@ -5,7 +5,7 @@ import { BUTTON } from "../../shared/controlStyles";
 
 /** What an empty list means depends on what it was narrowed by. */
 export function NoMatches({ chosen }: { chosen: Chosen }) {
-  if (chosen.label || chosen.type) {
+  if (chosen.label || chosen.type || chosen.space) {
     return (
       <div className="grid justify-items-start gap-3">
         <h2 className="font-writing text-2xl">Nothing matches</h2>
@@ -22,11 +22,7 @@ export function NoMatches({ chosen }: { chosen: Chosen }) {
     );
   }
   if (chosen.collection) {
-    return (
-      <p className="text-quiet">
-        No notes here yet. Add a topic or a #label above a note’s title.
-      </p>
-    );
+    return <p className="text-quiet">No notes have this topic now.</p>;
   }
   return (
     <div className="grid justify-items-start gap-3">
