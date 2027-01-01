@@ -6,7 +6,9 @@ import { useModalDialog } from "./useModalDialog";
 
 interface Props {
   title: string;
-  note: string;
+  note?: string;
+  /** Room for a longer form. */
+  wide?: boolean;
   action: string;
   children: ReactNode;
   /** Answers what is wrong, or "" when it was stored. */
@@ -45,7 +47,7 @@ export function FormDialog(props: Props) {
       {...dialogProps}
       role={props.warning ? "alertdialog" : undefined}
       aria-labelledby={id}
-      className="m-auto w-[min(26rem,calc(100%-2rem))] rounded-xl border border-line bg-page p-5 text-ink backdrop:bg-black/50"
+      className={`m-auto ${props.wide ? "w-[min(34rem,calc(100%-2rem))]" : "w-[min(26rem,calc(100%-2rem))]"} rounded-xl border border-line bg-page p-5 text-ink backdrop:bg-black/50`}
     >
       <form className="grid gap-4" onSubmit={(event) => void submit(event)}>
         <h2 id={id} className="font-writing text-2xl">
@@ -57,7 +59,7 @@ export function FormDialog(props: Props) {
             {problem}
           </p>
         )}
-        <p className="text-sm text-quiet">{note}</p>
+        {note && <p className="text-sm text-quiet">{note}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className={BUTTON} onClick={close}>
             {props.cancel ?? "Cancel"}

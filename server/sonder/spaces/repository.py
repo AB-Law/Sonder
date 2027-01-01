@@ -30,6 +30,7 @@ def to_space(row: SpaceRow) -> Space:
         switches=Switches(status=row.has_status, timeline=row.has_timeline),
         blocks=_BLOCKS.validate_python(row.blocks),
         kept_separate=row.kept_separate,
+        description=row.description,
     )
 
 
@@ -47,6 +48,7 @@ def new_row(owner: AccountId, space: Space) -> SpaceRow:
         has_timeline=space.switches.timeline,
         blocks=_stored(space.blocks),
         kept_separate=space.kept_separate,
+        description=space.description,
     )
 
 
@@ -64,6 +66,7 @@ async def add_space_if_new(
         has_timeline=row.has_timeline,
         blocks=row.blocks,
         kept_separate=row.kept_separate,
+        description=row.description,
     )
     statement = added.on_conflict_do_nothing().returning(SpaceRow.id)
     return await session.scalar(statement) is not None

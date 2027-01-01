@@ -13,12 +13,13 @@ from sonder.assistant.answering_models_service import (
 )
 from sonder.database.service import Database
 from sonder.settings import Settings
+from sonder.spaces.about_service import models_knowing_spaces
 
 
 def add_routes_with_settings(
     app: FastAPI, database: Database, settings: Settings
 ) -> None:
-    models = AccountModels(database, settings)
+    models = models_knowing_spaces(database, settings)
     app.include_router(_router(Assistant(database, models), models))
     app.add_exception_handler(AskRefusedError, _refused)
 

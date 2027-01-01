@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { newStory } from "./newSpace";
 import { signIn } from "./signIn";
 
 async function openSpaces(page: Page) {
@@ -11,9 +12,7 @@ test("a space is renamed and gets a new note, all by keyboard", async ({
   page,
 }) => {
   await openSpaces(page);
-  await page.getByRole("button", { name: "New space" }).press("Enter");
-  await page.getByRole("dialog").getByLabel("Name").fill("Settings story");
-  await page.keyboard.press("Enter");
+  await newStory(page, "Settings story");
   await page.getByRole("link", { name: "Settings story" }).press("Enter");
 
   const open = page.getByRole("button", { name: "Space settings" });
@@ -54,7 +53,6 @@ test("a space is kept separate only after asking, then removed", async ({
   await page.getByRole("button", { name: "New space" }).press("Enter");
   const making = page.getByRole("dialog");
   await making.getByLabel("Name").fill("To remove");
-  await making.getByRole("switch", { name: "Keep separate" }).press("Space");
   await making.getByLabel("Name").press("Enter");
   await page.getByRole("link", { name: "To remove" }).press("Enter");
 

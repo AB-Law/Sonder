@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { newStory } from "./newSpace";
 import { signIn } from "./signIn";
 
 /* A browser says a dialog closed a moment after it has. */
@@ -8,9 +9,7 @@ test("a dialog asked for as the last one closes stays open", async ({
   await signIn(page);
   const title = `Dialog story ${crypto.randomUUID()}`;
   await page.getByRole("link", { name: "Spaces" }).press("Enter");
-  await page.getByRole("button", { name: "New space" }).press("Enter");
-  await page.getByRole("dialog").getByLabel("Name").fill(title);
-  await page.keyboard.press("Enter");
+  await newStory(page, title);
   await page.getByRole("link", { name: title }).press("Enter");
   const add = page.getByRole("button", { name: "+ Add block" });
   await add.press("Enter");

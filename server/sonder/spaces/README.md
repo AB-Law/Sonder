@@ -14,7 +14,8 @@ classes (and `Statuses`, see [status.md](status.md)), and the data and errors in
 | Method | Does |
 | --- | --- |
 | `all(owner)`, `get(owner, space_id)` | The owner's spaces, oldest first; one of them |
-| `create(owner, NewSpace)` | Makes a space from a template |
+| `create(owner, NewSpace)` | Makes a space from a template, with the writer's own kinds, switches and description |
+| `SpaceAbout.describe`, `of_notes` | Changes what a space is about, or reads it for AI, in [about_service.py](about_service.py) |
 | `rename(owner, space_id, Renaming)` | Gives the space a new name |
 | `switch(owner, space_id, Switches)` | Turns status and timeline on or off |
 | `arrange(owner, space_id, Arrangement)` | Replaces the overview blocks |
@@ -60,7 +61,11 @@ and `holds_spaces` serve export and import, and `forget_note` serves deletion.
 
 ## Decisions
 
-- Only the built-in templates. Saving your own comes later.
+- The app sets a space up by hand, on the blank template. Story and Research
+  stay for spaces made before, and for other callers.
+- A description is at most 2,000 characters. Changing it reads no note again;
+  AI gets the new one the next time it reads.
+- `models_knowing_spaces` gives the AI models that are told descriptions.
 - A template's note types are ordinary types of the owner, with no fields. One
   of the same name, in the same capitals, is used again.
 - Overview blocks are kept on the space, in order. A block names a note type,
