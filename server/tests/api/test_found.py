@@ -179,6 +179,18 @@ def test_an_item_with_a_linked_note_of_its_name_is_not_offered_again(
     assert not _found(client, read.note).items
 
 
+def test_an_item_named_like_the_note_itself_is_not_offered(
+    client: TestClient, two_accounts: Settings
+) -> None:
+    said = str(uuid4())
+    # The note's first line is its name, and here it is the person's too.
+    note = new_note(client, paragraph(PERSON), paragraph(SAID, said))
+    target = new_note(client, paragraph(TARGET))
+    Read(note, target, said, two_accounts).store()
+
+    assert _found(client, note).items == ()
+
+
 def test_a_renamed_ai_link_is_yours_and_leaves_the_text(
     client: TestClient, read: Read
 ) -> None:

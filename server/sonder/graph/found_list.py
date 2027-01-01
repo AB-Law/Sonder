@@ -63,14 +63,15 @@ class FoundLists:
     async def of_note(self, owner: AccountId, note_id: UUID) -> FoundList:
         """Raises FoundNoteNotFoundError.
 
-        An item with the name of a note this one links to is left out: it has
-        its note already.
+        An item with the name of this note, or of one it links to, is left out:
+        it has its note already.
         """
         found = await self._findings.of_note(owner, note_id)
         async with self._database.transaction() as session:
             rows = await repository.accepted_from(session, owner, note_id)
         names = await self._notes.names(owner, {row.to_id for row in rows})
-        linked = {name_key(name) for name in names.values()}
+        own = await self._notes.names(owner, [note_id])
+        linked = {name_key(name) for name in (names | own).values()}
         asked = tuple(
             x for x in await self._questions.open(owner, note_id) if x.target_note_id
         )

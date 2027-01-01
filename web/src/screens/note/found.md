@@ -25,7 +25,8 @@ lists what AI found, following the
 ## Decisions
 
 - The list is read again every ten seconds, as nothing says when AI has read.
-- An item whose note this one already links to is not listed.
+- An item named like this note, or like one it already links to, is not listed:
+  it has its note, and "Make a note" would make a second one.
 - "Is this your note?" is asked for a doubtful match with a note. One between
   two found items waits for the review queue (issue 164).
 - "Linked here" offers "Remove link" only if AI made every link from that note.
