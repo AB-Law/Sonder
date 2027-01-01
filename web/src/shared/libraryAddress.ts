@@ -10,6 +10,7 @@ export const LIBRARY_ADDRESS = "#library";
 export const TYPES_ADDRESS = "#library/types";
 export const ME_ADDRESS = "#library/me";
 export const IMPORT_ADDRESS = "#library/import";
+export const BIN_ADDRESS = "#library/bin";
 
 export type NoteOrder = "recent" | "title";
 
@@ -28,6 +29,7 @@ export type LibraryPlace =
   | { tab: "me" }
   | { tab: "types" }
   | { tab: "import" }
+  | { tab: "bin" }
   | { tab: "notes"; chosen: Chosen };
 
 export function notesAddress(chosen: Partial<Chosen>): string {
@@ -54,6 +56,9 @@ export function placeAt(hash: string): LibraryPlace | null {
   }
   if (hash === IMPORT_ADDRESS) {
     return { tab: "import" };
+  }
+  if (hash === BIN_ADDRESS) {
+    return { tab: "bin" };
   }
   const [path, words] = hash.split("?");
   if (path !== LIBRARY_ADDRESS) {

@@ -2,7 +2,7 @@
 import {
   inboxSort,
   inboxWaiting,
-  notesRemove,
+  binPut,
   type SortRequest,
   type WaitingThought,
 } from "../../api/client";
@@ -18,7 +18,7 @@ export async function waitingThoughts(): Promise<Thought[] | null> {
 
 /** Removes a thought for good. Answers what went wrong, or "". */
 export async function deleteThought(noteId: string): Promise<string> {
-  const { response } = await notesRemove({ path: { note_id: noteId } });
+  const { response } = await binPut({ path: { note_id: noteId } });
   return response?.ok
     ? ""
     : "The thought was not deleted. Check that Sonder is running, then try again.";

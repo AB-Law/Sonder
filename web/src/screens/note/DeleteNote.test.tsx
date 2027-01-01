@@ -18,8 +18,8 @@ afterEach(() => {
 async function confirm() {
   render(<DeleteNote noteId={NOTE} />);
   fireEvent.click(screen.getByRole("button", { name: "Delete note" }));
-  expect(screen.getByText("This cannot be undone.")).toBeDefined();
-  fireEvent.click(screen.getByRole("button", { name: "Delete for good" }));
+  expect(screen.getByText(/restore it from the bin/)).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Move to bin" }));
   await Promise.resolve();
 }
 
@@ -37,7 +37,7 @@ test("changes still waiting are dropped with the note", async () => {
   const sent = fakeApi(answers);
   const saver = await writeUnsent();
   expect(unsentOf(SAM)).toHaveLength(1);
-  answers[`DELETE /notes/${NOTE}`] = { status: 204 };
+  answers[`POST /notes/${NOTE}/bin`] = { status: 204 };
 
   await confirm();
 
@@ -70,6 +70,6 @@ test("a journal page is named by its date before it is deleted", () => {
       name: "Delete the journal page of Sunday, 27 December 2026?",
     }),
   ).toBeDefined();
-  expect(screen.getByText("This cannot be undone.")).toBeDefined();
+  expect(screen.getByText(/restore it from the bin/)).toBeDefined();
   expect(screen.getByText(/Opening that day again/)).toBeDefined();
 });

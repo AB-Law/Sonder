@@ -117,6 +117,11 @@ export function forgetNote(noteId: string): void {
   discardNote(noteId);
 }
 
+/** Sends what a note still has to send, so that the bin holds all of it. */
+export async function finishNote(noteId: string): Promise<void> {
+  await byNote.get(noteId)?.saver.finish();
+}
+
 /** For a deleted note: drops all it still had to send, here and in other tabs. */
 export function discardNote(noteId: string): void {
   byNote.get(noteId)?.saver.discard();

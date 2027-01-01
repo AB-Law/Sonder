@@ -177,7 +177,7 @@ test("says when a thought was captured", () => {
 test("opens a thought, or deletes it after asking", async () => {
   const sent = fakeApi({
     ...answers(),
-    [`DELETE /notes/${RIVER.note_id}`]: { status: 204 },
+    [`POST /notes/${RIVER.note_id}/bin`]: { status: 204 },
   });
   render(<InboxScreen />);
   await screen.findByText(RIVER.words);
@@ -188,9 +188,9 @@ test("opens a thought, or deletes it after asking", async () => {
   if (remove) {
     fireEvent.click(remove);
   }
-  expect(screen.getByText("Delete this thought for good?")).toBeDefined();
-  expect(sent.filter((each) => each.method === "DELETE")).toHaveLength(0);
-  fireEvent.click(screen.getByRole("button", { name: "Delete for good" }));
+  expect(screen.getByText("Delete this thought?")).toBeDefined();
+  expect(sent.filter((each) => each.method === "POST")).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Move to bin" }));
 
   expect(await screen.findByText("Deleted")).toBeDefined();
   expect(screen.queryByText(RIVER.words)).toBeNull();

@@ -65,7 +65,8 @@ async def held_back(
     contents = await privacy_repository.latest_contents(session, owner, [note_id])
     keys = [(note_id, key) for key in linked_notes(contents.get(note_id, {}))]
     levels = await paragraph_levels(session, owner, keys)
-    return tuple(key for _, key in keys if levels[note_id, key] is not level)
+    # One that went since its text was read has no level, and counts as held back.
+    return tuple(key for _, key in keys if levels.get((note_id, key)) is not level)
 
 
 async def place(session: AsyncSession, owner: AccountId, note_id: UUID) -> NoteHome:

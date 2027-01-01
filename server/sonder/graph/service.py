@@ -2,8 +2,6 @@
 
 from uuid import UUID
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from sonder.accounts.service import AccountId
 from sonder.database.service import Database
 from sonder.graph import decisions, repository
@@ -15,6 +13,7 @@ from sonder.graph.archive_schemas import (
     ArchivedSuggestion,
     GraphArchive,
 )
+from sonder.graph.binning import BinnedLink, put_links_back, read_links_for_bin
 from sonder.graph.copying import copy_links
 from sonder.graph.deletion import forget_note
 from sonder.graph.findings import Findings
@@ -75,6 +74,7 @@ from sonder.graph.schemas import (
     UnknownParagraphError,
 )
 from sonder.graph.separation import linked_outside
+from sonder.graph.stored_links import existing_link, same_link
 from sonder.graph.suggestion_schemas import (
     CannotMergeError,
     CannotSplitError,
@@ -83,7 +83,6 @@ from sonder.graph.suggestion_schemas import (
     SuggestionNotFoundError,
     SuggestionState,
 )
-from sonder.graph.tables import LinkRow
 from sonder.graph.views import to_link
 from sonder.notes.service import MAIN_WORLD_ID, NoteReferences
 
@@ -95,6 +94,7 @@ __all__ = [
     "ArchivedMention",
     "ArchivedSuggestion",
     "Backlink",
+    "BinnedLink",
     "BoxPosition",
     "CannotMergeError",
     "CannotSplitError",
@@ -152,8 +152,10 @@ __all__ = [
     "forget_note",
     "linked_outside",
     "name_key",
+    "put_links_back",
     "read_decisions",
     "read_graph_archive",
+    "read_links_for_bin",
     "restore_graph_archive",
 ]
 
@@ -170,7 +172,7 @@ class Links:
         async with self._database.transaction() as session:
             stored = await repository.by_id(session, owner, new.link_id)
         if stored is not None:
-            return _same(stored, new)
+            return same_link(stored, new)
         kind = new.kind or await self._usual_kind(owner, new)
         await self._check_ends(owner, new, kind)
         new = new.model_copy(update={"kind": kind})
@@ -180,12 +182,12 @@ class Links:
             # Not there means another account has the ID.
             if row is None:
                 raise LinkIdReusedError(new.link_id)
-            return _same(row, new)
+            return same_link(row, new)
 
     async def rename(self, owner: AccountId, link_id: UUID, kind: LinkKind) -> Link:
         """Change what a link says the two notes are to each other."""
         async with self._database.transaction() as session:
-            row = await _existing(session, owner, link_id)
+            row = await existing_link(session, owner, link_id)
             await self._check_worlds(owner, {row.from_id, row.to_id}, kind)
             row.kind = kind
             # What you change is yours, so reading the note again leaves it.
@@ -202,7 +204,7 @@ class Links:
         Removing an AI link also records that you rejected it.
         """
         async with self._database.transaction() as session:
-            row = await _existing(session, owner, link_id)
+            row = await existing_link(session, owner, link_id)
             if row.origin == Origin.AI:
                 await decisions.reject_link(session, owner, row.from_id, row.to_id)
             else:
@@ -283,18 +285,3 @@ class Links:
         worlds = await self._notes.worlds(owner, ends)
         if len(set(worlds.values())) > 1:
             raise LinkAcrossWorldsError
-
-
-async def _existing(session: AsyncSession, owner: AccountId, link_id: UUID) -> LinkRow:
-    row = await repository.by_id(session, owner, link_id)
-    if row is None:
-        raise LinkNotFoundError(link_id)
-    return row
-
-
-def _same(stored: LinkRow, sent: NewLink) -> Link:
-    """The stored link, if it joins what was sent. It may since have been renamed."""
-    ends = (stored.from_id, stored.to_id, stored.passage_id)
-    if ends != (sent.from_note_id, sent.to_note_id, sent.passage_id):
-        raise LinkIdReusedError(sent.link_id)
-    return to_link(stored)

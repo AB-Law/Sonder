@@ -23,9 +23,10 @@ def write(client: TestClient, settings: Settings) -> None:
 
 
 # The import's own notes of what came in stay behind: the notes themselves are
-# exported, and a backup of the database keeps these.
+# exported, and a backup of the database keeps these. So does the bin: an
+# export is what you have, not what you deleted.
 HOLDING = Holding(
     exported=frozenset({"image", "attached_file"}),
-    left_out=frozenset({"import_run", "imported_file"}),
+    left_out=frozenset({"import_run", "imported_file", "binned_note"}),
     write=write,
 )

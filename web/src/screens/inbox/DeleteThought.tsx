@@ -11,9 +11,9 @@ interface Props {
 export function DeleteThought({ thought, onDeleted, onClose }: Props) {
   return (
     <FormDialog
-      title="Delete this thought for good?"
-      note="This cannot be undone."
-      action="Delete for good"
+      title="Delete this thought?"
+      note="You can restore it from the bin, in the Library, for 30 days."
+      action="Move to bin"
       onSave={async () => {
         const problem = await deleteThought(thought.note_id);
         if (!problem) {

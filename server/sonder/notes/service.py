@@ -11,6 +11,7 @@ from sonder.notes.archive_schemas import (
     NotesArchive,
 )
 from sonder.notes.archive_service import read_notes_archive
+from sonder.notes.binning import BinnedText, put_back, read_for_bin
 from sonder.notes.conflict_schemas import Choice, Conflict, ConflictChangedError
 from sonder.notes.conflict_service import Conflicts
 from sonder.notes.copying import copy_note
@@ -138,6 +139,7 @@ __all__ = [
     "ArchivedPassage",
     "ArchivedValue",
     "ArchivedVersion",
+    "BinnedText",
     "Change",
     "Choice",
     "Conflict",
@@ -236,6 +238,8 @@ __all__ = [
     "note_kinds",
     "other_notes_holding",
     "paragraph_matches",
+    "put_back",
+    "read_for_bin",
     "read_notes_archive",
     "readable_paragraphs",
     "restore_notes_archive",

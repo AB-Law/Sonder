@@ -45,6 +45,6 @@ test("a thought is opened and deleted from the Inbox", async ({ page }) => {
   await page.goBack();
 
   await row.getByRole("button", { name: "Delete" }).click();
-  await page.getByRole("button", { name: "Delete for good" }).click();
+  await page.getByRole("button", { name: "Move to bin" }).click();
   await expect(row).toBeHidden();
 });

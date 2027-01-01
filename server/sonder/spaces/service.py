@@ -22,6 +22,7 @@ from sonder.spaces.archive import (
     read_spaces_archive,
     restore_spaces_archive,
 )
+from sonder.spaces.binning import BinnedPlace, put_places_back, read_places_for_bin
 from sonder.spaces.overview import fill_blocks
 from sonder.spaces.schemas import (
     ArchivedSpace,
@@ -70,6 +71,7 @@ __all__ = [
     "ArchivedSpaceMember",
     "ArchivedTimelineSpace",
     "Arrangement",
+    "BinnedPlace",
     "Block",
     "BlockNote",
     "CircularOrderError",
@@ -108,6 +110,8 @@ __all__ = [
     "forget_note",
     "forget_type_blocks",
     "holds_spaces",
+    "put_places_back",
+    "read_places_for_bin",
     "read_spaces_archive",
     "restore_spaces_archive",
 ]
