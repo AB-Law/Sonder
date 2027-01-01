@@ -29,3 +29,11 @@ def test_the_apps_own_changes_go_through(site: str) -> None:
         sent = client.post("/auth/sign-out", headers={"Sec-Fetch-Site": site})
 
         assert sent.status_code == 204
+
+
+@pytest.mark.parametrize("address", ["/health", "/notes", "/no-such-page"])
+def test_every_reply_says_not_to_guess_its_kind(address: str) -> None:
+    with TestClient(create_app()) as client:
+        reply = client.get(address)
+
+        assert reply.headers.get_list("x-content-type-options") == ["nosniff"]

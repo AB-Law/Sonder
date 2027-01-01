@@ -14,6 +14,7 @@ CONFIG = Path(__file__).resolve().parents[3] / "web" / "nginx.conf"
         "frame-ancestors 'none'",
         'X-Frame-Options "DENY"',
         'X-Content-Type-Options "nosniff"',
+        "server_tokens off;",
     ],
 )
 def test_the_web_server_sends_it(header: str) -> None:

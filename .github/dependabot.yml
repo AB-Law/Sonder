@@ -1,6 +1,7 @@
 # Weekly update pull requests. Small updates arrive together, one pull request per
 # part of the app; a major update arrives on its own.
-# Not watched: the Python and PostgreSQL images, whose versions are chosen by hand.
+# Not watched: the Python, Node and PostgreSQL images, whose versions are chosen
+# by hand. nginx is watched, as it faces visitors.
 version: 2
 updates:
   - package-ecosystem: uv
@@ -34,6 +35,21 @@ updates:
       # The Node types follow the Node version the app is built with (24).
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
+
+  - package-ecosystem: docker
+    directory: /web
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    allow:
+      - dependency-name: nginx/nginx-unprivileged
+    ignore:
+      # 1.31 is nginx's newest line, not its stable one. Move by hand.
+      - dependency-name: nginx/nginx-unprivileged
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: /
