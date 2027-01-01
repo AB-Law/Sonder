@@ -4,6 +4,7 @@ from datetime import date
 from uuid import UUID
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
@@ -45,6 +46,25 @@ async def days_with_words(
         .order_by(DailyPageRow.day)
     )
     return tuple(days)
+
+
+async def first_lines(
+    session: AsyncSession, owner: AccountId, first: date, last: date, length: int
+) -> tuple[tuple[date, str], ...]:
+    """The first paragraph with words of each written day, cut to the length."""
+    rows = await session.execute(
+        select(DailyPageRow.day, func.left(PassageRow.text, length))
+        .join(PassageRow, PassageRow.object_id == DailyPageRow.note_id)
+        .where(
+            DailyPageRow.owner_id == owner,
+            DailyPageRow.day.between(first, last),
+            PassageRow.position.is_not(None),
+            PassageRow.text.regexp_match(r"\S"),
+        )
+        .ext(distinct_on(DailyPageRow.day))
+        .order_by(DailyPageRow.day, PassageRow.position)
+    )
+    return tuple((day, line) for day, line in rows)
 
 
 async def journal_notes(

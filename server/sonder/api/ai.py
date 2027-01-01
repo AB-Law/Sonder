@@ -14,6 +14,7 @@ from sonder.ai_gateway.service import (
     KeyCheckResult,
     ModelChoice,
     NoKeyError,
+    RunsOnChoice,
     SavedKey,
     Spending,
     UnknownModelError,
@@ -86,6 +87,15 @@ def ai_router(cloud: CloudSettings) -> APIRouter:
     async def choose_model(choice: ModelChoice, owner: Owner) -> AiSettings:
         return await cloud.choose(owner, choice)
 
+    @router.put("/settings/where")
+    async def choose_where(choice: RunsOnChoice, owner: Owner) -> AiSettings:
+        return await cloud.set_runs_on(owner, choice.runs_on)
+
+    _add_key_routes(router, cloud)
+    return router
+
+
+def _add_key_routes(router: APIRouter, cloud: CloudSettings) -> None:
     @router.put("/keys/{company}")
     async def save_key(company: Company, new: NewKey, owner: Owner) -> SavedKey:
         return await cloud.save_key(owner, company, new.key)
@@ -97,5 +107,3 @@ def ai_router(cloud: CloudSettings) -> APIRouter:
     @router.post("/keys/{company}/test")
     async def test_key(company: Company, owner: Owner) -> KeyCheck:
         return KeyCheck(result=await cloud.test_key(owner, company))
-
-    return router

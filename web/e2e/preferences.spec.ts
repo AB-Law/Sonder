@@ -24,7 +24,6 @@ test("the theme and time zone survive signing out", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveText("Saved.");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
-  await page.getByRole("link", { name: "Back to Sonder" }).press("Enter");
   await page.getByRole("button", { name: "Sign out" }).press("Enter");
   await expect(page.locator("html")).not.toHaveAttribute("data-theme");
 

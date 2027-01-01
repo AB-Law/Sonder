@@ -77,8 +77,8 @@ export function ViewsSection({ change }: Props) {
     <Section id="views-name" title="Finding your views">
       <p className={NOTE}>
         AI picks out what you have said you think about a topic, so the topic’s
-        note can show it over time. Private words are read on this computer
-        only.
+        note can show it over time. Private words are not sent to a company
+        unless you allow the page.
       </p>
       {state.kind === "ready" && (
         <Switch value={state.value} replace={replace} change={change} />

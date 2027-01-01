@@ -29,7 +29,7 @@ test("INBX-2: a thought is sorted into a story by keyboard", async ({
   await dialog.getByRole("button", { name: "Move to Library" }).press("Enter");
   await expect(row).toBeHidden();
 
-  await page.getByRole("button", { name: "Back to Sonder" }).click();
+  await page.getByRole("link", { name: "Home" }).click();
   await page.getByRole("link", { name: "Library" }).click();
   await page.getByRole("link", { name: words }).click();
   const chip = page.getByRole("button", { name: `Remove from ${story}` });

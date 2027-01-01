@@ -1,12 +1,15 @@
 /**
- * The daily page has an address, /today or /today/2026-12-20, so a reload shows
- * the same day and the browser's Back button moves between days.
+ * The daily page has an address, /today or /today/2026-12-20, and its week and
+ * month are /today/week/... and /today/month/..., so a reload shows the same
+ * days and the browser's Back button moves between them.
  */
 import { useSyncExternalStore } from "react";
 
 import { goTo, onAddressChange } from "./noteAddress";
 
-const DAY_PATH = /^\/today(?:\/(\d{4}-\d{2}-\d{2}))?$/;
+const DAY_PATH = /^\/today(?:\/(week|month))?(?:\/(\d{4}-\d{2}-\d{2}))?$/;
+
+export type CalendarView = "day" | "week" | "month";
 
 export function openToday(): void {
   goTo("/today", null);
@@ -14,6 +17,10 @@ export function openToday(): void {
 
 export function openDay(day: string): void {
   goTo(`/today/${day}`, null);
+}
+
+export function openView(view: CalendarView, day: string): void {
+  goTo(view === "day" ? `/today/${day}` : `/today/${view}/${day}`, null);
 }
 
 function currentPath(): string {
@@ -36,6 +43,16 @@ export function useDayAddress(): string | null {
   if (match === null) {
     return null;
   }
-  const day = match[1];
+  const day = match[2];
   return day !== undefined && isDay(day) ? day : "today";
+}
+
+function viewOf(path: string): CalendarView {
+  const view = DAY_PATH.exec(path)?.[1];
+  return view === "week" || view === "month" ? view : "day";
+}
+
+/** Which calendar view the address asks for. */
+export function useCalendarView(): CalendarView {
+  return viewOf(useSyncExternalStore(onAddressChange, currentPath));
 }

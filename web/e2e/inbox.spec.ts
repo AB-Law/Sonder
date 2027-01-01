@@ -23,7 +23,6 @@ test("a captured thought is sorted into the Library by keyboard", async ({
   await page.getByLabel("Labels").press("Enter");
   await expect(row).toBeHidden();
 
-  await page.getByRole("button", { name: "Back to Sonder" }).click();
   await page.getByRole("link", { name: "Library" }).click();
   const listed = page.getByRole("listitem").filter({ hasText: "#inbox-test" });
   await expect(listed).toContainText("Culvert sounds");

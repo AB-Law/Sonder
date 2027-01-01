@@ -1,10 +1,10 @@
-import { HOME_ADDRESS } from "../../session/address";
 import type { PreferencesControls } from "../../session/usePreferences";
 import { Notice } from "../../shared/Notice";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { SettingsTabs } from "../../shared/SettingsTabs";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { PreferencesForm } from "./PreferencesForm";
+import { SignOut } from "./SignOut";
 import { YourData } from "./YourData";
 
 function Body({ controls }: { controls: PreferencesControls }) {
@@ -29,27 +29,23 @@ function Body({ controls }: { controls: PreferencesControls }) {
   }
 }
 
-export function PreferencesScreen({
-  controls,
-}: {
+interface Props {
   controls: PreferencesControls;
-}) {
+  onSignedOut: () => void;
+}
+
+export function PreferencesScreen({ controls, onSignedOut }: Props) {
   useDocumentTitle("Preferences · Sonder");
 
   return (
     <main className="arrive mx-auto grid max-w-110 content-start gap-6 px-5 py-9">
-      <a
-        href={HOME_ADDRESS}
-        className="flex min-h-11 items-center justify-self-start text-accent underline"
-      >
-        Back to Sonder
-      </a>
       <SettingsTabs current="general" />
       <h1 className="font-display text-[44px] leading-none tracking-tight">
         Preferences
       </h1>
       <Body controls={controls} />
       <YourData />
+      <SignOut onSignedOut={onSignedOut} />
     </main>
   );
 }

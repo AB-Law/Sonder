@@ -19,6 +19,7 @@ from sonder.library.pdf_tables import AttachedFileRow
 from sonder.library.schemas import ImageKind
 from sonder.library.tables import ImageRow
 from sonder.notes.service import read_notes_archive
+from sonder.schedule.service import read_schedule_archive
 from sonder.spaces.service import read_spaces_archive
 
 JSON_NAME = "sonder.json"
@@ -62,6 +63,7 @@ class Exports:
                 rows = await repository.all_of(session, owner)
                 attached = await pdf_repository.all_of(session, owner)
                 spaces = await read_spaces_archive(session, owner)
+                schedule = await read_schedule_archive(session, owner)
             images = [await self._add_image(archive, owner, row) for row in rows]
             files = [await self._add_file(archive, owner, row) for row in attached]
             export = Export(
@@ -73,6 +75,7 @@ class Exports:
                 images=tuple(images),
                 files=tuple(files),
                 spaces=spaces,
+                schedule=schedule,
             )
             for name, text in _TEXT_FILES[kind](export).items():
                 await asyncio.to_thread(archive.writestr, name, text)

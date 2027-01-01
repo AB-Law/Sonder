@@ -13,6 +13,7 @@ so it is read and saved like any other.
 | `page(owner, day)` | The page of any date |
 
 | `written_days(owner, first, last)` | The dates in that range whose page has words |
+| `previews(owner, first, last)` | Those dates, each with how its words begin |
 
 `today` and `page` create an empty page the first time. `NoteReferences.journal_notes(owner,
 note_ids)` says which notes are journal pages.

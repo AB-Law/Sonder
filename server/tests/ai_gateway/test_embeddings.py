@@ -27,6 +27,7 @@ from sonder.ai_gateway.service import (
     ModelUnavailableError,
     NoAiError,
     Place,
+    RunsOn,
     StandInEmbedder,
     StandInProvider,
     UnreadablePassageError,
@@ -221,6 +222,7 @@ def test_with_a_cloud_key_saved_the_text_still_stays_here(
         transport = httpx2.MockTransport(network.answer)
         cloud = CloudSettings(database, KeyVault(settings.secret_file), transport)
         await cloud.save_key(OWNER, Company.ANTHROPIC, SecretStr("sk-ant-made-up"))
+        await cloud.set_runs_on(OWNER, RunsOn.CLOUD)
         note, passage = await written(database, "Asha may go anywhere")
         await NotePrivacy(database).choose(
             OWNER, note.note_id, PrivacySetting.CLOUD_ALLOWED

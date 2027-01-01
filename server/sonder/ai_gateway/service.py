@@ -17,6 +17,7 @@ from sonder.ai_gateway.ollama_embedder import OllamaEmbedder
 from sonder.ai_gateway.openai_style import OpenAiStyleEmbedder, OpenAiStyleProvider
 from sonder.ai_gateway.prices import Price, prices_of
 from sonder.ai_gateway.providers import Embedder, Prompt, Provider, Reply, Vectors
+from sonder.ai_gateway.runs_on import RunsOn, RunsOnChoice
 from sonder.ai_gateway.schemas import (
     AiCall,
     AiRequest,
@@ -111,6 +112,8 @@ __all__ = [
     "Provider",
     "QueryEmbedding",
     "Reply",
+    "RunsOn",
+    "RunsOnChoice",
     "SavedKey",
     "ServerAddress",
     "ServerChoice",

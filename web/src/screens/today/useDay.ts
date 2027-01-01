@@ -10,12 +10,18 @@ interface Loaded {
   state: DayState;
 }
 
-/** The page of the day asked for. Only the newest request is shown. */
-export function useDay(asked: string) {
+/**
+ * The page of the day asked for. Only the newest request is shown, and none is
+ * made for a day ahead, which has no page yet.
+ */
+export function useDay(asked: string, ahead: boolean) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (ahead) {
+      return;
+    }
     let wanted = true;
     void savesDone()
       .then(() => openPage(asked))
@@ -27,7 +33,7 @@ export function useDay(asked: string) {
     return () => {
       wanted = false;
     };
-  }, [asked, attempt]);
+  }, [asked, ahead, attempt]);
 
   const retry = useCallback(() => {
     setLoaded(null);

@@ -1,4 +1,4 @@
-/** "Sign out", at the foot of Home. */
+/** "Sign out", at the foot of Settings. */
 import { useState } from "react";
 
 import { signOut } from "../../session/accountApi";
@@ -24,7 +24,7 @@ export function SignOut({ onSignedOut }: { onSignedOut: () => void }) {
   }
 
   return (
-    <div className="mt-10 grid justify-items-start gap-3">
+    <div className="grid justify-items-start gap-3 border-t border-line pt-6">
       {failed && (
         <Notice>You are still signed in, because Sonder did not answer.</Notice>
       )}

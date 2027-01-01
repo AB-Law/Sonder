@@ -21,8 +21,8 @@ spaces through [membership_service.py](../spaces/membership_service.py).
 
 - **Today:** the date in your time zone, and the first line of its journal page
   if it has writing. Reading Home creates no page.
-- **Recent work:** the 10 notes and journal pages edited last. Not the Inbox,
-  and not notes with no words.
+- **Recent work:** the 10 notes and journal pages edited last, each with a line
+  of its writing. Not the Inbox, and not notes with no words.
 - **Unfinished ideas**, newest first: Inbox thoughts captured 3 or more days ago,
   and drafts in a space not edited for 14 days. See
   [unfinished.py](unfinished.py).

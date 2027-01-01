@@ -1,15 +1,22 @@
-import type { LocalStatus } from "../../api/client";
+import type { LocalStatus, RunsOn } from "../../api/client";
 import { BUTTON } from "../../shared/controlStyles";
 import { PrimaryButton } from "../../shared/PrimaryButton";
-import { KeyField, ServerFields, ThinkingField } from "./OwnModelFields";
-import { needsTick, type OwnModel } from "./ownModelForm";
-import { searchWords, STATES } from "./ownModelWords";
+import {
+  KeyField,
+  MessageTypeField,
+  ServerFields,
+  ThinkingField,
+} from "./OwnModelFields";
+import { isUnusual, needsTick, type OwnModel } from "./ownModelForm";
+import { searchWords, stateWords } from "./ownModelWords";
 import { Section } from "./Section";
 import { NOTE, ROWS } from "./styles";
 import type { Change } from "./useAiSettings";
 import { useOwnModel } from "./useOwnModel";
 
 interface Props {
+  title: string;
+  runsOn: RunsOn;
   local: LocalStatus;
   change: Change;
 }
@@ -38,26 +45,26 @@ function Tick({ form, set }: { form: OwnModel; set: (on: boolean) => void }) {
   );
 }
 
-function State({ local }: { local: LocalStatus }) {
-  const { title, told } = STATES[local.state];
-  const trouble = local.state === "running" ? "" : "text-danger";
+function State({ local, runsOn }: { local: LocalStatus; runsOn: RunsOn }) {
+  const { title, told, trouble } = stateWords(local, runsOn);
   return (
     <div className="min-w-0 flex-1 basis-60">
-      <p className={`font-semibold ${trouble}`}>{title}</p>
-      <p className={NOTE}>{told(local.model)}</p>
-      <p className={NOTE}>{searchWords(local)}</p>
+      <p className={`font-semibold ${trouble ? "text-danger" : ""}`}>{title}</p>
+      <p className={NOTE}>{told}</p>
+      {/* Beside a model for private notes, search has a row of its own. */}
+      {runsOn === "computer" && <p className={NOTE}>{searchWords(local)}</p>}
     </div>
   );
 }
 
-export function LocalSection({ local, change }: Props) {
+export function LocalSection({ title, runsOn, local, change }: Props) {
   const { form, set, found, said, find, test, save } = useOwnModel(
     local,
     change,
   );
 
   return (
-    <Section id="local-name" title="Your own model">
+    <Section id="local-name" title={title}>
       <p className={NOTE}>
         A model you run yourself, for example with LM Studio or Ollama.
       </p>
@@ -74,8 +81,6 @@ export function LocalSection({ local, change }: Props) {
           found={found}
           onFind={() => void find()}
         />
-        <KeyField form={form} set={set} saved={local.key_last_four} />
-        <ThinkingField form={form} set={set} />
         {needsTick(local, form) && (
           <Tick
             form={form}
@@ -84,8 +89,19 @@ export function LocalSection({ local, change }: Props) {
             }}
           />
         )}
+        {/* Opened from the start only when something in it was changed. */}
+        <details open={isUnusual(local)}>
+          <summary className="cursor-pointer py-3 text-sm font-semibold">
+            Advanced: key, message type, thinking
+          </summary>
+          <div className="grid gap-3 pt-2">
+            <KeyField form={form} set={set} saved={local.key_last_four} />
+            <MessageTypeField form={form} set={set} />
+            <ThinkingField form={form} set={set} />
+          </div>
+        </details>
         <div className="flex flex-wrap items-center gap-3">
-          <State local={local} />
+          <State local={local} runsOn={runsOn} />
           <button type="button" className={BUTTON} onClick={() => void test()}>
             Test
           </button>

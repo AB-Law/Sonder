@@ -1,4 +1,3 @@
-import { openHome } from "../../shared/noteAddress";
 import { SEARCH_BOX_ID } from "../../shared/searchAddress";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { counted } from "./counted";
@@ -13,13 +12,6 @@ export function SearchScreen() {
 
   return (
     <main className="arrive mx-auto grid max-w-200 content-start gap-3 px-5 py-9">
-      <button
-        type="button"
-        className="min-h-11 cursor-pointer justify-self-start text-accent underline"
-        onClick={openHome}
-      >
-        Back to Sonder
-      </button>
       <h1 className="sr-only">Search</h1>
       <form
         role="search"

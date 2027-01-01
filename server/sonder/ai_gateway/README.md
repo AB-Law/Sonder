@@ -14,6 +14,7 @@ Other modules use only [service.py](service.py).
 | `AiGateway.embed(owner, AiRequest)` | [Embeddings](embeddings.md), only ever on your own computer |
 | `AiGateway.calls(owner)` | The record of the owner's calls |
 | `CloudSettings` | Saves, tests and removes [keys](cloud-models.md), and chooses the model |
+| `CloudSettings.runs_on(owner)` | Where the account chose to run AI |
 | `CloudSettings.cloud_model(owner)` | The chosen cloud model, or nothing without its key |
 | `CloudSettings.spending(owner)` | This month's cost against the [cap](spending.md) |
 | `AccountModels.gateway(owner)` | A gateway to that account's own models |
@@ -52,6 +53,8 @@ one on [your computer](local-model.md), `cloud_model` one of a
 6. No text is recorded, logged or put in an error message.
 7. A model is local only at an address of your own, and only if Ollama says it
    runs there or [you say so](local-model.md).
+8. Nothing goes to a company or an online server until the account chooses it.
+   A saved key alone is not a choice.
 
 ## Decisions
 
@@ -61,8 +64,11 @@ one on [your computer](local-model.md), `cloud_model` one of a
 - Text and privacy are read together, at the moment of the call.
   [Notes](../notes/privacy.md) alone says who may read what.
 - If one paragraph cannot be read, the whole request is refused.
-- Text the cloud may read goes to the cloud model, or to the local one when no
-  cloud model is set up. A call that fails is not sent to another model.
+- Each account chooses where AI runs (`runs_on` in `ai_setting`): this
+  computer, which is the default, a company, or an online server of its own. A
+  hosted server has only the companies.
+- Text the cloud may read goes to the chosen cloud model, or to the local one
+  when there is none. A call that fails is not sent to another model.
 - A provider's own error is dropped, because it may quote the text sent.
 - `ai_call` names no note, so deleting a note does not lower the recorded spend.
   It is left out of the export.

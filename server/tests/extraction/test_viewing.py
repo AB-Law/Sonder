@@ -10,7 +10,7 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy import text
 
-from sonder.ai_gateway.service import CloudSettings, Company, KeyVault
+from sonder.ai_gateway.service import CloudSettings, Company, KeyVault, RunsOn
 from sonder.ai_gateway.task_spending_service import TaskSpending
 from sonder.extraction.rebuild_service import Choice
 from sonder.extraction.view_switch_service import ViewSwitch
@@ -94,6 +94,7 @@ async def add_key(copy: Again) -> None:
     cloud = CloudSettings(copy.database, KeyVault(copy.settings.secret_file))
     key = SecretStr(KEYS[Company.ANTHROPIC])
     await cloud.save_key(OWNER, Company.ANTHROPIC, key)
+    await cloud.set_runs_on(OWNER, RunsOn.CLOUD)
 
 
 async def save_and_work(copy: Again, note_id: UUID, words: str) -> None:

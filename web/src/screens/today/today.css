@@ -3,79 +3,9 @@
   flex-wrap: wrap;
 }
 
-.day-head :disabled,
-.month :disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
 .day-status {
   display: flex;
   margin-left: auto;
-}
-
-.week {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-  margin-bottom: 36px;
-}
-
-.day-button {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  min-height: 44px;
-  border-radius: 10px;
-  color: var(--color-quiet);
-  font-size: 13px;
-}
-
-.week .day-button {
-  gap: 2px;
-  padding: 6px 0 8px;
-}
-
-.week strong {
-  color: var(--color-ink);
-  font-size: 17px;
-  font-weight: 500;
-}
-
-.month .day-button {
-  color: var(--color-ink);
-  font-size: 14px;
-}
-
-.day-button:hover:enabled {
-  background: var(--color-panel);
-}
-
-.day-button[aria-current] {
-  background: light-dark(var(--color-panel), var(--color-selected));
-}
-
-.week [aria-current] strong,
-.month .day-button[aria-current] {
-  color: var(--color-accent);
-  font-weight: 600;
-}
-
-/* A dot marks a day with writing. */
-.day-button::after {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  content: "";
-}
-
-.day-button.written::after {
-  background: var(--color-accent);
-}
-
-.day-button:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 .day-title {
@@ -91,40 +21,6 @@
   margin: -8px 0 26px;
   color: var(--color-quiet);
   font-size: 14px;
-}
-
-.picker {
-  position: relative;
-}
-
-.month {
-  position: absolute;
-  top: 46px;
-  left: 0;
-  z-index: 4;
-  display: grid;
-  grid-template-columns: repeat(7, 40px);
-  gap: 2px;
-  padding: 14px;
-  border: 1px solid var(--color-control);
-  border-radius: 14px;
-  background: var(--color-page);
-  font-size: 13px;
-  text-align: center;
-}
-
-.month-head {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 6px;
-  font-size: 15px;
-}
-
-.month abbr {
-  color: var(--color-quiet);
-  text-decoration: none;
 }
 
 /* The page is shorter than a note's, so the hint sits on its one empty line. */
@@ -150,17 +46,5 @@
   /* At the bottom, just above the keyboard. */
   .day-toolbar {
     order: 1;
-  }
-
-  .week {
-    margin-bottom: 24px;
-  }
-
-  .month {
-    position: fixed;
-    top: 60px;
-    right: 12px;
-    left: 12px;
-    grid-template-columns: repeat(7, 1fr);
   }
 }

@@ -49,6 +49,7 @@ def _version(ids: Ids) -> JsonValue:
 def calls(ids: Ids) -> dict[tuple[str, str], Call]:
     """A route that is not here fails the test, so a new one has to be added."""
     note, space = ids["note_id"], ids["space_id"]
+    december = "first=2026-12-01&last=2026-12-31"
     find: JsonValue = {"name": "o", "tag": ids["tag_id"], "type": ids["type_id"]}
     server: JsonValue = {
         "address": "http://db:5432",
@@ -97,6 +98,11 @@ def calls(ids: Ids) -> dict[tuple[str, str], Call]:
         ("get", "/daily-pages"): Call(query="first=2026-01-01&last=2026-12-31"),
         ("put", "/daily-pages/today"): Call(),
         ("put", "/daily-pages/{day}"): Call(),
+        ("get", "/daily-pages/previews"): Call(query=december),
+        ("get", "/schedule"): Call(query=december),
+        ("put", "/schedule/shown"): Call({"shown": True}),
+        ("put", "/schedule/{entry_id}"): Call({"day": "2026-12-02", "title": "Taken"}),
+        ("delete", "/schedule/{entry_id}"): Call(),
         ("get", "/tags"): Call(),
         ("post", "/tags"): Call({"id": ids["tag_id"], "name": "Mine"}),
         ("delete", "/tags/{group_id}"): Call(),
@@ -175,6 +181,7 @@ def calls(ids: Ids) -> dict[tuple[str, str], Call]:
         ("get", "/files/{file_id}"): Call(),
         ("get", "/ai/settings"): Call(),
         ("put", "/ai/settings"): Call({"company": "anthropic"}),
+        ("put", "/ai/settings/where"): Call({"runs_on": "cloud"}),
         ("get", "/ai/spending"): Call(),
         ("put", "/ai/spending/cap"): Call({"cap_microdollars": 1}),
         ("put", "/ai/keys/{company}"): Call({"key": "k" * 40}),

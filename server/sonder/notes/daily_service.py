@@ -10,13 +10,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sonder.accounts.service import AccountId, Accounts
 from sonder.database.service import Database
 from sonder.notes import daily_repository, repository
-from sonder.notes.daily_schemas import DailyPage, NoTimeZoneError, WrittenDays
+from sonder.notes.daily_schemas import (
+    DailyPage,
+    DayPreview,
+    DayPreviews,
+    NoTimeZoneError,
+    WrittenDays,
+)
 from sonder.notes.journal_day import day_in
 from sonder.notes.paragraphs import paragraphs_in
 from sonder.notes.schemas import Content, NewNote, Note, NoteNotFoundError
 from sonder.notes.versions import create_in, to_version
 
 Clock = Callable[[], datetime]
+
+# Enough for one line of a calendar.
+PREVIEW_LENGTH = 160
 
 
 def _now() -> datetime:
@@ -45,6 +54,16 @@ class DailyPages:
         async with self._database.transaction() as session:
             days = await daily_repository.days_with_words(session, owner, first, last)
         return WrittenDays(days=days)
+
+    async def previews(self, owner: AccountId, first: date, last: date) -> DayPreviews:
+        """How each written day from first to last begins. Creates nothing."""
+        async with self._database.transaction() as session:
+            lines = await daily_repository.first_lines(
+                session, owner, first, last, PREVIEW_LENGTH
+            )
+        return DayPreviews(
+            days=tuple(DayPreview(day=day, line=line) for day, line in lines)
+        )
 
     async def page(self, owner: AccountId, day: date) -> DailyPage:
         """The page of that day. Asking again gives the same one."""
