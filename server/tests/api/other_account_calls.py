@@ -154,7 +154,7 @@ def calls(ids: Ids) -> dict[tuple[str, str], Call]:
         ("get", "/notes/{note_id}/statuses"): Call(),
         ("get", "/spaces/{space_id}/timeline"): Call(),
         ("put", "/spaces/{space_id}/timeline/{event_id}"): Call(
-            {"name": "Taken", "note_id": note}
+            {"name": "Taken", "date": "1912", "note_id": note}
         ),
         ("delete", "/spaces/{space_id}/timeline/{event_id}"): Call(),
         ("get", "/spaces/{space_id}/graph"): Call(),
@@ -254,6 +254,6 @@ def calls(ids: Ids) -> dict[tuple[str, str], Call]:
         ("post", "/graph/clusters/find"): Call(find),
         ("post", "/graph/finds"): Call({"note_ids": [note]}),
         ("get", "/home"): Call(),
-        ("get", "/home/connections"): Call(),
+        ("get", "/home/connections"): Call(query="local_runs=false"),
         ("get", "/home/unfinished"): Call(),
     }

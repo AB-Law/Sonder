@@ -49,6 +49,8 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 ## Tests
 
 [tests/api](../../tests/api/test_health.py) covers both health endpoints.
+[test_use_limits.py](../../tests/api/test_use_limits.py) covers how much a
+hosted account may keep and how often it may call.
 [test_other_account.py](../../tests/api/test_other_account.py) tries every route
 as a second account (`HOST-16`). A new route is added to its calls.
 [test_openapi.py](../../tests/api/test_openapi.py) covers the client names.

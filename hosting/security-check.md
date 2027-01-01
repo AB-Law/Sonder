@@ -15,6 +15,7 @@ By reading the code and with tests, on a computer with made-up data.
 | A hosted server has no API page, and calls no typed address | [test_hardening.py](../server/tests/api/test_hardening.py), hosted tests |
 | Changes from another site's page are refused | the same file |
 | Pages carry a content security policy and refuse to be framed | [test_web_headers.py](../server/tests/hosting/test_web_headers.py) |
+| One account's room counts every row it owns, and how often it may call is limited | [test_use_limits.py](../server/tests/api/test_use_limits.py) |
 | Uploads: images by their first bytes, zips never unpacked and limited in size | library tests |
 | Errors that are logged hold nothing that was written | [test_service.py](../server/tests/database/test_service.py) |
 | No known vulnerability in the libraries used when running (`npm audit`, `pip-audit`) | run by hand, 1 January 2027 |
