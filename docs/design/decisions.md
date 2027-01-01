@@ -13,8 +13,9 @@ Part of [Screen designs](README.md).
 - **Only what exists:** a menu item, or a feature on the front page, appears when
   its feature ships. Spaces and Explore join the menu later.
 - **Home (#268):** see [its page](screens/home/README.md).
-- **Daily page:** formatting and details stay closed until asked for. Days ahead
-  cannot be opened. A dot marks a day with writing.
+- **Daily page and calendar (#364):** formatting and details stay closed until
+  asked for. Day, Week and Month switch at the top. The schedule is off until
+  turned on. A day ahead takes entries, and its journal opens on the day.
 - **Phone:** Write and Map, no Split. The toolbar sits above the keyboard.
 - **Map:** everything also works from the keyboard, and as a list.
 - **Graph (proposed, #238):** see [its page](screens/graph/README.md).
