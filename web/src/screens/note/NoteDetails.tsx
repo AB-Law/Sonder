@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import { openHistory } from "../../shared/historyAddress";
+import { AttachedFiles } from "./AttachedFiles";
 import { Backlinks } from "./Backlinks";
 import { DeleteNote } from "./DeleteNote";
 import { DetailsBody } from "./DetailsBody";
@@ -55,6 +56,8 @@ function Parts({ noteId, stored, journal: day }: Props) {
     <>
       {stored && <Reader noteId={noteId} />}
       {!journal && <Filing noteId={noteId} stored={stored} />}
+      {/* A file is never put on a journal page. */}
+      {!journal && stored && <AttachedFiles noteId={noteId} />}
       {stored && <FromAi noteId={noteId} journal={journal} />}
       <Backlinks noteId={noteId} stored={stored} />
       {/* A note's screen has its History button in the bar instead. */}

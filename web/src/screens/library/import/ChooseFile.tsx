@@ -5,6 +5,7 @@ import { Notice } from "../../../shared/Notice";
 import { PrimaryButton } from "../../../shared/PrimaryButton";
 import { BUTTON } from "../../../shared/controlStyles";
 import { Heading } from "./Heading";
+import { isPdf } from "./importApi";
 
 const MEGABYTE = 1024 * 1024;
 
@@ -17,6 +18,27 @@ function sizeOf(bytes: number): string {
 interface PickProps {
   file: File | null;
   onPick: (file: File) => void;
+}
+
+function Picked({
+  file,
+  onAnother,
+}: Readonly<{ file: File; onAnother: () => void }>) {
+  return (
+    <>
+      <div className="min-w-0 flex-1 basis-50 wrap-anywhere">
+        <p className="font-semibold">{file.name}</p>
+        <p className="text-sm text-quiet">
+          {sizeOf(file.size)}
+          {isPdf(file.name) &&
+            " · becomes one note, and the file is kept with it"}
+        </p>
+      </div>
+      <button type="button" className={BUTTON} onClick={onAnother}>
+        Choose another
+      </button>
+    </>
+  );
 }
 
 function Pick({ file, onPick }: PickProps) {
@@ -46,7 +68,7 @@ function Pick({ file, onPick }: PickProps) {
       <input
         ref={input}
         type="file"
-        accept=".zip"
+        accept=".zip,.pdf"
         hidden
         aria-label="File to import"
         onChange={(event) => {
@@ -59,20 +81,12 @@ function Pick({ file, onPick }: PickProps) {
         }}
       />
       {file ? (
-        <>
-          <div className="min-w-0 flex-1 basis-50 wrap-anywhere">
-            <p className="font-semibold">{file.name}</p>
-            <p className="text-sm text-quiet">{sizeOf(file.size)}</p>
-          </div>
-          <button type="button" className={BUTTON} onClick={open}>
-            Choose another
-          </button>
-        </>
+        <Picked file={file} onAnother={open} />
       ) : (
         <>
           <PrimaryButton onClick={open}>Choose a file</PrimaryButton>
           <p className="text-sm text-quiet">
-            A zip up to 500 MB. You can also drop it here.
+            A zip up to 500 MB, or a PDF up to 25 MB. You can also drop it here.
           </p>
         </>
       )}
@@ -128,7 +142,9 @@ export function ChooseFile(props: Props) {
   return (
     <div className="grid gap-5">
       <Heading>Import</Heading>
-      <p className="text-quiet">Bring in a zipped folder of Markdown files.</p>
+      <p className="text-quiet">
+        Bring in a zipped folder of Markdown files, or one PDF.
+      </p>
       {!online && (
         <p role="status" className="rounded-[10px] bg-panel px-3.5 py-3">
           You are offline. Importing needs Sonder to be reachable.

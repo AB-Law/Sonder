@@ -147,15 +147,23 @@ class FolderImports:
         """With each note's name as it is now."""
         async with self._database.transaction() as session:
             report = await repository.last_report(session, owner)
-        if report is None or not report.missing:
+        return None if report is None else await self._named(owner, report)
+
+    async def _named(self, owner: AccountId, report: ImportReport) -> ImportReport:
+        wanted = {found.note_id for found in report.missing}
+        if report.pdf is not None:
+            wanted.add(report.pdf.note_id)
+        if not wanted:
             return report
-        notes = NoteReferences(self._database)
-        names = await notes.names(owner, {found.note_id for found in report.missing})
+        names = await NoteReferences(self._database).names(owner, wanted)
         missing = tuple(
             found.model_copy(update={"name": names.get(found.note_id, "")})
             for found in report.missing
         )
-        return report.model_copy(update={"missing": missing})
+        pdf = report.pdf
+        if pdf is not None:
+            pdf = pdf.model_copy(update={"name": names.get(pdf.note_id, "")})
+        return report.model_copy(update={"missing": missing, "pdf": pdf})
 
     async def resume(self, owner: AccountId) -> None:
         """Queues an import again that a stopped worker left half done."""

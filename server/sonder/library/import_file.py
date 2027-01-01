@@ -10,7 +10,12 @@ from zipfile import BadZipFile, ZipFile
 
 from pydantic import BaseModel, ValidationError
 
-from sonder.library.export_schemas import FORMAT_VERSION, ArchivedImage, Export
+from sonder.library.export_schemas import (
+    FORMAT_VERSION,
+    ArchivedFile,
+    ArchivedImage,
+    Export,
+)
 from sonder.library.export_service import JSON_NAME
 from sonder.library.image_kinds import kind_of
 from sonder.library.import_schemas import (
@@ -18,6 +23,7 @@ from sonder.library.import_schemas import (
     NotAnExportError,
     UnknownVersionError,
 )
+from sonder.library.pdf_schemas import MAX_PDF_BYTES
 from sonder.library.schemas import MAX_IMAGE_BYTES, ImageError
 
 # What the zip library raises for a file that is cut short, altered or encrypted.
@@ -65,5 +71,17 @@ def read_image(archive: ZipFile, image: ArchivedImage, name: str) -> bytes:
     except (KeyError, ImageError):
         raise DamagedExportError from None
     if kind != image.content_type or sha256(data).hexdigest() != image.sha256:
+        raise DamagedExportError
+    return data
+
+
+def read_attached(archive: ZipFile, kept: ArchivedFile, name: str) -> bytes:
+    """The file, only if it is exactly the one that was exported."""
+    try:
+        with archive.open(name) as entry:
+            data = entry.read(MAX_PDF_BYTES + 1)
+    except KeyError:
+        raise DamagedExportError from None
+    if len(data) > MAX_PDF_BYTES or sha256(data).hexdigest() != kept.sha256:
         raise DamagedExportError
     return data

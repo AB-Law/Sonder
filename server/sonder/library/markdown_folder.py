@@ -74,9 +74,20 @@ def _file(
     parts = [
         _front_matter(export, page.note),
         to_markdown(latest, image),
+        _files(export, page),
         _links(export, page, pages),
     ]
     return "\n\n".join(part for part in parts if part) + "\n"
+
+
+def _files(export: Export, page: _Page) -> str:
+    folder = page.path.split("/")[0]
+    lines = [
+        f"- [{escape(kept.name)}]({quote(relpath(kept.file, folder))})"
+        for kept in export.files
+        if kept.note_id == page.note.id and kept.file
+    ]
+    return "\n".join(["## Files", "", *lines]) if lines else ""
 
 
 def _front_matter(export: Export, note: ArchivedNote) -> str:

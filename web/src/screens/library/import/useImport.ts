@@ -3,7 +3,10 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useLoad } from "../../../shared/useLoad";
 import {
+  isPdf,
+  MAX_PDF_BYTES,
   MAX_ZIP_BYTES,
+  PDF_TOO_BIG,
   readLast,
   RUNNING_ALREADY,
   TOO_BIG,
@@ -12,13 +15,17 @@ import {
   type ImportReport,
   type Upload,
 } from "./importApi";
+import type { Unread } from "./NothingImported";
 
 /** How often the count is read while files are being read. */
 const AGAIN_MS = 1000;
 
 function whyNot(file: File): string | null {
+  if (isPdf(file.name)) {
+    return file.size > MAX_PDF_BYTES ? PDF_TOO_BIG : null;
+  }
   if (!file.name.toLowerCase().endsWith(".zip")) {
-    return "Choose a .zip file.";
+    return "Choose a .zip or a .pdf file.";
   }
   return file.size > MAX_ZIP_BYTES ? TOO_BIG : null;
 }
@@ -62,10 +69,11 @@ interface Outcome {
   onReport: (report: ImportReport) => void;
   onRunning: () => Promise<void>;
   onRefused: (words: string) => void;
+  onUnread: (unread: Unread) => void;
 }
 
 /** The upload under way, if any, and what to do once it is answered. */
-function useSending({ onReport, onRunning, onRefused }: Outcome) {
+function useSending({ onReport, onRunning, onRefused, onUnread }: Outcome) {
   const [sending, setSending] = useState<Upload | null>(uploading);
 
   useEffect(() => {
@@ -79,6 +87,8 @@ function useSending({ onReport, onRunning, onRefused }: Outcome) {
       }
       if ("report" in started) {
         onReport(started.report);
+      } else if ("unread" in started) {
+        onUnread({ name: sending.name, why: started.unread });
       } else if (started.refused === RUNNING_ALREADY) {
         await onRunning();
       } else {
@@ -89,7 +99,7 @@ function useSending({ onReport, onRunning, onRefused }: Outcome) {
     return () => {
       wanted = false;
     };
-  }, [sending, onReport, onRunning, onRefused]);
+  }, [sending, onReport, onRunning, onRefused, onUnread]);
 
   return { sending, setSending };
 }
@@ -138,11 +148,19 @@ export function useImport() {
     await refresh();
     setAgain(false);
   }, [refresh, setAgain]);
+  // Why the last PDF could not be used, until another file is chosen.
+  const [unread, setUnread] = useState<Unread | null>(null);
   const { sending, setSending } = useSending({
     onReport,
     onRunning,
     onRefused: refuse,
+    onUnread: setUnread,
   });
+
+  function chooseAnother() {
+    setUnread(null);
+    chosen.chooseAnother();
+  }
 
   function start() {
     const { file, cloud } = chosen.choice;
@@ -157,5 +175,14 @@ export function useImport() {
     setAgain(true);
   }
 
-  return { ...chosen, state, retry, sending, start, tryAgain };
+  return {
+    ...chosen,
+    chooseAnother,
+    unread,
+    state,
+    retry,
+    sending,
+    start,
+    tryAgain,
+  };
 }
