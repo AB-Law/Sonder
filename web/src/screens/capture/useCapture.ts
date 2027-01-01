@@ -5,9 +5,12 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { NewNote } from "../../api/client";
+import { currentOwner } from "../../shared/unsentStore";
+import { keepThought } from "../../shared/unsentThoughts";
 import { asNote, sendThought, type Reply } from "./captureApi";
 
-export type Status = "idle" | "empty" | "saving" | Exclude<Reply, "saved">;
+export type Status =
+  "idle" | "empty" | "saving" | Exclude<Reply, "saved" | "away">;
 
 interface Unsent {
   words: string;
@@ -31,7 +34,16 @@ function useLeaveWarning(waiting: boolean) {
   }, [waiting]);
 }
 
-export function useCapture(onSaved: () => void) {
+/** Sends it, or keeps it on this device if nothing answers. */
+async function store(note: NewNote) {
+  const reply = await sendThought(note);
+  if (reply !== "away") {
+    return reply;
+  }
+  return keepThought(currentOwner(), note) ? "kept" : "failed";
+}
+
+export function useCapture(onStored: (where: "saved" | "kept") => void) {
   const [words, setWords] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const unsent = useRef<Unsent | null>(null);
@@ -58,16 +70,16 @@ export function useCapture(onSaved: () => void) {
     if (unsent.current?.words !== thought) {
       unsent.current = { words: thought, note: asNote(thought) };
     }
-    const reply = await sendThought(unsent.current.note);
+    const reply = await store(unsent.current.note);
     sending.current = false;
-    if (reply !== "saved") {
+    if (reply !== "saved" && reply !== "kept") {
       setStatus(reply);
       return;
     }
     unsent.current = null;
     setWords("");
     setStatus("idle");
-    onSaved();
+    onStored(reply);
   }
 
   return { words, status, write, save: () => void save() };

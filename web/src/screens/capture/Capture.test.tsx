@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
+import { setOwner } from "../../shared/unsentStore";
+import { thoughtsOf } from "../../shared/unsentThoughts";
 import { fakeApi } from "../../test/fakeApi";
 import { Capture } from "./Capture";
 
@@ -85,7 +87,9 @@ test("while saving, it says so and sends once", async () => {
 });
 
 test("a failed save keeps the words and resends the same note", async () => {
-  const answers: Parameters<typeof fakeApi>[0] = { "POST /inbox": "down" };
+  const answers: Parameters<typeof fakeApi>[0] = {
+    "POST /inbox": { status: 500 },
+  };
   const sent = fakeApi(answers);
   render(<Captured />);
   openBox();
@@ -104,7 +108,7 @@ test("a failed save keeps the words and resends the same note", async () => {
 });
 
 test("a save that fails after the box is closed is still said", async () => {
-  fakeApi({ "POST /inbox": "down" });
+  fakeApi({ "POST /inbox": { status: 500 } });
   render(<Captured />);
   openBox();
   write("words");
@@ -192,4 +196,25 @@ test("closing the window asks first while words are unsaved", async () => {
   await vi.waitFor(() => {
     expect(asksBeforeClosing()).toBe(false);
   });
+});
+
+test("with nothing answering, it is kept and sent once back", async () => {
+  setOwner("sam@example.com");
+  const answers: Parameters<typeof fakeApi>[0] = { "POST /inbox": "down" };
+  const sent = fakeApi(answers);
+  render(<Captured />);
+  openBox();
+  write("on the train");
+  pressSave();
+
+  await screen.findByText(/^Kept on this device/);
+  expect(thoughtsOf("sam@example.com")).toHaveLength(1);
+  answers["POST /inbox"] = STORED;
+  fireEvent(window, new Event("online"));
+
+  await vi.waitFor(() => {
+    expect(thoughtsOf("sam@example.com")).toHaveLength(0);
+  });
+  expect(sent.at(-1)?.body).toBe(sent[0]?.body);
+  setOwner(null);
 });

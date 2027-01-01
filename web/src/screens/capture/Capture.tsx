@@ -6,13 +6,21 @@ import { CaptureDialog } from "./CaptureDialog";
 import { CaptureNotice } from "./CaptureNotice";
 import { useCaptureShortcuts } from "./shortcuts";
 import { useCapture, type Status } from "./useCapture";
+import { useKeptThoughts } from "./useKeptThoughts";
 
 const NOTICE_MS = 4000;
 
+const STORED = {
+  saved: "Saved to the Inbox",
+  kept: "Kept on this device. It goes to the Inbox when Sonder answers.",
+};
+
+type Stored = keyof typeof STORED | null;
+
 /** What to say on the screen itself. A closed box cannot show its own error. */
-function notice(saved: boolean, open: boolean, status: Status): string | null {
-  if (saved) {
-    return "Saved to the Inbox";
+function notice(stored: Stored, open: boolean, status: Status): string | null {
+  if (stored) {
+    return STORED[stored];
   }
   const lost = status === "failed" || status === "signed-out";
   return lost && !open ? "Not saved. Your words are still in Capture." : null;
@@ -26,39 +34,40 @@ interface Props {
 /** Quick capture, on every screen of someone signed in. */
 export function Capture({ children }: Props) {
   const [open, setOpen] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [stored, setStored] = useState<Stored>(null);
   const show = useCallback(() => {
-    setSaved(false);
+    setStored(null);
     setOpen(true);
   }, []);
   const { letter, chooseLetter } = useCaptureShortcuts(show);
-  const thought = useCapture(() => {
-    setSaved(true);
+  const thought = useCapture((where) => {
+    setStored(where);
     announceCaptured();
   });
+  useKeptThoughts();
 
   useEffect(() => {
-    if (!saved) {
+    if (!stored) {
       return;
     }
     const timer = window.setTimeout(() => {
-      setSaved(false);
+      setStored(null);
     }, NOTICE_MS);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [saved]);
+  }, [stored]);
 
   return (
     <>
       {children({ open: show, letter })}
-      <CaptureNotice words={notice(saved, open, thought.status)} />
+      <CaptureNotice words={notice(stored, open, thought.status)} />
       {open && (
         <CaptureDialog
           words={thought.words}
           status={thought.status}
           letter={letter}
-          done={saved}
+          done={stored !== null}
           onWrite={thought.write}
           onSave={thought.save}
           onLetter={chooseLetter}
