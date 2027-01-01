@@ -30,10 +30,12 @@ class Limit:
 
 def password_limits(email: str, address: str) -> tuple[Limit, ...]:
     """A low limit for one place, so a stranger elsewhere cannot lock you out,
-    and a higher one for the email, so many places cannot keep guessing."""
+    a higher one for the email, so many places cannot keep guessing, and one for
+    the place, so it cannot go through email after email."""
     return (
         Limit(f"password {address} {email}", 5),
         Limit(f"password {email}", 50),
+        Limit(f"password from {address}", 30),
     )
 
 

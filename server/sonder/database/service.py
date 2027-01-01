@@ -82,6 +82,8 @@ class Database:
             sqlalchemy_url(database_url),
             connect_args={"connect_timeout": CONNECT_TIMEOUT_SECONDS},
             pool_pre_ping=True,
+            # An error that is logged must not carry what was written.
+            hide_parameters=True,
         )
         # Objects stay readable after the commit, without another query.
         self._sessions = async_sessionmaker(self._engine, expire_on_commit=False)

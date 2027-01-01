@@ -20,8 +20,12 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 1. No business rules here. They belong in a feature or knowledge module.
 2. A request never waits for AI. Slow work goes to the worker.
 3. Every route needs a sign-in unless it is in `PUBLIC_PATHS` in
-   [session.py](session.py). The API description at `/docs` is open too.
+   [session.py](session.py). The API description at `/docs` is open too,
+   except on a [hosted](../../../docs/decisions/0004-hosted-mode.md) server,
+   which has none.
 4. A reply about bad input never repeats what was sent ([errors.py](errors.py)).
+5. A change that a browser sends from another site's page is refused, even one
+   under the same domain.
 
 ## Decisions
 
@@ -45,6 +49,8 @@ Answers web requests. It checks the input, calls a module and returns a typed re
 ## Tests
 
 [tests/api](../../tests/api/test_health.py) covers both health endpoints.
+[test_other_account.py](../../tests/api/test_other_account.py) tries every route
+as a second account (`HOST-16`). A new route is added to its calls.
 [test_openapi.py](../../tests/api/test_openapi.py) covers the client names.
 [test_sign_in_required.py](../../tests/api/test_sign_in_required.py) checks that
 routes are private.

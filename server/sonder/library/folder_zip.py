@@ -16,6 +16,7 @@ from sonder.library.folder_import_schemas import (
     ZipTooLargeError,
 )
 from sonder.library.schemas import MAX_IMAGE_BYTES
+from sonder.library.zip_gate import GatedFile
 
 _PICTURES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp"})
 # What the zip library raises for a file that is cut short, altered or encrypted.
@@ -60,7 +61,7 @@ def _is_wanted(path: PurePosixPath) -> bool:
 def count_markdown(source: Path) -> int:
     """Checks the zip before it is accepted."""
     try:
-        with ZipFile(source) as archive:
+        with GatedFile(source) as file, ZipFile(file) as archive:
             count = len(markdown_entries(archive))
     except (*_UNREADABLE, ValueError):
         raise NotAZipError from None

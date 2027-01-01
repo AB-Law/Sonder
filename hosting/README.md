@@ -16,6 +16,7 @@ To set it up, update it or restore it, follow [the steps](setup.md).
 - [get-model.sh](get-model.sh): downloads the model for search by meaning.
 - [env.example](env.example): the settings, to copy to `.env` on the server.
 - [nightly.sh](nightly.sh): the nightly backup and check.
+- [security-check.md](security-check.md): what was checked for security.
 - [offsite.sh](offsite.sh): encrypted copies away from the server.
 
 ## Rules that must stay true
