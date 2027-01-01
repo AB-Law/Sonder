@@ -33,7 +33,7 @@ function Service({ settings, change }: Props) {
 
   return (
     <label className={LABEL}>
-      Service
+      Service{" "}
       <select
         className={CHOICE}
         value={runsOn === OWN ? OWN : company}
@@ -62,7 +62,7 @@ function Model({ settings, change }: Props) {
 
   return (
     <label className={LABEL}>
-      Model
+      Model{" "}
       <select
         className={CHOICE}
         value={model}
