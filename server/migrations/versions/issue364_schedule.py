@@ -32,7 +32,9 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name="pk_schedule_entry"),
     )
-    op.create_index("ix_schedule_entry_owner_id_day", "schedule_entry", ["owner_id", "day"])
+    op.create_index(
+        "ix_schedule_entry_owner_id_day", "schedule_entry", ["owner_id", "day"]
+    )
     op.add_column(
         "account",
         sa.Column(
