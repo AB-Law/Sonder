@@ -79,6 +79,9 @@ class Rebuilds:
             attempts=0,
         )
         async with self._database.transaction() as session:
+            # Cancelled in the moment since the set was made: the cancel stands.
+            if not await self._sets.hold(session, owner, set_id):
+                return
             new = await session.scalar(
                 added.on_conflict_do_nothing().returning(RebuildRow.owner_id)
             )
