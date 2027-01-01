@@ -1,4 +1,4 @@
-"""Turns typed words into numbers, on the local model, without waiting long."""
+"""Turns typed words into numbers, on the search models, without waiting long."""
 
 import asyncio
 
@@ -11,11 +11,11 @@ MODEL_SECONDS = 10.0
 
 async def query_numbers(
     models: AccountModels, owner: AccountId, words: str
-) -> QueryEmbedding | None:
-    """None if the local model is off, missing or too slow."""
+) -> tuple[QueryEmbedding, ...]:
+    """Empty if no search model is on, there and quick enough."""
     gateway = await models.gateway(owner)
     try:
         async with asyncio.timeout(MODEL_SECONDS):
             return await gateway.embed_query(owner, words)
     except (GatewayError, TimeoutError):
-        return None
+        return ()

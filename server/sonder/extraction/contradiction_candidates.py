@@ -3,7 +3,7 @@
 No model is asked here: it goes by the numbers already kept for each paragraph.
 """
 
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -43,13 +43,17 @@ class CanonPairs:
         self,
         owner: AccountId,
         note_id: UUID,
-        made: Embeddings,
+        made: Sequence[Embeddings],
         others: Collection[UUID],
     ) -> tuple[Pair, ...]:
         """The closest pairs with a paragraph of one of `others`, closest first."""
         found: list[Pair] = []
-        for here, numbers in made.vectors.items():
-            near = Near(made.model, numbers, note_id, _LOOKED_AT)
+        for model, here, numbers in [
+            (one.model, key, values)
+            for one in made
+            for key, values in one.vectors.items()
+        ]:
+            near = Near(model, numbers, note_id, _LOOKED_AT)
             close = await nearby_paragraphs(self._database, owner, near)
             found += [
                 Pair(here, there, similarity)

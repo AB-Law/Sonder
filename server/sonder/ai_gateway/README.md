@@ -11,7 +11,7 @@ Other modules use only [service.py](service.py).
 | --- | --- |
 | `AiGateway.ask(owner, AiRequest, shape)` | Checks, calls one model, returns its answer as `shape` |
 | `AiGateway.ask_question(owner, QuestionRequest, shape)` | A [typed question](questions.md), answered where asked |
-| `AiGateway.embed(owner, AiRequest)` | [Embeddings](embeddings.md), only ever on your own computer |
+| `AiGateway.embed(owner, AiRequest)` | [Embeddings](embeddings.md), on your own computer unless a [cloud model](cloud-search.md) is picked |
 | `AiGateway.calls(owner)` | The record of the owner's calls |
 | `CloudSettings` | Saves, tests and removes [keys](cloud-models.md), and chooses the model |
 | `CloudSettings.runs_on(owner)` | Where the account chose to run AI |
@@ -35,6 +35,9 @@ one on [your computer](local-model.md), `cloud_model` one of a
 - [ollama.py](ollama.py), [ollama_messages.py](ollama_messages.py) and
   [local_models.py](local_models.py): the [local model](local-model.md).
 - [ollama_embedder.py](ollama_embedder.py): [embeddings](embeddings.md).
+- [embedding_calls.py](embedding_calls.py), [cloud_search.py](cloud_search.py)
+  and [setting_events.py](setting_events.py):
+  [cloud search models](cloud-search.md).
 - [own_server.py](own_server.py), [openai_style.py](openai_style.py) and
   [anthropic_style.py](anthropic_style.py): a [server you chose](local-model.md).
 - `cloud*.py`, `setting_*.py` and [key_vault.py](key_vault.py): the

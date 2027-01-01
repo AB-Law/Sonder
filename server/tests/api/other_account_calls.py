@@ -183,6 +183,7 @@ def calls(ids: Ids) -> dict[tuple[str, str], Call]:
         ("get", "/ai/settings"): Call(),
         ("put", "/ai/settings"): Call({"company": "anthropic"}),
         ("put", "/ai/settings/where"): Call({"runs_on": "cloud"}),
+        ("put", "/ai/settings/search-model"): Call({"search_model": ""}),
         ("get", "/ai/spending"): Call(),
         ("put", "/ai/spending/cap"): Call({"cap_microdollars": 1}),
         ("put", "/ai/keys/{company}"): Call({"key": "k" * 40}),

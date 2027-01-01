@@ -13,7 +13,9 @@ part of the gateway.
 
 ## Rules that must stay true
 
-1. Embedding text never goes to a cloud company, whatever a note allows.
+1. Embedding text goes to no company unless the account picks a
+   [cloud search model](cloud-search.md), and then only paragraphs a cloud may
+   read and the words typed into search.
 2. One paragraph marked "no AI" refuses the whole request.
 3. The server is checked as the [local model](local-model.md) is: your own
    address, and Ollama saying that it runs here, or your tick that it does.

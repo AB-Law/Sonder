@@ -16,6 +16,7 @@ from sonder.ai_gateway.service import (
     NoKeyError,
     RunsOnChoice,
     SavedKey,
+    SearchModelChoice,
     Spending,
     UnknownModelError,
     UnpricedModelError,
@@ -86,6 +87,10 @@ def ai_router(cloud: CloudSettings) -> APIRouter:
     @router.put("/settings")
     async def choose_model(choice: ModelChoice, owner: Owner) -> AiSettings:
         return await cloud.choose(owner, choice)
+
+    @router.put("/settings/search-model")
+    async def choose_search(choice: SearchModelChoice, owner: Owner) -> AiSettings:
+        return await cloud.set_search_model(owner, choice.search_model)
 
     @router.put("/settings/where")
     async def choose_where(choice: RunsOnChoice, owner: Owner) -> AiSettings:
