@@ -35,3 +35,20 @@ test("Write, Split and Map lose nothing, by keyboard", async ({ page }) => {
     map.getByRole("button", { name: "Buried rive!rs" }),
   ).toBeVisible();
 });
+
+test("the bar above a note fits a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "New note" }).click();
+  await expect(page.getByRole("textbox", { name: "Note text" })).toBeFocused();
+  await page.keyboard.type("Fits on a phone");
+  await expect(page.getByRole("status")).toHaveText("Saved");
+  // History and Details are the last in the bar, and only once it is saved.
+  await expect(page.getByRole("button", { name: "History" })).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(page.getByRole("button", { name: "Details" })).toBeInViewport({
+    ratio: 1,
+  });
+});
