@@ -4,9 +4,17 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, tzinfo
 from pathlib import PurePosixPath
-from uuid import uuid4
+from uuid import UUID, uuid5
 
-from sonder.library.editor_nodes import EditorNode, heading, text
+from sonder.library.editor_nodes import (
+    EditorNode,
+    heading,
+    lines,
+    paragraph,
+    text,
+)
+from sonder.library.folder_labels import Labels, labels_of
+from sonder.library.folder_refs import References
 from sonder.library.markdown_reading import ReadNote, read_markdown
 from sonder.notes.incoming_service import IncomingNote
 from sonder.notes.service import PrivacySetting
@@ -27,27 +35,55 @@ class Choices:
     # The writer's time zone: a zip keeps the time of day without one.
     zone: tzinfo
     now: datetime
+    run_id: UUID
 
 
-def incoming_note(
-    path: str, markdown: str, zipped_at: tuple[int, ...], choices: Choices
-) -> IncomingNote:
+@dataclass(frozen=True)
+class FileNote:
+    incoming: IncomingNote
+    read: ReadNote
+    labels: Labels
+
+
+def file_note(
+    path: str,
+    markdown: str,
+    zipped_at: tuple[int, ...],
+    choices: Choices,
+    refs: References | None = None,
+) -> FileNote:
+    """With no `refs`, links between files and pictures stay as words."""
     found = PurePosixPath(path)
-    read = read_markdown(markdown)
+    read = (
+        read_markdown(markdown)
+        if refs is None
+        else read_markdown(markdown, refs.picture, refs.note)
+    )
+    labels, left = labels_of(read.fields)
     day = _day(found.stem)
     zipped = _zipped_time(zipped_at, choices)
     edited = _sensible(read.fields.edited, choices) or zipped
     created = _sensible(read.fields.created, choices) or zipped
     private = any(part.casefold() in _PRIVATE_FOLDERS for part in found.parts[:-1])
     local = private or not choices.cloud_allowed
-    return IncomingNote(
-        note_id=read.fields.id or uuid4(),
-        content=_with_title(read, found.stem if day is None else None),
+    content = _with_title(read, found.stem if day is None else None)
+    incoming = IncomingNote(
+        # The same every time this run reads the file, so links can name it.
+        note_id=read.fields.id or uuid5(choices.run_id, path),
+        content=_with_lines(content, left),
         created_at=min(created, edited),
         edited_at=edited,
         day=day,
         setting=PrivacySetting.LOCAL_ONLY if local else PrivacySetting.DEFAULT,
     )
+    return FileNote(incoming, read, labels)
+
+
+def _with_lines(content: EditorNode, left: list[str]) -> EditorNode:
+    blocks = content.get("content")
+    if not left or not isinstance(blocks, list):
+        return content
+    return {**content, "content": [*blocks, paragraph(lines("\n".join(left)))]}
 
 
 def _day(stem: str) -> date | None:

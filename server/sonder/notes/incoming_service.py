@@ -13,15 +13,17 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sonder.accounts.service import AccountId
+from sonder.database.service import Database
 from sonder.notes import (
     daily_repository,
     deletion_repository,
     privacy_repository,
     repository,
 )
-from sonder.notes.paragraphs import paragraphs_in
+from sonder.notes.paragraphs import linked_notes, paragraphs_in
 from sonder.notes.privacy_schemas import PrivacySetting
 from sonder.notes.privacy_service import announce_privacy
+from sonder.notes.references import as_name, first_words
 from sonder.notes.schemas import Content, NewNote
 from sonder.notes.tables import ObjectRow, ObjectVersionRow
 from sonder.notes.versions import add_version, announce, new_row
@@ -69,6 +71,40 @@ async def receive_note(
         if page is not None:
             return await _into_page(session, owner, page, incoming)
     return await _create(session, owner, incoming)
+
+
+async def destination(
+    session: AsyncSession, owner: AccountId, incoming: IncomingNote
+) -> UUID:
+    """The note these words would end up in, before anything is stored."""
+    if await repository.lock_note(session, owner, incoming.note_id):
+        return incoming.note_id
+    if incoming.day is None:
+        return incoming.note_id
+    page = await daily_repository.note_of(session, owner, incoming.day)
+    return incoming.note_id if page is None else page
+
+
+async def name_of(
+    session: AsyncSession, owner: AccountId, note_id: UUID, content: Content
+) -> str:
+    """The note's name if it has words, or else the one `content` would give."""
+    stored = await first_words(session, owner, [note_id])
+    return stored.get(note_id) or next((as_name(line) for line in _lines(content)), "")
+
+
+async def linked_from(
+    database: Database, owner: AccountId, note_id: UUID
+) -> dict[UUID, UUID]:
+    """Each note the newest text links to, with the first paragraph that does."""
+    async with database.transaction() as session:
+        latest = await repository.latest_version(session, owner, note_id)
+    found: dict[UUID, UUID] = {}
+    for passage, targets in linked_notes(latest.content if latest else {}).items():
+        for target in targets:
+            if target is not None and target != note_id:
+                found.setdefault(target, passage)
+    return found
 
 
 async def _words(

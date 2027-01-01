@@ -6,6 +6,7 @@ See folder_import.md for the rules.
 import asyncio
 import logging
 from collections.abc import AsyncIterable
+from dataclasses import replace
 from datetime import UTC, datetime, tzinfo
 from pathlib import Path, PurePosixPath
 from uuid import UUID, uuid4
@@ -17,6 +18,8 @@ from sqlalchemy.exc import DataError
 from sonder.accounts.service import AccountId, Accounts
 from sonder.database.service import Database, Job, account_lock, queue_job
 from sonder.library import folder_import_repository as repository
+from sonder.library.files import ImageFiles
+from sonder.library.folder_connect import Connecting
 from sonder.library.folder_import_schemas import (
     FOLDER_IMPORT_JOB,
     MAX_ZIP_BYTES,
@@ -24,6 +27,8 @@ from sonder.library.folder_import_schemas import (
     ImportReport,
     ImportRunningError,
     ImportState,
+    Missing,
+    MissingKind,
     NoMarkdownError,
     NotAZipError,
     Problem,
@@ -32,16 +37,19 @@ from sonder.library.folder_import_schemas import (
 )
 from sonder.library.folder_import_tables import ImportRunRow
 from sonder.library.folder_note import Choices
+from sonder.library.folder_plan import plan
+from sonder.library.folder_refs import Contents
 from sonder.library.folder_tally import Run, take_in, with_problem
 from sonder.library.folder_zip import (
     UnreadableFileError,
     count_markdown,
+    file_entries,
     markdown_entries,
     read_file,
     unpacked_bytes,
 )
 from sonder.library.storage_service import Storage, StorageFullError
-from sonder.notes.service import NoteError
+from sonder.notes.service import NoteError, NoteReferences
 
 __all__ = [
     "FOLDER_IMPORT_JOB",
@@ -51,6 +59,8 @@ __all__ = [
     "ImportReport",
     "ImportRunningError",
     "ImportState",
+    "Missing",
+    "MissingKind",
     "NoMarkdownError",
     "NotAZipError",
     "Problem",
@@ -134,8 +144,18 @@ class FolderImports:
         return report
 
     async def last(self, owner: AccountId) -> ImportReport | None:
+        """With each note's name as it is now."""
         async with self._database.transaction() as session:
-            return await repository.last_report(session, owner)
+            report = await repository.last_report(session, owner)
+        if report is None or not report.missing:
+            return report
+        notes = NoteReferences(self._database)
+        names = await notes.names(owner, {found.note_id for found in report.missing})
+        missing = tuple(
+            found.model_copy(update={"name": names.get(found.note_id, "")})
+            for found in report.missing
+        )
+        return report.model_copy(update={"missing": missing})
 
     async def resume(self, owner: AccountId) -> None:
         """Queues an import again that a stopped worker left half done."""
@@ -171,8 +191,9 @@ class FolderImports:
         if report is None:
             return None
         zone = await self._zone(owner)
-        choices = Choices(report.cloud_allowed, zone, datetime.now(UTC))
-        run = Run(owner, run_id, choices)
+        # The run's own time, so that reading a file again gives the same dates.
+        choices = Choices(report.cloud_allowed, zone, report.started_at, run_id)
+        run = Run(owner, run_id, choices, ImageFiles(self._folder))
         # Counted again from the start, if this run was stopped part way.
         report = ImportReport(
             file_name=report.file_name,
@@ -182,22 +203,26 @@ class FolderImports:
             started_at=report.started_at,
         )
         with ZipFile(zipped) as archive:
+            contents = Contents(archive, file_entries(archive), run_id)
+            planned = await plan(self._database, run, contents)
+            contents = replace(contents, targets=planned.targets)
             for entry in markdown_entries(archive):
                 report = report.model_copy(update={"done": report.done + 1})
-                report = await self._one(run, archive, entry, report)
-        return report
+                report = await self._one(run, contents, entry, report)
+            connecting = Connecting(self._database, run, contents, planned)
+            return await connecting.connect(report)
 
     async def _one(
-        self, run: Run, archive: ZipFile, entry: ZipInfo, report: ImportReport
+        self, run: Run, contents: Contents, entry: ZipInfo, report: ImportReport
     ) -> ImportReport:
         """A file that cannot be taken in is named, and the rest go on."""
         try:
-            file = await asyncio.to_thread(read_file, archive, entry)
+            file = await asyncio.to_thread(read_file, contents.archive, entry)
             async with self._database.transaction() as session:
                 row = await repository.run_of(session, run.owner)
                 if row is None or not _is_running(row, run.run_id):
                     return report
-                counted = await take_in(session, run, file, entry.date_time, report)
+                counted = await take_in(session, run, contents, file, report)
                 repository.store(row, counted)
             return counted
         except UnreadableFileError as error:

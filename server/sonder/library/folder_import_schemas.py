@@ -47,6 +47,31 @@ class Problem(Frozen):
     day: date | None = None
 
 
+class MissingKind(StrEnum):
+    # A link to a file that is not in the zip, or that did not come in.
+    LINK = "link"
+    LINK_NOT_IMPORTED = "link_not_imported"
+    PICTURE = "picture"
+    PICTURE_UNUSABLE = "picture_unusable"
+    FIELD = "field"
+
+
+class Missing(Frozen):
+    """Something a file has that its note does not."""
+
+    path: str
+    note_id: UUID
+    kind: MissingKind
+    # The address as written, or the field's name.
+    what: str
+    # Read when the report is asked for, so it is never stored here.
+    name: str = ""
+
+
+# The report lists this many. `missing_total` counts them all.
+MAX_MISSING_LISTED = 200
+
+
 class ImportReport(Frozen):
     """The last import: how far it is, and then what came of it."""
 
@@ -60,6 +85,8 @@ class ImportReport(Frozen):
     journal_pages_added: int = 0
     already_here: int = 0
     not_imported: tuple[Problem, ...] = ()
+    missing: tuple[Missing, ...] = ()
+    missing_total: int = 0
     started_at: datetime
 
 

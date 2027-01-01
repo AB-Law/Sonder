@@ -16,7 +16,13 @@ from sonder.library.editor_nodes import EditorNode, lines, node, paragraph
 from sonder.library.markdown_blocks import Blocks
 from sonder.library.markdown_fields import Fields, split_fields
 from sonder.library.markdown_folder import LINK_WORDS
-from sonder.library.markdown_words import Picture
+from sonder.library.markdown_words import (
+    Lookups,
+    NoteLookup,
+    Picture,
+    no_note,
+    no_picture,
+)
 
 # markdown-it drops what is nested deeper than this, so such a file is not parsed.
 _DEEPEST = 60
@@ -44,8 +50,12 @@ class ReadNote:
     links: tuple[FileLink, ...]
 
 
-def read_markdown(markdown: str, picture: Picture = lambda _: None) -> ReadNote:
-    """`picture` gives the ID of the image kept for a path written in the file."""
+def read_markdown(
+    markdown: str, picture: Picture = no_picture, note: NoteLookup = no_note
+) -> ReadNote:
+    """`picture` gives the ID of the image kept for a path written in the file,
+    and `note` the note another file becomes.
+    """
     source = markdown.removeprefix("\ufeff").replace("\r\n", "\n")
     fields, unused, body = split_fields(source)
     tokens = _parser().parse(body)
@@ -56,7 +66,7 @@ def read_markdown(markdown: str, picture: Picture = lambda _: None) -> ReadNote:
     # Only a file with an ID was written by an export, with its links at the end.
     if fields.id is not None:
         tree, links = _without_links(tree)
-    blocks = Blocks(picture, _used_labels(tokens)).read(tree)
+    blocks = Blocks(Lookups(picture, note), _used_labels(tokens)).read(tree)
     if unused:
         blocks.append(paragraph(lines(unused)))
     return ReadNote(_document(blocks), fields, links)

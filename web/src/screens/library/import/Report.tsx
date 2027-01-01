@@ -5,6 +5,7 @@ import { LIBRARY_ADDRESS } from "../../../shared/libraryAddress";
 import { PRIMARY } from "../../../shared/primaryStyle";
 import { Heading } from "./Heading";
 import type { ImportReport } from "./importApi";
+import { Missing } from "./Missing";
 import { Problems } from "./Problems";
 
 const NOTHING_NEW = "Nothing new to import";
@@ -22,6 +23,9 @@ function titleOf(report: ImportReport): string {
   const { added, old } = tally(report);
   if (report.not_imported?.length) {
     return added + old > 0 ? "Imported, with problems" : "Nothing was imported";
+  }
+  if (report.missing_total) {
+    return "Imported, with problems";
   }
   return added === 0 && old > 0 ? NOTHING_NEW : "Imported";
 }
@@ -93,6 +97,7 @@ export function Report({
         </p>
       )}
       {problems.length > 0 && <Problems problems={problems} />}
+      <Missing report={report} />
       <div className="flex flex-wrap items-center gap-2">
         <a href={LIBRARY_ADDRESS} className={`${PRIMARY} flex items-center`}>
           Open the Library

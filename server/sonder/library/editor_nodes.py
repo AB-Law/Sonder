@@ -13,6 +13,7 @@ EditorNode = dict[str, JsonValue]
 Marks = tuple[EditorNode, ...]
 
 PICTURE = "noteImage"
+NOTE_LINK = "noteLink"
 
 
 def node(

@@ -4,14 +4,53 @@ A picture comes back among the words. The caller moves it into its own block.
 """
 
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from urllib.parse import unquote
 
 from markdown_it.token import Token
 
-from sonder.library.editor_nodes import PICTURE, EditorNode, Marks, node, text
+from sonder.library.editor_nodes import (
+    NOTE_LINK,
+    PICTURE,
+    EditorNode,
+    Marks,
+    node,
+    text,
+)
 
 # The ID of the image kept for a file's picture, or None to keep it as words.
 Picture = Callable[[str], str | None]
+
+
+@dataclass(frozen=True)
+class NoteTarget:
+    """The note another file becomes."""
+
+    note_id: str
+    name: str
+    # The file's own name, without its ending.
+    file_name: str
+
+
+# The note a link to another file leads to, or None to keep it as words.
+NoteLookup = Callable[[str], NoteTarget | None]
+
+
+def no_picture(_address: str) -> str | None:
+    return None
+
+
+def no_note(_address: str) -> NoteTarget | None:
+    return None
+
+
+@dataclass(frozen=True)
+class Lookups:
+    """What an address written in a file leads to."""
+
+    picture: Picture = no_picture
+    note: NoteLookup = no_note
+
 
 _MARKS = {"em": "italic", "strong": "bold", "s": "strike"}
 # The export writes these two as HTML, as Markdown has no sign for them.
@@ -25,9 +64,9 @@ _BREAKS = frozenset({"<br>", "<br/>", "<br />"})
 _LINKABLE = ("http://", "https://")
 
 
-def read_words(tokens: Sequence[Token], picture: Picture) -> list[EditorNode]:
+def read_words(tokens: Sequence[Token], lookups: Lookups) -> list[EditorNode]:
     """The editor's inline nodes for the children of one `inline` token."""
-    reader = _Reader(picture, _paired(tokens))
+    reader = _Reader(lookups, _paired(tokens))
     for place, token in enumerate(tokens):
         reader.read(place, token)
     return _joined(reader.found)
@@ -50,9 +89,9 @@ def _paired(tokens: Sequence[Token]) -> frozenset[int]:
 
 
 class _Reader:
-    def __init__(self, picture: Picture, paired: frozenset[int]) -> None:
+    def __init__(self, lookups: Lookups, paired: frozenset[int]) -> None:
         self.found: list[EditorNode] = []
-        self._picture = picture
+        self._lookups = lookups
         self._paired = paired
         self._marks: list[str] = []
         # The address of the open link, and how much was found before it.
@@ -112,13 +151,32 @@ class _Reader:
             self._link = None
             return
         self._link = None
-        if address and address.removeprefix("mailto:") != label:
+        target = self._lookups.note(address) if address else None
+        if target is not None:
+            self._note_link(start, label.strip(), address, target)
+        elif address and address.removeprefix("mailto:") != label:
             self._add(f" ({address})" if worded else address)
+
+    def _note_link(
+        self, start: int, label: str, address: str, target: NoteTarget
+    ) -> None:
+        """Words that only name the note give way to the link. Others stay."""
+        link = node(NOTE_LINK, noteId=target.note_id, name=target.name)
+        names = {target.name, target.file_name, address, unquote(address), ""}
+        if label.casefold() in {name.casefold() for name in names}:
+            self.found[start:] = [
+                part for part in self.found[start:] if "text" not in part
+            ]
+            self.found.append(link)
+            return
+        self._add(" (")
+        self.found.append(link)
+        self._add(")")
 
     def _image(self, token: Token) -> None:
         address = str(token.attrGet("src") or "")
         alt = "".join(child.content for child in token.children or [])
-        image = self._picture(unquote(address))
+        image = self._lookups.picture(unquote(address))
         if image is not None:
             self.found.append(node(PICTURE, imageId=image, alt=alt))
         elif _linkable(address):
