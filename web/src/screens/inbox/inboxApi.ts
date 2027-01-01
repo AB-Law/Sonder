@@ -2,6 +2,7 @@
 import {
   inboxSort,
   inboxWaiting,
+  notesRemove,
   type SortRequest,
   type WaitingThought,
 } from "../../api/client";
@@ -13,6 +14,14 @@ export type Thought = WaitingThought;
 export async function waitingThoughts(): Promise<Thought[] | null> {
   await savesDone();
   return (await inboxWaiting()).data ?? null;
+}
+
+/** Removes a thought for good. Answers what went wrong, or "". */
+export async function deleteThought(noteId: string): Promise<string> {
+  const { response } = await notesRemove({ path: { note_id: noteId } });
+  return response?.ok
+    ? ""
+    : "The thought was not deleted. Check that Sonder is running, then try again.";
 }
 
 /** The IDs of a title. A resend keeps them. */

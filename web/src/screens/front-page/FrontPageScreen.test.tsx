@@ -42,11 +42,10 @@ test("once there is an account, it only offers to sign in", () => {
   expect(screen.queryByRole("link", { name: /Create/ })).toBeNull();
 });
 
-test("what is not built yet says so", () => {
+test("nothing that already works is marked as coming later", () => {
   render(<FrontPageScreen hasAccount />);
 
-  // The note web, five features and export.
-  expect(screen.getAllByText("Coming later")).toHaveLength(7);
+  expect(screen.queryByText("Coming later")).toBeNull();
 });
 
 test("choosing a note shows the sentence behind its links", () => {

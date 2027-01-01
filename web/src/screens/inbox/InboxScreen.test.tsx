@@ -173,3 +173,26 @@ test("says when a thought was captured", () => {
   expect(capturedWhen(on(6), now)).toBe("Tuesday");
   expect(capturedWhen(on(1), now)).toBe("1 January 2026");
 });
+
+test("opens a thought, or deletes it after asking", async () => {
+  const sent = fakeApi({
+    ...answers(),
+    [`DELETE /notes/${RIVER.note_id}`]: { status: 204 },
+  });
+  render(<InboxScreen />);
+  await screen.findByText(RIVER.words);
+  const [open] = screen.getAllByRole("link", { name: "Open" });
+  expect(open?.getAttribute("href")).toBe(`/notes/${RIVER.note_id}`);
+  const [remove] = screen.getAllByRole("button", { name: "Delete" });
+
+  if (remove) {
+    fireEvent.click(remove);
+  }
+  expect(screen.getByText("Delete this thought for good?")).toBeDefined();
+  expect(sent.filter((each) => each.method === "DELETE")).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Delete for good" }));
+
+  expect(await screen.findByText("Deleted")).toBeDefined();
+  expect(screen.queryByText(RIVER.words)).toBeNull();
+  expect(screen.getByText(SURVEY.words)).toBeDefined();
+});

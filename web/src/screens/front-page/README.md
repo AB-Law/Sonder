@@ -14,9 +14,7 @@ What a visitor sees first: what Sonder does, and the way in. It follows the
 
 ## Decisions
 
-- What is described but not built yet is marked "Coming later". The design notes
-  say a feature appears when it ships, which would leave this page nearly empty.
-  When one ships, remove its `later` in `content.ts`.
+- The page describes only what works. A new feature is added once it ships.
 - "Create account" shows until the copy has its account, then only "Sign in".
 - The notes are examples written for this page. Nothing comes from your writing.
 - The notes grow once, when first seen. With reduced motion they stand still,

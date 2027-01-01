@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import type { Loaded } from "../../shared/useLoad";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
+import { DeleteThought } from "./DeleteThought";
 import type { Thought } from "./inboxApi";
 import { SortDialog } from "./SortDialog";
 import { ThoughtRows } from "./ThoughtRows";
 import { useInbox } from "./useInbox";
+import { useSorting } from "./useSorting";
 
 function counted(count: number): string {
   return count === 1
@@ -17,9 +17,10 @@ function counted(count: number): string {
 interface WaitingProps {
   thoughts: Thought[];
   onSort: (thought: Thought) => void;
+  onDelete: (thought: Thought) => void;
 }
 
-function Waiting({ thoughts, onSort }: WaitingProps) {
+function Waiting({ thoughts, onSort, onDelete }: WaitingProps) {
   return (
     <>
       <p className="text-quiet">
@@ -33,7 +34,11 @@ function Waiting({ thoughts, onSort }: WaitingProps) {
         </div>
       ) : (
         <>
-          <ThoughtRows thoughts={thoughts} onSort={onSort} />
+          <ThoughtRows
+            thoughts={thoughts}
+            onSort={onSort}
+            onDelete={onDelete}
+          />
           <p className="hidden text-[13px] text-quiet md:block">
             <kbd>J</kbd> <kbd>K</kbd> move · <kbd>E</kbd> sort
           </p>
@@ -47,10 +52,11 @@ interface ListingProps {
   state: Loaded<Thought[]>;
   onRetry: () => void;
   onSort: (thought: Thought) => void;
+  onDelete: (thought: Thought) => void;
 }
 
 /** The heading, and what is waiting once it has been read. */
-function Listing({ state, onRetry, onSort }: ListingProps) {
+function Listing({ state, onRetry, onSort, onDelete }: ListingProps) {
   if (state.kind === "failed") {
     return (
       <div role="alert" className="grid justify-items-start gap-3">
@@ -75,60 +81,25 @@ function Listing({ state, onRetry, onSort }: ListingProps) {
           Loading the Inbox…
         </p>
       ) : (
-        <Waiting thoughts={state.value} onSort={onSort} />
+        <Waiting thoughts={state.value} onSort={onSort} onDelete={onDelete} />
       )}
     </>
   );
-}
-
-/**
- * Which thought is being sorted, and where the keyboard goes afterwards: the
- * row that took its place, or the heading when none is left.
- */
-function useSorting() {
-  const main = useRef<HTMLElement>(null);
-  const [thought, setThought] = useState<Thought | null>(null);
-  const [moved, setMoved] = useState("");
-  const sortedAt = useRef<number | null>(null);
-
-  useEffect(() => {
-    const place = sortedAt.current;
-    if (thought !== null || place === null) {
-      return;
-    }
-    sortedAt.current = null;
-    const buttons = main.current?.querySelectorAll<HTMLElement>("li button");
-    const next = buttons?.[Math.min(place, buttons.length - 1)];
-    (next ?? main.current?.querySelector("h1"))?.focus();
-  }, [thought]);
-
-  return {
-    main,
-    thought,
-    moved,
-    open: (chosen: Thought) => {
-      setMoved("");
-      setThought(chosen);
-    },
-    sortedFrom: (place: number) => {
-      sortedAt.current = place;
-      setMoved("Moved to the Library");
-    },
-    close: () => {
-      setThought(null);
-    },
-  };
 }
 
 /** Captured thoughts, waiting to be sorted. */
 export function InboxScreen() {
   useDocumentTitle("Inbox · Sonder");
   const { state, retry, refresh, remove } = useInbox();
-  const { main, thought, moved, open, sortedFrom, close } = useSorting();
+  const { main, thought, doomed, moved, ask, keep, open, goneFrom, close } =
+    useSorting();
 
-  function sorted(noteId: string) {
+  function gone(noteId: string, words: string) {
     const thoughts = state.kind === "ready" ? state.value : [];
-    sortedFrom(thoughts.findIndex((each) => each.note_id === noteId));
+    goneFrom(
+      thoughts.findIndex((each) => each.note_id === noteId),
+      words,
+    );
     remove(noteId);
   }
 
@@ -137,7 +108,7 @@ export function InboxScreen() {
       ref={main}
       className="arrive mx-auto grid max-w-170 content-start gap-5 px-5 py-9"
     >
-      <Listing state={state} onRetry={retry} onSort={open} />
+      <Listing state={state} onRetry={retry} onSort={open} onDelete={ask} />
       <p role="status" className="text-sm text-quiet">
         {moved}
       </p>
@@ -145,10 +116,19 @@ export function InboxScreen() {
         <SortDialog
           thought={thought}
           onSorted={() => {
-            sorted(thought.note_id);
+            gone(thought.note_id, "Moved to the Library");
           }}
           onGone={refresh}
           onClose={close}
+        />
+      )}
+      {doomed && (
+        <DeleteThought
+          thought={doomed}
+          onDeleted={() => {
+            gone(doomed.note_id, "Deleted");
+          }}
+          onClose={keep}
         />
       )}
     </main>

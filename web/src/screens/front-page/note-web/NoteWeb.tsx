@@ -1,7 +1,6 @@
 import { useRef } from "react";
 
 import { useMediaQuery } from "../../../shared/useMediaQuery";
-import { ComingLater } from "../sections/ComingLater";
 import { SECTION_GAP, SECTION_TITLE, WRAP } from "../layout";
 import { Controls } from "./Controls";
 import { Links } from "./Links";
@@ -20,9 +19,6 @@ export function NoteWeb() {
   return (
     <section id="grow" className={`${WRAP} ${SECTION_GAP}`}>
       <h2 className={SECTION_TITLE}>Keep writing. Watch it grow.</h2>
-      <p className="mt-3">
-        <ComingLater />
-      </p>
       <div ref={web} className={`note-web ${growth.paused ? "paused" : ""}`}>
         <Links place={place} stage={growth.stage} chosen={growth.chosen} />
         {NOTES.map((note, index) => {

@@ -7,6 +7,8 @@ Captured thoughts waiting to be sorted, at `/#inbox`. Follows the
 
 - Lists every thought with all of its words, newest first. A thought captured
   while the screen is open appears.
+- Open goes to the thought as a note, to fix its words. Delete removes it for
+  good, after asking.
 - Sort gives an optional title, space, type, collection and labels, and moves
   the note to the Library. A separate space takes it into its world.
 - A [suggested space](../../shared/SpaceSuggestion.tsx) shows until one is
@@ -21,8 +23,7 @@ Captured thoughts waiting to be sorted, at `/#inbox`. Follows the
 - The title starts empty, so the words are not written twice by accident.
 - The letter keys work only on the list, so speech input cannot set them off
   elsewhere (WCAG 2.1.4).
-- From the design, not built yet: delete and undo (notes cannot be deleted),
-  who may read it (there is no AI yet) and offline capture.
+- From the design, not built yet: undo of a delete, and who may read it.
 
 ## Tests
 
