@@ -62,7 +62,7 @@ class AccountModels:
         # A server that is off, or not known to be yours, is left out.
         with suppress(ModelUnavailableError):
             providers[Place.LOCAL] = await self._local.local_model(owner)
-        outside = None
+        outside = searcher = None
         if self._only is not Place.LOCAL:
             # Only what was chosen. "On this computer" sends nothing anywhere.
             where = await self._cloud.runs_on(owner)
@@ -75,6 +75,7 @@ class AccountModels:
                 providers[Place.CLOUD] = cloud
             elif self._only is Place.CLOUD:
                 raise NoKeyError
+            searcher = await self._cloud.searcher(owner)
         embedder: Embedder | None = None
         with suppress(ModelUnavailableError):
             embedder = await self._local.embedder(owner)
@@ -85,4 +86,5 @@ class AccountModels:
             stays_in_cloud=self._only is Place.CLOUD,
             uncounted_cloud=outside is not None,
             background=self._background,
+            cloud_embedder=searcher,
         )

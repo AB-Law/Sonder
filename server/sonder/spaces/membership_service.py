@@ -1,7 +1,7 @@
 """Public: which spaces chosen notes are in, and which notes are drafts.
 
-For the Home page. Nothing here writes. A note in several spaces is given the
-name of the oldest one.
+For the Home page and the Library. Nothing here writes. Where one name is asked
+for, a note in several spaces is given that of the oldest one.
 """
 
 from collections.abc import Collection
@@ -26,6 +26,36 @@ class Memberships:
     ) -> dict[UUID, str]:
         """A space name for each of these notes that is in one."""
         return await self._names(owner, SpaceMemberRow.object_id.in_(note_ids))
+
+    async def all_names_of(
+        self, owner: AccountId, note_ids: Collection[UUID]
+    ) -> dict[UUID, list[str]]:
+        """Every space name of each of these notes, oldest space first."""
+        query = (
+            select(SpaceMemberRow.object_id, SpaceRow.name)
+            .join(SpaceRow, SpaceRow.id == SpaceMemberRow.space_id)
+            .where(
+                SpaceRow.owner_id == owner,
+                SpaceMemberRow.owner_id == owner,
+                SpaceMemberRow.object_id.in_(note_ids),
+            )
+            .order_by(SpaceRow.created_at, SpaceRow.id)
+        )
+        names: dict[UUID, list[str]] = {}
+        async with self._database.transaction() as session:
+            for note_id, name in await session.execute(query):
+                names.setdefault(note_id, []).append(name)
+        return names
+
+    async def notes_in(
+        self, owner: AccountId, space_id: UUID | None = None
+    ) -> tuple[UUID, ...]:
+        """The notes in this space, or in any space at all."""
+        query = select(SpaceMemberRow.object_id).where(SpaceMemberRow.owner_id == owner)
+        if space_id is not None:
+            query = query.where(SpaceMemberRow.space_id == space_id)
+        async with self._database.transaction() as session:
+            return tuple(await session.scalars(query.distinct()))
 
     async def drafts(self, owner: AccountId) -> dict[UUID, str]:
         """Every draft in a space with status labels on, and that space's name.

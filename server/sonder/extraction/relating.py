@@ -49,7 +49,7 @@ class NoteRelater:
     ) -> tuple[NewRelated, ...]:
         """Raises a GatewayError. `known` notes are not looked at."""
         made = await self._embed(owner, note)
-        if made is None:
+        if not made:
             return ()
         note_id = note.version.note_id
         near = await self._candidates.of_note(owner, note_id, made, known)
@@ -59,12 +59,12 @@ class NoteRelater:
                 found.append(related)
         return tuple(found)
 
-    async def _embed(self, owner: AccountId, note: Note) -> Embeddings | None:
+    async def _embed(self, owner: AccountId, note: Note) -> tuple[Embeddings, ...]:
         note_id = note.version.note_id
         paragraphs = await sendable(self._references, owner, note_id, note.paragraphs)
         passages = tuple((note_id, p.id) for p in paragraphs if long_enough(p.text))
         if not passages:
-            return None
+            return ()
         return await self._gateway.embed(owner, AiRequest(task=TASK, passages=passages))
 
     async def _private_first(

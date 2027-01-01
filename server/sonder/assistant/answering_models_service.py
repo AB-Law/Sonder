@@ -17,6 +17,8 @@ class Answerer(Frozen):
     company: str = ""
     # The month's cloud limit is reached.
     paused: bool = False
+    # A company that is also sent the question, to find the notes. Often none.
+    searched_by: str = ""
 
 
 class AnsweringModels(Frozen):
@@ -53,5 +55,8 @@ async def _cloud(
         return None
     spending = await models.cloud.spending(owner)
     return Answerer(
-        model=settings.model, company=settings.company.value, paused=spending.paused
+        model=settings.model,
+        company=settings.company.value,
+        paused=spending.paused,
+        searched_by="openai" if await models.cloud.searcher(owner) else "",
     )

@@ -12,6 +12,11 @@ from sonder.ai_gateway.cloud_models import (
     DEFAULT_CLOUD_MODELS,
     check_cloud_model,
 )
+from sonder.ai_gateway.cloud_search import (
+    SEARCH_MODELS,
+    CloudEmbedder,
+    is_search_model,
+)
 from sonder.ai_gateway.fixed_server import FixedServerError
 from sonder.ai_gateway.key_vault import KeyVault
 from sonder.ai_gateway.prices import PRICES
@@ -25,8 +30,10 @@ from sonder.ai_gateway.schemas import (
     NoKeyError,
     SavedKey,
     Spending,
+    UnknownModelError,
     UnpricedModelError,
 )
+from sonder.ai_gateway.setting_events import announce_search_change
 from sonder.database.service import Database
 
 SHOWN_CHARACTERS = 4
@@ -52,7 +59,10 @@ class CloudSettings:
         async with self._database.transaction() as session:
             choice = await repository.choice(session, owner)
             keys = await repository.saved_keys(session, owner)
+            search_model = await repository.search_model(session, owner)
         return AiSettings(
+            search_model=search_model,
+            search_models=SEARCH_MODELS,
             runs_on=await self.runs_on(owner),
             can_choose_where=not self._hosted,
             company=choice.company,
@@ -74,7 +84,31 @@ class CloudSettings:
             raise FixedServerError
         async with self._database.transaction() as session:
             await repository.set_runs_on(session, owner, where)
+            await announce_search_change(session, owner)
         return await self.current(owner)
+
+    async def set_search_model(self, owner: AccountId, model: str) -> AiSettings:
+        """Raises UnknownModelError. Empty goes back to bge-m3."""
+        if model and not is_search_model(model):
+            raise UnknownModelError
+        async with self._database.transaction() as session:
+            await repository.set_search_model(session, owner, model)
+            await announce_search_change(session, owner)
+        return await self.current(owner)
+
+    async def searcher(self, owner: AccountId) -> CloudEmbedder | None:
+        """The cloud search model, only if chosen, in the cloud, with a key."""
+        if await self.runs_on(owner) is not RunsOn.CLOUD:
+            return None
+        async with self._database.transaction() as session:
+            model = await repository.search_model(session, owner)
+            locked = await repository.locked_key(session, owner, Company.OPENAI)
+        if not is_search_model(model) or locked is None:
+            return None
+        try:
+            return CloudEmbedder(model, self._vault.unlock(locked), self._transport)
+        except KeyUnreadableError:
+            return None
 
     async def set_cap(self, owner: AccountId, cap_microdollars: int) -> Spending:
         async with self._database.transaction() as session:
@@ -104,11 +138,13 @@ class CloudSettings:
         async with self._database.transaction() as session:
             await repository.save_key(session, owner, saved, locked)
             await repository.choose_if_first(session, owner, company)
+            await announce_search_change(session, owner)
         return saved
 
     async def remove_key(self, owner: AccountId, company: Company) -> None:
         async with self._database.transaction() as session:
             await repository.remove_key(session, owner, company)
+            await announce_search_change(session, owner)
 
     async def test_key(self, owner: AccountId, company: Company) -> KeyCheckResult:
         """Raises NoKeyError, or KeyUnreadableError if it must be entered again."""

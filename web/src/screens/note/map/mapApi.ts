@@ -35,7 +35,7 @@ export async function readMap(noteId: string): Promise<Read | null> {
   const [note, outgoing, incoming, positions] = await Promise.all([
     notesRead({ path }),
     linksOutgoing({ path }),
-    linksBacklinks({ path }),
+    linksBacklinks({ path, query: { related: true } }),
     mapsPositions({ path }),
   ]);
   if (note.response?.status === 404) {

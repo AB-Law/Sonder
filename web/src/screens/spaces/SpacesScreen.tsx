@@ -1,3 +1,4 @@
+import { WIDE_PAGE } from "../../shared/pageStyle";
 import { PrimaryButton } from "../../shared/PrimaryButton";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import type { Loaded } from "../../shared/useLoad";
@@ -80,7 +81,8 @@ function Listing({ state, online, onRetry, onNew }: ListingProps) {
         )}
       </div>
       <p className="text-quiet">
-        Everything about one thing you are working on.
+        Your projects. Each has its own overview, for one thing you are working
+        on.
       </p>
       <Spaces spaces={spaces} online={online} onNew={onNew} />
     </>
@@ -94,7 +96,7 @@ export function SpacesScreen() {
   const online = useOnline();
 
   return (
-    <main className="arrive mx-auto grid max-w-170 content-start gap-5 px-5 py-9">
+    <main className={WIDE_PAGE}>
       {!online && (
         <p
           role="status"

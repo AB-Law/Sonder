@@ -39,6 +39,8 @@ class AiSettingRow(Base):
     runs_on: Mapped[str] = mapped_column(default="computer", server_default="computer")
     # Empty means the one the computer's settings name.
     local_model: Mapped[str] = mapped_column(default="", server_default="")
+    # Empty means bge-m3, on your own computer or the hosted server.
+    search_model: Mapped[str] = mapped_column(default="", server_default="")
     # One limit across both companies, in millionths of a US dollar.
     monthly_cap_microdollars: Mapped[int] = mapped_column(
         BigInteger, default=DEFAULT_CAP_MICRODOLLARS

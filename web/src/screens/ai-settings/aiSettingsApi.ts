@@ -2,6 +2,7 @@
 import {
   aiChooseLocalModel,
   aiChooseModel,
+  aiChooseSearch,
   aiChooseWhere,
   aiCurrentSettings,
   aiLocalModels,
@@ -81,6 +82,12 @@ export async function removeKey(company: Company): Promise<boolean> {
 /** Saved keys are kept whatever is chosen. */
 export async function chooseWhere(runsOn: RunsOn): Promise<boolean> {
   const { response } = await aiChooseWhere({ body: { runs_on: runsOn } });
+  return response?.ok ?? false;
+}
+
+/** An empty model means bge-m3, which costs nothing. */
+export async function chooseSearchModel(model: string): Promise<boolean> {
+  const { response } = await aiChooseSearch({ body: { search_model: model } });
   return response?.ok ?? false;
 }
 

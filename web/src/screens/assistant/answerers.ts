@@ -41,13 +41,19 @@ function local({ model }: Answerer): Choice {
   };
 }
 
+/** A second company is sent the question if it does the search. */
+function searched({ company, searched_by: by }: Answerer): string {
+  const other = by && by !== company ? COMPANIES.get(by) : undefined;
+  return other ? `, and to ${other} to find the notes` : "";
+}
+
 function cloud(answerer: Answerer): Choice {
   const name = company(answerer);
   const label = name === "Anthropic" ? "Claude" : name;
   return {
     place: "cloud",
     label: `${label}, in the cloud`,
-    goes: `☁ Your question goes to ${name} (${answerer.model}). Private notes are left out.`,
+    goes: `☁ Your question goes to ${name} (${answerer.model})${searched(answerer)}. Private notes are left out.`,
     who: `Cloud: ${name}`,
     paused: answerer.paused ?? false,
   };

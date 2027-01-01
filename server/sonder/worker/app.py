@@ -8,6 +8,7 @@ from procrastinate import App, PsycopgConnector, RetryStrategy
 from procrastinate.jobs import Status
 
 from sonder.accounts.service import Accounts
+from sonder.ai_gateway.service import SEARCH_CHANGED_JOB
 from sonder.database.service import Database
 from sonder.extraction.rebuild_service import REBUILD_JOB, Rebuilds, RebuildSteps
 from sonder.extraction.service import (
@@ -36,6 +37,7 @@ from sonder.worker.jobs import (
     note_saved,
     privacy_changed,
     rebuild_step,
+    search_changed,
 )
 
 # A file that could not be removed is tried again, further apart each time.
@@ -54,6 +56,7 @@ def create_worker_app(
     app.task(name=NOTE_DELETED_JOB)(note_deleted)
     app.task(name=PRIVACY_CHANGED_JOB)(privacy_changed(queue))
     app.task(name=AI_JOB)(ai_job(queue))
+    app.task(name=SEARCH_CHANGED_JOB)(search_changed(queue))
     app.task(name=REBUILD_JOB)(rebuild_step(steps))
     app.task(name=FOLDER_IMPORT_JOB)(folder_importer(imports))
     retry = RetryStrategy(max_attempts=REMOVAL_ATTEMPTS, exponential_wait=2)

@@ -28,6 +28,13 @@ async def reserve(
     """Count the call before making it. None if it would pass the cap."""
     schema = json.dumps(sent.shape.model_json_schema())
     cost = prices.estimate(price, (sent.message(), schema, sent.task, sent.notice()))
+    return await book(database, owner, sent.task, model, cost)
+
+
+async def book(
+    database: Database, owner: AccountId, task: str, model: str, cost: int
+) -> UUID | None:
+    """Write down a cloud call of at most this cost. None if it would not fit."""
     async with database.transaction() as session:
         # Held until the transaction ends, so two calls cannot both fit.
         await session.execute(select(func.pg_advisory_xact_lock(_LOCK, owner)))
@@ -39,7 +46,7 @@ async def reserve(
             AiCallRow(
                 id=key,
                 owner_id=owner,
-                task=sent.task,
+                task=task,
                 model=model,
                 place=Place.CLOUD.value,
                 result=CallResult.PENDING.value,

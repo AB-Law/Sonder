@@ -28,7 +28,9 @@ The notes are read by
 3. No removed paragraph, deleted note or "no AI" paragraph is returned.
 4. A note's name is one of its paragraphs. A "no AI" name is left empty, and a
    private one makes every paragraph returned with it private.
-5. The question never goes to a cloud company, and is not logged.
+5. The question is not logged. It goes to a company for search only if it is
+   asked of the cloud and a [cloud search model](../ai_gateway/cloud-search.md)
+   was picked.
 
 ## Decisions
 

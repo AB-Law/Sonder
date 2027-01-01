@@ -120,6 +120,8 @@ class AiSettings(Frozen):
     keys: tuple[SavedKey, ...]
     models: tuple[ModelChoice, ...]
     runs_on: RunsOn
+    search_model: str
+    search_models: tuple[str, ...]
     can_choose_where: bool = True
 
 
@@ -128,7 +130,7 @@ class Spending(Frozen):
 
     spent_microdollars: int
     cap_microdollars: int
-    # The cap leaves no room for another call, so cloud work waits.
+    # No room is left for another call.
     paused: bool
     resets_on: date
 
@@ -167,8 +169,7 @@ class ServerChoice(ServerAddress):
     message_type: MessageType
     model: str = Field(min_length=1, max_length=200)
     thinking: Thinking = THINKING_OFF
-    # "This model runs on my own computer."
-    confirmed: bool = False
+    confirmed: bool = False  # "This model runs on my own computer."
 
 
 class LocalStatus(Frozen):
@@ -184,7 +185,6 @@ class LocalStatus(Frozen):
     is_ollama: bool = False
     # The model at this address that search by meaning uses. Empty if none.
     search_model: str = ""
-    # Not on a hosted server, where the address is not told either.
     can_choose: bool = True
 
 

@@ -93,5 +93,7 @@ def _add_read_routes(router: APIRouter, links: Links) -> None:
         return await links.outgoing(owner, note_id)
 
     @router.get("/notes/{note_id}/backlinks", responses={status.HTTP_404_NOT_FOUND: {}})
-    async def backlinks(note_id: UUID, owner: Owner) -> tuple[Backlink, ...]:
-        return await links.backlinks(owner, note_id)
+    async def backlinks(
+        note_id: UUID, owner: Owner, related: bool = False
+    ) -> tuple[Backlink, ...]:
+        return await links.backlinks(owner, note_id, related=related)

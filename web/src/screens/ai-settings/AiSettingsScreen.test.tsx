@@ -44,6 +44,8 @@ function answers(situation: Situation = {}) {
     models: MODELS,
     runs_on: runsOn,
     can_choose_where: !hosted,
+    search_model: "",
+    search_models: ["text-embedding-3-small"],
   };
   const spending = {
     spent_microdollars: paused ? 5_000_000 : 1_840_000,
@@ -95,6 +97,23 @@ test("choosing the cloud saves the choice", async () => {
   });
 });
 
+test("a cloud search model is off until it is picked", async () => {
+  const sent = fakeApi({
+    ...answers({ runsOn: "cloud" }),
+    "PUT /ai/settings/search-model": { status: 200, body: {} },
+  });
+  render(<AiSettingsScreen />);
+  const choice = await screen.findByLabelText("Search model");
+  expect(choice).toHaveProperty("value", "");
+
+  fireEvent.change(choice, { target: { value: "text-embedding-3-small" } });
+
+  await vi.waitFor(() => {
+    const put = sent.find((call) => call.path === "/ai/settings/search-model");
+    expect(put?.body).toBe('{"search_model":"text-embedding-3-small"}');
+  });
+});
+
 test("a hosted server offers no choice and no model of yours", async () => {
   fakeApi(answers({ runsOn: "cloud", hosted: true }));
   render(<AiSettingsScreen />);
@@ -102,7 +121,7 @@ test("a hosted server offers no choice and no model of yours", async () => {
   expect(await screen.findByLabelText("Service")).toBeDefined();
   expect(screen.queryByRole("radio")).toBeNull();
   expect(screen.queryByLabelText("Server address")).toBeNull();
-  expect(screen.getByText(/Runs on the Sonder server/)).toBeDefined();
+  expect(screen.getByText(/Nothing goes to a company/)).toBeDefined();
 });
 
 test("without a key it says that is fine and offers no limit", async () => {

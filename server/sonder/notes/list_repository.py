@@ -104,6 +104,11 @@ def in_group(owner: AccountId, kind: GroupKind, group_id: UUID) -> ColumnElement
     )
 
 
+def _among(query: ListQuery) -> list[ColumnElement[bool]]:
+    only = [] if query.only_ids is None else [ObjectRow.id.in_(query.only_ids)]
+    return [*only, ObjectRow.id.not_in(query.without_ids)]
+
+
 def _filters(owner: AccountId, query: ListQuery) -> list[ColumnElement[bool]]:
     journal = exists(
         select(DailyPageRow.note_id).where(
@@ -115,7 +120,7 @@ def _filters(owner: AccountId, query: ListQuery) -> list[ColumnElement[bool]]:
             InboxNoteRow.owner_id == owner, InboxNoteRow.note_id == ObjectRow.id
         )
     )
-    filters = [ObjectRow.owner_id == owner, ~journal, ~unsorted]
+    filters = [ObjectRow.owner_id == owner, ~journal, ~unsorted, *_among(query)]
     if query.world_id is not None:
         filters.append(ObjectRow.world_id == query.world_id)
     if query.name:
