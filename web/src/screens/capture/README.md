@@ -12,11 +12,13 @@ A box that saves a thought to the Inbox from any screen, after the
 - [CaptureNotice.tsx](CaptureNotice.tsx): the short message afterwards.
 - [useCapture.ts](useCapture.ts): the words, saving and trying again.
 - [captureApi.ts](captureApi.ts): the thought as a note, and the call.
+- [useKeptThoughts.ts](useKeptThoughts.ts): sending what waited on this device.
 - [shortcuts.ts](shortcuts.ts): C and Ctrl Shift Space (Cmd on a Mac).
 
 ## Rules that must stay true
 
-1. Words are cleared only once the server has stored them.
+1. Words are cleared only once the server has stored them, or this device has
+   kept them to send.
 2. The same words sent again keep their IDs, so they are stored once.
 3. While words are unsaved, the browser asks before closing the window.
 
@@ -26,8 +28,9 @@ A box that saves a thought to the Inbox from any screen, after the
   [menu](../../menu/README.md) the way to open it.
 - C does nothing while typing. It can be turned off in the box, as WCAG 2.1.4
   asks of a single-letter shortcut.
-- Unsent words are kept only while the page is open. Keeping them on the device
-  is [offline saving](https://github.com/AB-Law/Sonder/issues/11).
+- If nothing answers, the thought is kept in the browser's storage, unencrypted
+  like unsent notes, and sent when the connection or the server is back. A
+  server that refuses it leaves the words in the box.
 
 ## Tests
 

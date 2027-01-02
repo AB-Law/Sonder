@@ -1,6 +1,6 @@
 """Note types, their fields and the values notes hold in them."""
 
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from uuid import UUID, uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,6 +21,9 @@ from sonder.notes.type_schemas import (
     UnknownFieldError,
     ValueChanges,
 )
+
+# What another module does as part of deleting a type.
+Forgetting = Callable[[AsyncSession, AccountId, UUID], Awaitable[None]]
 
 
 class NoteTypes:
@@ -46,6 +49,30 @@ class NoteTypes:
             if stored is None or not _holds(stored, new):
                 raise NoteTypeExistsError(new.type_id)
             return stored
+
+    async def rename(self, owner: AccountId, type_id: UUID, name: str) -> NoteType:
+        async with self._database.transaction() as session:
+            if not await type_repository.lock_type(session, owner, type_id):
+                raise NoteTypeNotFoundError(type_id)
+            types = await type_repository.all_types(session, owner)
+            if any(t.name == name and t.id != type_id for t in types):
+                raise NoteTypeExistsError(type_id)
+            await type_repository.rename_type(session, owner, type_id, name)
+            return await _type(session, owner, type_id)
+
+    async def delete(
+        self, owner: AccountId, type_id: UUID, also: Forgetting | None = None
+    ) -> None:
+        """Its notes become plain notes, and lose what its fields held.
+
+        `also` runs in the same transaction, for what else names the type.
+        """
+        async with self._database.transaction() as session:
+            if not await type_repository.lock_type(session, owner, type_id):
+                raise NoteTypeNotFoundError(type_id)
+            if also is not None:
+                await also(session, owner, type_id)
+            await type_repository.remove_type(session, owner, type_id)
 
     async def add_field(
         self, owner: AccountId, type_id: UUID, field: FieldDefinition
@@ -94,6 +121,11 @@ async def ensure_note_types(
         await type_repository.add_type_if_new(session, owner, uuid4(), name)
     types = await type_repository.all_types(session, owner)
     return {found.name: found.id for found in types if found.name in names}
+
+
+async def lock_note_types(session: AsyncSession, owner: AccountId) -> set[UUID]:
+    """The owner's types, which stay until the caller's transaction ends."""
+    return await type_repository.lock_types(session, owner)
 
 
 async def _lock_note(session: AsyncSession, owner: AccountId, note_id: UUID) -> None:

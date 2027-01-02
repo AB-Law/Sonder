@@ -170,7 +170,9 @@ class ClusterGraphs:
         self, owner: AccountId, grouping: _Grouping, groups: Sequence[Group]
     ) -> tuple[Cluster, ...]:
         tops = [UUID(g.named_after) for g in groups if g.named_after is not None]
-        names = await NoteReferences(self._database).names(owner, tops)
+        references = NoteReferences(self._database)
+        names = await references.names(owner, tops)
+        names |= await references.journal_titles(owner, tops)
         return tuple(_cluster(group, grouping.spaces, names) for group in groups)
 
 

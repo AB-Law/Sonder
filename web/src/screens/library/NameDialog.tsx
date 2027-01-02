@@ -6,19 +6,23 @@ import { CONTROL } from "../../shared/controlStyles";
 interface Props {
   title: string;
   note: string;
+  /** What is there now, when renaming. */
+  now?: string;
+  action?: string;
   onSave: (name: string) => Promise<string>;
   onClose: () => void;
 }
 
-/** Asks for the name of a new collection or type. */
-export function NameDialog({ title, note, onSave, onClose }: Props) {
-  const [name, setName] = useState("");
+/** Asks for the name of a collection or type. */
+export function NameDialog(props: Props) {
+  const { title, note, onSave, onClose } = props;
+  const [name, setName] = useState(props.now ?? "");
 
   return (
     <FormDialog
       title={title}
       note={note}
-      action="Create"
+      action={props.action ?? "Create"}
       onSave={() =>
         name.trim()
           ? onSave(name.trim())

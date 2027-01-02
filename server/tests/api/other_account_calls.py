@@ -95,6 +95,12 @@ def calls(ids: Ids) -> dict[tuple[str, str], Call]:
         ("post", "/note-types/{type_id}/fields"): Call(
             {"id": _new(), "name": "x", "kind": "text"}
         ),
+        ("patch", "/note-types/{type_id}"): Call({"name": "Taken"}),
+        ("delete", "/note-types/{type_id}"): Call(),
+        ("post", "/notes/{note_id}/bin"): Call(),
+        ("get", "/bin"): Call(),
+        ("post", "/bin/{note_id}/restore"): Call(),
+        ("delete", "/bin/{note_id}"): Call(),
         ("get", "/daily-pages"): Call(query="first=2026-01-01&last=2026-12-31"),
         ("put", "/daily-pages/today"): Call(),
         ("put", "/daily-pages/{day}"): Call(),

@@ -1,5 +1,7 @@
 # Deleting a note
 
+"Delete" moves a note to the [bin](../library/README.md) for 30 days.
+
 Part of the [writing screen](README.md). "Delete note" is at the foot of Details.
 On a [daily page](../today/README.md) it is "Delete page", and the question
 names the date.
@@ -15,6 +17,7 @@ names the date.
 
 ## Decisions
 
+- What was still to be sent goes first, so the bin holds all of the note.
 - Deleting needs a connection. Once done, the browser drops what it had still to
   send for the note, and the server refuses anything that arrives later.
 - Other notes keep the words of a link to it, marked "(deleted)".

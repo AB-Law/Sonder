@@ -80,7 +80,8 @@ class Cards:
             mentions=mentions,
             texts=await self._references.paragraph_texts(owner, keys),
             levels=await self._references.paragraph_privacy(owner, keys),
-            names=await self._references.names(owner, notes),
+            names=await self._references.names(owner, notes)
+            | await self._references.journal_titles(owner, notes),
             worlds=await self._references.worlds(owner, notes),
         )
 

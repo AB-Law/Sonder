@@ -8,6 +8,7 @@ from sonder.api.maps import maps_router
 from sonder.api.search import search_router
 from sonder.database.service import Database
 from sonder.graph.service import LinkError, Links, NoteMaps, linked_outside
+from sonder.notes.service import NoteReferences
 from sonder.search.meaning_service import MeaningSearch
 from sonder.settings import Settings
 from sonder.spaces.service import Spaces
@@ -21,5 +22,6 @@ def add_knowledge_routes(app: FastAPI, database: Database, settings: Settings) -
         search_router(
             MeaningSearch(database, AccountModels(database, settings)),
             Spaces(database, linked_outside),
+            NoteReferences(database),
         )
     )

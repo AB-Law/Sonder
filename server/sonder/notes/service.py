@@ -11,6 +11,7 @@ from sonder.notes.archive_schemas import (
     NotesArchive,
 )
 from sonder.notes.archive_service import read_notes_archive
+from sonder.notes.binning import BinnedText, put_back, read_for_bin
 from sonder.notes.conflict_schemas import Choice, Conflict, ConflictChangedError
 from sonder.notes.conflict_service import Conflicts
 from sonder.notes.copying import copy_note
@@ -115,10 +116,15 @@ from sonder.notes.type_schemas import (
     NoteTypeExistsError,
     NoteTypeNotFoundError,
     TypeChoice,
+    TypeRenaming,
     UnknownFieldError,
     ValueChanges,
 )
-from sonder.notes.type_service import NoteTypes, ensure_note_types
+from sonder.notes.type_service import (
+    NoteTypes,
+    ensure_note_types,
+    lock_note_types,
+)
 from sonder.notes.worlds import move_to_world, worlds_of
 
 __all__ = [
@@ -133,6 +139,7 @@ __all__ = [
     "ArchivedPassage",
     "ArchivedValue",
     "ArchivedVersion",
+    "BinnedText",
     "Change",
     "Choice",
     "Conflict",
@@ -204,6 +211,7 @@ __all__ = [
     "TextQuery",
     "Title",
     "TypeChoice",
+    "TypeRenaming",
     "UnknownBaseError",
     "UnknownFieldError",
     "UnstorableTextError",
@@ -225,10 +233,13 @@ __all__ = [
     "journal_notes_in",
     "lock_for_deletion",
     "lock_note",
+    "lock_note_types",
     "move_to_world",
     "note_kinds",
     "other_notes_holding",
     "paragraph_matches",
+    "put_back",
+    "read_for_bin",
     "read_notes_archive",
     "readable_paragraphs",
     "restore_notes_archive",

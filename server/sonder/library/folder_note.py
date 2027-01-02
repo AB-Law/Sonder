@@ -16,6 +16,7 @@ from sonder.library.editor_nodes import (
 from sonder.library.folder_labels import Labels, labels_of
 from sonder.library.folder_refs import References
 from sonder.library.markdown_reading import ReadNote, read_markdown
+from sonder.library.markdown_words import Wiki
 from sonder.notes.incoming_service import IncomingNote
 from sonder.notes.service import PrivacySetting
 
@@ -57,9 +58,11 @@ def file_note(
     read = (
         read_markdown(markdown)
         if refs is None
-        else read_markdown(markdown, refs.picture, refs.note)
+        else read_markdown(
+            markdown, refs.picture, refs.note, Wiki(refs.wiki_note, refs.wiki_picture)
+        )
     )
-    labels, left = labels_of(read.fields)
+    labels, left = labels_of(read.fields, read.tags)
     day = _day(found.stem)
     zipped = _zipped_time(zipped_at, choices)
     edited = _sensible(read.fields.edited, choices) or zipped

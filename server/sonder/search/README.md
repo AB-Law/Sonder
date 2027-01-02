@@ -35,8 +35,10 @@ reads its tables.
 
 ## Decisions
 
-- PostgreSQL full text search with the `simple` configuration: whole words in any
-  language, with no stemming. "walk" does not find "walking".
+- PostgreSQL full text search with the `simple` configuration: words in any
+  language, with no stemming. A word of three letters or more also finds the
+  words that begin with it, so "walk" finds "walking". A quoted phrase and a
+  left-out word are taken whole.
 - The words can be anywhere in a note. A quoted phrase has to be in one
   paragraph. A note is listed once, with the paragraph that has most of the words.
 - Notes with more of the words in one paragraph come first, then the better
@@ -48,6 +50,8 @@ reads its tables.
 - Words can be written as in a web search: `"a phrase"`, `-word` and `or`.
   `-word` leaves out a note that has the word anywhere. A search with only
   left-out words finds nothing.
+- A journal page is listed as "Journal" and its day, in search, review and the
+  graph, not by how it begins.
 - Emoji are kept in the text but cannot be searched for.
 - With 5,000 notes of 600 words, searches take under 200 ms. With 10,000, a word
   in most paragraphs takes about 400 ms.

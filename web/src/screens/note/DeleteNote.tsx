@@ -4,15 +4,16 @@
  */
 import { useState } from "react";
 
-import { notesRemove } from "../../api/client";
+import { binPut } from "../../api/client";
 import { FormDialog } from "../../shared/FormDialog";
 import { openHome } from "../../shared/noteAddress";
 import { learnNames } from "./linkNames";
-import { discardNote } from "./savers";
+import { discardNote, finishNote } from "./savers";
 
 /** Answers what went wrong, or "" once the note is gone. */
 async function deleteNote(noteId: string, what: string): Promise<string> {
-  const { response } = await notesRemove({ path: { note_id: noteId } });
+  await finishNote(noteId);
+  const { response } = await binPut({ path: { note_id: noteId } });
   if (response?.ok !== true) {
     return `The ${what} was not deleted. Check that Sonder is running, then try again.`;
   }
@@ -33,7 +34,7 @@ function words(day: string | undefined) {
     return {
       what: "note",
       button: "Delete note",
-      title: "Delete this note for good?",
+      title: "Delete this note?",
       after: "Other notes that link to it keep the name they used.",
     };
   }
@@ -62,17 +63,14 @@ export function DeleteNote({ noteId, day }: Props) {
       {asking && (
         <FormDialog
           title={title}
-          note="This cannot be undone."
-          action="Delete for good"
+          note="You can restore it from the bin, in the Library, for 30 days."
+          action="Move to bin"
           onSave={() => deleteNote(noteId, what)}
           onClose={() => {
             setAsking(false);
           }}
         >
-          <p>
-            Its text, earlier versions, links and pictures are removed. {after}{" "}
-            Backups and exports you made earlier still have it.
-          </p>
+          <p>It leaves your notes, links, search and what AI reads. {after}</p>
         </FormDialog>
       )}
     </>

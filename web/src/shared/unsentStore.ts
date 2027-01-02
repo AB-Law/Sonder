@@ -5,6 +5,7 @@
  * names the account that wrote it, and only that account sends it.
  */
 import type { Version } from "../api/client";
+import { forgetThoughtsOf } from "./unsentThoughts";
 
 export type Content = Version["content"];
 
@@ -132,4 +133,5 @@ export function forgetUnsentOf(account: string | null): void {
   Object.keys(window.localStorage)
     .filter((key) => key.startsWith(prefix))
     .forEach(removeUnsent);
+  forgetThoughtsOf(account);
 }

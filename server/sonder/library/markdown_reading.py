@@ -20,9 +20,11 @@ from sonder.library.markdown_words import (
     Lookups,
     NoteLookup,
     Picture,
+    Wiki,
     no_note,
     no_picture,
 )
+from sonder.library.obsidian_syntax import tags_in
 
 # markdown-it drops what is nested deeper than this, so such a file is not parsed.
 _DEEPEST = 60
@@ -48,13 +50,18 @@ class ReadNote:
     content: EditorNode
     fields: Fields
     links: tuple[FileLink, ...]
+    # The `#tags` written among the words.
+    tags: tuple[str, ...] = ()
 
 
 def read_markdown(
-    markdown: str, picture: Picture = no_picture, note: NoteLookup = no_note
+    markdown: str,
+    picture: Picture = no_picture,
+    note: NoteLookup = no_note,
+    wiki: Wiki | None = None,
 ) -> ReadNote:
     """`picture` gives the ID of the image kept for a path written in the file,
-    and `note` the note another file becomes.
+    `note` the note another file becomes, and `wiki` what a `[[name]]` leads to.
     """
     source = markdown.removeprefix("\ufeff").replace("\r\n", "\n")
     fields, unused, body = split_fields(source)
@@ -66,10 +73,14 @@ def read_markdown(
     # Only a file with an ID was written by an export, with its links at the end.
     if fields.id is not None:
         tree, links = _without_links(tree)
-    blocks = Blocks(Lookups(picture, note), _used_labels(tokens)).read(tree)
+    # An export of Sonder's own has no such signs: what looks like one was typed.
+    obsidian = fields.id is None
+    lookups = Lookups(picture, note, wiki if obsidian else None)
+    blocks = Blocks(lookups, _used_labels(tokens)).read(tree)
     if unused:
         blocks.append(paragraph(lines(unused)))
-    return ReadNote(_document(blocks), fields, links)
+    tags = tags_in(tokens) if obsidian else ()
+    return ReadNote(_document(blocks), fields, links, tags)
 
 
 def _parser() -> MarkdownIt:

@@ -43,3 +43,22 @@ test("a thought is captured by keyboard with no questions", async ({
   await expect(text).toBeFocused();
   await expect(text).toHaveText("canal");
 });
+
+test("a thought captured offline reaches the Inbox later", async ({
+  page,
+  context,
+}) => {
+  await signIn(page);
+  await page.goto("/#inbox");
+  await expect(page.getByRole("heading", { name: "Inbox" })).toBeVisible();
+  await context.setOffline(true);
+  await page.keyboard.press("c");
+  await page.keyboard.type("Thought in a tunnel");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.getByText(/^Kept on this device/)).toBeVisible();
+
+  await context.setOffline(false);
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Thought in a tunnel" }),
+  ).toBeVisible();
+});

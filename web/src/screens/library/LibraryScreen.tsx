@@ -1,4 +1,5 @@
 import {
+  BIN_ADDRESS,
   IMPORT_ADDRESS,
   LIBRARY_ADDRESS,
   ME_ADDRESS,
@@ -7,6 +8,7 @@ import {
 } from "../../shared/libraryAddress";
 import { WIDE_PAGE } from "../../shared/pageStyle";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
+import { BinTab } from "./bin/BinTab";
 import { ImportTab } from "./import/ImportTab";
 import { MeTab } from "./me/MeTab";
 import { NotesTab } from "./NotesTab";
@@ -18,6 +20,7 @@ const TABS = [
   ["notes", "Notes", LIBRARY_ADDRESS],
   ["types", "Types", TYPES_ADDRESS],
   ["import", "Import", IMPORT_ADDRESS],
+  ["bin", "Bin", BIN_ADDRESS],
 ] as const;
 
 function Tab({ place }: { place: LibraryPlace }) {
@@ -26,6 +29,9 @@ function Tab({ place }: { place: LibraryPlace }) {
   }
   if (place.tab === "import") {
     return <ImportTab />;
+  }
+  if (place.tab === "bin") {
+    return <BinTab />;
   }
   return place.tab === "types" ? (
     <TypesTab />
@@ -41,7 +47,7 @@ export function LibraryScreen({ place }: { place: LibraryPlace }) {
     <main className={`${WIDE_PAGE} relative`}>
       <nav
         aria-label="Library"
-        className="flex gap-1 lg:absolute lg:top-9 lg:right-10"
+        className="flex flex-wrap gap-1 lg:absolute lg:top-9 lg:right-10"
       >
         {TABS.map(([tab, name, address]) => (
           <a

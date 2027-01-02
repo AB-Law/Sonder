@@ -32,6 +32,7 @@ the zip as the body, and `GET /import/folder`.
   links, and with [folder_properties.py](folder_properties.py) their tags,
   collections, type and fields.
 - [folder_labels.py](folder_labels.py): which of a file's fields can be used.
+- [obsidian_syntax.py](obsidian_syntax.py): `[[wiki links]]` and `#tags`.
 - [folder_import_tables.py](folder_import_tables.py): `import_run` and
   `imported_file`, made by migration
   [issue319](../../migrations/versions/issue319_import_a_folder.py).
@@ -71,7 +72,13 @@ The words are read as [reading Markdown](markdown_reading.md) says.
   not in the JSON export. A database backup holds it.
 - A standard Markdown link to another `.md` file becomes a link between the
   notes. It is read from the file's folder, or else from the top of the zip.
-  `[[Wiki links]]` stay as words.
+- `[[Wiki links]]`, as Obsidian writes them, become links too. The name may
+  leave out folders, `.md` and capitals: the file nearest the top of the zip is
+  meant. One that names no file stays as written and is reported.
+  `![[picture.png]]` shows the picture.
+- A `#tag` among the words is given to the note, and stays in the words. Code
+  and addresses hold none, and `#12` is not one.
+- A file with an ID is a Sonder export, so neither sign means anything in it.
 - Words of a link that only name the note give way to it. Other words stay,
   with the link after them in brackets.
 - A picture in the zip is kept once, however many notes show it.

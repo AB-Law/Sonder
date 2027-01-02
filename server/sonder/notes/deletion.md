@@ -12,6 +12,9 @@ Part of the [notes module](README.md).
 - [deletion_tables.py](deletion_tables.py): the `deleted_note` table, made by
   migration [issue74](../../migrations/versions/issue74_deleted_notes.py).
 
+The [bin](../library/bin.md) deletes the same way, and keeps a copy to restore
+from. [binning.py](binning.py) reads and writes back the note's own rows.
+
 ## Rules that must stay true
 
 1. A deleted note leaves only its ID, and nothing but an import brings it back.

@@ -12,8 +12,10 @@ from sonder.notes.service import (
     NoteType,
     NoteTypes,
     TypeChoice,
+    TypeRenaming,
     ValueChanges,
 )
+from sonder.spaces.service import forget_type_blocks
 
 NOT_FOUND = status.HTTP_404_NOT_FOUND
 CONFLICT = status.HTTP_409_CONFLICT
@@ -38,6 +40,18 @@ def _add_type_routes(router: APIRouter, types: NoteTypes) -> None:
     )
     async def create(new: NewNoteType, owner: Owner) -> NoteType:
         return await types.create(owner, new)
+
+    @router.patch("/note-types/{type_id}", responses={NOT_FOUND: {}, CONFLICT: {}})
+    async def rename(type_id: UUID, renaming: TypeRenaming, owner: Owner) -> NoteType:
+        return await types.rename(owner, type_id, renaming.name)
+
+    @router.delete(
+        "/note-types/{type_id}",
+        status_code=status.HTTP_204_NO_CONTENT,
+        responses={NOT_FOUND: {}},
+    )
+    async def delete(type_id: UUID, owner: Owner) -> None:
+        await types.delete(owner, type_id, forget_type_blocks)
 
     @router.post(
         "/note-types/{type_id}/fields",

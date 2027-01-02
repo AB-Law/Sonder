@@ -31,13 +31,19 @@ test("a note is deleted for good after a question, and links say so", async ({
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(text).toContainText(name);
   await remove.click();
-  await page.getByRole("button", { name: "Delete for good" }).press("Enter");
+  await page.getByRole("button", { name: "Move to bin" }).press("Enter");
   await expect(page).toHaveURL(/\/$/);
 
   await page.goto(target);
   await expect(page.getByText("There is no such note")).toBeVisible();
   await page.goto(source);
   await expect(text).toContainText(`${name} (deleted)`);
+
+  await page.goto("/#library/bin");
+  await page.getByRole("button", { name: `Restore ${name}` }).press("Enter");
+  await page.getByRole("link", { name: "Open it" }).press("Enter");
+  await expect(page).toHaveURL(target);
+  await expect(text).toContainText(name);
 });
 
 test("a journal page is deleted by keyboard, and its day starts again", async ({
@@ -60,7 +66,7 @@ test("a journal page is deleted by keyboard, and its day starts again", async ({
       name: "Delete the journal page of Sunday, 1 March 2020?",
     }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Delete for good" }).press("Enter");
+  await page.getByRole("button", { name: "Move to bin" }).press("Enter");
   await expect(page).toHaveURL(/\/$/);
 
   await page.goto(day);
