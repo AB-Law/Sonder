@@ -70,9 +70,11 @@ format:
 	cd web && npm run format
 
 # Four at a time, each with databases of its own. A file stays with one worker,
-# so what its tests share is made once.
+# so what its tests share is made once. The speed tests then run one at a time:
+# beside other tests the clock times those too. -rA shows the times they took.
 test-integration:
-	cd server && $(RUN) pytest -m integration -n 4 --dist loadfile
+	cd server && $(RUN) pytest -m "integration and not speed" -n 4 --dist loadfile
+	cd server && $(RUN) pytest -m "integration and speed" -rA
 
 db:
 	docker compose up -d --wait db

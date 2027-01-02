@@ -15,7 +15,7 @@ from sonder.database.service import sqlalchemy_url
 from sonder.settings import Settings
 from tests.two_accounts import MINE, signed_in, two_signed_in_accounts
 
-pytestmark = pytest.mark.integration
+pytestmark = [pytest.mark.integration, pytest.mark.speed]
 
 NOTES = 5_000
 LINKS = 30_000
